@@ -2,7 +2,7 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { type ComponentProps } from 'react';
 
 import { Button } from '../Button/Button';
-import { DialogCard, DialogFooter, DialogHeader, DialogScrim } from '../Dialog/DialogSurface';
+import { DialogCard, DialogFooter, DialogScrim } from '../Dialog/DialogSurface';
 import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 import { BodyLockSweep } from '../_helpers/BodyLockSweep';
 
@@ -70,7 +70,6 @@ const AlertDialogAction = ({ variant = 'primary', ...props }: AlertDialogActionP
 export const AlertDialog = {
   Root: AlertDialogPrimitive.Root,
   Content: AlertDialogContent,
-  Header: DialogHeader,
   Footer: DialogFooter,
   Title: AlertDialogTitle,
   Description: AlertDialogDescription,

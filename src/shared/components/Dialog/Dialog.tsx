@@ -7,7 +7,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 import { BodyLockSweep } from '../_helpers/BodyLockSweep';
 
-import { DialogCard, DialogFooter, DialogHeader, DialogScrim } from './DialogSurface';
+import { DialogCard, DialogFooter, DialogScrim } from './DialogSurface';
 
 type DialogContentProps = Omit<ComponentProps<typeof DialogPrimitive.Content>, 'className' | 'asChild'> & {
   /**
@@ -71,7 +71,6 @@ export const Dialog = {
   Root: DialogPrimitive.Root,
   Close: DialogPrimitive.Close,
   Content: DialogContent,
-  Header: DialogHeader,
   Footer: DialogFooter,
   Title: DialogTitle,
   Description: DialogDescription,

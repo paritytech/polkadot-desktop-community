@@ -40,27 +40,8 @@ export const DialogCard = ({ width = 'sm', height = 'content', style, ...rest }:
   );
 };
 
-type DialogHeaderProps = Omit<ComponentProps<'div'>, 'className'>;
-
-export const DialogHeader = (props: DialogHeaderProps) => {
-  return <div {...props} className="flex flex-col gap-2 text-start" />;
-};
-
 type DialogFooterProps = Omit<ComponentProps<'div'>, 'className'>;
 
 export const DialogFooter = (props: DialogFooterProps) => {
   return <div {...props} className="grid auto-cols-fr grid-flow-col gap-2" />;
-};
-
-// Takes a className, unlike its siblings: a Radix `Title` slotted onto it merges in the title's close-button padding.
-type DialogHeadingProps = ComponentProps<'h2'>;
-
-export const DialogHeading = ({ className, ...rest }: DialogHeadingProps) => {
-  return <h2 {...rest} className={cnTw('text-lg font-semibold text-chrome-text', className)} />;
-};
-
-type DialogTextProps = Omit<ComponentProps<'p'>, 'className'>;
-
-export const DialogText = (props: DialogTextProps) => {
-  return <p {...props} className="text-sm text-chrome-muted" />;
 };
