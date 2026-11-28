@@ -2,7 +2,8 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { type ComponentProps } from 'react';
 
 import { Button } from '../Button/Button';
-import { DialogCard, DialogFooter, DialogHeader, DialogHeading, DialogScrim, DialogText } from '../Dialog/DialogSurface';
+import { DialogCard, DialogFooter, DialogHeader, DialogScrim } from '../Dialog/DialogSurface';
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 import { BodyLockSweep } from '../_helpers/BodyLockSweep';
 
 type AlertDialogContentProps = Omit<ComponentProps<typeof AlertDialogPrimitive.Content>, 'className' | 'asChild'>;
@@ -28,7 +29,7 @@ type AlertDialogTitleProps = Omit<ComponentProps<typeof AlertDialogPrimitive.Tit
 const AlertDialogTitle = ({ asChild, children, ...props }: AlertDialogTitleProps) => {
   return (
     <AlertDialogPrimitive.Title asChild {...props}>
-      {asChild ? children : <DialogHeading>{children}</DialogHeading>}
+      {asChild ? children : <SurfaceHeader.Title>{children}</SurfaceHeader.Title>}
     </AlertDialogPrimitive.Title>
   );
 };
@@ -38,7 +39,7 @@ type AlertDialogDescriptionProps = Omit<ComponentProps<typeof AlertDialogPrimiti
 const AlertDialogDescription = ({ asChild, children, ...props }: AlertDialogDescriptionProps) => {
   return (
     <AlertDialogPrimitive.Description asChild {...props}>
-      {asChild ? children : <DialogText>{children}</DialogText>}
+      {asChild ? children : <SurfaceHeader.Description>{children}</SurfaceHeader.Description>}
     </AlertDialogPrimitive.Description>
   );
 };
