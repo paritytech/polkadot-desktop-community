@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 
-import { Dialog, Input } from '@/shared/components';
+import { Dialog, Input, SurfaceHeader } from '@/shared/components';
 import { useTransformer } from '@/shared/di';
 import { SearchIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -87,6 +87,7 @@ export const AddWidgetModalDb = ({
   onNavigateToDashboardPage,
 }: AddWidgetModalDbProps) => {
   const { t } = useTranslation();
+  const titleId = useId();
   const { data: tld } = useDotNsTld();
   const { cards: addableCards } = useAddableDashboardCards();
   const catalogSources = useAddWidgetCatalogSources();
@@ -163,9 +164,17 @@ export const AddWidgetModalDb = ({
         if (!open) handleClose();
       }}
     >
-      <Dialog.Content width="xl" aria-describedby={undefined}>
+      <Dialog.Content
+        width="xl"
+        // The selected entry's panel renders a `Dialog.Title` for the add-to-dashboard dialog it also serves, so this
+        // dialog is named by its own heading instead.
+        aria-labelledby={titleId}
+      >
         <div className="flex h-170">
           <div className="flex w-72 shrink-0 flex-col gap-4 border-e border-stroke-primary pe-6">
+            <SurfaceHeader.Root>
+              <SurfaceHeader.Title id={titleId}>{t('feature.dashboard.addWidget.title')}</SurfaceHeader.Title>
+            </SurfaceHeader.Root>
             <Input
               leading={<SearchIcon />}
               type="search"
