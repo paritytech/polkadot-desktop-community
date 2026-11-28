@@ -10,7 +10,7 @@ type Props = PropsWithChildren<{
 
 export const SettingsSection = ({ title, layout = 'plain', children }: Props) => {
   return (
-    <section className="flex flex-col gap-1.5">
+    <section className="flex flex-col gap-2">
       {title ? <SectionLabel>{title}</SectionLabel> : null}
       <div
         className={cnTw('rounded-xl bg-chrome-well shadow-chrome-inset', layout === 'plain' && 'p-3', layout === 'list' && 'p-1')}

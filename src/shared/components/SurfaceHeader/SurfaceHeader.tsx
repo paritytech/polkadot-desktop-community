@@ -45,7 +45,7 @@ const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
 };
 
 const SurfaceHeaderIcon = ({ children }: PropsWithChildren) => (
-  <span className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center">{children}</span>
+  <span className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center empty:hidden">{children}</span>
 );
 
 // Takes a className only so a Radix `Title` slotted onto it can merge in its own classes.
@@ -54,7 +54,7 @@ const SurfaceHeaderTitle = ({ className, ...rest }: ComponentProps<'h2'>) => (
     {...rest}
     data-slot="surface-header-title"
     className={cnTw(
-      'col-start-3 row-start-1 text-lg font-semibold text-chrome-text group-data-[inset=bar]/surface-header:truncate',
+      'col-start-3 row-start-1 text-lg font-semibold wrap-anywhere text-chrome-text group-data-[inset=bar]/surface-header:truncate',
       className,
     )}
   />
@@ -66,14 +66,14 @@ const SurfaceHeaderDescription = ({ className, ...rest }: ComponentProps<'p'>) =
     {...rest}
     data-slot="surface-header-description"
     className={cnTw(
-      'col-start-3 row-start-2 text-sm text-chrome-muted group-data-[inset=bar]/surface-header:truncate',
+      'col-start-3 row-start-2 text-sm wrap-anywhere text-chrome-muted group-data-[inset=bar]/surface-header:truncate',
       className,
     )}
   />
 );
 
 const SurfaceHeaderTrailing = ({ children }: PropsWithChildren) => (
-  <div className="col-start-4 row-span-full ms-2 flex shrink-0 items-center gap-1">{children}</div>
+  <div className="col-start-4 row-span-full ms-2 flex shrink-0 items-center gap-1 empty:hidden">{children}</div>
 );
 
 /**
@@ -89,7 +89,8 @@ export const SurfaceHeader = {
   Root: SurfaceHeaderRoot,
   BackButton: SurfaceHeaderBackButton,
   /**
-   * The surface's icon, beside the title. 24 px beside a title alone; 40 or 44 px beside a title and a description.
+   * The surface's icon, beside the title. 24 px beside a title alone; 40 or 44 px when the header carries a
+   * description, also where that description is optional, so the header keeps its size whatever the data.
    */
   Icon: SurfaceHeaderIcon,
   Title: SurfaceHeaderTitle,
