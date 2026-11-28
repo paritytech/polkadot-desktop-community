@@ -69,6 +69,7 @@ describe('AddToFavoritesDialog', () => {
 
   it('excludes already-favorite products from the list at open', async () => {
     renderDialog();
+    expect(await screen.findByRole('dialog', { name: 'feature.favorites.addDialog.title' })).toBeInTheDocument();
     // staking is already a favorite -> filtered out; coinflip (non-favorite) stays.
     expect(await screen.findByText('coinflip')).toBeInTheDocument();
     expect(screen.queryByText('staking')).not.toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { Button, Dialog, EmptyState, Input, Spinner } from '@/shared/components';
+import { Button, Dialog, EmptyState, Input, Spinner, SurfaceHeader } from '@/shared/components';
 import {
   CircleExclamationPointIcon,
   LayoutGridIcon,
@@ -85,10 +85,12 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
         if (!open) onClose();
       }}
     >
-      <Dialog.Content height="tall" width="md" aria-describedby={undefined} data-testid={TEST_IDS.addToFavoritesDialog}>
-        <h2 className="text-lg font-semibold text-fg-primary">
-          <FormattedMessage id="feature.favorites.addDialog.title" />
-        </h2>
+      <Dialog.Content height="tall" width="md" data-testid={TEST_IDS.addToFavoritesDialog}>
+        <SurfaceHeader.Root>
+          <Dialog.Title>
+            <FormattedMessage id="feature.favorites.addDialog.title" />
+          </Dialog.Title>
+        </SurfaceHeader.Root>
 
         <div className="shrink-0">
           <Input

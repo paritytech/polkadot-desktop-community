@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 
 import { type CallDeviceKind, type CallDeviceSelection, type CallDevices, deviceIdForKind } from '@/shared/call-media-devices';
-import { IconButton } from '@/shared/components';
+import { IconButton, SurfaceHeader } from '@/shared/components';
 import { ChevronRightIcon, MicIcon, VideoIcon, Volume2Icon, XIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 
@@ -68,13 +68,15 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
   return (
     // A click anywhere outside a row (backdrop, card chrome) dismisses an open popover.
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-6" onClick={() => setOpenKind(null)}>
-      <div className="relative flex w-full max-w-sm flex-col gap-4 rounded-xl border border-stroke-primary bg-bg-surface-container p-6 shadow-lg">
-        <h2 className="pe-10 text-lg font-semibold text-fg-primary">{labels.title}</h2>
-        <span className="absolute end-3 top-3 flex">
-          <IconButton label={labels.close} onClick={onClose}>
-            <XIcon />
-          </IconButton>
-        </span>
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-stroke-primary bg-bg-surface-container p-6 shadow-lg">
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Title>{labels.title}</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <IconButton label={labels.close} onClick={onClose}>
+              <XIcon />
+            </IconButton>
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
         <div className="flex flex-col gap-2">
           {rows.map(row => {
             const selectedId = deviceIdForKind(selection, row.kind);
