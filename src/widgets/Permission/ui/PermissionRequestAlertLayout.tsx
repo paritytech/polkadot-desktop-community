@@ -1,6 +1,6 @@
 import { type AnimationEvent, type ReactNode } from 'react';
 
-import { Dialog } from '@/shared/components';
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 import { useDisplayedProduct } from '@/domains/product';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
@@ -47,7 +47,6 @@ export const PermissionRequestAlertLayout = ({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Content
-        aria-describedby={undefined}
         showCloseButton={false}
         onAnimationEnd={handleAnimationEnd}
         onOpenAutoFocus={event => event.preventDefault()}
@@ -55,14 +54,10 @@ export const PermissionRequestAlertLayout = ({
       >
         <ProductHeader {...header} />
 
-        <div className="flex flex-col gap-2 py-3">
-          <Dialog.Title>
-            <span className="text-fg-primary">{title}</span>
-          </Dialog.Title>
-          <Dialog.Description>
-            <span className="text-base font-normal text-fg-primary">{description}</span>
-          </Dialog.Description>
-        </div>
+        <SurfaceHeader.Root>
+          <Dialog.Title>{title}</Dialog.Title>
+          <Dialog.Description>{description}</Dialog.Description>
+        </SurfaceHeader.Root>
 
         {showDomainsBlock ? (
           <div className="mb-8 flex w-full flex-col gap-2">
