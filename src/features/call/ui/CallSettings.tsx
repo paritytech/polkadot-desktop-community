@@ -27,9 +27,9 @@ type DeviceOption = { id: Nullable<string>; label: string };
 type Row = { kind: CallDeviceKind; label: string; icon: ReactNode; devices: MediaDeviceInfo[] };
 
 const iconFor = (kind: CallDeviceKind): ReactNode => {
-  if (kind === 'camera') return <VideoIcon className="size-5" strokeWidth={1.75} />;
-  if (kind === 'microphone') return <MicIcon className="size-5" strokeWidth={1.75} />;
-  return <Volume2Icon className="size-5" strokeWidth={1.75} />;
+  if (kind === 'camera') return <VideoIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
+  if (kind === 'microphone') return <MicIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
+  return <Volume2Icon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
 };
 
 export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: CallSettingsProps) => {
@@ -92,9 +92,7 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
                   onClick={() => setOpenKind(current => (current === row.kind ? null : row.kind))}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-bg-illustration-light text-fg-primary">
-                      {row.icon}
-                    </span>
+                    {row.icon}
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm text-fg-primary">{row.label}</span>
                       <span className="truncate text-xs font-medium text-fg-tertiary">{currentDeviceLabel(row)}</span>
