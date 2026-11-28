@@ -54,7 +54,7 @@ describe('AlertDialog', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Log out?' });
 
     expect(dialog).not.toHaveAttribute('data-closable');
-    expect(screen.getByRole('heading', { name: 'Log out?' })).not.toHaveClass('pe-8');
+    expect(screen.getByRole('heading', { name: 'Log out?' })).not.toHaveClass('group-data-[closable]/dialog:pe-8');
   });
 
   it('cancels', async () => {

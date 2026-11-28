@@ -15,10 +15,6 @@ type SurfaceHeaderRootProps = PropsWithChildren<{
 
 // A `div`, not a `header`: a `header` outside a sectioning element is a `banner` landmark, and the app has one.
 // Two rows only with a description: an empty second row would pull the spanning parts below the title's centre.
-/**
- * The header's grid. Its children are `SurfaceHeader` parts only, never a wrapper element: each part places itself in
- * its own column whatever the child order.
- */
 const SurfaceHeaderRoot = ({ inset = 'none', children }: SurfaceHeaderRootProps) => (
   <div
     data-slot="surface-header"
@@ -48,9 +44,6 @@ const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
   );
 };
 
-/**
- * The surface's icon, beside the title. 24 px beside a title alone; 40 or 44 px beside a title and a description.
- */
 const SurfaceHeaderIcon = ({ children }: PropsWithChildren) => (
   <span className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center">{children}</span>
 );
@@ -79,9 +72,6 @@ const SurfaceHeaderDescription = ({ className, ...rest }: ComponentProps<'p'>) =
   />
 );
 
-/**
- * What ends the row: action buttons, a menu trigger, or a status indicator.
- */
 const SurfaceHeaderTrailing = ({ children }: PropsWithChildren) => (
   <div className="col-start-4 row-span-full ms-2 flex shrink-0 items-center gap-1">{children}</div>
 );
@@ -91,10 +81,20 @@ const SurfaceHeaderTrailing = ({ children }: PropsWithChildren) => (
  * level 2 under it. Compose `Root` with the parts `BackButton`, `Icon`, `Title`, `Description` and `Trailing`.
  */
 export const SurfaceHeader = {
+  /**
+   * The header's grid. Its children are `SurfaceHeader` parts only, never a wrapper element: each part places itself in
+   * its own column whatever the child order.
+   */
   Root: SurfaceHeaderRoot,
   BackButton: SurfaceHeaderBackButton,
+  /**
+   * The surface's icon, beside the title. 24 px beside a title alone; 40 or 44 px beside a title and a description.
+   */
   Icon: SurfaceHeaderIcon,
   Title: SurfaceHeaderTitle,
   Description: SurfaceHeaderDescription,
+  /**
+   * What ends the row: action buttons, a menu trigger, or a status indicator.
+   */
   Trailing: SurfaceHeaderTrailing,
 };

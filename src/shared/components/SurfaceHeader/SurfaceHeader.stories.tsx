@@ -35,7 +35,7 @@ const addButton = (
 const smallIcon = (
   <SurfaceHeader.Icon>
     <AppIcon size="24" alt="">
-      <GlobeIcon />
+      <GlobeIcon className="size-4" />
     </AppIcon>
   </SurfaceHeader.Icon>
 );

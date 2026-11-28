@@ -10,7 +10,7 @@ import { TranslationProvider } from '@/shared/translation';
 import { SurfaceHeader } from './SurfaceHeader';
 
 function renderSurfaceHeader(children: ReactNode) {
-  return render(<TranslationProvider>{children}</TranslationProvider>);
+  return render(children, { wrapper: TranslationProvider });
 }
 
 describe('SurfaceHeader', () => {
@@ -48,12 +48,10 @@ describe('SurfaceHeader', () => {
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveAttribute('data-inset', 'none');
 
     rerender(
-      <TranslationProvider>
-        <SurfaceHeader.Root inset="bar">
-          <SurfaceHeader.Title>Title</SurfaceHeader.Title>
-          <SurfaceHeader.Description>Description</SurfaceHeader.Description>
-        </SurfaceHeader.Root>
-      </TranslationProvider>,
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+        <SurfaceHeader.Description>Description</SurfaceHeader.Description>
+      </SurfaceHeader.Root>,
     );
 
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveAttribute('data-inset', 'bar');
