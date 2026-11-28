@@ -16,7 +16,7 @@ export const EnableOfflineDialog = ({ productId, onClose }: Props) => {
   const { run, pending } = usePinProduct();
 
   const name = product?.displayName ?? productId;
-  const header = useProductHeaderProps({ product: product, fallbackName: productId });
+  const header = useProductHeaderProps({ product, fallbackName: productId });
 
   const handleConfirm = () =>
     runConfirmAction(run(productId), {

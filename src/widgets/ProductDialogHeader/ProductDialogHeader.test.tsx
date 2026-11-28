@@ -42,6 +42,21 @@ describe('ProductDialogHeader', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    expect(dialog.querySelector('[data-slot=surface-header-description]')).toBeNull();
+    expect(dialog).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('resolves the name and domain from the product', async () => {
+    renderHeader({
+      product: {
+        displayName: 'Wallet App',
+        baseName: 'wallet.dot',
+        description: '',
+        icon: { cid: 'cid', format: 'png' },
+        executables: {},
+      },
+    });
+
+    expect(await screen.findByRole('dialog', { name: 'Wallet App' })).toBeInTheDocument();
+    expect(screen.getByText('wallet.dot')).toBeInTheDocument();
   });
 });

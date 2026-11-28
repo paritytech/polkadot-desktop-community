@@ -11,11 +11,11 @@ import { Dialog } from '@/shared/components';
  * the enter animation and drops focus, which reads as a flash between two different
  * modals.
  *
- * Every step renders exactly one `Dialog.Title`, inside a `SurfaceHeader.Root`.
- *
  * So: no request modal renders its own `Dialog`. A step that needs different dismissal
  * semantics registers them with `useDismissOverride` rather than wrapping itself in
  * another dialog.
+ *
+ * Every step renders exactly one `Dialog.Title`, inside a `SurfaceHeader.Root`.
  *
  * This is the `SSODialog` shell under a name that describes what it is. The old name
  * came from the host-papp `UserSession` it drove; the core owns that now, and what is

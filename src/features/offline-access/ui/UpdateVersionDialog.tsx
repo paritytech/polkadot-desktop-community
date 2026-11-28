@@ -20,7 +20,7 @@ export const UpdateVersionDialog = ({ productId, executableKind, onClose }: Prop
   const pinExecutable = usePinExecutable();
 
   const name = product?.displayName ?? productId;
-  const header = useProductHeaderProps({ product: product, fallbackName: productId });
+  const header = useProductHeaderProps({ product, fallbackName: productId });
   const pending = executableKind ? pinExecutable.pending : pinProduct.pending;
 
   const handleConfirm = () => {
