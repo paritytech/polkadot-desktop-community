@@ -1,22 +1,24 @@
 import { type PropsWithChildren, type ReactNode } from 'react';
 
-import { PaneHeader } from '../PaneHeader/PaneHeader';
 import { ScrollArea } from '../ScrollArea/ScrollArea';
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 
 type Props = PropsWithChildren<{
   title: ReactNode;
-  subtitle?: ReactNode;
+  description?: ReactNode;
   onBack?: VoidFunction;
 }>;
 
-export const SettingsList = ({ title, subtitle, onBack, children }: Props) => {
+export const SettingsList = ({ title, description, onBack, children }: Props) => {
   return (
     <div className="flex min-h-0 flex-col overflow-hidden">
       <div className="flex w-full flex-col items-center bg-bg-surface-container">
         <div className="w-150 max-w-full">
-          <PaneHeader subtitle={subtitle} onBack={onBack}>
-            {title}
-          </PaneHeader>
+          <SurfaceHeader.Root inset="bar">
+            {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
+            <SurfaceHeader.Title>{title}</SurfaceHeader.Title>
+            {description ? <SurfaceHeader.Description>{description}</SurfaceHeader.Description> : null}
+          </SurfaceHeader.Root>
         </div>
       </div>
       <div className="min-h-0 shrink">

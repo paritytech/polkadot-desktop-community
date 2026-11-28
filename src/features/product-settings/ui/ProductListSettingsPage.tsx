@@ -41,7 +41,7 @@ export const ProductListSettingsPage = () => {
   };
 
   return (
-    <SettingsList title={t('feature.productSettings.title')} subtitle={t('feature.productSettings.subtitle')}>
+    <SettingsList title={t('feature.productSettings.title')} description={t('feature.productSettings.subtitle')}>
       <div className="flex flex-col gap-6">
         <Input
           type="search"

@@ -8,7 +8,7 @@ export const ChatSettingsPage = () => {
   const { run: setHideByDefault } = useSetHideRequestsByDefault();
 
   return (
-    <SettingsList title={t('feature.chat.settings.title')} subtitle={t('feature.chat.settings.subtitle')}>
+    <SettingsList title={t('feature.chat.settings.title')} description={t('feature.chat.settings.subtitle')}>
       <SettingsSection title={t('feature.chat.settings.messageRequestsSection')} layout="list">
         <ListItem
           label={t('feature.chat.settings.hideByDefault')}

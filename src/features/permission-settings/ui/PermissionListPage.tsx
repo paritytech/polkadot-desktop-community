@@ -16,7 +16,7 @@ export const PermissionListPage = () => {
   };
 
   return (
-    <SettingsList title={t('feature.permissionSettings.heading')} subtitle={t('feature.permissionSettings.subheading')}>
+    <SettingsList title={t('feature.permissionSettings.heading')} description={t('feature.permissionSettings.subheading')}>
       <div className="flex flex-col gap-6">
         {PERMISSION_CATEGORIES.map(category => {
           const items = PERMISSION_METADATA.filter(m => m.category === category.key);
