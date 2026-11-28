@@ -1,10 +1,10 @@
 import { Outlet } from '@tanstack/react-router';
 import { memo } from 'react';
 
-import { AppIcon, Sidebar, SurfaceHeader, widgetSpanWidthCss } from '@/shared/components';
+import { Sidebar, SurfaceHeader, widgetSpanWidthCss } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { isProductionBuild } from '@/shared/env';
-import { SettingsIcon16 } from '@/shared/icons';
+import { CogIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { useSettingsHistoryTracker } from '../hooks/useSettingsHistoryTracker';
 import { settingsDevelopmentNavSlot, settingsPreferencesNavSlot, settingsPrivacyNavSlot } from '../slots';
@@ -21,9 +21,7 @@ export const SettingsPage = memo(() => {
       <aside style={sideMenuStyle} className="flex shrink-0 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
         <SurfaceHeader.Root inset="bar">
           <SurfaceHeader.Icon>
-            <AppIcon size="24" alt="">
-              <SettingsIcon16 className="size-4" />
-            </AppIcon>
+            <CogIcon />
           </SurfaceHeader.Icon>
           <SurfaceHeader.Title>{t('feature.settings.title')}</SurfaceHeader.Title>
         </SurfaceHeader.Root>

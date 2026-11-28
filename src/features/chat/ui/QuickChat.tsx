@@ -3,7 +3,7 @@ import { type PropsWithChildren, memo, useCallback, useEffect, useMemo, useRef, 
 import { useObservable } from 'react-rx';
 import { of } from 'rxjs';
 
-import { AppIcon, Avatar, DismissOverlay, EmptyState, IconButton, Popover, SurfaceHeader } from '@/shared/components';
+import { Avatar, DismissOverlay, EmptyState, IconButton, Popover, SurfaceHeader } from '@/shared/components';
 import { useCloseOnWindowLeave } from '@/shared/hooks';
 import { Maximize2Icon, MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -163,15 +163,7 @@ const QuickChatPageHeader = ({ session, onBack, onExpand }: QuickChatPageHeaderP
   return (
     <SurfaceHeader.Root inset="bar">
       {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
-      <SurfaceHeader.Icon>
-        {session ? (
-          <Avatar label={sessionName} size="24" />
-        ) : (
-          <AppIcon size="24" alt="">
-            <MessageCircleIcon className="size-4" />
-          </AppIcon>
-        )}
-      </SurfaceHeader.Icon>
+      <SurfaceHeader.Icon>{session ? <Avatar label={sessionName} size="24" /> : <MessageCircleIcon />}</SurfaceHeader.Icon>
       <SurfaceHeader.Title>{session ? sessionName : t('feature.chat.quickChat')}</SurfaceHeader.Title>
       <SurfaceHeader.Trailing>
         <IconButton data-testid={TEST_IDS.quickChatExpandButton} label={t('feature.chat.viewMore')} onClick={() => onExpand()}>

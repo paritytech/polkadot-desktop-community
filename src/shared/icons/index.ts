@@ -21,6 +21,7 @@ export {
   ClipboardIcon,
   ClockIcon,
   CodeXmlIcon,
+  CogIcon,
   CopyIcon,
   DownloadIcon,
   EighthNotesIcon,

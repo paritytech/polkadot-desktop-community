@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AppIcon, EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
+import { EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
 import { MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -430,9 +430,7 @@ const ListHeader = () => {
   return (
     <SurfaceHeader.Root inset="bar">
       <SurfaceHeader.Icon>
-        <AppIcon size="24" alt="">
-          <MessageCircleIcon className="size-4" />
-        </AppIcon>
+        <MessageCircleIcon />
       </SurfaceHeader.Icon>
       <SurfaceHeader.Title>{t('feature.chat.fullscreenTitle')}</SurfaceHeader.Title>
     </SurfaceHeader.Root>
