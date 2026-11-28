@@ -47,7 +47,7 @@ const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
 const SurfaceHeaderIcon = ({ children }: PropsWithChildren) => (
   <span
     data-slot="surface-header-icon"
-    className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center text-chrome-muted empty:hidden [&>svg]:size-6 group-has-[[data-slot=surface-header-description]]/surface-header:[&>svg]:size-10"
+    className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center text-chrome-muted empty:hidden [&>svg]:size-5 group-has-[[data-slot=surface-header-description]]/surface-header:[&>svg]:size-8"
   >
     {children}
   </span>
@@ -94,8 +94,8 @@ export const SurfaceHeader = {
   Root: SurfaceHeaderRoot,
   BackButton: SurfaceHeaderBackButton,
   /**
-   * The surface's icon, beside the title. Pass a glyph bare, never inside a tile: the part sizes it (24 px beside a
-   * title alone, 40 px with a description) and colours it muted; a status glyph MAY keep its own colour class. An image
+   * The surface's icon, beside the title. Pass a glyph bare, never inside a tile: the part sizes it (20 px beside a
+   * title alone, 32 px with a description) and colours it muted; a status glyph MAY keep its own colour class. An image
    * (avatar, app or product icon) brings its own size: 24 px beside a title alone; 40 or 44 px when the header carries
    * a description, also where that description is optional.
    */

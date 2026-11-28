@@ -66,7 +66,7 @@ export const Combinations: Story = {
           </SurfaceHeader.Trailing>
         </SurfaceHeader.Root>
       </Example>
-      <Example caption='inset="none": icon (24) + title'>
+      <Example caption='inset="none": glyph (20) + title'>
         <SurfaceHeader.Root>
           {smallIcon}
           <SurfaceHeader.Title>Title</SurfaceHeader.Title>
@@ -81,7 +81,7 @@ export const Combinations: Story = {
           <SurfaceHeader.Description>Description</SurfaceHeader.Description>
         </SurfaceHeader.Root>
       </Example>
-      <Example caption='inset="none": glyph (40) + title + description'>
+      <Example caption='inset="none": glyph (32) + title + description'>
         <SurfaceHeader.Root>
           <SurfaceHeader.Icon>
             <GlobeIcon />
