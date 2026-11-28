@@ -4,6 +4,8 @@ import { type PropsWithChildren } from 'react';
 import { GlobeIcon, PlusIcon } from '@/shared/icons';
 import { AppIcon } from '../AppIcon/AppIcon';
 import { Avatar } from '../Avatar/Avatar';
+import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
+import { FloatingSurface } from '../FloatingSurface/FloatingSurface';
 import { IconButton } from '../IconButton/IconButton';
 import { SectionLabel } from '../SectionLabel/SectionLabel';
 
@@ -25,6 +27,11 @@ const Example = ({ caption, children }: PropsWithChildren<{ caption: string }>) 
 );
 
 const StatusDot = () => <span className="size-2 rounded-full bg-fg-success" />;
+
+const Nothing = () => null;
+
+const unbreakableTitle = 'Averyveryverylongproductnamethatcarriesnospacesanywhereatall';
+const unbreakableDescription = 'averyveryverylongdescriptionthatcarriesnospacesanywhereatall';
 
 const addButton = (
   <IconButton label="Add" onClick={() => {}}>
@@ -94,6 +101,21 @@ export const Combinations: Story = {
           <SurfaceHeader.Trailing>{addButton}</SurfaceHeader.Trailing>
         </SurfaceHeader.Root>
       </Example>
+      <Example caption="icon + title + empty trailing (collapses)">
+        <SurfaceHeader.Root>
+          {smallIcon}
+          <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <Nothing />
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
+      </Example>
+      <Example caption="long unbreakable title + description (wraps)">
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Title>{unbreakableTitle}</SurfaceHeader.Title>
+          <SurfaceHeader.Description>{unbreakableDescription}</SurfaceHeader.Description>
+        </SurfaceHeader.Root>
+      </Example>
       <Example caption='inset="bar": title'>
         <SurfaceHeader.Root inset="bar">
           <SurfaceHeader.Title>Title</SurfaceHeader.Title>
@@ -131,6 +153,11 @@ export const Combinations: Story = {
           <SurfaceHeader.Title>Title</SurfaceHeader.Title>
         </SurfaceHeader.Root>
         <SectionLabel>Section</SectionLabel>
+      </Example>
+      <Example caption="level 2 in a menu: DropdownMenu.Label">
+        <FloatingSurface inset="menu">
+          <DropdownMenu.Label>Size</DropdownMenu.Label>
+        </FloatingSurface>
       </Example>
     </div>
   ),

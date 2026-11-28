@@ -111,6 +111,26 @@ describe('DropdownMenu', () => {
     expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveClass('text-chrome-danger-ink');
   });
 
+  it('shows a label that is not a heading', async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger asChild>
+          <button>Menu</button>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content>
+          <DropdownMenu.Label>Size</DropdownMenu.Label>
+          <DropdownMenu.Item>Small</DropdownMenu.Item>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>,
+    );
+
+    await open(user);
+
+    expect(screen.getByText('Size')).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
   it('keeps 8 px from the window edge by default', async () => {
     const withoutPadding = await availableWidth({ collisionPadding: 0 });
     const withDefault = await availableWidth({});
