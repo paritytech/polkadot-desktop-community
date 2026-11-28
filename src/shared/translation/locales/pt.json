@@ -197,7 +197,7 @@
       },
       "popover": {
         "settings": "Configurações",
-        "signedInAs": "Sessão iniciada como",
+        "signedIn": "Sessão iniciada",
         "signedOut": "Sessão não iniciada"
       }
     },

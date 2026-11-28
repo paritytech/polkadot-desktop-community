@@ -197,7 +197,7 @@
       },
       "popover": {
         "settings": "设置",
-        "signedInAs": "已登录为",
+        "signedIn": "已登录",
         "signedOut": "未登录"
       }
     },
