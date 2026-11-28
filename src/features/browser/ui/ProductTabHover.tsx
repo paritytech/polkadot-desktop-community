@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import PolkadotIcon from '@/shared/assets/images/polkadot-half-logo.svg?jsx';
+import { SurfaceHeader } from '@/shared/components';
 import { isElectron } from '@/shared/env';
 import { MemoryStickIcon } from '@/shared/icons';
 import { useRxState } from '@/shared/rxstate';
@@ -24,26 +25,24 @@ export const ProductTabHover = ({ id }: Props) => {
   const description = product?.description;
 
   return (
-    <div data-testid={TEST_IDS.tabHoverCard} className="pointer-events-none flex w-64 items-start gap-3 p-4">
-      <span className="flex size-8 shrink-0 items-center justify-center">
-        <ProductIcon
-          icon={product?.icon ?? null}
-          className="size-8 rounded-xl object-cover"
-          fallback={<PolkadotIcon className="size-7" aria-hidden />}
-        />
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex min-w-0 flex-col">
-          <div className="flex min-w-0 items-center gap-1">
-            <span className="truncate text-base font-semibold text-chrome-text">{name}</span>
-            <PinIndicator productId={product?.baseName ?? id} />
-          </div>
-          {name !== id && <span className="text-xs wrap-anywhere text-chrome-muted">{id}</span>}
-        </div>
-        {description && <p className="line-clamp-4 text-sm wrap-anywhere text-chrome-text">{description}</p>}
-        <div className="border-t border-chrome-line" role="separator" />
-        <TabRamUsageRow tabId={id} />
-      </div>
+    <div data-testid={TEST_IDS.tabHoverCard} className="pointer-events-none flex w-64 flex-col gap-3 p-4">
+      <SurfaceHeader.Root>
+        <SurfaceHeader.Icon>
+          <ProductIcon
+            icon={product?.icon ?? null}
+            className="size-10 rounded-xl object-cover"
+            fallback={<PolkadotIcon className="size-9" aria-hidden />}
+          />
+        </SurfaceHeader.Icon>
+        <SurfaceHeader.Title>{name}</SurfaceHeader.Title>
+        {name !== id ? <SurfaceHeader.Description>{id}</SurfaceHeader.Description> : null}
+        <SurfaceHeader.Trailing>
+          <PinIndicator productId={product?.baseName ?? id} />
+        </SurfaceHeader.Trailing>
+      </SurfaceHeader.Root>
+      {description ? <p className="line-clamp-4 text-sm wrap-anywhere text-chrome-text">{description}</p> : null}
+      <div className="border-t border-chrome-line" role="separator" />
+      <TabRamUsageRow tabId={id} />
     </div>
   );
 };
