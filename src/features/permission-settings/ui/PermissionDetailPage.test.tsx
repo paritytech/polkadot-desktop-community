@@ -88,4 +88,16 @@ describe('PermissionDetailPage', () => {
 
     expect(await screen.findByText('No apps have requested this permission')).toBeTruthy();
   });
+
+  it('titles the rules card with a level 3 heading', async () => {
+    mocks.aggregated = [];
+
+    render(
+      <Providers>
+        <PermissionDetailPage permissionId="ExternalRequest" onBack={() => {}} />
+      </Providers>,
+    );
+
+    expect(await screen.findByRole('heading', { level: 3, name: 'Rules & Safeguards' })).toBeTruthy();
+  });
 });

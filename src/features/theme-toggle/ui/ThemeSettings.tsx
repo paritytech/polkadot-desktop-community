@@ -18,7 +18,7 @@ export const ThemeSettings = () => {
           <ColorModeControl />
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <SectionLabel>{t('feature.themeToggle.appearance')}</SectionLabel>
           <ThemePicker />
         </div>

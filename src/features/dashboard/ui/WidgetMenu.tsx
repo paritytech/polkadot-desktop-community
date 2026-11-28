@@ -76,9 +76,7 @@ export const WidgetMenu = ({
         <div className="w-52.5">
           {showSizeSection ? (
             <>
-              <div className="px-2 pt-2 pb-1 text-xs tracking-[0.96px] text-fg-secondary uppercase">
-                {t('feature.dashboard.widgetMenu.sizeLabel')}
-              </div>
+              <DropdownMenu.Label>{t('feature.dashboard.widgetMenu.sizeLabel')}</DropdownMenu.Label>
 
               {sizes.map(variant => {
                 const { size, labelKey } = WIDGET_SIZE_CONFIG[variant];

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { cloneElement, useMemo } from 'react';
 
 import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
-import { Grid2x2Icon, ShieldIcon } from '@/shared/icons';
+import { Grid2x2Icon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { type AppPermissionEntry, useDisplayedProduct, useWatchAggregatedPermissions } from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
@@ -69,11 +69,7 @@ export const PermissionDetailPage = ({ permissionId, onBack }: Props) => {
 const RulesCard = ({ ruleKeys }: { ruleKeys: string[] }) => {
   const { t } = useTranslation();
   return (
-    <SettingsSection>
-      <div className="mb-2 flex items-center gap-1">
-        <ShieldIcon className="size-4 text-chrome-muted" />
-        <span className="text-sm font-medium text-chrome-muted">{t('feature.permissionSettings.detail.rulesTitle')}</span>
-      </div>
+    <SettingsSection title={t('feature.permissionSettings.detail.rulesTitle')}>
       <ol className="flex list-decimal flex-col ps-5">
         {ruleKeys.map(key => (
           <li key={key} className="text-sm text-chrome-text">
