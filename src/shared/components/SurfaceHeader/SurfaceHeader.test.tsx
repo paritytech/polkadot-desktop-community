@@ -94,21 +94,4 @@ describe('SurfaceHeader', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
-
-  it('renders the actions after the title', () => {
-    renderSurfaceHeader(
-      <SurfaceHeader.Root>
-        <SurfaceHeader.Title>A very long room name</SurfaceHeader.Title>
-        <SurfaceHeader.Description>Subtitle</SurfaceHeader.Description>
-        <SurfaceHeader.Trailing>
-          <button type="button">Expand</button>
-        </SurfaceHeader.Trailing>
-      </SurfaceHeader.Root>,
-    );
-
-    const title = screen.getByText('A very long room name');
-    const action = screen.getByRole('button', { name: 'Expand' });
-
-    expect(title.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
 });

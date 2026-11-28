@@ -82,8 +82,9 @@ const SurfaceHeaderTrailing = ({ children }: PropsWithChildren) => (
  */
 export const SurfaceHeader = {
   /**
-   * The header's grid. Its children are `SurfaceHeader` parts only, never a wrapper element: each part places itself in
-   * its own column whatever the child order.
+   * The header's grid. Its children are `SurfaceHeader` parts only, or the `Dialog` and `AlertDialog` `Title` and
+   * `Description`, which render the parts. Never a wrapper element: each part places itself in its own column whatever
+   * the child order.
    */
   Root: SurfaceHeaderRoot,
   BackButton: SurfaceHeaderBackButton,
