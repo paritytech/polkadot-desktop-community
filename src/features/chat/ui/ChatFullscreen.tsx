@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { AppIcon, EmptyState, PaneHeader, SectionLabel, toast, widgetSpanWidthCss } from '@/shared/components';
+import { AppIcon, EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
 import { MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -428,16 +428,14 @@ const ListHeader = () => {
   const { t } = useTranslation();
 
   return (
-    <PaneHeader
-      variant="list"
-      icon={
+    <SurfaceHeader.Root inset="bar">
+      <SurfaceHeader.Icon>
         <AppIcon size="24" alt="">
           <MessageCircleIcon className="size-4" />
         </AppIcon>
-      }
-    >
-      {t('feature.chat.fullscreenTitle')}
-    </PaneHeader>
+      </SurfaceHeader.Icon>
+      <SurfaceHeader.Title>{t('feature.chat.fullscreenTitle')}</SurfaceHeader.Title>
+    </SurfaceHeader.Root>
   );
 };
 
@@ -477,9 +475,10 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
 
   return (
     <>
-      <PaneHeader variant="list" onBack={onBack}>
-        {t('feature.chat.request.entryTitle')}
-      </PaneHeader>
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.BackButton onClick={onBack} />
+        <SurfaceHeader.Title>{t('feature.chat.request.entryTitle')}</SurfaceHeader.Title>
+      </SurfaceHeader.Root>
       <div className="px-2 pt-2 pb-1">
         <div className="rounded-lg bg-bg-surface-nested px-4 py-3 text-center text-xs text-fg-secondary">
           {t('feature.chat.request.listHint')}

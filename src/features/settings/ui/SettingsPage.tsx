@@ -1,7 +1,7 @@
 import { Outlet } from '@tanstack/react-router';
 import { memo } from 'react';
 
-import { AppIcon, PaneHeader, Sidebar, widgetSpanWidthCss } from '@/shared/components';
+import { AppIcon, Sidebar, SurfaceHeader, widgetSpanWidthCss } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { isProductionBuild } from '@/shared/env';
 import { SettingsIcon16 } from '@/shared/icons';
@@ -19,16 +19,14 @@ export const SettingsPage = memo(() => {
   return (
     <div className="flex size-full h-full gap-2 p-2">
       <aside style={sideMenuStyle} className="flex shrink-0 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
-        <PaneHeader
-          variant="list"
-          icon={
+        <SurfaceHeader.Root inset="bar">
+          <SurfaceHeader.Icon>
             <AppIcon size="24" alt="">
               <SettingsIcon16 className="size-4" />
             </AppIcon>
-          }
-        >
-          {t('feature.settings.title')}
-        </PaneHeader>
+          </SurfaceHeader.Icon>
+          <SurfaceHeader.Title>{t('feature.settings.title')}</SurfaceHeader.Title>
+        </SurfaceHeader.Root>
         <div className="min-h-0 flex-1 gap-4 p-2">
           <Sidebar.Group title={t('feature.settings.group.preferences')}>
             <Slot id={settingsPreferencesNavSlot} />
