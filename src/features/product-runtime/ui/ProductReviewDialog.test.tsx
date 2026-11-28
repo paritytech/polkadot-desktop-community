@@ -122,8 +122,11 @@ describe('ProductReviewDialog', () => {
 
     // Let the product-account-address read settle before driving the pane swap.
     await screen.findByTestId(TEST_IDS.signReviewMoreDetails);
+    const title = screen.getByTestId(TEST_IDS.signReviewCallTitle).textContent ?? '';
+    expect(title).not.toBe('');
     await userEvent.click(screen.getByTestId(TEST_IDS.signReviewMoreDetails));
 
+    expect(screen.getByRole('dialog', { name: title })).toBeInTheDocument();
     expect(screen.getByTestId(TEST_IDS.signReviewCallData)).toBeInTheDocument();
     expect(screen.queryByTestId(TEST_IDS.signReviewAccount)).not.toBeInTheDocument();
     expect(screen.getAllByRole('dialog')).toHaveLength(1);

@@ -1,8 +1,8 @@
 import JsonView from '@uiw/react-json-view';
 import { type CSSProperties, type PropsWithChildren, type ReactNode, memo, useMemo } from 'react';
 
-import { Button, CopyButton, Dialog, IconButton } from '@/shared/components';
-import { ChevronLeftIcon, InfoIcon, TriangleExclamationPointIcon } from '@/shared/icons';
+import { Button, CopyButton, Dialog } from '@/shared/components';
+import { InfoIcon, TriangleExclamationPointIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
@@ -150,21 +150,6 @@ export const RequestTranscriptBlock = memo(({ children }: PropsWithChildren) => 
 ));
 
 RequestTranscriptBlock.displayName = 'RequestTranscriptBlock';
-
-/** The back control in the dialog's top-left corner, leaving a details pane. */
-export const RequestBackButton = memo(({ onClick }: { onClick: VoidFunction }) => {
-  const { t } = useTranslation();
-
-  return (
-    <span className="absolute start-2.75 top-2.75 flex">
-      <IconButton label={t('common.action.back')} onClick={onClick}>
-        <ChevronLeftIcon className="rtl:-scale-x-100" />
-      </IconButton>
-    </span>
-  );
-});
-
-RequestBackButton.displayName = 'RequestBackButton';
 
 export const getProductPresentation = (identifier: string, tld: string): { name: string; domain: string } => {
   const domain = identifier;
