@@ -45,7 +45,7 @@ export const UpdateStatusModal = memo(
 
     switch (status) {
       case 'checking':
-        icon = <LoaderIcon className="animate-spin text-fg-secondary" />;
+        icon = <LoaderIcon className="animate-spin" />;
         title = t('feature.updateCheck.checking');
         description = t('feature.updateCheck.checkingHint');
         break;
@@ -71,7 +71,7 @@ export const UpdateStatusModal = memo(
         description = errorMessage || t('feature.updateCheck.errorHint');
         break;
       case 'unsupported':
-        icon = <CircleExclamationPointIcon className="text-fg-secondary" />;
+        icon = <CircleExclamationPointIcon />;
         title = t('feature.updateCheck.unsupported');
         description = t('feature.updateCheck.unsupportedHint');
         break;
