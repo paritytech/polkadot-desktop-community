@@ -31,7 +31,11 @@ export const ProductTabHover = ({ id }: Props) => {
           <ProductIcon
             icon={product?.icon ?? null}
             className="size-10 rounded-xl object-cover"
-            fallback={<PolkadotIcon className="size-9" aria-hidden />}
+            fallback={
+              <span className="flex size-10 items-center justify-center text-chrome-text">
+                <PolkadotIcon className="size-9" aria-hidden />
+              </span>
+            }
           />
         </SurfaceHeader.Icon>
         <SurfaceHeader.Title>{name}</SurfaceHeader.Title>
