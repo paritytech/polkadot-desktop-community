@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 
-import { Dialog } from '@/shared/components';
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 import { type EditHistoryEntry } from '../helpers/message';
 
@@ -22,7 +22,9 @@ export const EditHistory = ({ isOpen, originalText, entries, onClose }: EditHist
   return (
     <Dialog.Root modal open={isOpen} onOpenChange={open => !open && onClose()}>
       <Dialog.Content aria-describedby={undefined}>
-        <Dialog.Title>{t('feature.chat.editHistory')}</Dialog.Title>
+        <SurfaceHeader.Root>
+          <Dialog.Title>{t('feature.chat.editHistory')}</Dialog.Title>
+        </SurfaceHeader.Root>
 
         <div className="flex max-h-[60dvh] flex-col gap-2 overflow-y-auto pe-2">
           <VersionLabel>{t('feature.chat.currentMessage')}</VersionLabel>

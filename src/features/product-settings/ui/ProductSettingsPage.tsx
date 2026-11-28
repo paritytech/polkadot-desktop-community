@@ -167,14 +167,12 @@ const ConfirmDialog = ({
   <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Content>
       <Dialog.Header>
-        <div className="w-full text-start">
-          <Dialog.Title>
-            <span className="mb-3 block text-fg-primary">{title}</span>
-          </Dialog.Title>
-          <Dialog.Description>
-            <span className="block text-base font-normal text-fg-primary">{description}</span>
-          </Dialog.Description>
-        </div>
+        <Dialog.Title>
+          <span className="mb-3 block text-fg-primary">{title}</span>
+        </Dialog.Title>
+        <Dialog.Description>
+          <span className="block text-base font-normal text-fg-primary">{description}</span>
+        </Dialog.Description>
       </Dialog.Header>
       <Dialog.Footer>
         <div className="flex w-full gap-2">
