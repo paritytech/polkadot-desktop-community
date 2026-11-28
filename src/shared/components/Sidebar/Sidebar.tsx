@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { type PropsWithChildren, type ReactNode } from 'react';
 
 import { cnTw } from '@/shared/utils';
+import { SectionLabel } from '../SectionLabel/SectionLabel';
 
 type SidebarLinkProps = PropsWithChildren<{
   to: string;
@@ -33,9 +34,9 @@ type SidebarGroupProps = PropsWithChildren<{
 const SidebarGroup = ({ title, children }: SidebarGroupProps) => {
   return (
     <section>
-      <header className="line-clamp-1 flex items-center justify-start gap-2 self-stretch px-3 py-2 text-xs font-medium text-fg-secondary">
-        {title}
-      </header>
+      <div className="px-2 py-2">
+        <SectionLabel>{title}</SectionLabel>
+      </div>
       <div className="flex flex-col">{children}</div>
     </section>
   );
