@@ -1,6 +1,6 @@
 import { type ReactNode, type SyntheticEvent, useCallback, useEffect, useRef, useState } from 'react';
 
-import { Avatar, Button, IconButton } from '@/shared/components';
+import { Avatar, Button, IconButton, SurfaceHeader } from '@/shared/components';
 import { MicOffIcon, SettingsIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 import { type PendingUpgrade } from '@/domains/chat';
@@ -366,9 +366,11 @@ export const ActiveCallScreen = ({
           the request; the peer then sees its own consent modal below. */}
       {showSwitchDialog && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="w-full max-w-sm rounded-xl bg-bg-surface-container p-6 shadow-lg">
-            <h2 className="mb-2 text-lg font-semibold text-fg-primary">{switchTitle}</h2>
-            <p className="mb-6 text-sm text-fg-primary/70">{switchBody}</p>
+          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface-container p-6 shadow-lg">
+            <SurfaceHeader.Root>
+              <SurfaceHeader.Title>{switchTitle}</SurfaceHeader.Title>
+              <SurfaceHeader.Description>{switchBody}</SurfaceHeader.Description>
+            </SurfaceHeader.Root>
             <div className="flex gap-3">
               <Button variant="secondary" horizontalSize="fill" onClick={() => setShowSwitchDialog(false)}>
                 {switchCancelLabel}
@@ -393,8 +395,10 @@ export const ActiveCallScreen = ({
           and continues the same call in video; cancelling keeps it audio. */}
       {pendingUpgrade === 'incoming' && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="w-full max-w-sm rounded-xl bg-bg-surface-container p-6 shadow-lg">
-            <h2 className="mb-6 text-lg font-semibold text-fg-primary">{upgradeRequestTitle}</h2>
+          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface-container p-6 shadow-lg">
+            <SurfaceHeader.Root>
+              <SurfaceHeader.Title>{upgradeRequestTitle}</SurfaceHeader.Title>
+            </SurfaceHeader.Root>
             <div className="flex gap-3">
               <Button variant="secondary" horizontalSize="fill" onClick={onDeclineVideoUpgrade}>
                 {upgradeCancelLabel}

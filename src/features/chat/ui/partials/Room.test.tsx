@@ -49,7 +49,7 @@ describe('Room', () => {
   it('titles the header with the room name and offers the room actions menu', async () => {
     renderRoom(makeSession());
 
-    expect(await screen.findByRole('banner')).toHaveTextContent('Coinflip');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Coinflip' })).toBeInTheDocument();
     expect(screen.getByTestId(TEST_IDS.chatRoomHeaderMenuTrigger)).toBeInTheDocument();
   });
 

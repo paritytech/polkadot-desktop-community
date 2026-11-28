@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { ProductRequestDialog } from '../ProductRequestDialog';
 import { RequestFooter, RequestProductHeader, RequestWarningBanner } from '../productRequestParts';
 
@@ -47,11 +48,11 @@ export const PermissionRequestModal = ({
     <div className="contents" data-testid={dialogTestId} />
     <RequestProductHeader identifier={identifier} />
 
-    <div className="flex flex-col gap-2 py-3">
-      <ProductRequestDialog.Title>{title}</ProductRequestDialog.Title>
-      <ProductRequestDialog.Subtitle>{subtitle}</ProductRequestDialog.Subtitle>
-      {note}
-    </div>
+    <SurfaceHeader.Root>
+      <Dialog.Title>{title}</Dialog.Title>
+      <Dialog.Description>{subtitle}</Dialog.Description>
+    </SurfaceHeader.Root>
+    {note}
 
     {warning ? <RequestWarningBanner>{warning}</RequestWarningBanner> : null}
 

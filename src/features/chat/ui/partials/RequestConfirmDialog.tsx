@@ -1,6 +1,6 @@
 import { type MouseEvent } from 'react';
 
-import { AlertDialog } from '@/shared/components';
+import { AlertDialog, SurfaceHeader } from '@/shared/components';
 
 type RequestConfirmDialogProps = {
   isOpen: boolean;
@@ -34,10 +34,10 @@ export const RequestConfirmDialog = ({
   return (
     <AlertDialog.Root open={isOpen} onOpenChange={open => !open && onClose()}>
       <AlertDialog.Content data-testid={testId}>
-        <AlertDialog.Header>
+        <SurfaceHeader.Root>
           <AlertDialog.Title>{title}</AlertDialog.Title>
           <AlertDialog.Description>{description}</AlertDialog.Description>
-        </AlertDialog.Header>
+        </SurfaceHeader.Root>
         <AlertDialog.Footer>
           <AlertDialog.Cancel>{cancelLabel}</AlertDialog.Cancel>
           <AlertDialog.Action variant="primary" data-testid={confirmTestId} onClick={handleConfirm}>

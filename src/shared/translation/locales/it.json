@@ -197,7 +197,7 @@
       },
       "popover": {
         "settings": "Impostazioni",
-        "signedInAs": "Accesso effettuato come",
+        "signedIn": "Accesso effettuato",
         "signedOut": "Accesso non effettuato"
       }
     },

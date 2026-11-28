@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { Avatar, DropdownMenu, IconButton, PaneHeader } from '@/shared/components';
+import { Avatar, DropdownMenu, IconButton, SurfaceHeader } from '@/shared/components';
 import { EllipsisIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 
@@ -26,10 +26,13 @@ export const RequestRoomHeader = ({ name, actionIcon, actionLabel, onAction }: R
   const { t } = useTranslation();
 
   return (
-    <PaneHeader
-      icon={<Avatar label={name} size="24" />}
-      actions={
-        onAction ? (
+    <SurfaceHeader.Root inset="bar">
+      <SurfaceHeader.Icon>
+        <Avatar label={name} size="24" />
+      </SurfaceHeader.Icon>
+      <SurfaceHeader.Title>{name}</SurfaceHeader.Title>
+      {onAction ? (
+        <SurfaceHeader.Trailing>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
               <IconButton label={t('feature.chat.roomActions')}>
@@ -43,10 +46,8 @@ export const RequestRoomHeader = ({ name, actionIcon, actionLabel, onAction }: R
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Root>
-        ) : undefined
-      }
-    >
-      {name}
-    </PaneHeader>
+        </SurfaceHeader.Trailing>
+      ) : null}
+    </SurfaceHeader.Root>
   );
 };

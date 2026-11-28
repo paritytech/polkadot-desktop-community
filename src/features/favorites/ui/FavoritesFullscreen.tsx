@@ -3,7 +3,7 @@ import { SortableContext, arrayMove, rectSortingStrategy } from '@dnd-kit/sortab
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { AppIcon, Button, EmptyState, IconButton, Input } from '@/shared/components';
+import { Button, EmptyState, IconButton, Input, SurfaceHeader } from '@/shared/components';
 import { PlusIcon, SearchIcon, SearchXIcon, StarIcon, StarOffIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -86,21 +86,23 @@ export const FavoritesFullscreen = () => {
       data-testid={TEST_IDS.favoritesFullscreen}
       className="flex h-full w-full flex-col overflow-hidden bg-bg-surface-container p-2"
     >
-      <div className="flex items-center gap-2 px-2">
-        <AppIcon size="24" alt="">
-          <StarIcon className="size-4" />
-        </AppIcon>
-        <span className="flex-1 text-sm font-semibold text-fg-primary">
-          <FormattedMessage id="feature.favorites.title" />
-        </span>
-        <IconButton
-          size="sm"
-          label={t('feature.favorites.addAria')}
-          data-testid={TEST_IDS.favoritesAddButton}
-          onClick={openAddToFavoritesDialog}
-        >
-          <PlusIcon />
-        </IconButton>
+      <div className="px-2">
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Icon>
+            <StarIcon />
+          </SurfaceHeader.Icon>
+          <SurfaceHeader.Title>{t('feature.favorites.title')}</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <IconButton
+              size="sm"
+              label={t('feature.favorites.addAria')}
+              data-testid={TEST_IDS.favoritesAddButton}
+              onClick={openAddToFavoritesDialog}
+            >
+              <PlusIcon />
+            </IconButton>
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
       </div>
 
       <div className="pt-4">

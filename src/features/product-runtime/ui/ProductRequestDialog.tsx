@@ -1,7 +1,6 @@
 import { type PropsWithChildren, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Dialog } from '@/shared/components';
-import { useTranslation } from '@/shared/translation';
 
 /**
  * The single dialog shell every product request renders.
@@ -15,6 +14,8 @@ import { useTranslation } from '@/shared/translation';
  * So: no request modal renders its own `Dialog`. A step that needs different dismissal
  * semantics registers them with `useDismissOverride` rather than wrapping itself in
  * another dialog.
+ *
+ * Every step renders exactly one `Dialog.Title`, inside a `SurfaceHeader.Root`.
  *
  * This is the `SSODialog` shell under a name that describes what it is. The old name
  * came from the host-papp `UserSession` it drove; the core owns that now, and what is
@@ -89,7 +90,6 @@ const Root = ({ onDismiss, height = 'tall', children }: RootProps) => {
   return (
     <Dialog.Root modal open onOpenChange={handleOpenChange}>
       <Dialog.Content
-        aria-describedby={undefined}
         height={height}
         onOpenAutoFocus={event => event.preventDefault()}
         onInteractOutside={event => event.preventDefault()}
@@ -100,36 +100,6 @@ const Root = ({ onDismiss, height = 'tall', children }: RootProps) => {
   );
 };
 
-/** The dialog's accessible name. Every step must render exactly one. */
-const Title = ({ children }: PropsWithChildren) => (
-  <Dialog.Title>
-    <span className="text-fg-primary">{children}</span>
-  </Dialog.Title>
-);
-
-/** The sentence under the title that says what the request does. */
-const Subtitle = ({ children }: PropsWithChildren) => (
-  <Dialog.Description asChild>
-    <p className="text-base font-normal text-fg-primary">{children}</p>
-  </Dialog.Description>
-);
-
-/** The paragraph block under a step's title, from translation keys. */
-const BodyCopy = ({ lines }: { lines: string[] }) => {
-  const { t } = useTranslation();
-
-  return (
-    <div className="flex flex-col gap-0 text-base font-normal text-fg-primary">
-      {lines.map(line => (
-        <p key={line}>{t(line)}</p>
-      ))}
-    </div>
-  );
-};
-
 export const ProductRequestDialog = {
   Root,
-  Title,
-  Subtitle,
-  BodyCopy,
 };

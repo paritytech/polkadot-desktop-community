@@ -4,9 +4,10 @@ import { type ComponentProps } from 'react';
 import { XIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { IconButton } from '../IconButton/IconButton';
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 import { BodyLockSweep } from '../_helpers/BodyLockSweep';
 
-import { DialogCard, DialogFooter, DialogHeader, DialogHeading, DialogScrim, DialogText } from './DialogSurface';
+import { DialogCard, DialogFooter, DialogScrim } from './DialogSurface';
 
 type DialogContentProps = Omit<ComponentProps<typeof DialogPrimitive.Content>, 'className' | 'asChild'> & {
   /**
@@ -50,7 +51,7 @@ type DialogTitleProps = Omit<ComponentProps<typeof DialogPrimitive.Title>, 'clas
 const DialogTitle = ({ asChild, children, ...props }: DialogTitleProps) => {
   return (
     <DialogPrimitive.Title asChild {...props} className="group-data-[closable]/dialog:pe-8">
-      {asChild ? children : <DialogHeading>{children}</DialogHeading>}
+      {asChild ? children : <SurfaceHeader.Title>{children}</SurfaceHeader.Title>}
     </DialogPrimitive.Title>
   );
 };
@@ -60,7 +61,7 @@ type DialogDescriptionProps = Omit<ComponentProps<typeof DialogPrimitive.Descrip
 const DialogDescription = ({ asChild, children, ...props }: DialogDescriptionProps) => {
   return (
     <DialogPrimitive.Description asChild {...props}>
-      {asChild ? children : <DialogText>{children}</DialogText>}
+      {asChild ? children : <SurfaceHeader.Description>{children}</SurfaceHeader.Description>}
     </DialogPrimitive.Description>
   );
 };
@@ -70,7 +71,6 @@ export const Dialog = {
   Root: DialogPrimitive.Root,
   Close: DialogPrimitive.Close,
   Content: DialogContent,
-  Header: DialogHeader,
   Footer: DialogFooter,
   Title: DialogTitle,
   Description: DialogDescription,

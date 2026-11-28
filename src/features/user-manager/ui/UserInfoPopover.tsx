@@ -2,7 +2,7 @@ import { type SessionUiInfo } from '@parity/truapi-host';
 import { useNavigate } from '@tanstack/react-router';
 import { type PropsWithChildren, type ReactNode, memo, useState } from 'react';
 
-import { Avatar, DismissOverlay, Popover } from '@/shared/components';
+import { Avatar, DismissOverlay, Popover, SurfaceHeader } from '@/shared/components';
 import { useCloseOnWindowLeave } from '@/shared/hooks';
 import { LogInIcon, LogOutIcon, SettingsIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -22,14 +22,14 @@ const UserHeader = ({ session, name }: { session: SessionUiInfo | null; name: st
   const displayName = session ? (name ?? t('common.status.unknownUser')) : t('feature.userManager.popover.signedOut');
 
   return (
-    <div className="flex w-full items-center gap-2 p-2">
-      <Avatar size="40" label={name ?? ''} />
-      <div className="flex min-w-0 flex-col">
-        {session && <span className="text-xs text-fg-secondary">{t('feature.userManager.popover.signedInAs')}</span>}
-        <span data-testid={TEST_IDS.userDisplayName} className="line-clamp-2 text-lg font-semibold wrap-anywhere text-fg-primary">
-          {displayName}
-        </span>
-      </div>
+    <div className="p-2">
+      <SurfaceHeader.Root>
+        <SurfaceHeader.Icon>
+          <Avatar size="40" label={name ?? ''} />
+        </SurfaceHeader.Icon>
+        <SurfaceHeader.Title data-testid={TEST_IDS.userDisplayName}>{displayName}</SurfaceHeader.Title>
+        {session ? <SurfaceHeader.Description>{t('feature.userManager.popover.signedIn')}</SurfaceHeader.Description> : null}
+      </SurfaceHeader.Root>
     </div>
   );
 };
@@ -84,7 +84,7 @@ export const UserInfoPopover = memo(({ session, name, defaultOpen, children }: P
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={() => setOpen(false)} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content sideOffset={8} align="end" alignOffset={8}>
-        <div className="flex w-64 flex-col items-center gap-2 p-2">
+        <div className="flex w-64 flex-col gap-2 p-2">
           <UserHeader session={session} name={name} />
           <div className="h-px w-full bg-stroke-primary" />
           <div className="flex w-full flex-col">

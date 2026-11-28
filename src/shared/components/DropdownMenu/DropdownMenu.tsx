@@ -1,9 +1,10 @@
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type PropsWithChildren } from 'react';
 
 import { FloatingSurface } from '../FloatingSurface/FloatingSurface';
 import { MenuDivider } from '../MenuRow/MenuDivider';
 import { MenuRow } from '../MenuRow/MenuRow';
+import { SectionLabel } from '../SectionLabel/SectionLabel';
 
 type DropdownMenuContentProps = Omit<ComponentProps<typeof DropdownMenuPrimitive.Content>, 'className' | 'asChild'>;
 
@@ -49,6 +50,13 @@ const DropdownMenuSeparator = (props: DropdownMenuSeparatorProps) => {
   );
 };
 
+// The menu surface's `p-1`, this `px-2` and the label's `px-1` start the text 16 px in, where a row's icon starts.
+const DropdownMenuLabel = ({ children }: PropsWithChildren) => (
+  <DropdownMenuPrimitive.Label className="px-2 pt-2 pb-1">
+    <SectionLabel as="div">{children}</SectionLabel>
+  </DropdownMenuPrimitive.Label>
+);
+
 /**
  * dot.li's glass dropdown menu over Radix: rows on the shared menu surface, 8 from its trigger and from the window edge
  * by default.
@@ -58,5 +66,6 @@ export const DropdownMenu = {
   Trigger: DropdownMenuPrimitive.Trigger,
   Content: DropdownMenuContent,
   Item: DropdownMenuItem,
+  Label: DropdownMenuLabel,
   Separator: DropdownMenuSeparator,
 };

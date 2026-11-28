@@ -16,7 +16,7 @@ describe('PermissionDeniedDialog', () => {
     const onOpenSettings = vi.fn();
     render(<PermissionDeniedDialog permission="Camera" onOpenSettings={onOpenSettings} onClose={vi.fn()} />, { wrapper });
 
-    expect(screen.getByText('Camera Access Required')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Camera Access Required' })).toBeInTheDocument();
     await userEvent.click(screen.getByText('Device settings'));
     expect(onOpenSettings).toHaveBeenCalled();
   });

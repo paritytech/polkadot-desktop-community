@@ -1,5 +1,6 @@
 import { type SignVrfReview } from '@parity/truapi-host';
 
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { productRuntimeService } from '../../service';
@@ -35,12 +36,12 @@ export const SignVrfModal = ({ review, onDecide }: Props) => {
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6" data-testid={TEST_IDS.signVrfDialog}>
         <RequestProductHeader identifier={review.callingProductId} />
 
-        <div className="pt-2">
-          <ProductRequestDialog.Title>
+        <SurfaceHeader.Root>
+          <Dialog.Title>
             {t('widget.productContainerBinding.signVrf.title', { requestingIdentifier: review.callingProductId })}
-          </ProductRequestDialog.Title>
-          <p className="mt-2 text-base text-fg-primary">{t('widget.productContainerBinding.signVrf.subtitle')}</p>
-        </div>
+          </Dialog.Title>
+          <Dialog.Description>{t('widget.productContainerBinding.signVrf.subtitle')}</Dialog.Description>
+        </SurfaceHeader.Root>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
           <RequestSummaryCard>

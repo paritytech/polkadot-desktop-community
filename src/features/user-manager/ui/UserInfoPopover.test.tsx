@@ -69,22 +69,23 @@ describe('UserInfoPopover', () => {
     performUserLogoutMock.mockClear();
   });
 
-  it('shows the name under "Signed in as"', async () => {
+  it('shows the name over "Signed in"', async () => {
     await renderOpen();
-    expect(screen.getByText('Signed in as')).toBeInTheDocument();
+    expect(screen.getByText('Signed in')).toBeInTheDocument();
     expect(screen.getByTestId(TEST_IDS.userDisplayName)).toHaveTextContent('Goldie.89');
+    expect(screen.getByRole('heading', { name: 'Goldie.89' })).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Goldie.89' })).toBeInTheDocument();
   });
 
   it('shows Unknown user while the name is unresolved', async () => {
     await renderOpen({ name: null });
-    expect(screen.getByText('Signed in as')).toBeInTheDocument();
+    expect(screen.getByText('Signed in')).toBeInTheDocument();
     expect(screen.getByTestId(TEST_IDS.userDisplayName)).toHaveTextContent('Unknown user');
   });
 
   it('says Not signed in, with no caption, when signed out', async () => {
     await renderOpen({ session: null, name: null });
-    expect(screen.queryByText('Signed in as')).toBeNull();
+    expect(screen.queryByText('Signed in')).toBeNull();
     expect(screen.getByTestId(TEST_IDS.userDisplayName)).toHaveTextContent('Not signed in');
   });
 

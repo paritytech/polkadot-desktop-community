@@ -197,7 +197,7 @@
       },
       "popover": {
         "settings": "Ayarlar",
-        "signedInAs": "Giriş yapılan hesap",
+        "signedIn": "Giriş yapıldı",
         "signedOut": "Giriş yapılmadı"
       }
     },

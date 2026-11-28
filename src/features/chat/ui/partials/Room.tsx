@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useObservable } from 'react-rx';
 import { of } from 'rxjs';
 
-import { Avatar, Button, DropdownMenu, IconButton, PaneHeader } from '@/shared/components';
+import { Avatar, Button, DropdownMenu, IconButton, SurfaceHeader } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { BanIcon, EllipsisIcon, LogOutIcon, SearchIcon, ShieldOffIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -260,38 +260,37 @@ export const Room = ({ session, initialSearch, onDeleted }: ChatConversationView
     <div className="flex min-w-111 flex-1">
       <RoomPane>
         <Slot id={chatRoomBannerSlot} props={{ session }} />
-        <PaneHeader
-          icon={<Avatar label={sessionName} size="24" />}
-          actions={
-            <>
-              <Slot id={chatRoomHeaderActionsSlot} props={{ session }} />
-              <IconButton label={t('feature.chat.search')} onClick={handleOpenSearch}>
-                <SearchIcon />
-              </IconButton>
-              <DropdownMenu.Root>
-                <DropdownMenu.Trigger asChild>
-                  <IconButton data-testid={TEST_IDS.chatRoomHeaderMenuTrigger} label={t('feature.chat.roomActions')}>
-                    <EllipsisIcon />
-                  </IconButton>
-                </DropdownMenu.Trigger>
-                <DropdownMenu.Content align="end">
-                  {canBlock && (
-                    <DropdownMenu.Item onClick={handleToggleBlocked}>
-                      {isBlocked ? <ShieldOffIcon /> : <BanIcon />}
-                      {isBlocked ? t('feature.chat.unblockUser') : t('feature.chat.blockUser')}
-                    </DropdownMenu.Item>
-                  )}
-                  <DropdownMenu.Item data-testid={TEST_IDS.chatRoomHeaderMenuDelete} variant="danger" onClick={handleDelete}>
-                    <LogOutIcon />
-                    {t('feature.chat.leaveChat')}
+        <SurfaceHeader.Root inset="bar">
+          <SurfaceHeader.Icon>
+            <Avatar label={sessionName} size="24" />
+          </SurfaceHeader.Icon>
+          <SurfaceHeader.Title>{sessionName}</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <Slot id={chatRoomHeaderActionsSlot} props={{ session }} />
+            <IconButton label={t('feature.chat.search')} onClick={handleOpenSearch}>
+              <SearchIcon />
+            </IconButton>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <IconButton data-testid={TEST_IDS.chatRoomHeaderMenuTrigger} label={t('feature.chat.roomActions')}>
+                  <EllipsisIcon />
+                </IconButton>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Content align="end">
+                {canBlock && (
+                  <DropdownMenu.Item onClick={handleToggleBlocked}>
+                    {isBlocked ? <ShieldOffIcon /> : <BanIcon />}
+                    {isBlocked ? t('feature.chat.unblockUser') : t('feature.chat.blockUser')}
                   </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Root>
-            </>
-          }
-        >
-          {sessionName}
-        </PaneHeader>
+                )}
+                <DropdownMenu.Item data-testid={TEST_IDS.chatRoomHeaderMenuDelete} variant="danger" onClick={handleDelete}>
+                  <LogOutIcon />
+                  {t('feature.chat.leaveChat')}
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Root>
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
 
         {searchOpen && (
           <ChatSearchBar

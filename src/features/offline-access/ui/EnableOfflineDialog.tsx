@@ -1,8 +1,8 @@
-import { Button, Dialog } from '@/shared/components';
+import { Button, Dialog, SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { useDisplayedProduct, usePinProduct } from '@/domains/product';
-import { ProductDialogHeader } from '@/widgets/ProductDialogHeader';
+import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
 import { runConfirmAction } from '../hooks/runConfirmAction';
 
 type Props = {
@@ -16,6 +16,7 @@ export const EnableOfflineDialog = ({ productId, onClose }: Props) => {
   const { run, pending } = usePinProduct();
 
   const name = product?.displayName ?? productId;
+  const header = useProductHeaderProps({ product, fallbackName: productId });
 
   const handleConfirm = () =>
     runConfirmAction(run(productId), {
@@ -31,12 +32,12 @@ export const EnableOfflineDialog = ({ productId, onClose }: Props) => {
         if (!open) onClose();
       }}
     >
-      <Dialog.Content aria-describedby={undefined}>
-        <ProductDialogHeader product={product} />
-        <div className="flex flex-col gap-2">
-          <span className="text-lg font-semibold text-fg-primary">{t('feature.offlineAccess.enableDialog.title')}</span>
-          <span className="text-base text-fg-secondary">{t('feature.offlineAccess.enableDialog.description')}</span>
-        </div>
+      <Dialog.Content>
+        <ProductHeader {...header} />
+        <SurfaceHeader.Root>
+          <Dialog.Title>{t('feature.offlineAccess.enableDialog.title')}</Dialog.Title>
+          <Dialog.Description>{t('feature.offlineAccess.enableDialog.description')}</Dialog.Description>
+        </SurfaceHeader.Root>
         <Dialog.Footer>
           <div className="flex w-full gap-2">
             <div className="flex-1">

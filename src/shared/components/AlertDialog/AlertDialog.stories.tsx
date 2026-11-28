@@ -2,6 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 
 import { Button } from '../Button/Button';
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 
 import { AlertDialog } from './AlertDialog';
 
@@ -17,10 +18,10 @@ const AlertDialogDemo = ({ variant, defaultOpen = false }: DemoProps) => {
       <Button onClick={() => setOpen(true)}>Open alert</Button>
       <AlertDialog.Root open={open} onOpenChange={setOpen}>
         <AlertDialog.Content>
-          <AlertDialog.Header>
+          <SurfaceHeader.Root>
             <AlertDialog.Title>Remove this product?</AlertDialog.Title>
             <AlertDialog.Description>It leaves your dashboard until you add it again.</AlertDialog.Description>
-          </AlertDialog.Header>
+          </SurfaceHeader.Root>
           <AlertDialog.Footer>
             <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
             <AlertDialog.Action variant={variant}>Remove</AlertDialog.Action>

@@ -1,5 +1,6 @@
 import { type FC, memo } from 'react';
 
+import { SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { HEALTH_TONES } from '../constants';
@@ -22,9 +23,13 @@ export const NetworkPanel: FC = memo(() => {
 
   return (
     <section data-testid={TEST_IDS.networkPanel} className="flex w-80 flex-col gap-2 p-3">
-      <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-lg font-semibold">{t('feature.networkStatus.title')}</h2>
-        <StatusDot tone={HEALTH_TONES[networkHealth]} label={t(`feature.networkStatus.health.${networkHealth}`)} />
+      <div className="px-1">
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Title>{t('feature.networkStatus.title')}</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <StatusDot tone={HEALTH_TONES[networkHealth]} label={t(`feature.networkStatus.health.${networkHealth}`)} />
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
       </div>
       {knownChains.length > 0 && <ChainList testId={TEST_IDS.networkChainList}>{knownChains.map(renderRow)}</ChainList>}
       {otherChains.length > 0 && (

@@ -1,5 +1,6 @@
 import { type ResourceAllocationReview } from '@parity/truapi-host';
 
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { productRuntimeService } from '../../service';
@@ -30,12 +31,12 @@ export const AllocationRequestModal = ({ review, onDecide }: Props) => {
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6">
         <RequestProductHeader identifier={review.callingProductId} />
 
-        <div className="pt-2">
-          <ProductRequestDialog.Title>{t('widget.productContainerBinding.allocationRequest.title')}</ProductRequestDialog.Title>
-          <p className="mt-2 text-base text-fg-primary">
+        <SurfaceHeader.Root>
+          <Dialog.Title>{t('widget.productContainerBinding.allocationRequest.title')}</Dialog.Title>
+          <Dialog.Description>
             {t('widget.productContainerBinding.allocationRequest.description', { productName })}
-          </p>
-        </div>
+          </Dialog.Description>
+        </SurfaceHeader.Root>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <RequestSummaryCard>

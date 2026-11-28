@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 
 import { type CallDeviceKind, type CallDeviceSelection, type CallDevices, deviceIdForKind } from '@/shared/call-media-devices';
-import { IconButton } from '@/shared/components';
+import { IconButton, SurfaceHeader } from '@/shared/components';
 import { ChevronRightIcon, MicIcon, VideoIcon, Volume2Icon, XIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 
@@ -27,9 +27,9 @@ type DeviceOption = { id: Nullable<string>; label: string };
 type Row = { kind: CallDeviceKind; label: string; icon: ReactNode; devices: MediaDeviceInfo[] };
 
 const iconFor = (kind: CallDeviceKind): ReactNode => {
-  if (kind === 'camera') return <VideoIcon className="size-5" strokeWidth={1.75} />;
-  if (kind === 'microphone') return <MicIcon className="size-5" strokeWidth={1.75} />;
-  return <Volume2Icon className="size-5" strokeWidth={1.75} />;
+  if (kind === 'camera') return <VideoIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
+  if (kind === 'microphone') return <MicIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
+  return <Volume2Icon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
 };
 
 export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: CallSettingsProps) => {
@@ -68,13 +68,15 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
   return (
     // A click anywhere outside a row (backdrop, card chrome) dismisses an open popover.
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-6" onClick={() => setOpenKind(null)}>
-      <div className="relative flex w-full max-w-sm flex-col gap-4 rounded-xl border border-stroke-primary bg-bg-surface-container p-6 shadow-lg">
-        <h2 className="pe-10 text-lg font-semibold text-fg-primary">{labels.title}</h2>
-        <span className="absolute end-3 top-3 flex">
-          <IconButton label={labels.close} onClick={onClose}>
-            <XIcon />
-          </IconButton>
-        </span>
+      <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-stroke-primary bg-bg-surface-container p-6 shadow-lg">
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Title>{labels.title}</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>
+            <IconButton label={labels.close} onClick={onClose}>
+              <XIcon />
+            </IconButton>
+          </SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
         <div className="flex flex-col gap-2">
           {rows.map(row => {
             const selectedId = deviceIdForKind(selection, row.kind);
@@ -90,9 +92,7 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
                   onClick={() => setOpenKind(current => (current === row.kind ? null : row.kind))}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-bg-illustration-light text-fg-primary">
-                      {row.icon}
-                    </span>
+                    {row.icon}
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate text-sm text-fg-primary">{row.label}</span>
                       <span className="truncate text-xs font-medium text-fg-tertiary">{currentDeviceLabel(row)}</span>

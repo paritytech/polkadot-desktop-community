@@ -197,7 +197,7 @@
       },
       "popover": {
         "settings": "Настройки",
-        "signedInAs": "Вы вошли как",
+        "signedIn": "Вы вошли",
         "signedOut": "Вход не выполнен"
       }
     },

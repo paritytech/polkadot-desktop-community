@@ -1,7 +1,8 @@
 import { type ReactNode } from 'react';
 
+import { AppIcon, Dialog, SurfaceHeader } from '@/shared/components';
 import { type Product } from '@/domains/product';
-import { type ProductHeaderViewModel, ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
+import { type ProductHeaderViewModel, useProductHeaderProps } from '@/widgets/ProductHeader';
 
 type Props = {
   product?: Nullable<Product>;
@@ -9,6 +10,7 @@ type Props = {
   icon?: ReactNode;
 } & Partial<ProductHeaderViewModel>;
 
+/** The header of a dialog about one product, whose title is the dialog's title. Render it inside `Dialog.Content`. */
 export const ProductDialogHeader = ({ product, icon, name, description, iconSrc }: Props) => {
   const fromProduct = useProductHeaderProps({
     product: product ?? null,
@@ -16,16 +18,22 @@ export const ProductDialogHeader = ({ product, icon, name, description, iconSrc 
     fallbackDomain: description,
   });
 
+  const resolvedName = name ?? fromProduct.name;
+  const resolvedDescription = description ?? fromProduct.description;
+
   return (
-    <ProductHeader
-      name={name ?? fromProduct.name}
-      description={description ?? fromProduct.description}
-      iconSrc={iconSrc ?? fromProduct.iconSrc}
-      icon={
-        icon ? (
-          <span className="flex size-7 items-center justify-center overflow-hidden [&_svg]:size-full">{icon}</span>
-        ) : undefined
-      }
-    />
+    <SurfaceHeader.Root>
+      <SurfaceHeader.Icon>
+        <AppIcon size="44" src={iconSrc ?? fromProduct.iconSrc} alt={resolvedName}>
+          {icon ? (
+            <span className="flex size-7 items-center justify-center overflow-hidden [&_svg]:size-full">{icon}</span>
+          ) : undefined}
+        </AppIcon>
+      </SurfaceHeader.Icon>
+      <Dialog.Title>{resolvedName}</Dialog.Title>
+      {resolvedDescription && resolvedDescription !== resolvedName ? (
+        <Dialog.Description>{resolvedDescription}</Dialog.Description>
+      ) : null}
+    </SurfaceHeader.Root>
   );
 };

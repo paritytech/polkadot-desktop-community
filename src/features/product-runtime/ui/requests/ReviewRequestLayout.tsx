@@ -1,10 +1,10 @@
 import { type ReactNode, useState } from 'react';
 
-import { Button } from '@/shared/components';
+import { Button, Dialog, SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { ProductRequestDialog } from '../ProductRequestDialog';
-import { RequestBackButton, RequestFooter, RequestProductHeader, RequestSummaryCard } from '../productRequestParts';
+import { RequestFooter, RequestProductHeader, RequestSummaryCard } from '../productRequestParts';
 
 type Props = {
   identifier: Nullable<string>;
@@ -30,8 +30,7 @@ type Props = {
  * rather than opened as a second one, which is the whole reason `ProductRequestDialog`
  * owns the `Dialog`: a details view that mounted its own would flash the overlay.
  *
- * The details pane replaces the title with a back chevron in the same corner, so the
- * heading never competes with the control that leaves the pane.
+ * The details pane keeps the title, with a back button before it.
  */
 export const ReviewRequestLayout = ({
   identifier,
@@ -52,24 +51,19 @@ export const ReviewRequestLayout = ({
   return (
     <ProductRequestDialog.Root onDismiss={onDeny}>
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-6">
-        {showDetails ? (
-          <RequestBackButton onClick={toggleDetails} />
-        ) : (
-          <>
-            {/* TODO(truapi): render the header unconditionally when UserConfirmation reviews carry a ProductContext —
-                until then an Identity legacy review and the reviews without a ProductContext name no product. */}
-            {identifier ? <RequestProductHeader identifier={identifier} /> : null}
-            <div className="pt-2">
-              <ProductRequestDialog.Title>
-                <span data-testid={TEST_IDS.signReviewCallTitle}>{title}</span>
-              </ProductRequestDialog.Title>
-            </div>
-          </>
-        )}
+        {/* TODO(truapi): render the header unconditionally when UserConfirmation reviews carry a ProductContext —
+            until then an Identity legacy review and the reviews without a ProductContext name no product. */}
+        {showDetails || !identifier ? null : <RequestProductHeader identifier={identifier} />}
+        <SurfaceHeader.Root>
+          {showDetails ? <SurfaceHeader.BackButton onClick={toggleDetails} /> : null}
+          <Dialog.Title>
+            <span data-testid={TEST_IDS.signReviewCallTitle}>{title}</span>
+          </Dialog.Title>
+        </SurfaceHeader.Root>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {showDetails ? (
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-8 overflow-y-auto pe-1 pt-14">{details}</div>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-8 overflow-y-auto pe-1">{details}</div>
           ) : (
             <>
               <RequestSummaryCard>

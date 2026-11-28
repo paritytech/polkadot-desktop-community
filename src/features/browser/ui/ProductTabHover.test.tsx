@@ -31,7 +31,7 @@ function renderCard() {
 }
 
 function iconBox() {
-  const box = screen.getByTestId(TEST_IDS.tabHoverCard).firstElementChild;
+  const box = screen.getByTestId(TEST_IDS.tabHoverCard).querySelector('[data-slot="surface-header-icon"]');
   if (!box) throw new Error('the card has no icon box');
   return box;
 }
@@ -43,6 +43,7 @@ describe('ProductTabHover', () => {
     renderCard();
 
     expect(await screen.findByText('My App')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My App' })).toBeInTheDocument();
     expect(screen.getByText('my-app.dot')).toBeInTheDocument();
     expect(screen.getByText('Send and receive')).toBeInTheDocument();
   });
@@ -56,13 +57,15 @@ describe('ProductTabHover', () => {
     expect(screen.getAllByText('my-app.dot')).toHaveLength(1);
   });
 
-  it('renders no description element when the description is empty', async () => {
+  it('renders no description paragraph when the description is empty', async () => {
     productsResource.instead(() => of([{ ...MY_APP, description: '' }]));
 
-    const { container } = renderCard();
+    renderCard();
 
     await screen.findByText('My App');
-    expect(container.querySelector('p')).toBeNull();
+    const card = screen.getByTestId(TEST_IDS.tabHoverCard);
+    expect(card).not.toHaveTextContent('Send and receive');
+    expect([...card.querySelectorAll('p')].map(p => p.textContent)).toEqual(['my-app.dot']);
   });
 
   it('shows the product icon when it resolves', async () => {

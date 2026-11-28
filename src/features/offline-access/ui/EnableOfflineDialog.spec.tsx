@@ -34,6 +34,7 @@ describe('EnableOfflineDialog', () => {
         <EnableOfflineDialog productId="a.dot" onClose={() => {}} />
       </TranslationProvider>,
     );
+    expect(await screen.findByRole('dialog', { name: 'Enable offline access' })).toBeInTheDocument();
     fireEvent.click(await screen.findByTestId(TEST_IDS.offlineAccessEnableConfirm));
 
     expect(pinProduct).toHaveBeenCalledWith('a.dot');
