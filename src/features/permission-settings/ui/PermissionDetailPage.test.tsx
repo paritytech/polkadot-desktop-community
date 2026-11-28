@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
+import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
-import { type PropsWithChildren } from 'react';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -32,7 +32,26 @@ const mocks = { aggregated: [] as productDomain.AggregatedPermission[] };
 // method behind the hook is spied in place; the hook itself stays real.
 vi.spyOn(permissionsUseCase, 'watchAggregatedPermissions').mockImplementation(() => of(mocks.aggregated));
 
-const Providers = ({ children }: PropsWithChildren) => <TranslationProvider>{children}</TranslationProvider>;
+// The page navigates through `useNavigate`, so it renders inside a real router over an in-memory history.
+const renderPage = async (permissionId: string) => {
+  const rootRoute = createRootRoute();
+  const pageRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    component: () => (
+      <TranslationProvider>
+        <PermissionDetailPage permissionId={permissionId} onBack={() => {}} />
+      </TranslationProvider>
+    ),
+  });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([pageRoute]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+  // A RouterProvider renders nothing until the router has matched its first location.
+  await router.load();
+  render(<RouterProvider router={router} />);
+};
 
 describe('PermissionDetailPage', () => {
   it('lists each product holding the permission, without inline pattern dropdowns', async () => {
@@ -45,11 +64,7 @@ describe('PermissionDetailPage', () => {
       },
     ];
 
-    render(
-      <Providers>
-        <PermissionDetailPage permissionId="ExternalRequest" onBack={() => {}} />
-      </Providers>,
-    );
+    await renderPage('ExternalRequest');
 
     expect(await screen.findByText('tickets.dot')).toBeTruthy();
     expect(screen.queryByText('https://a.com')).toBeNull();
@@ -67,11 +82,7 @@ describe('PermissionDetailPage', () => {
       },
     ];
 
-    render(
-      <Providers>
-        <PermissionDetailPage permissionId="Microphone" onBack={() => {}} />
-      </Providers>,
-    );
+    await renderPage('Microphone');
 
     expect(await screen.findByText('tickets.dot')).toBeTruthy();
     expect(screen.queryByText(/Allowed for/)).toBeNull();
@@ -80,11 +91,7 @@ describe('PermissionDetailPage', () => {
   it('shows the empty line for a permission no product holds', async () => {
     mocks.aggregated = [];
 
-    render(
-      <Providers>
-        <PermissionDetailPage permissionId="Microphone" onBack={() => {}} />
-      </Providers>,
-    );
+    await renderPage('Microphone');
 
     expect(await screen.findByText('No apps have requested this permission')).toBeTruthy();
   });
@@ -92,11 +99,7 @@ describe('PermissionDetailPage', () => {
   it('titles the rules card with a level 3 heading', async () => {
     mocks.aggregated = [];
 
-    render(
-      <Providers>
-        <PermissionDetailPage permissionId="ExternalRequest" onBack={() => {}} />
-      </Providers>,
-    );
+    await renderPage('ExternalRequest');
 
     expect(await screen.findByRole('heading', { level: 3, name: 'Rules & Safeguards' })).toBeTruthy();
   });

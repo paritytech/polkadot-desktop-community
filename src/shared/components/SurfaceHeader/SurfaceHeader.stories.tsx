@@ -101,16 +101,16 @@ export const Combinations: Story = {
           <SurfaceHeader.Trailing>{addButton}</SurfaceHeader.Trailing>
         </SurfaceHeader.Root>
       </Example>
-      <Example caption="icon + title + empty trailing (collapses)">
+      <Example caption='inset="none": icon + title + empty trailing (collapses)'>
         <SurfaceHeader.Root>
           {smallIcon}
-          <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+          <SurfaceHeader.Title>A product title long enough to run to the right edge</SurfaceHeader.Title>
           <SurfaceHeader.Trailing>
             <Nothing />
           </SurfaceHeader.Trailing>
         </SurfaceHeader.Root>
       </Example>
-      <Example caption="long unbreakable title + description (wraps)">
+      <Example caption='inset="none": long unbreakable title + description (wraps)'>
         <SurfaceHeader.Root>
           <SurfaceHeader.Title>{unbreakableTitle}</SurfaceHeader.Title>
           <SurfaceHeader.Description>{unbreakableDescription}</SurfaceHeader.Description>

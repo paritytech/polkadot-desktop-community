@@ -45,7 +45,12 @@ const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
 };
 
 const SurfaceHeaderIcon = ({ children }: PropsWithChildren) => (
-  <span className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center empty:hidden">{children}</span>
+  <span
+    data-slot="surface-header-icon"
+    className="col-start-2 row-span-full me-2 flex shrink-0 items-center justify-center empty:hidden"
+  >
+    {children}
+  </span>
 );
 
 // Takes a className only so a Radix `Title` slotted onto it can merge in its own classes.

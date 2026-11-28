@@ -31,7 +31,7 @@ function renderCard() {
 }
 
 function iconBox() {
-  const box = screen.getByTestId(TEST_IDS.tabHoverCard).querySelector('[data-slot="surface-header"]')?.firstElementChild;
+  const box = screen.getByTestId(TEST_IDS.tabHoverCard).querySelector('[data-slot="surface-header-icon"]');
   if (!box) throw new Error('the card has no icon box');
   return box;
 }
@@ -43,6 +43,7 @@ describe('ProductTabHover', () => {
     renderCard();
 
     expect(await screen.findByText('My App')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My App' })).toBeInTheDocument();
     expect(screen.getByText('my-app.dot')).toBeInTheDocument();
     expect(screen.getByText('Send and receive')).toBeInTheDocument();
   });
