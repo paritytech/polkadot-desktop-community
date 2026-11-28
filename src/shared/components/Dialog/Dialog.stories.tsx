@@ -2,6 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 
 import { Button } from '../Button/Button';
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
 
 import { Dialog } from './Dialog';
 
@@ -17,10 +18,10 @@ const DialogDemo = ({ defaultOpen = false, ...content }: DemoProps) => {
       <Button onClick={() => setOpen(true)}>Open dialog</Button>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Content {...content}>
-          <Dialog.Header>
+          <SurfaceHeader.Root>
             <Dialog.Title>Rename workspace</Dialog.Title>
             <Dialog.Description>Pick a name your team will recognise in the sidebar.</Dialog.Description>
-          </Dialog.Header>
+          </SurfaceHeader.Root>
           <Dialog.Footer>
             <Dialog.Close asChild>
               <Button>Cancel</Button>

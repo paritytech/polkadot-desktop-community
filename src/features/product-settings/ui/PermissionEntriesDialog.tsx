@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { Dialog } from '@/shared/components';
+import { Dialog, SurfaceHeader } from '@/shared/components';
 import { cnTw } from '@/shared/utils';
 import { type PermissionStatus } from '@/domains/product';
 import { PermissionStatusDropdown } from '@/widgets/Permission';
@@ -26,9 +26,9 @@ type Props = {
 export const PermissionEntriesDialog = ({ open, title, icon, entries, onOpenChange, onStatusChange }: Props) => (
   <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Content aria-describedby={undefined}>
-      <Dialog.Header>
+      <SurfaceHeader.Root>
         <Dialog.Title>{title}</Dialog.Title>
-      </Dialog.Header>
+      </SurfaceHeader.Root>
       <div className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto overscroll-contain pe-1">
         {entries.map(entry => (
           <div

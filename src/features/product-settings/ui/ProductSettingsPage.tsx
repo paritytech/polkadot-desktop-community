@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { type ReactNode, useState } from 'react';
 
-import { Button, Dialog, ListItem, SettingsList, SettingsSection, toast } from '@/shared/components';
+import { Button, Dialog, ListItem, SettingsList, SettingsSection, SurfaceHeader, toast } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { Grid2x2Icon, Link2Icon, PaintbrushIcon, TrashIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
@@ -166,14 +166,14 @@ const ConfirmDialog = ({
 }) => (
   <Dialog.Root open={open} onOpenChange={onOpenChange}>
     <Dialog.Content>
-      <Dialog.Header>
+      <SurfaceHeader.Root>
         <Dialog.Title>
           <span className="mb-3 block text-fg-primary">{title}</span>
         </Dialog.Title>
         <Dialog.Description>
           <span className="block text-base font-normal text-fg-primary">{description}</span>
         </Dialog.Description>
-      </Dialog.Header>
+      </SurfaceHeader.Root>
       <Dialog.Footer>
         <div className="flex w-full gap-2">
           <div className="flex-1">

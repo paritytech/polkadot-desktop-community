@@ -1,6 +1,6 @@
 import { memo } from 'react';
 
-import { AlertDialog } from '@/shared/components';
+import { AlertDialog, SurfaceHeader } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 
 type Props = {
@@ -21,10 +21,10 @@ export const NetworkChangeLogoutDialog = memo(({ open, onConfirm, onCancel }: Pr
   return (
     <AlertDialog.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialog.Content>
-        <AlertDialog.Header>
+        <SurfaceHeader.Root>
           <AlertDialog.Title>{t('feature.statementStoreNetwork.changeNetworkDialog.title')}</AlertDialog.Title>
           <AlertDialog.Description>{t('feature.statementStoreNetwork.changeNetworkDialog.description')}</AlertDialog.Description>
-        </AlertDialog.Header>
+        </SurfaceHeader.Root>
         <AlertDialog.Footer>
           <AlertDialog.Cancel onClick={onCancel}>{t('common.action.cancel')}</AlertDialog.Cancel>
           <AlertDialog.Action onClick={onConfirm}>

@@ -82,11 +82,11 @@ export const UpdateStatusModal = memo(
     return (
       <Dialog.Root modal open={isOpen} onOpenChange={handleOpenChange}>
         <Dialog.Content>
-          <Dialog.Header>
+          <SurfaceHeader.Root>
             {icon ? <SurfaceHeader.Icon>{icon}</SurfaceHeader.Icon> : null}
             <Dialog.Title>{title}</Dialog.Title>
             <Dialog.Description>{description}</Dialog.Description>
-          </Dialog.Header>
+          </SurfaceHeader.Root>
 
           {status === 'downloading' && (
             <div className="mt-4 flex flex-col gap-1.5">

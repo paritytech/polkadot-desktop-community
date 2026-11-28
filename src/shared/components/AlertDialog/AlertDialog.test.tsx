@@ -4,6 +4,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { SurfaceHeader } from '../SurfaceHeader/SurfaceHeader';
+
 import { AlertDialog } from './AlertDialog';
 
 const renderAlertDialog = ({
@@ -20,10 +22,10 @@ const renderAlertDialog = ({
   render(
     <AlertDialog.Root open onOpenChange={onOpenChange}>
       <AlertDialog.Content>
-        <AlertDialog.Header>
+        <SurfaceHeader.Root>
           <AlertDialog.Title>Log out?</AlertDialog.Title>
           <AlertDialog.Description>Text</AlertDialog.Description>
-        </AlertDialog.Header>
+        </SurfaceHeader.Root>
         <AlertDialog.Footer>
           <AlertDialog.Cancel onClick={onCancel}>Stay</AlertDialog.Cancel>
           <AlertDialog.Action variant={variant} onClick={onAction}>
