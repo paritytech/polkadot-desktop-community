@@ -2,7 +2,6 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type PropsWithChildren } from 'react';
 
 import { GlobeIcon, PlusIcon } from '@/shared/icons';
-import { AppIcon } from '../AppIcon/AppIcon';
 import { Avatar } from '../Avatar/Avatar';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 import { FloatingSurface } from '../FloatingSurface/FloatingSurface';
@@ -41,9 +40,7 @@ const addButton = (
 
 const smallIcon = (
   <SurfaceHeader.Icon>
-    <AppIcon size="24" alt="">
-      <GlobeIcon className="size-4" />
-    </AppIcon>
+    <GlobeIcon />
   </SurfaceHeader.Icon>
 );
 
@@ -79,6 +76,15 @@ export const Combinations: Story = {
         <SurfaceHeader.Root>
           <SurfaceHeader.Icon>
             <Avatar size="40" label="Alice" />
+          </SurfaceHeader.Icon>
+          <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+          <SurfaceHeader.Description>Description</SurfaceHeader.Description>
+        </SurfaceHeader.Root>
+      </Example>
+      <Example caption='inset="none": glyph (40) + title + description'>
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Icon>
+            <GlobeIcon />
           </SurfaceHeader.Icon>
           <SurfaceHeader.Title>Title</SurfaceHeader.Title>
           <SurfaceHeader.Description>Description</SurfaceHeader.Description>
