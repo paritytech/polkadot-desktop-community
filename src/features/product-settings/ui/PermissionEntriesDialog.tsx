@@ -35,11 +35,7 @@ export const PermissionEntriesDialog = ({ open, title, icon, entries, onOpenChan
             key={entry.key}
             className={cnTw('flex items-center gap-4 rounded-xl bg-bg-surface-container p-3', icon ? 'h-16' : 'h-12')}
           >
-            {icon ? (
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-bg-action-secondary text-fg-primary">
-                {icon}
-              </div>
-            ) : null}
+            {icon ? <div className="flex size-10 shrink-0 items-center justify-center text-chrome-muted">{icon}</div> : null}
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-medium text-fg-primary">{entry.label}</span>
             </div>

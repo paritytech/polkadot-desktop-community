@@ -69,6 +69,7 @@ describe('FavoritesFullscreen', () => {
 
   it('renders a card per favorite product', async () => {
     renderPage();
+    expect(screen.getByRole('heading', { name: 'feature.favorites.title' })).toBeInTheDocument();
     expect(await screen.findByText('coinflip')).toBeInTheDocument();
     expect(screen.getByText('staking')).toBeInTheDocument();
   });
