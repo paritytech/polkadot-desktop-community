@@ -26,7 +26,7 @@ export const Input = ({ leading, trailing, style, ...rest }: InputProps) => {
   return (
     <div
       className={cnTw(
-        'flex h-control w-full min-w-0 items-center gap-2 rounded-full bg-chrome-well px-3 shadow-chrome-inset transition-shadow duration-150 has-[input:focus-visible]:shadow-chrome-field-focus',
+        'flex h-control w-full min-w-0 items-center gap-2 rounded-full bg-chrome-well px-3 shadow-chrome-inset transition-shadow has-[input:focus-visible]:shadow-chrome-field-focus',
         Boolean(trailing) && 'pe-1',
       )}
       style={{ appRegion: 'no-drag' }}

@@ -16,7 +16,7 @@ export const IconButton = ({ label, size = 'md', variant = 'ghost', type, disabl
       disabled={disabled}
       aria-label={label}
       className={cnTw(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color,background-color] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus disabled:cursor-default motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full transition-[color,background-color] select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus disabled:cursor-default motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'md' && 'size-control',
         size === 'sm' && 'size-control-sm',
         variant === 'ghost' &&
