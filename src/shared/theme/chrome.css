@@ -43,7 +43,11 @@
   --chrome-on-primary: #f4f4f5;
   --chrome-primary: linear-gradient(180deg, var(--chrome-primary-top) 0%, var(--chrome-primary-bottom) 100%);
   --chrome-primary-hover: linear-gradient(180deg, var(--chrome-primary-top) 0%, var(--chrome-primary-top) 100%);
-  --chrome-avatar: linear-gradient(160deg, #f4f4f5 0%, #d4d5db 100%);
+  --chrome-avatar: linear-gradient(
+    160deg,
+    oklch(from var(--chrome-top) calc(l - 0.03) calc(c * 2) h) 0%,
+    oklch(from var(--chrome-bottom) calc(l - 0.12) calc(c * 2) h) 100%
+  );
   --chrome-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 3px rgba(0, 0, 0, 0.2);
   --chrome-shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.25);
   --chrome-shadow-ring: inset 0 0 0 1px var(--chrome-ring);
@@ -91,7 +95,11 @@
   --chrome-knob: var(--chrome-text);
   --chrome-primary-top: #f4f4f5;
   --chrome-primary-bottom: #d4d5db;
-  --chrome-avatar: linear-gradient(160deg, #585b62 0%, #2c2e34 100%);
+  --chrome-avatar: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--chrome-text) 22%, var(--chrome-top)) 0%,
+    var(--chrome-top) 100%
+  );
   --chrome-on-primary: #0b0c0f;
   --chrome-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.35);
   --chrome-shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.35);

@@ -144,7 +144,7 @@ const SessionResultRow = ({ session, name, query, onSelect }: SessionResultRowPr
   return (
     <ListItem
       flush
-      icon={<Avatar label={name} size="40" />}
+      icon={<Avatar label={name} size="32" />}
       label={<span>{highlightMatch(name, query)}</span>}
       description={
         preview ? (
@@ -169,7 +169,7 @@ type ContactResultRowProps = {
 const ContactResultRow = ({ username, query, disabled, onSelect }: ContactResultRowProps) => (
   <ListItem
     flush
-    icon={<Avatar label={username} size="40" />}
+    icon={<Avatar label={username} size="32" />}
     label={<span>{highlightMatch(username, query)}</span>}
     chevron
     disabled={disabled}
@@ -191,7 +191,7 @@ const MessageResultRow = ({ hit, query, onSelect }: MessageResultRowProps) => {
   return (
     <ListItem
       flush
-      icon={<Avatar label={name} size="40" />}
+      icon={<Avatar label={name} size="32" />}
       label={name}
       description={<span>{highlightMatch(text, query)}</span>}
       meta={chatService.formatLastMessageDate(message.timestamp)}

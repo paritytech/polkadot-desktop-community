@@ -17,7 +17,7 @@ export const OutgoingRequestItem = ({ request, selected, onClick }: OutgoingRequ
   return (
     <ListItem
       flush
-      icon={<Avatar label={name} size="40" />}
+      icon={<Avatar label={name} size="32" />}
       label={name}
       description={request.welcomeMessage ? <span>{request.welcomeMessage}</span> : null}
       meta={

@@ -30,7 +30,7 @@ export const ChatSearchResults = ({ query, results, activeMessageId, peerName, c
           <ListItem
             flush
             key={message.messageId}
-            icon={<Avatar label={name} size="40" />}
+            icon={<Avatar label={name} size="32" />}
             label={name}
             description={<span>{highlightMatch(text, query)}</span>}
             meta={chatService.formatLastMessageDate(message.timestamp)}

@@ -81,7 +81,7 @@ export const ListItem = ({
         data-no-app-focus
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
-          'relative flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
+          'relative flex min-h-14 w-full items-center gap-2 px-3 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
           !flush && 'rounded-xl',
           !disabled && 'hover:bg-chrome-fill',
           selected && 'bg-chrome-fill',
