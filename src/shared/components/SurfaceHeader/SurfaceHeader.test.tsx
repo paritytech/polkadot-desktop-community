@@ -66,7 +66,6 @@ describe('SurfaceHeader', () => {
       'top-0',
       'z-10',
       'backdrop-blur-xl',
-      'backdrop-saturate-150',
       'supports-[animation-timeline:scroll()]:animate-surface-header-scroll',
       'supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',
       'supports-[animation-timeline:scroll()]:[animation-range:0_1px]',
