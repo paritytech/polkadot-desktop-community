@@ -39,6 +39,15 @@ const getHeaderMenuTrigger = () => screen.getByRole('button', { expanded: false 
 const queryHeaderMenuTrigger = () => screen.queryByRole('button', { expanded: false });
 
 describe('IncomingRequestRoom', () => {
+  it('sticks the header as the first child of the request scroller', () => {
+    const { container } = renderRoom();
+
+    const header = container.querySelector('[data-slot="surface-header"]');
+    expect(header).toHaveClass('sticky');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto', 'scroll-pt-12');
+    expect(header?.parentElement?.firstElementChild).toBe(header);
+  });
+
   it('hides the message and offers View message when hidden by default', () => {
     renderRoom({ hideByDefault: true });
 

@@ -34,48 +34,51 @@ export const IncomingRequestRoom = (props: IncomingRequestRoomProps) => {
   return (
     <div className="flex min-w-111 flex-1">
       <RoomPane>
-        {actions ? (
-          <RequestRoomHeader
-            name={name}
-            actionIcon={<XIcon />}
-            actionLabel={t('feature.chat.request.decline')}
-            onAction={actions.onDecline}
-          />
-        ) : (
-          <RequestRoomHeader name={name} />
-        )}
-
-        {actions && bannerPlacement === 'top' && (
-          <RequestBanner
-            name={name}
-            placement="top"
-            disabled={actions.disabled}
-            acceptTestId={TEST_IDS.chatRequestAcceptButton}
-            onAccept={actions.onAccept}
-            onDecline={actions.onDecline}
-          />
-        )}
-
-        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
-          {hasMessage && (
-            <>
-              <DateSeparator text={chatService.formatRequestTime(request.timestamp)} />
-              <div className="flex w-full flex-col items-start">
-                <div className="flex max-w-130 items-end gap-2 rounded-2xl bg-bg-surface-nested px-3 pt-2 pb-3">
-                  <p className="text-base text-fg-primary">
-                    {isHidden ? t('feature.chat.request.messageHiddenFull') : request.welcomeMessage}
-                  </p>
-                </div>
-                {isHidden && (
-                  <span className="mt-1 flex">
-                    <Button variant="ghost" size="sm" onClick={handleReveal}>
-                      {t('feature.chat.request.viewMessage')}
-                    </Button>
-                  </span>
-                )}
-              </div>
-            </>
+        <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+          {actions ? (
+            <RequestRoomHeader
+              sticky
+              name={name}
+              actionIcon={<XIcon />}
+              actionLabel={t('feature.chat.request.decline')}
+              onAction={actions.onDecline}
+            />
+          ) : (
+            <RequestRoomHeader sticky name={name} />
           )}
+
+          {actions && bannerPlacement === 'top' && (
+            <RequestBanner
+              name={name}
+              placement="top"
+              disabled={actions.disabled}
+              acceptTestId={TEST_IDS.chatRequestAcceptButton}
+              onAccept={actions.onAccept}
+              onDecline={actions.onDecline}
+            />
+          )}
+
+          <div className="flex flex-col gap-1 px-4 py-4">
+            {hasMessage && (
+              <>
+                <DateSeparator text={chatService.formatRequestTime(request.timestamp)} />
+                <div className="flex w-full flex-col items-start">
+                  <div className="flex max-w-130 items-end gap-2 rounded-2xl bg-bg-surface-nested px-3 pt-2 pb-3">
+                    <p className="text-base text-fg-primary">
+                      {isHidden ? t('feature.chat.request.messageHiddenFull') : request.welcomeMessage}
+                    </p>
+                  </div>
+                  {isHidden && (
+                    <span className="mt-1 flex">
+                      <Button variant="ghost" size="sm" onClick={handleReveal}>
+                        {t('feature.chat.request.viewMessage')}
+                      </Button>
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
         </div>
 
         {actions && bannerPlacement === 'bottom' && (
