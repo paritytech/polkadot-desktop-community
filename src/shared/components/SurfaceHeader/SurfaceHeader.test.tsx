@@ -99,6 +99,35 @@ describe('SurfaceHeader', () => {
     // A padded surface would leave its padding as a gap above a stuck header.
     expectTypeOf<{ sticky: true; children: null }>().not.toExtend<RootProps>();
     expectTypeOf<{ inset: 'bar'; sticky: true; children: null }>().toExtend<RootProps>();
+    expectTypeOf<{ width: string; children: null }>().not.toExtend<RootProps>();
+    expectTypeOf<{ inset: 'bar'; width: string; children: null }>().toExtend<RootProps>();
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring: the custom property and the padding classes that read it.
+  it("caps and centres a bar's content when given a width", () => {
+    const insetClasses = [
+      '[--surface-header-inset:max(0rem,(100%-var(--surface-header-width,100%))/2)]',
+      'ps-[calc(var(--surface-header-inset)+--spacing(4))]',
+      'pe-[calc(var(--surface-header-inset)+--spacing(2))]',
+    ];
+    const { container, rerender } = renderSurfaceHeader(
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+    const root = () => container.querySelector<HTMLElement>('[data-slot="surface-header"]');
+
+    expect(root()?.style.getPropertyValue('--surface-header-width')).toBe('');
+    expect(root()).toHaveClass(...insetClasses);
+
+    rerender(
+      <SurfaceHeader.Root inset="bar" width="37.5rem">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+
+    expect(root()?.style.getPropertyValue('--surface-header-width')).toBe('37.5rem');
+    expect(root()).toHaveClass(...insetClasses);
   });
 
   it('places each part in its own column whatever the child order', () => {

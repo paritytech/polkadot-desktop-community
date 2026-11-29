@@ -13,7 +13,7 @@ type SurfaceHeaderRootProps = PropsWithChildren<
      */
     inset?: 'none' | 'bar';
   } & (
-    | { inset?: 'none'; sticky?: never }
+    | { inset?: 'none'; sticky?: never; width?: never }
     | {
         inset: 'bar';
         /**
@@ -22,19 +22,27 @@ type SurfaceHeaderRootProps = PropsWithChildren<
          * scroll position, so content above the header would show it before the header sticks.
          */
         sticky?: boolean;
+        /**
+         * Caps the width of the bar's content and centres it, while the bar itself spans its container. A CSS length
+         * that includes the bar's own start and end padding; without it the content takes the bar's full width.
+         */
+        width?: string;
       }
   )
 >;
 
 // A `div`, not a `header`: a `header` outside a sectioning element is a `banner` landmark, and the app has one.
 // Two rows only with a description: an empty second row would pull the spanning parts below the title's centre.
-const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, children }: SurfaceHeaderRootProps) => (
+const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, width, children }: SurfaceHeaderRootProps) => (
   <div
     data-slot="surface-header"
     data-inset={inset}
+    style={width ? { '--surface-header-width': width } : undefined}
     className={cnTw(
       'group/surface-header grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center text-start text-chrome-text has-[[data-slot=surface-header-description]]:grid-rows-[auto_auto] has-[[data-slot=surface-header-description]]:gap-y-1',
-      inset === 'bar' && 'min-h-12 w-full py-2 ps-4 pe-2',
+      // The padding percentage resolves against the containing block, which is the bar's own width only because the bar is `w-full`, and that is what centres the capped content.
+      inset === 'bar' &&
+        'min-h-12 w-full py-2 ps-[calc(var(--surface-header-inset)+--spacing(4))] pe-[calc(var(--surface-header-inset)+--spacing(2))] [--surface-header-inset:max(0rem,(100%-var(--surface-header-width,100%))/2)]',
       // The `animation` shorthand that `animate-*` emits resets the timeline and the range, and Tailwind emits those two after it. The hairline is a box shadow so that it adds no height.
       sticky &&
         'sticky top-0 z-10 backdrop-blur-xl backdrop-saturate-150 supports-[animation-timeline:scroll()]:animate-surface-header-scroll supports-[animation-timeline:scroll()]:[animation-range:0_1px] supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',

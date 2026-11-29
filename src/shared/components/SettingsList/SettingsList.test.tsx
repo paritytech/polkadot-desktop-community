@@ -13,7 +13,7 @@ function renderSettingsList(children: ReactNode) {
 }
 
 describe('SettingsList', () => {
-  it('sticks the header at the top of the scrolling column', () => {
+  it('sticks the header as the first child of the scroller', () => {
     const { container } = renderSettingsList(
       <SettingsList title="Title">
         <p>Row</p>
@@ -23,17 +23,9 @@ describe('SettingsList', () => {
     const header = container.querySelector('[data-slot="surface-header"]');
 
     expect(header).toHaveClass('sticky');
-    expect(header?.parentElement?.firstElementChild).toBe(header);
+    expect(header?.closest('.overflow-y-auto')?.firstElementChild).toBe(header);
     expect(header?.closest('.overflow-y-auto')).toHaveClass('scroll-pt-12');
-
-    const column = header?.parentElement;
-    const scroller = header?.closest('.overflow-y-auto');
-    let node = column?.parentElement;
-    while (node && node !== scroller) {
-      expect(node.childElementCount).toBe(1);
-      node = node.parentElement;
-    }
-    expect(node).toBe(scroller);
+    expect((header as HTMLElement).style.getPropertyValue('--surface-header-width')).toBe('37.5rem');
   });
 
   it('pads the scroll by the taller bar when the header has a description', () => {
