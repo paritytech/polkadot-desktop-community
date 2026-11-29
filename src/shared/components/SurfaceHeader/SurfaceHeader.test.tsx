@@ -3,7 +3,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ComponentProps, type ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
 
@@ -94,10 +94,11 @@ describe('SurfaceHeader', () => {
   });
 
   it('allows sticky on a bar only', () => {
-    // @ts-expect-error A padded surface would leave its padding as a gap above a stuck header.
-    const props: ComponentProps<typeof SurfaceHeader.Root> = { sticky: true, children: null };
+    type RootProps = ComponentProps<typeof SurfaceHeader.Root>;
 
-    expect(props.sticky).toBe(true);
+    // A padded surface would leave its padding as a gap above a stuck header.
+    expectTypeOf<{ sticky: true; children: null }>().not.toExtend<RootProps>();
+    expectTypeOf<{ inset: 'bar'; sticky: true; children: null }>().toExtend<RootProps>();
   });
 
   it('places each part in its own column whatever the child order', () => {

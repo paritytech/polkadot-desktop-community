@@ -191,7 +191,7 @@ const ChatList = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
         <QuickChatPageHeader sticky onExpand={onExpand} />
         <SyncStatusBanner />
         {chatListEntries.length === 0 ? (
