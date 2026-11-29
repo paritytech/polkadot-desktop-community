@@ -21,6 +21,7 @@ export const RequestItem = ({ request, selected, hideByDefault, onSelect, onDecl
 
   return (
     <ListItem
+      flush
       icon={<Avatar label={name} size="40" />}
       label={name}
       description={<span>{preview}</span>}

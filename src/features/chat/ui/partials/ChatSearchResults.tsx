@@ -28,6 +28,7 @@ export const ChatSearchResults = ({ query, results, activeMessageId, peerName, c
         const text = chatMessageService.getSearchableText(message.content);
         return (
           <ListItem
+            flush
             key={message.messageId}
             icon={<Avatar label={name} size="40" />}
             label={name}

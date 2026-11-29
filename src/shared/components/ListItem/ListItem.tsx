@@ -15,6 +15,8 @@ type Props = {
   action?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
+  /** A row that spans its list edge to edge, with no inset around it: square corners instead of the rounded hover. */
+  flush?: boolean;
   title?: string;
   onClick?: VoidFunction;
   testId?: string;
@@ -50,6 +52,7 @@ export const ListItem = ({
   action,
   selected,
   disabled,
+  flush,
   title,
   onClick,
   testId,
@@ -78,7 +81,8 @@ export const ListItem = ({
         data-no-app-focus
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
-          'relative flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
+          'relative flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
+          !flush && 'rounded-xl',
           !disabled && 'hover:bg-chrome-fill',
           selected && 'bg-chrome-fill',
         )}
@@ -96,7 +100,8 @@ export const ListItem = ({
       data-testid={testId}
       title={title}
       className={cnTw(
-        'relative flex min-h-14 w-full items-center gap-3 rounded-xl px-3 py-2 text-start',
+        'relative flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start',
+        !flush && 'rounded-xl',
         onClick && !disabled && 'hover:bg-chrome-fill',
         selected && 'bg-chrome-fill',
       )}
@@ -109,7 +114,10 @@ export const ListItem = ({
           aria-current={selected ? 'true' : undefined}
           data-no-app-focus
           style={{ appRegion: 'no-drag' }}
-          className="flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chrome-focus"
+          className={cnTw(
+            'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chrome-focus',
+            !flush && 'after:rounded-xl',
+          )}
           onClick={onClick}
         >
           {text}
