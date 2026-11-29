@@ -31,6 +31,7 @@
   --chrome-shadow-pill: inset 0 0 0 1px var(--chrome-ring), var(--chrome-shadow-inset);
   --chrome-shadow-edge: inset 0 -1px 0 var(--chrome-line);
   --chrome-shadow-track: var(--chrome-shadow-inset), inset 0 0 0 1px var(--chrome-line);
+  --chrome-shadow-field-focus: inset 0 0 0 1px var(--chrome-ring-strong), var(--chrome-shadow-inset);
   --chrome-ring-strong: rgba(0, 0, 0, 0.48);
   --chrome-danger-fill: #c81e1e;
   --chrome-danger-fill-strong: #b91c1c;
@@ -321,6 +322,7 @@
   --color-focus-ring: var(--focus-ring);
   --shadow-chrome-raised: var(--chrome-shadow-raised);
   --shadow-chrome-inset: var(--chrome-shadow-inset);
+  --shadow-chrome-field-focus: var(--chrome-shadow-field-focus);
   --shadow-chrome-pill: var(--chrome-shadow-pill);
   --shadow-chrome-edge: var(--chrome-shadow-edge);
   --shadow-chrome-track: var(--chrome-shadow-track);

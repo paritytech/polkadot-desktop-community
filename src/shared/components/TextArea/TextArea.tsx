@@ -40,7 +40,7 @@ export const TextArea = ({ ref, header, trailing, maxRows = 5, value, style, onI
   return (
     <div
       style={{ appRegion: 'no-drag' }}
-      className="flex w-full flex-col rounded-3xl bg-chrome-well shadow-chrome-inset has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-0 has-[textarea:focus-visible]:outline-chrome-focus"
+      className="flex w-full flex-col rounded-3xl bg-chrome-well shadow-chrome-inset transition-shadow duration-150 has-[textarea:focus-visible]:shadow-chrome-field-focus"
     >
       {header}
       <div className="flex min-h-12 items-end gap-2 py-2 ps-4 pe-2" onMouseDown={focusField}>
