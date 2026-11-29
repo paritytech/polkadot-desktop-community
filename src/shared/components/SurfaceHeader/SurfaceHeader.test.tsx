@@ -2,7 +2,7 @@
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type ReactNode } from 'react';
+import { type ComponentProps, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
@@ -57,6 +57,47 @@ describe('SurfaceHeader', () => {
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveAttribute('data-inset', 'bar');
     expect(screen.getByText('Title')).toHaveClass('group-data-[inset=bar]/surface-header:truncate');
     expect(screen.getByText('Description')).toHaveClass('group-data-[inset=bar]/surface-header:truncate');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring: the sticky classes and their @supports guard.
+  it('sticks a bar only when asked', () => {
+    const stickyClasses = [
+      'sticky',
+      'top-0',
+      'z-10',
+      'bg-chrome-surface/60',
+      'backdrop-blur-xl',
+      'backdrop-saturate-150',
+      'supports-[animation-timeline:scroll()]:animate-surface-header-scroll',
+      'supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',
+      'supports-[animation-timeline:scroll()]:[animation-range:0_1px]',
+    ];
+    const { container, rerender } = renderSurfaceHeader(
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+    const stickyClassesOnRoot = () =>
+      [...(container.querySelector('[data-slot="surface-header"]')?.classList ?? [])].filter(name =>
+        stickyClasses.includes(name),
+      );
+
+    expect(stickyClassesOnRoot()).toEqual([]);
+
+    rerender(
+      <SurfaceHeader.Root inset="bar" sticky>
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+
+    expect(container.querySelector('[data-slot="surface-header"]')).toHaveClass(...stickyClasses);
+  });
+
+  it('allows sticky on a bar only', () => {
+    // @ts-expect-error A padded surface would leave its padding as a gap above a stuck header.
+    const props: ComponentProps<typeof SurfaceHeader.Root> = { sticky: true, children: null };
+
+    expect(props.sticky).toBe(true);
   });
 
   it('places each part in its own column whatever the child order', () => {
