@@ -163,7 +163,7 @@ export const OnboardingScreen = () => {
 
   return (
     <div
-      className="flex min-h-screen w-screen flex-col items-center justify-center overflow-y-auto bg-bg-surface-nested pt-6 pb-2"
+      className="flex min-h-screen w-screen flex-col items-center justify-center overflow-y-auto bg-bg-surface-main pt-6 pb-2"
       style={{ appRegion: 'drag' }}
     >
       <div

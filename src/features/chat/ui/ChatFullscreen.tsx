@@ -281,7 +281,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   );
 
   return (
-    <div className="relative flex size-full gap-2 bg-bg-surface-main p-2">
+    <div className="relative flex size-full gap-2 p-2">
       <div ref={leftPanelRef} style={sideMenuStyle} className="flex shrink-0">
         <RoomPane>
           {showRequests ? (
