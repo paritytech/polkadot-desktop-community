@@ -135,13 +135,7 @@ const ProductLabel = ({ productId }: { productId: string }) => {
 
 const ProductLabelIcon = ({ productId }: { productId: string }) => {
   const { data: product } = usePersistedProductById(productId);
-  return (
-    <ProductIcon
-      icon={product?.icon ?? null}
-      className="size-5 shrink-0 rounded"
-      fallback={<div className="size-5 shrink-0 rounded bg-bg-action-secondary" />}
-    />
-  );
+  return <ProductIcon icon={product?.icon ?? null} className="size-5 shrink-0 rounded" />;
 };
 
 const WidgetMenuItems = ({ productId }: { productId: string }) => {

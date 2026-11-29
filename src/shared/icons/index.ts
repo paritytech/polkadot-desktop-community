@@ -64,7 +64,6 @@ export {
   MoonIcon,
   Move3dIcon,
   OctagonXIcon,
-  PackageIcon,
   PaintbrushIcon,
   PaletteIcon,
   PhoneIcon,

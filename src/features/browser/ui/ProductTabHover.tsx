@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 
-import PolkadotIcon from '@/shared/assets/images/polkadot-half-logo.svg?jsx';
 import { SurfaceHeader } from '@/shared/components';
 import { isElectron } from '@/shared/env';
 import { MemoryStickIcon } from '@/shared/icons';
@@ -28,15 +27,7 @@ export const ProductTabHover = ({ id }: Props) => {
     <div data-testid={TEST_IDS.tabHoverCard} className="pointer-events-none flex w-64 flex-col gap-3 p-4">
       <SurfaceHeader.Root>
         <SurfaceHeader.Icon>
-          <ProductIcon
-            icon={product?.icon ?? null}
-            className="size-10 rounded-xl object-cover"
-            fallback={
-              <span className="flex size-10 items-center justify-center text-chrome-text">
-                <PolkadotIcon className="size-9" aria-hidden />
-              </span>
-            }
-          />
+          <ProductIcon icon={product?.icon ?? null} className="size-10 rounded-xl object-cover" />
         </SurfaceHeader.Icon>
         <SurfaceHeader.Title>{name}</SurfaceHeader.Title>
         {name !== id ? <SurfaceHeader.Description>{id}</SurfaceHeader.Description> : null}

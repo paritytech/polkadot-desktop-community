@@ -1,6 +1,5 @@
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useRef } from 'react';
 
-import PolkadotIcon from '@/shared/assets/images/polkadot-half-logo.svg?jsx';
 import { Button, IconButton } from '@/shared/components';
 import { XIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -86,12 +85,8 @@ export const ProductItem = ({
       onClick={() => onSelect(product)}
       onKeyDown={handleKeyDown}
     >
-      <div className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded">
-        <ProductIcon
-          icon={product.icon}
-          className="size-5 rounded"
-          fallback={<PolkadotIcon className="size-5 text-fg-secondary" />}
-        />
+      <div className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded text-fg-secondary">
+        <ProductIcon icon={product.icon} className="size-5 rounded" />
       </div>
       <span className="shrink-0 font-medium text-fg-primary">
         <HighlightMatch text={displayName} query={query} />

@@ -1,7 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { memo } from 'react';
 
-import PolkadotIcon from '@/shared/assets/images/polkadot-half-logo.svg?jsx';
 import { type Icon, useDotNsLabels, usePersistedProductById } from '@/domains/product';
 import { ShortcutIcon } from '@/features/dashboard';
 import { ProductIcon } from '@/widgets/ProductIcon';
@@ -27,14 +26,7 @@ export const ProductShortcutCard = memo(({ productId }: Props) => {
 
   return (
     <ShortcutIcon
-      customIcon={
-        <ProductIcon
-          icon={icon}
-          alt={displayName}
-          className="h-8 w-8 rounded-lg object-cover"
-          fallback={<PolkadotIcon className="h-8 w-8 text-[var(--icon-accent)]" />}
-        />
-      }
+      customIcon={<ProductIcon icon={icon} alt={displayName} className="h-8 w-8 rounded-lg object-cover" />}
       label={displayLabel}
       onClick={handleClick}
     />

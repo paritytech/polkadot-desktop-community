@@ -2,7 +2,6 @@ import { useNavigate } from '@tanstack/react-router';
 import { cloneElement, useMemo } from 'react';
 
 import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
-import { Grid2x2Icon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { type AppPermissionEntry, useDisplayedProduct, useWatchAggregatedPermissions } from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
@@ -84,7 +83,7 @@ const AppPermissionRow = ({ app, onNavigate }: { app: AppPermissionEntry; onNavi
 
   return (
     <ListItem
-      icon={<ProductIcon icon={product?.icon} className="size-full object-cover" fallback={<Grid2x2Icon />} />}
+      icon={<ProductIcon icon={product?.icon} className="size-full object-cover" />}
       label={product?.displayName ?? app.productId}
       description={product?.baseName ?? app.productId}
       chevron
