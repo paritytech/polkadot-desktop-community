@@ -65,7 +65,6 @@ describe('SurfaceHeader', () => {
       'sticky',
       'top-0',
       'z-10',
-      'bg-chrome-surface/60',
       'backdrop-blur-xl',
       'backdrop-saturate-150',
       'supports-[animation-timeline:scroll()]:animate-surface-header-scroll',
@@ -91,6 +90,7 @@ describe('SurfaceHeader', () => {
     );
 
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveClass(...stickyClasses);
+    expect(container.querySelector('[data-slot="surface-header"]')).not.toHaveClass('bg-chrome-surface/60');
   });
 
   it('allows sticky on a bar only', () => {

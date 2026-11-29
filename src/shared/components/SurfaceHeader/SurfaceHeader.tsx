@@ -37,7 +37,7 @@ const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, children }: Surface
       inset === 'bar' && 'min-h-12 w-full py-2 ps-4 pe-2',
       // The `animation` shorthand that `animate-*` emits resets the timeline and the range, and Tailwind emits those two after it. The hairline is a box shadow so that it adds no height.
       sticky &&
-        'sticky top-0 z-10 bg-chrome-surface/60 backdrop-blur-xl backdrop-saturate-150 supports-[animation-timeline:scroll()]:animate-surface-header-scroll supports-[animation-timeline:scroll()]:[animation-range:0_1px] supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',
+        'sticky top-0 z-10 backdrop-blur-xl backdrop-saturate-150 supports-[animation-timeline:scroll()]:animate-surface-header-scroll supports-[animation-timeline:scroll()]:[animation-range:0_1px] supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',
     )}
   >
     {children}
