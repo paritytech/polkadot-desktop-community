@@ -55,7 +55,8 @@
   --chrome-danger-ink: #a11b1b;
   --chrome-err: #c81e1e;
   --chrome-info: #2f6fe4;
-  --chrome-shadow-pop: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 24px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --chrome-shadow-rim: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --chrome-shadow-pop: 0 24px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 :root.dark {
@@ -98,9 +99,8 @@
   --chrome-danger-ink: #ffcfca;
   --chrome-err: #fa8b85;
   --chrome-info: #7eafff;
-  --chrome-shadow-pop:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 24px 48px rgba(0, 0, 0, 0.32),
-    0 2px 8px rgba(0, 0, 0, 0.2);
+  --chrome-shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --chrome-shadow-pop: 0 24px 48px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 :root[data-theme='tokyo'] {
@@ -323,6 +323,35 @@
   --shadow-chrome-selected: var(--chrome-shadow-selected);
   --shadow-chrome-danger: var(--chrome-shadow-danger);
   --shadow-chrome-pop: var(--chrome-shadow-pop);
+}
+
+/*
+ * The 1px rim of every surface: floating layers and the panes in the page. It is the surface's inset shadow, painted on
+ * an overlay above the content instead of under it: underneath, a sticky header's backdrop blur or a webview filling a
+ * widget covers it. A border is no substitute: it adds a pixel of layout, and a top edge coloured apart from the sides
+ * meets them on the corner's diagonal, a seam halfway round the curve. z-index 10 puts the overlay over a sticky header
+ * (z-10, earlier in tree order).
+ */
+@utility chrome-rim {
+  &::after {
+    position: absolute;
+    z-index: 10;
+    inset: 0;
+    box-shadow: var(--chrome-shadow-rim);
+    border-radius: inherit;
+    pointer-events: none;
+    content: '';
+  }
+}
+
+/*
+ * The overlay's containing block. In the base layer, so a surface's own `fixed` or `absolute` utility, in the
+ * utilities layer, always wins over it.
+ */
+@layer base {
+  .chrome-rim {
+    position: relative;
+  }
 }
 
 @theme {

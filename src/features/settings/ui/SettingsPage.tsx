@@ -18,7 +18,10 @@ export const SettingsPage = memo(() => {
 
   return (
     <div className="flex size-full h-full gap-2 p-2">
-      <aside style={sideMenuStyle} className="flex shrink-0 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
+      <aside
+        style={sideMenuStyle}
+        className="chrome-rim flex shrink-0 flex-col overflow-hidden rounded-xl bg-bg-surface-container"
+      >
         <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
           <SurfaceHeader.Root inset="bar" sticky>
             <SurfaceHeader.Icon>
@@ -41,7 +44,7 @@ export const SettingsPage = memo(() => {
           </div>
         </div>
       </aside>
-      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
+      <div className="chrome-rim flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
         <Outlet />
       </div>
     </div>

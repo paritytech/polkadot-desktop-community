@@ -224,7 +224,7 @@ const ClearedToast = ({ secondsLeft, onUndo, onDismiss }: ClearedToastProps) => 
     <div
       data-testid={TEST_IDS.newTabRecentToast}
       className={cnTw(
-        'fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-xl border border-stroke-primary bg-bg-surface-container p-3 shadow-lg',
+        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-xl bg-bg-surface-container p-3 shadow-chrome-pop',
         'duration-200 animate-in fade-in slide-in-from-top-2',
       )}
     >

@@ -61,7 +61,7 @@ export const DashboardCardChrome = ({
     <div
       data-testid={testId}
       className={cnTw(
-        'group/widget relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-stroke-primary bg-bg-surface-container',
+        'group/widget chrome-rim relative flex h-full w-full flex-col overflow-hidden rounded-xl bg-bg-surface-container',
         isMenuOpen && WIDGET_TOPBAR_MENU_OPEN_CLASS,
         isLoading && 'animate-widget-pulse',
       )}
