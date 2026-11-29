@@ -26,7 +26,7 @@ Then('the app navigates to the product settings page', async ({ authenticatedApp
 });
 
 Then('the actions menu offers {string}', async ({ authenticatedApp }, label: string) => {
-  await expect(authenticatedApp.window.getByText(label, { exact: true })).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+  await expect(new ProductActionsPage(authenticatedApp.window).menuItem(label)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
 });
 
 When('the user adds the product to favorites from the actions menu', async ({ authenticatedApp }) => {

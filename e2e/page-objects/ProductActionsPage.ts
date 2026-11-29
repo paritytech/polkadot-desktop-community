@@ -16,16 +16,31 @@ export class ProductActionsPage {
   }
 
   /**
+   * The menu while it is open. Every item below is resolved inside it: a menu that was just closed by a pick stays
+   * mounted through its exit animation (`data-state="closed"`), and on a slow runner that outlasts the next step. An
+   * item found there passes `toBeVisible`, then detaches under the click that follows, and `openMenu` would read it
+   * as an open menu and skip the click that opens a real one.
+   */
+  get openMenuContent() {
+    return this.page.locator('[role="menu"][data-state="open"]');
+  }
+
+  /** An item of the open menu, by its label. */
+  menuItem(label: string) {
+    return this.openMenuContent.getByRole('menuitem', { name: label, exact: true });
+  }
+
+  /**
    * The "Proceed in Chat" menu item. It only renders for products whose worker
    * declares chat support, so it's matched by its accessible name (the shared
    * `productActionsMenuItem` testid can't disambiguate it from sibling items).
    */
   get proceedInChatMenuItem() {
-    return this.page.getByRole('menuitem', { name: 'Proceed in Chat', exact: true });
+    return this.menuItem('Proceed in Chat');
   }
 
   get offlineAccessMenuItem() {
-    return this.page.getByTestId(TEST_IDS.offlineAccessMenuItem);
+    return this.openMenuContent.getByTestId(TEST_IDS.offlineAccessMenuItem);
   }
 
   get offlineAccessEnableConfirm() {
@@ -45,7 +60,7 @@ export class ProductActionsPage {
   }
 
   get openSettingsMenuItem() {
-    return this.page.getByTestId(TEST_IDS.productActionsMenuOpenSettings);
+    return this.openMenuContent.getByTestId(TEST_IDS.productActionsMenuOpenSettings);
   }
 
   // The dashboard-shortcut item is a toggle whose label flips with state: a
@@ -53,11 +68,11 @@ export class ProductActionsPage {
   // Favorites" once pinned. Matched by accessible name (the shared
   // `productActionsMenuItem` testid can't disambiguate sibling items).
   get addToFavoritesMenuItem() {
-    return this.page.getByRole('menuitem', { name: 'Add to Favorites', exact: true });
+    return this.menuItem('Add to Favorites');
   }
 
   get removeFromFavoritesMenuItem() {
-    return this.page.getByRole('menuitem', { name: 'Remove from Favorites', exact: true });
+    return this.menuItem('Remove from Favorites');
   }
 
   /**
