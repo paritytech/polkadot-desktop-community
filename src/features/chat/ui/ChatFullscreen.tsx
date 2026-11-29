@@ -281,7 +281,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   );
 
   return (
-    <div className="relative flex size-full gap-2 bg-bg-surface-main p-2">
+    <div className="relative flex size-full gap-2 p-2">
       <div ref={leftPanelRef} style={sideMenuStyle} className="flex shrink-0">
         <RoomPane>
           {showRequests ? (
@@ -294,7 +294,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
               onDecline={openDecline}
             />
           ) : (
-            <>
+            <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
               <ListHeader />
               <ChatListSearchBar
                 query={query}
@@ -322,7 +322,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
               ) : showRecents ? (
                 <RecentsView sessions={sessions} selectedSession={selectedSession} onSelect={handleSelectSession} />
               ) : (
-                <div data-testid={TEST_IDS.chatRoomList} className="flex flex-1 flex-col overflow-y-auto">
+                <div data-testid={TEST_IDS.chatRoomList} className="flex flex-1 flex-col">
                   <SyncStatusBanner />
                   {pending ? (
                     skeleton
@@ -367,7 +367,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
                   )}
                 </div>
               )}
-            </>
+            </div>
           )}
         </RoomPane>
       </div>
@@ -428,7 +428,7 @@ const ListHeader = () => {
   const { t } = useTranslation();
 
   return (
-    <SurfaceHeader.Root inset="bar">
+    <SurfaceHeader.Root inset="bar" sticky>
       <SurfaceHeader.Icon>
         <MessageCircleIcon />
       </SurfaceHeader.Icon>
@@ -449,7 +449,7 @@ const RecentsView = ({ sessions, selectedSession, onSelect }: RecentsViewProps) 
   const recentSessions = useSortedSessions(sessions);
 
   return (
-    <div className="flex flex-1 flex-col overflow-y-auto">
+    <div className="flex flex-1 flex-col">
       <RecentContactsRow sessions={recentSessions.slice(0, RECENT_CHIP_COUNT)} onSelect={onSelect} />
       <div className="shrink-0 px-3 pt-1 pb-1">
         <SectionLabel>{t('feature.chat.recent')}</SectionLabel>
@@ -472,8 +472,8 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
   const { t } = useTranslation();
 
   return (
-    <>
-      <SurfaceHeader.Root inset="bar">
+    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+      <SurfaceHeader.Root inset="bar" sticky>
         <SurfaceHeader.BackButton onClick={onBack} />
         <SurfaceHeader.Title>{t('feature.chat.request.entryTitle')}</SurfaceHeader.Title>
       </SurfaceHeader.Root>
@@ -482,19 +482,17 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
           {t('feature.chat.request.listHint')}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto">
-        {requests.map(req => (
-          <RequestItem
-            key={req.requestId}
-            request={req}
-            selected={selected === req.peerId}
-            hideByDefault={hideByDefault}
-            onSelect={() => onSelect(req.peerId)}
-            onDecline={() => onDecline(req)}
-          />
-        ))}
-      </div>
-    </>
+      {requests.map(req => (
+        <RequestItem
+          key={req.requestId}
+          request={req}
+          selected={selected === req.peerId}
+          hideByDefault={hideByDefault}
+          onSelect={() => onSelect(req.peerId)}
+          onDecline={() => onDecline(req)}
+        />
+      ))}
+    </div>
   );
 };
 

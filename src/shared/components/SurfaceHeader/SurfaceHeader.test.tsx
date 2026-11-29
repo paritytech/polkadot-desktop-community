@@ -2,8 +2,8 @@
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { type ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { type ComponentProps, type ReactNode } from 'react';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
 
@@ -57,6 +57,76 @@ describe('SurfaceHeader', () => {
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveAttribute('data-inset', 'bar');
     expect(screen.getByText('Title')).toHaveClass('group-data-[inset=bar]/surface-header:truncate');
     expect(screen.getByText('Description')).toHaveClass('group-data-[inset=bar]/surface-header:truncate');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring: the sticky classes and their @supports guard.
+  it('sticks a bar only when asked', () => {
+    const stickyClasses = [
+      'sticky',
+      'top-0',
+      'z-10',
+      'backdrop-blur-xl',
+      'supports-[animation-timeline:scroll()]:animate-surface-header-scroll',
+      'supports-[animation-timeline:scroll()]:[animation-timeline:scroll()]',
+      'supports-[animation-timeline:scroll()]:[animation-range:0_1px]',
+    ];
+    const { container, rerender } = renderSurfaceHeader(
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+    const stickyClassesOnRoot = () =>
+      [...(container.querySelector('[data-slot="surface-header"]')?.classList ?? [])].filter(name =>
+        stickyClasses.includes(name),
+      );
+
+    expect(stickyClassesOnRoot()).toEqual([]);
+
+    rerender(
+      <SurfaceHeader.Root inset="bar" sticky>
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+
+    expect(container.querySelector('[data-slot="surface-header"]')).toHaveClass(...stickyClasses);
+    expect(container.querySelector('[data-slot="surface-header"]')).not.toHaveClass('bg-chrome-surface/60');
+  });
+
+  it('allows sticky on a bar only', () => {
+    type RootProps = ComponentProps<typeof SurfaceHeader.Root>;
+
+    // A padded surface would leave its padding as a gap above a stuck header.
+    expectTypeOf<{ sticky: true; children: null }>().not.toExtend<RootProps>();
+    expectTypeOf<{ inset: 'bar'; sticky: true; children: null }>().toExtend<RootProps>();
+    expectTypeOf<{ width: string; children: null }>().not.toExtend<RootProps>();
+    expectTypeOf<{ inset: 'bar'; width: string; children: null }>().toExtend<RootProps>();
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring: the custom property and the padding classes that read it.
+  it("caps and centres a bar's content when given a width", () => {
+    const insetClasses = [
+      '[--surface-header-inset:max(0rem,(100%-var(--surface-header-width,100%))/2)]',
+      'ps-[calc(var(--surface-header-inset)+--spacing(4))]',
+      'pe-[calc(var(--surface-header-inset)+--spacing(2))]',
+    ];
+    const { container, rerender } = renderSurfaceHeader(
+      <SurfaceHeader.Root inset="bar">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+    const root = () => container.querySelector<HTMLElement>('[data-slot="surface-header"]');
+
+    expect(root()?.style.getPropertyValue('--surface-header-width')).toBe('');
+    expect(root()).toHaveClass(...insetClasses);
+
+    rerender(
+      <SurfaceHeader.Root inset="bar" width="37.5rem">
+        <SurfaceHeader.Title>Title</SurfaceHeader.Title>
+      </SurfaceHeader.Root>,
+    );
+
+    expect(root()?.style.getPropertyValue('--surface-header-width')).toBe('37.5rem');
+    expect(root()).toHaveClass(...insetClasses);
   });
 
   it('places each part in its own column whatever the child order', () => {

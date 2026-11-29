@@ -244,7 +244,7 @@ const SortableTab = ({ tab, isActive, onClose }: SortableTabProps) => {
           <button
             tabIndex={-1}
             data-no-app-focus
-            className="absolute start-0.75 top-1/2 z-10 flex size-5 origin-center -translate-y-1/2 scale-75 cursor-pointer items-center justify-center rounded-full bg-chrome-fill-strong opacity-0 shadow-chrome-raised backdrop-blur-sm transition-[opacity,transform] duration-150 ease-out group-hover:scale-100 group-hover:opacity-100"
+            className="absolute start-0.5 top-1/2 z-10 flex size-5 origin-center -translate-y-1/2 scale-75 pressable cursor-pointer items-center justify-center rounded-full bg-chrome-fill-strong opacity-0 shadow-chrome-raised backdrop-blur-sm duration-150 ease-out pressable-compact group-hover:scale-100 group-hover:opacity-100"
             aria-label={t('feature.browser.closeTab')}
             onClick={e => {
               e.stopPropagation();

@@ -1,7 +1,7 @@
 import 'react-grid-layout/css/styles.css';
 import './DashboardGrid.css';
 
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type Layout, type LayoutItem, ResponsiveGridLayout, noCompactor, useContainerWidth } from 'react-grid-layout';
 import { snapToGrid } from 'react-grid-layout/core';
 
@@ -176,14 +176,17 @@ export const DashboardGrid = ({
   // then animating into place via the bundled .react-grid-item transition.
   const { width, mounted, containerRef } = useContainerWidth({ measureBeforeMount: true });
 
-  // Measure available height to scale row height when viewport is too short
+  // Measure available height to scale row height when viewport is too short. Read once before the first paint, and the
+  // grid waits for it: a grid first laid out at the default row height would otherwise ease every widget from a
+  // stretched box into place through the bundled .react-grid-item transition, the height twin of measureBeforeMount.
   const outerRef = useRef<HTMLDivElement>(null);
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = outerRef.current;
     if (!el) return;
 
+    setContainerHeight(el.clientHeight);
     const observer = new ResizeObserver(entries => {
       for (const entry of entries) {
         setContainerHeight(entry.contentRect.height);
@@ -468,7 +471,7 @@ export const DashboardGrid = ({
         className="relative mx-auto w-full shrink-0"
         style={{ minHeight, maxWidth: GRID_MAX_WIDTH, minWidth: GRID_MIN_WIDTH }}
       >
-        {mounted && (
+        {mounted && containerHeight !== null && (
           <ResponsiveGridLayout
             className="layout"
             layouts={{ lg: layout }}

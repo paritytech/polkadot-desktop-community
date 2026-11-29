@@ -35,10 +35,29 @@ const indicator = () => {
 
 const originalWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
 const originalHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+const originalRect = Object.getOwnPropertyDescriptor(Element.prototype, 'getBoundingClientRect');
+const originalGetComputedStyle = window.getComputedStyle.bind(window);
 
+// happy-dom lays nothing out, so every element measures as one untransformed box of this size: the same in its
+// offsets, its client rect and its computed width and height.
 const measureItemsAs = (width: number, height: number) => {
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get: () => width });
   Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => height });
+  Object.defineProperty(Element.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(0, 0, width, height),
+  });
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+    const style = originalGetComputedStyle(element, pseudo);
+    return new Proxy(style, {
+      get(target, property) {
+        if (property === 'width') return `${width}px`;
+        if (property === 'height') return `${height}px`;
+        const value: unknown = Reflect.get(target, property);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+  });
 };
 
 describe('SegmentedControl', () => {
@@ -47,8 +66,10 @@ describe('SegmentedControl', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     if (originalWidth) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', originalWidth);
     if (originalHeight) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', originalHeight);
+    if (originalRect) Object.defineProperty(Element.prototype, 'getBoundingClientRect', originalRect);
   });
 
   it('presses the item whose value is the value', () => {

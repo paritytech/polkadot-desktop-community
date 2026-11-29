@@ -4,7 +4,7 @@ import { cnTw } from '@/shared/utils';
 type Props = {
   label: string;
   alt?: string;
-  size?: '24' | '40' | '48' | '96' | '136';
+  size?: '24' | '32' | '40' | '48' | '96' | '136';
 };
 
 const graphemes = new Intl.Segmenter();
@@ -43,6 +43,7 @@ export const Avatar = ({ label, alt, size = '40' }: Props) => {
       className={cnTw(
         'relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-(image:--chrome-avatar) font-semibold text-chrome-text shadow-chrome-raised select-none',
         size === '24' && 'size-6 text-xs',
+        size === '32' && 'size-8 text-sm',
         size === '40' && 'size-10 text-lg',
         size === '48' && 'size-12 text-xl',
         size === '96' && 'size-24 text-3xl',
@@ -53,6 +54,7 @@ export const Avatar = ({ label, alt, size = '40' }: Props) => {
         <UserRoundIcon
           className={cnTw(
             size === '24' && 'size-3',
+            size === '32' && 'size-3.5',
             size === '40' && 'size-4',
             size === '48' && 'size-5',
             size === '96' && 'size-10',

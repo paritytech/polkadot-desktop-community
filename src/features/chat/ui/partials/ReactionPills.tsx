@@ -27,7 +27,7 @@ export const ReactionPills = ({ reactions, isMe, onToggleReaction }: ReactionPil
                 data-testid={TEST_IDS.chatReactionPill}
                 data-no-app-focus
                 className={cnTw(
-                  'flex h-control-sm items-center gap-1 rounded-full border px-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus',
+                  'flex h-control-sm pressable items-center gap-1 rounded-full border px-2 pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus',
                   isMe
                     ? cnTw(
                         'border-stroke-primary-inverted hover:bg-bg-selection-container-hover-inverted',

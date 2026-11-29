@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 
 import { Button, ListItem, SettingsList, SettingsSection } from '@/shared/components';
-import { Grid2x2Icon, Link2Icon } from '@/shared/icons';
+import { Link2Icon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { useDisplayedProduct } from '@/domains/product';
@@ -101,16 +101,8 @@ export const AppPermissionEntityPage = ({ productId, permissionId, onBack }: Pro
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
             <div className="relative size-16">
-              <div className="size-16 shrink-0 overflow-hidden rounded-xl">
-                <ProductIcon
-                  icon={product?.icon}
-                  className="size-full object-cover"
-                  fallback={
-                    <div className="flex size-full items-center justify-center bg-bg-illustration-dark text-fg-primary-inverted">
-                      <Grid2x2Icon className="size-6" />
-                    </div>
-                  }
-                />
+              <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-chrome-muted [&>svg]:size-8">
+                <ProductIcon icon={product?.icon} className="size-full object-cover" />
               </div>
               <div className="absolute -end-1 -bottom-1 flex size-10 items-center justify-center rounded-xl bg-bg-surface-container text-fg-primary">
                 {headerIcon}

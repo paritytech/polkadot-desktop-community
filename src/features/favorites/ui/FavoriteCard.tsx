@@ -22,7 +22,7 @@ export const FavoriteCard = ({ title, iconUrl, onOpen, action }: Props) => {
       <button
         type="button"
         aria-label={title}
-        className="flex flex-1 cursor-pointer items-center justify-center bg-bg-surface-nested py-6 focus-visible:outline-none"
+        className="flex flex-1 pressable cursor-pointer items-center justify-center bg-bg-surface-nested py-6 focus-visible:outline-none"
         onClick={onOpen}
       >
         <AppIcon size="64" src={iconUrl} alt={title} />

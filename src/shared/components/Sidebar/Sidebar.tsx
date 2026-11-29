@@ -15,12 +15,14 @@ const SidebarItem = ({ icon, to, children }: SidebarLinkProps) => {
       {({ isActive }) => (
         <div
           className={cnTw(
-            'flex h-control items-center gap-2 rounded-md px-3 transition-colors',
+            'flex h-control items-center rounded-md px-3 transition-colors',
             isActive ? 'bg-bg-surface-nested text-fg-primary' : 'text-fg-primary hover:bg-bg-surface-nested',
           )}
         >
-          <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>
-          <span className="text-sm">{children}</span>
+          <span className="flex min-w-0 flex-1 pressable-content items-center gap-2 pressable-row">
+            <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>
+            <span className="text-sm">{children}</span>
+          </span>
         </div>
       )}
     </Link>

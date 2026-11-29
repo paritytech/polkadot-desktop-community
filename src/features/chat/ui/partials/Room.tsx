@@ -256,53 +256,58 @@ export const Room = ({ session, initialSearch, onDeleted }: ChatConversationView
     [session, replyingTo, editingMessage],
   );
 
+  const header = (
+    <SurfaceHeader.Root inset="bar" sticky={!searchOpen}>
+      <SurfaceHeader.Icon>
+        <Avatar label={sessionName} size="24" />
+      </SurfaceHeader.Icon>
+      <SurfaceHeader.Title>{sessionName}</SurfaceHeader.Title>
+      <SurfaceHeader.Trailing>
+        <Slot id={chatRoomHeaderActionsSlot} props={{ session }} />
+        <IconButton label={t('feature.chat.search')} onClick={handleOpenSearch}>
+          <SearchIcon />
+        </IconButton>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <IconButton data-testid={TEST_IDS.chatRoomHeaderMenuTrigger} label={t('feature.chat.roomActions')}>
+              <EllipsisIcon />
+            </IconButton>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Content align="end">
+            {canBlock && (
+              <DropdownMenu.Item onClick={handleToggleBlocked}>
+                {isBlocked ? <ShieldOffIcon /> : <BanIcon />}
+                {isBlocked ? t('feature.chat.unblockUser') : t('feature.chat.blockUser')}
+              </DropdownMenu.Item>
+            )}
+            <DropdownMenu.Item data-testid={TEST_IDS.chatRoomHeaderMenuDelete} variant="danger" onClick={handleDelete}>
+              <LogOutIcon />
+              {t('feature.chat.leaveChat')}
+            </DropdownMenu.Item>
+          </DropdownMenu.Content>
+        </DropdownMenu.Root>
+      </SurfaceHeader.Trailing>
+    </SurfaceHeader.Root>
+  );
+
   return (
     <div className="flex min-w-111 flex-1">
       <RoomPane>
         <Slot id={chatRoomBannerSlot} props={{ session }} />
-        <SurfaceHeader.Root inset="bar">
-          <SurfaceHeader.Icon>
-            <Avatar label={sessionName} size="24" />
-          </SurfaceHeader.Icon>
-          <SurfaceHeader.Title>{sessionName}</SurfaceHeader.Title>
-          <SurfaceHeader.Trailing>
-            <Slot id={chatRoomHeaderActionsSlot} props={{ session }} />
-            <IconButton label={t('feature.chat.search')} onClick={handleOpenSearch}>
-              <SearchIcon />
-            </IconButton>
-            <DropdownMenu.Root>
-              <DropdownMenu.Trigger asChild>
-                <IconButton data-testid={TEST_IDS.chatRoomHeaderMenuTrigger} label={t('feature.chat.roomActions')}>
-                  <EllipsisIcon />
-                </IconButton>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Content align="end">
-                {canBlock && (
-                  <DropdownMenu.Item onClick={handleToggleBlocked}>
-                    {isBlocked ? <ShieldOffIcon /> : <BanIcon />}
-                    {isBlocked ? t('feature.chat.unblockUser') : t('feature.chat.blockUser')}
-                  </DropdownMenu.Item>
-                )}
-                <DropdownMenu.Item data-testid={TEST_IDS.chatRoomHeaderMenuDelete} variant="danger" onClick={handleDelete}>
-                  <LogOutIcon />
-                  {t('feature.chat.leaveChat')}
-                </DropdownMenu.Item>
-              </DropdownMenu.Content>
-            </DropdownMenu.Root>
-          </SurfaceHeader.Trailing>
-        </SurfaceHeader.Root>
-
         {searchOpen && (
-          <ChatSearchBar
-            query={searchQuery}
-            inputRef={searchInputRef}
-            resultCount={searchResults.length}
-            resultIndex={resultIndex}
-            onQueryChange={setSearchQuery}
-            onPrev={handlePrevResult}
-            onNext={handleNextResult}
-            onClose={handleCloseSearch}
-          />
+          <>
+            {header}
+            <ChatSearchBar
+              query={searchQuery}
+              inputRef={searchInputRef}
+              resultCount={searchResults.length}
+              resultIndex={resultIndex}
+              onQueryChange={setSearchQuery}
+              onPrev={handlePrevResult}
+              onNext={handleNextResult}
+              onClose={handleCloseSearch}
+            />
+          </>
         )}
 
         {showResults ? (
@@ -317,6 +322,7 @@ export const Room = ({ session, initialSearch, onDeleted }: ChatConversationView
         ) : (
           <MessageFlow
             session={session}
+            header={searchOpen ? undefined : header}
             onReply={acceptsText ? handleReply : undefined}
             onEdit={acceptsText ? handleEdit : undefined}
           />

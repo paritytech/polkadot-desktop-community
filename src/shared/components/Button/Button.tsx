@@ -25,7 +25,7 @@ export const Button = ({
       type={type ?? 'button'}
       disabled={disabled}
       className={cnTw(
-        "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap transition-[background,box-shadow,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus active:scale-97 motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex pressable cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'md' && 'h-control text-sm',
         size === 'sm' && 'h-control-sm text-xs',
         horizontalSize !== 'condensed' && size === 'md' && 'px-4 has-[>svg:first-child]:ps-3',
@@ -43,8 +43,8 @@ export const Button = ({
         !disabled &&
           variant === 'ghost' &&
           'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong aria-expanded:bg-chrome-fill-strong aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-fill-strong',
-        disabled && variant === 'ghost' && 'cursor-default text-chrome-faint active:scale-100',
-        disabled && variant !== 'ghost' && 'cursor-default bg-chrome-well text-chrome-faint shadow-chrome-ring active:scale-100',
+        disabled && variant === 'ghost' && 'cursor-default text-chrome-faint',
+        disabled && variant !== 'ghost' && 'cursor-default bg-chrome-well text-chrome-faint shadow-chrome-ring',
       )}
       style={{ appRegion: 'no-drag', ...style }}
       data-no-app-focus

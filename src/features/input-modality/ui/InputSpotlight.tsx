@@ -355,7 +355,7 @@ const InputSpotlightSurface = () => {
         // interpolates; `max-w-fit` would be intrinsic, and the transition would
         // simply not run.
         className={cnTw(
-          'animate-spotlight-card-in flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-3xl bg-bg-surface-container shadow-2xl transition-[max-width] duration-300 ease-out',
+          'animate-spotlight-card-in chrome-rim flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-3xl bg-bg-surface-container shadow-chrome-pop transition-[max-width] duration-300 ease-out',
           scanning ? 'max-w-106' : 'max-w-2xl',
         )}
         onPointerDown={event => event.stopPropagation()}
@@ -420,7 +420,7 @@ const InputSpotlightSurface = () => {
               <button
                 type="button"
                 aria-label={t('feature.inputModality.attach')}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] hover:bg-bg-selection-container-hover active:scale-90"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full pressable pressable-compact hover:bg-bg-selection-container-hover"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Paperclip className="size-4 text-fg-secondary" aria-hidden />

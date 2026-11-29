@@ -109,7 +109,8 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={() => onOpenChange(false)} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden">
+        {/* The radius matches the popover surface's (FloatingSurface, rounded-2xl) so the sticky header's backdrop blur stays inside its rounded corners. */}
+        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-2xl">
           {showList ? (
             <ChatList
               chatListEntries={chatListEntries}
@@ -119,15 +120,16 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
             />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <QuickChatPageHeader
+              <MessageFlow
                 session={selectedSession}
-                onBack={handleBackToList}
-                onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
+                header={
+                  <QuickChatPageHeader
+                    session={selectedSession}
+                    onBack={handleBackToList}
+                    onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
+                  />
+                }
               />
-
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <MessageFlow session={selectedSession} />
-              </div>
 
               {selectedSession && footer.type !== 'none' ? (
                 <div className="shrink-0 border-t border-stroke-primary p-2">
@@ -161,7 +163,7 @@ const QuickChatPageHeader = ({ session, onBack, onExpand }: QuickChatPageHeaderP
   const sessionName = session ? chatService.formatPeerName(rawSessionName, session.roomId) : '';
 
   return (
-    <SurfaceHeader.Root inset="bar">
+    <SurfaceHeader.Root inset="bar" sticky>
       {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
       <SurfaceHeader.Icon>{session ? <Avatar label={sessionName} size="24" /> : <MessageCircleIcon />}</SurfaceHeader.Icon>
       <SurfaceHeader.Title>{session ? sessionName : t('feature.chat.quickChat')}</SurfaceHeader.Title>
@@ -188,44 +190,41 @@ const ChatList = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
       <QuickChatPageHeader onExpand={onExpand} />
+      <SyncStatusBanner />
+      {chatListEntries.length === 0 ? (
+        <EmptyState
+          icon={<MessagesSquareIcon />}
+          title={t('feature.chat.noChatsYet')}
+          description={t('feature.chat.yourChatsWillAppear')}
+        />
+      ) : (
+        chatListEntries.map(entry => {
+          if (entry.kind === 'incoming') {
+            return (
+              <NewRequestsItem
+                key="incoming-requests"
+                count={entry.requests.length}
+                subtitle={requesterNames}
+                onClick={() => onExpand()}
+              />
+            );
+          }
+          if (entry.kind === 'outgoing') {
+            return (
+              <OutgoingRequestItem
+                key={entry.request.requestId}
+                request={entry.request}
+                selected={false}
+                onClick={() => onExpand(entry.request.peerId)}
+              />
+            );
+          }
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <SyncStatusBanner />
-        {chatListEntries.length === 0 ? (
-          <EmptyState
-            icon={<MessagesSquareIcon />}
-            title={t('feature.chat.noChatsYet')}
-            description={t('feature.chat.yourChatsWillAppear')}
-          />
-        ) : (
-          chatListEntries.map(entry => {
-            if (entry.kind === 'incoming') {
-              return (
-                <NewRequestsItem
-                  key="incoming-requests"
-                  count={entry.requests.length}
-                  subtitle={requesterNames}
-                  onClick={() => onExpand()}
-                />
-              );
-            }
-            if (entry.kind === 'outgoing') {
-              return (
-                <OutgoingRequestItem
-                  key={entry.request.requestId}
-                  request={entry.request}
-                  selected={false}
-                  onClick={() => onExpand(entry.request.peerId)}
-                />
-              );
-            }
-
-            return <ChatItem key={entry.session.sessionId} session={entry.session} onClick={() => onSelect(entry.session)} />;
-          })
-        )}
-      </div>
+          return <ChatItem key={entry.session.sessionId} session={entry.session} onClick={() => onSelect(entry.session)} />;
+        })
+      )}
     </div>
   );
 };

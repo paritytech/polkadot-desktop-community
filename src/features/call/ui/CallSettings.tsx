@@ -68,7 +68,7 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
   return (
     // A click anywhere outside a row (backdrop, card chrome) dismisses an open popover.
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-6" onClick={() => setOpenKind(null)}>
-      <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-stroke-primary bg-bg-surface-container p-6 shadow-lg">
+      <div className="chrome-rim flex w-full max-w-sm flex-col gap-4 rounded-xl bg-bg-surface-container p-6 shadow-chrome-pop">
         <SurfaceHeader.Root>
           <SurfaceHeader.Title>{labels.title}</SurfaceHeader.Title>
           <SurfaceHeader.Trailing>
@@ -129,7 +129,7 @@ type DevicePopoverProps = {
 const DevicePopover = ({ options, selectedId, onPick }: DevicePopoverProps) => (
   <div
     role="menu"
-    className="absolute end-0 top-full z-50 mt-1 flex max-w-full min-w-[13rem] flex-col rounded-lg border border-stroke-primary bg-bg-surface-container p-1 shadow-lg"
+    className="chrome-rim absolute end-0 top-full z-50 mt-1 flex max-w-full min-w-[13rem] flex-col rounded-lg bg-bg-surface-container p-1 shadow-chrome-pop"
   >
     {options.map(option => {
       const selected = option.id === selectedId;

@@ -16,6 +16,7 @@ export const NewRequestsItem = ({ count, subtitle, onClick }: NewRequestsItemPro
 
   return (
     <ListItem
+      flush
       icon={<MessagesSquareIcon />}
       label={t('feature.chat.request.entryTitle')}
       description={subtitle.length > 0 ? <span>{subtitle}</span> : null}

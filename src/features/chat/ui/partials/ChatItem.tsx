@@ -50,7 +50,8 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
 
   const row = (
     <ListItem
-      icon={<Avatar label={name} size="40" />}
+      flush
+      icon={<Avatar label={name} size="32" />}
       label={name}
       description={
         lastMessage ? (

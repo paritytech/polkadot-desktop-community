@@ -1,4 +1,3 @@
-import { PackageIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 import { usePersistedProductById } from '@/domains/product';
 import { ProductIcon } from '@/widgets/ProductIcon';
@@ -37,11 +36,7 @@ export const ProductIdentity = ({ productId, prominent }: Props) => {
     >
       {/* Empty alt: the name beside it already carries the identity, so a label
           here would make every candidate announce its product twice. */}
-      <ProductIcon
-        icon={product?.icon}
-        className={cnTw('shrink-0 rounded-xs object-cover', iconSize)}
-        fallback={<PackageIcon className={cnTw('shrink-0', iconSize)} />}
-      />
+      <ProductIcon icon={product?.icon} className={cnTw('shrink-0 rounded-xs object-cover', iconSize)} />
       <span className="min-w-0 truncate">{product?.displayName ?? productId}</span>
     </span>
   );

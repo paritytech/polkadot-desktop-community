@@ -1,7 +1,6 @@
 import { useLocation, useParams } from '@tanstack/react-router';
 import { isString } from 'lodash-es';
 
-import PolkadotIcon from '@/shared/assets/images/polkadot-half-logo.svg?jsx';
 import { Slot, useTransformer } from '@/shared/di';
 import { useRxState } from '@/shared/rxstate';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -109,13 +108,7 @@ export const AddressBar = ({ size = 'sm' }: AddressBarProps) => {
         >
           {productId ? (
             <>
-              {resolvedProductIcon ?? (
-                <ProductIcon
-                  icon={slotProduct?.icon}
-                  className="size-4 shrink-0"
-                  fallback={<PolkadotIcon className="size-4 shrink-0" />}
-                />
-              )}
+              {resolvedProductIcon ?? <ProductIcon icon={slotProduct?.icon} className="size-4 shrink-0" />}
               <span className="min-w-0 truncate">
                 <span className="text-chrome-muted">{prefix}</span>
                 <span className="font-semibold">{name}</span>

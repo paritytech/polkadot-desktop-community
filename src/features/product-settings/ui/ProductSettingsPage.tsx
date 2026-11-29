@@ -3,7 +3,7 @@ import { type ReactNode, useState } from 'react';
 
 import { Button, Dialog, ListItem, SettingsList, SettingsSection, SurfaceHeader, toast } from '@/shared/components';
 import { Slot } from '@/shared/di';
-import { Grid2x2Icon, Link2Icon, PaintbrushIcon, TrashIcon } from '@/shared/icons';
+import { Link2Icon, PaintbrushIcon, TrashIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
 import {
@@ -68,16 +68,8 @@ export const ProductSettingsPage = ({ productId, onBack }: Props) => {
       <SettingsList title={productName} onBack={onBack}>
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <div className="size-16 shrink-0 overflow-hidden rounded-xl">
-              <ProductIcon
-                icon={product?.icon}
-                className="size-full object-cover"
-                fallback={
-                  <div className="flex size-full items-center justify-center bg-bg-illustration-dark text-fg-primary-inverted">
-                    <Grid2x2Icon className="size-6" />
-                  </div>
-                }
-              />
+            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-chrome-muted [&>svg]:size-8">
+              <ProductIcon icon={product?.icon} className="size-full object-cover" />
             </div>
 
             {product?.description ? <p className="text-sm text-chrome-muted">{product.description}</p> : null}

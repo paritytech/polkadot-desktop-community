@@ -39,6 +39,15 @@ const getHeaderMenuTrigger = () => screen.getByRole('button', { expanded: false 
 const queryHeaderMenuTrigger = () => screen.queryByRole('button', { expanded: false });
 
 describe('IncomingRequestRoom', () => {
+  it('sticks the header as the first child of the request scroller', () => {
+    const { container } = renderRoom();
+
+    const header = container.querySelector('[data-slot="surface-header"]');
+    expect(header).toHaveClass('sticky');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto', 'scroll-pt-12');
+    expect(header?.parentElement?.firstElementChild).toBe(header);
+  });
+
   it('hides the message and offers View message when hidden by default', () => {
     renderRoom({ hideByDefault: true });
 
@@ -104,5 +113,18 @@ describe('IncomingRequestRoom', () => {
     expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
     expect(screen.getByText("Hi! Here's the update we discussed.")).toBeInTheDocument();
     expect(queryHeaderMenuTrigger()).not.toBeInTheDocument();
+  });
+
+  it('sticks the header as the first child of the scroller when cancelled', () => {
+    const { container } = render(
+      <TranslationProvider>
+        <IncomingRequestRoom cancelled request={baseRequest} hideByDefault={false} onReveal={vi.fn()} />
+      </TranslationProvider>,
+    );
+
+    const header = container.querySelector('[data-slot="surface-header"]');
+    expect(header).toHaveClass('sticky');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto');
+    expect(header?.parentElement?.firstElementChild).toBe(header);
   });
 });

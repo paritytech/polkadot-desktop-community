@@ -13,7 +13,7 @@ export const EmptyDashboardView = ({ onAddWidget }: EmptyDashboardViewProps) => 
   const addWidgetLabel = t('feature.dashboard.addWidget.title');
 
   return (
-    <div className="flex h-full min-h-0 items-center justify-center bg-bg-surface-main px-6">
+    <div className="flex h-full min-h-0 items-center justify-center px-6">
       <section
         data-testid={TEST_IDS.dashboardEmptyState}
         className="flex w-full max-w-89 flex-col items-center rounded-xl p-10 text-center"

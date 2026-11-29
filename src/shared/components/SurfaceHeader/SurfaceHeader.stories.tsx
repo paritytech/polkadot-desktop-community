@@ -168,3 +168,24 @@ export const Combinations: Story = {
     </div>
   ),
 };
+
+const stickyRows = Array.from({ length: 30 }, (_, i) => i + 1);
+
+export const Sticky: Story = {
+  render: () => (
+    <FloatingSurface>
+      <div className="flex h-80 w-89 scroll-pt-12 flex-col overflow-y-auto rounded-2xl">
+        <SurfaceHeader.Root inset="bar" sticky>
+          {smallIcon}
+          <SurfaceHeader.Title>Sticky bar</SurfaceHeader.Title>
+          <SurfaceHeader.Trailing>{addButton}</SurfaceHeader.Trailing>
+        </SurfaceHeader.Root>
+        {stickyRows.map(n => (
+          <p key={n} className="shrink-0 px-4 py-2 text-base text-chrome-text">
+            Row {n}
+          </p>
+        ))}
+      </div>
+    </FloatingSurface>
+  ),
+};

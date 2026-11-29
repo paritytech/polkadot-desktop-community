@@ -7,6 +7,9 @@
 @theme {
   --font-sans: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
+  /* Hover and press feedback: every transition that names no duration of its own. */
+  --default-transition-duration: 100ms;
+
   /* The control heights of docs/code/style.md § Tailwind. */
   --spacing-control: 2rem;
   --spacing-control-sm: 1.5rem;

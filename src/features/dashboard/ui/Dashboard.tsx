@@ -281,7 +281,7 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
   if (isEmptyDashboard) {
     return (
       <DashboardContextMenu showCleanup={false} onAddWidget={() => openAddModal()} onCleanup={handleAutolayout}>
-        <div className="flex h-full min-h-0 flex-col bg-bg-surface-main">
+        <div className="flex h-full min-h-0 flex-col">
           <div className="min-h-0 flex-1">
             <EmptyDashboardView onAddWidget={() => openAddModal()} />
           </div>
@@ -307,7 +307,7 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
 
   return (
     <DashboardContextMenu showCleanup onAddWidget={() => openAddModal()} onCleanup={handleAutolayout}>
-      <div className="flex h-full min-h-0 flex-col bg-bg-surface-main">
+      <div className="flex h-full min-h-0 flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <DashboardPager
             ref={pagerRef}

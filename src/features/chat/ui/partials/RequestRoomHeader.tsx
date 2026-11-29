@@ -7,6 +7,8 @@ import { useTranslation } from '@/shared/translation';
 type RequestRoomHeaderProps = {
   /** Already-formatted display name (see `formatPeerName`). */
   name: string;
+  /** Sticks the header over the room's scroller; the header MUST be the scroller's first child. */
+  sticky?: boolean;
 } & (
   | {
       /** Single destructive action in the overflow menu (decline / cancel / leave). */
@@ -22,11 +24,11 @@ type RequestRoomHeaderProps = {
  * outgoing pending): avatar + name and, when the room
  * supplies one, an overflow menu with a single destructive action.
  */
-export const RequestRoomHeader = ({ name, actionIcon, actionLabel, onAction }: RequestRoomHeaderProps) => {
+export const RequestRoomHeader = ({ name, sticky, actionIcon, actionLabel, onAction }: RequestRoomHeaderProps) => {
   const { t } = useTranslation();
 
   return (
-    <SurfaceHeader.Root inset="bar">
+    <SurfaceHeader.Root inset="bar" sticky={sticky}>
       <SurfaceHeader.Icon>
         <Avatar label={name} size="24" />
       </SurfaceHeader.Icon>

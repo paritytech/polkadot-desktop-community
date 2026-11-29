@@ -36,27 +36,30 @@ export const OutgoingPendingRoom = ({ request, onCancel }: Props) => {
   return (
     <div className="flex min-w-111 flex-1">
       <RoomPane>
-        <RequestRoomHeader
-          name={name}
-          actionIcon={<TrashIcon />}
-          actionLabel={t('feature.chat.request.cancelRequest')}
-          onAction={() => setConfirmingCancel(true)}
-        />
+        <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+          <RequestRoomHeader
+            sticky
+            name={name}
+            actionIcon={<TrashIcon />}
+            actionLabel={t('feature.chat.request.cancelRequest')}
+            onAction={() => setConfirmingCancel(true)}
+          />
 
-        <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
-          <DateSeparator text={dayLabel} />
-          <div className="flex w-full items-center justify-center py-2">
-            <span className="text-center text-xs font-medium text-fg-secondary">
-              <FormattedMessage id="feature.chat.request.youSent" values={{ b: boldName }} />
-            </span>
-          </div>
-          {request.welcomeMessage && (
-            <div className="flex w-full flex-col items-end">
-              <div className="max-w-130 rounded-2xl bg-bg-surface-container-inverted px-3 pt-2 pb-3">
-                <p className="text-base text-fg-primary-inverted">{request.welcomeMessage}</p>
-              </div>
+          <div className="flex flex-col gap-1 px-4 py-4">
+            <DateSeparator text={dayLabel} />
+            <div className="flex w-full items-center justify-center py-2">
+              <span className="text-center text-xs font-medium text-fg-secondary">
+                <FormattedMessage id="feature.chat.request.youSent" values={{ b: boldName }} />
+              </span>
             </div>
-          )}
+            {request.welcomeMessage && (
+              <div className="flex w-full flex-col items-end">
+                <div className="max-w-130 rounded-2xl bg-bg-surface-container-inverted px-3 pt-2 pb-3">
+                  <p className="text-base text-fg-primary-inverted">{request.welcomeMessage}</p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <RequestRoomNotice textId="feature.chat.request.waitForAccept" name={name} />

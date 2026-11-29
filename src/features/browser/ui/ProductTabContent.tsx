@@ -15,6 +15,5 @@ export const ProductTabContent = ({ id, isActive }: Props) => {
   const labels = useDotNsLabels();
   const label = labels.displayName(product?.displayName ?? id);
 
-  // ProductIcon renders nothing for a missing or broken icon, and TabChip then shows the label alone.
   return <TabChip icon={<ProductIcon icon={product?.icon ?? null} />} isActive={isActive} label={label} />;
 };

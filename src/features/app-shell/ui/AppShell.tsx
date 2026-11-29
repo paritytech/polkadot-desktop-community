@@ -16,7 +16,7 @@ export const AppShell = memo(({ children }: PropsWithChildren) => {
         <Favicon />
         <Header />
         <div className="flex min-h-0 w-full grow overflow-hidden">
-          <main className="relative h-full min-h-0 min-w-0 grow overflow-hidden bg-bg-surface-nested">{children}</main>
+          <main className="relative h-full min-h-0 min-w-0 grow overflow-hidden bg-bg-surface-main">{children}</main>
         </div>
         {persistent}
       </div>

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import PolkadotWordmark from '@/shared/assets/images/logo.svg?jsx';
 import { Button, IconButton } from '@/shared/components';
-import { CheckIcon, SquareDashedIcon, XIcon } from '@/shared/icons';
+import { CheckIcon, XIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
@@ -179,12 +179,8 @@ const RecentCard = ({ product, onOpen }: RecentCardProps) => {
       )}
       onClick={() => onOpen(product.baseName)}
     >
-      <div className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-fg-primary">
-        <ProductIcon
-          icon={product.icon}
-          className="size-5"
-          fallback={<SquareDashedIcon className="size-5 text-bg-surface-main" strokeWidth={1.5} />}
-        />
+      <div className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-fg-primary text-bg-surface-main">
+        <ProductIcon icon={product.icon} className="size-5" />
       </div>
       <div className="flex min-w-0 flex-col items-start">
         <span className="w-full truncate text-sm font-semibold text-fg-primary">{displayName}</span>
@@ -204,12 +200,13 @@ const IconSlab = ({ icon, size }: IconSlabProps) => {
   const imgSize = size === 'large' ? 'size-10' : 'size-4';
 
   return (
-    <div className={cnTw('flex shrink-0 items-center justify-center overflow-hidden bg-fg-primary', wrapperSize)}>
-      <ProductIcon
-        icon={icon}
-        className={imgSize}
-        fallback={<SquareDashedIcon className={cnTw('text-bg-surface-main', imgSize)} strokeWidth={1.5} />}
-      />
+    <div
+      className={cnTw(
+        'flex shrink-0 items-center justify-center overflow-hidden bg-fg-primary text-bg-surface-main',
+        wrapperSize,
+      )}
+    >
+      <ProductIcon icon={icon} className={imgSize} />
     </div>
   );
 };
@@ -227,7 +224,7 @@ const ClearedToast = ({ secondsLeft, onUndo, onDismiss }: ClearedToastProps) => 
     <div
       data-testid={TEST_IDS.newTabRecentToast}
       className={cnTw(
-        'fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-xl border border-stroke-primary bg-bg-surface-container p-3 shadow-lg',
+        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-xl bg-bg-surface-container p-3 shadow-chrome-pop',
         'duration-200 animate-in fade-in slide-in-from-top-2',
       )}
     >

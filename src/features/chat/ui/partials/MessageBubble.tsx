@@ -157,7 +157,7 @@ export const MessageBubble = ({
               <button
                 type="button"
                 className={cnTw(
-                  'text-end text-xs font-medium hover:underline',
+                  'pressable text-end text-xs font-medium hover:underline',
                   isMe ? 'text-fg-secondary-inverted' : 'text-fg-tertiary',
                 )}
                 onClick={onViewEditHistory}
