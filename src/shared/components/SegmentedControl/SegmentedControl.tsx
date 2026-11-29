@@ -44,8 +44,12 @@ function enabledItemsOf(rail: HTMLElement): HTMLButtonElement[] {
   return Array.from(rail.querySelectorAll<HTMLButtonElement>(ITEM_SELECTOR)).filter(item => !item.disabled);
 }
 
-// Layout offsets, not client rects, so a transform on the item or a parent (a drag, a popover's opening) never skews
-// them. The sum climbs the offsetParent chain because a consumer may wrap each item in a positioned element.
+// The pressed item's layout box in the rail, to the subpixel: offsetLeft and offsetWidth round to whole pixels, which
+// puts the indicator up to a pixel off an item that sits on a fraction. Client rects keep the fraction but include
+// transforms, so both kinds are taken back out. A scale around the rail (a popover's opening animates the `scale`
+// property, which `transform` does not report) is divided away as the ratio of the rail's rect to its layout width.
+// A translate between the item and the rail (a sortable tab settling after a drag, which dnd-kit writes to
+// `transform`) is subtracted.
 function measureIndicator(rail: HTMLElement, holdIndicator: boolean): Nullable<IndicatorBox> {
   const pressed = rail.querySelector<HTMLElement>(`${ITEM_SELECTOR}[aria-pressed='true']`);
   // A hidden rail, such as a closed popover's, measures zero.
@@ -53,18 +57,29 @@ function measureIndicator(rail: HTMLElement, holdIndicator: boolean): Nullable<I
     return null;
   }
 
-  let x = 0;
-  let y = 0;
-  for (
-    let element: Nullable<Element> = pressed;
-    element instanceof HTMLElement && element !== rail;
-    element = element.offsetParent
-  ) {
-    x += element.offsetLeft;
-    y += element.offsetTop;
+  const railRect = rail.getBoundingClientRect();
+  const itemRect = pressed.getBoundingClientRect();
+  const railStyle = getComputedStyle(rail);
+  const scaleX = railRect.width / parseFloat(railStyle.width);
+  const scaleY = railRect.height / parseFloat(railStyle.height);
+
+  let translateX = 0;
+  let translateY = 0;
+  for (let element: Nullable<HTMLElement> = pressed; element && element !== rail; element = element.parentElement) {
+    const transform = getComputedStyle(element).transform;
+    if (transform !== '' && transform !== 'none') {
+      const matrix = new DOMMatrixReadOnly(transform);
+      translateX += matrix.m41;
+      translateY += matrix.m42;
+    }
   }
 
-  return { x, y, width: pressed.offsetWidth, height: pressed.offsetHeight };
+  return {
+    x: (itemRect.left - railRect.left) / scaleX - rail.clientLeft + rail.scrollLeft - translateX,
+    y: (itemRect.top - railRect.top) / scaleY - rail.clientTop + rail.scrollTop - translateY,
+    width: itemRect.width / scaleX,
+    height: itemRect.height / scaleY,
+  };
 }
 
 function isSameBox(a: Nullable<IndicatorBox>, b: Nullable<IndicatorBox>): boolean {
