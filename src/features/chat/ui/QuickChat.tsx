@@ -109,7 +109,8 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={() => onOpenChange(false)} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden">
+        {/* The radius matches the popover surface's (FloatingSurface, rounded-2xl) so the sticky header's tint stays inside its rounded corners. */}
+        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-2xl">
           {showList ? (
             <ChatList
               chatListEntries={chatListEntries}
@@ -153,15 +154,16 @@ type QuickChatPageHeaderProps = {
   session?: ChatSession | null;
   onBack?: VoidFunction;
   onExpand: VoidFunction;
+  sticky?: boolean;
 };
 
-const QuickChatPageHeader = ({ session, onBack, onExpand }: QuickChatPageHeaderProps) => {
+const QuickChatPageHeader = ({ session, onBack, onExpand, sticky }: QuickChatPageHeaderProps) => {
   const { t } = useTranslation();
   const rawSessionName = useObservable(session?.name ?? of(''), '');
   const sessionName = session ? chatService.formatPeerName(rawSessionName, session.roomId) : '';
 
   return (
-    <SurfaceHeader.Root inset="bar">
+    <SurfaceHeader.Root inset="bar" sticky={sticky}>
       {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
       <SurfaceHeader.Icon>{session ? <Avatar label={sessionName} size="24" /> : <MessageCircleIcon />}</SurfaceHeader.Icon>
       <SurfaceHeader.Title>{session ? sessionName : t('feature.chat.quickChat')}</SurfaceHeader.Title>
@@ -189,9 +191,8 @@ const ChatList = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <QuickChatPageHeader onExpand={onExpand} />
-
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <QuickChatPageHeader sticky onExpand={onExpand} />
         <SyncStatusBanner />
         {chatListEntries.length === 0 ? (
           <EmptyState
