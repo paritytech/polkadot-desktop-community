@@ -21,9 +21,7 @@ export const SettingsList = ({ title, description, onBack, children }: Props) =>
             {description ? <SurfaceHeader.Description>{description}</SurfaceHeader.Description> : null}
           </SurfaceHeader.Root>
           <div className="flex min-h-0 flex-col items-center">
-            <div className="flex min-h-0 w-150 max-w-full flex-col">
-              <div className="flex flex-col px-4 py-4">{children}</div>
-            </div>
+            <div className="flex min-h-0 w-150 max-w-full flex-col px-4 py-4">{children}</div>
           </div>
         </ScrollArea>
       </div>
