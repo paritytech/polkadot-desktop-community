@@ -355,6 +355,53 @@
 }
 
 /*
+ * Press feedback for a button-sized control: it shrinks while pressed, unless disabled or the user asked for reduced
+ * motion. The press should move the edge by a few pixels, so the amount depends on size: 0.97 suits a button, and
+ * `pressable-compact` gives a small control a deeper press. A wide row or surface does not take it at all, as 3% of its
+ * width is far more than a few pixels; its pressed background is its feedback. The utility owns the element's
+ * transition list, the state colours and shadows plus scale, because a list set by another class would leave scale out
+ * and the press would snap instead of easing.
+ */
+@utility pressable {
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, scale;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+      scale: var(--pressable-scale, 0.97);
+    }
+  }
+}
+
+/* A control of about 32 px or less, where 3% is a pixel: 0.9 moves its edge as far as 0.97 moves a button's. */
+@utility pressable-compact {
+  --pressable-scale: 0.9;
+}
+
+/* A list row's content, nearly as wide as the row, where 3% moves its ends by around 10 px. */
+@utility pressable-row {
+  --pressable-scale: 0.99;
+}
+
+/*
+ * The same press for a control whose own box must hold still, such as a segmented control's item, which the sliding
+ * indicator measures: the control keeps its size and this element, its one child, shrinks while the control is pressed.
+ */
+@utility pressable-content {
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+  transition-property: scale;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+
+  @media (prefers-reduced-motion: no-preference) {
+    :active:not(:disabled, [aria-disabled='true'], [data-disabled]) > & {
+      scale: var(--pressable-scale, 0.97);
+    }
+  }
+}
+
+/*
  * The overlay's containing block. In the base layer, so a surface's own `fixed` or `absolute` utility, in the
  * utilities layer, always wins over it.
  */

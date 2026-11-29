@@ -20,7 +20,7 @@ export const ThemePicker = () => {
             role="radio"
             aria-checked={selected}
             aria-label={t(`feature.themeToggle.${name}`)}
-            className="group flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl focus-visible:outline-none"
+            className="group flex min-w-0 flex-1 pressable flex-col items-center gap-2 rounded-2xl focus-visible:outline-none"
             onClick={() => setName(name)}
           >
             <span

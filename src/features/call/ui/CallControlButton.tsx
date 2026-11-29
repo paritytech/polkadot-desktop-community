@@ -31,7 +31,7 @@ export const CallControlButton = ({ label, tone, icon, size = 'md', active = tru
       type="button"
       aria-label={label}
       className={cnTw(
-        'flex items-center justify-center rounded-full transition-colors',
+        'flex pressable items-center justify-center rounded-full',
         sizeStyles[size],
         toneStyles[tone],
         !active && 'opacity-50',

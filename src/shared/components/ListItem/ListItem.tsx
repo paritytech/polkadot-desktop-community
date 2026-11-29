@@ -81,16 +81,18 @@ export const ListItem = ({
         data-no-app-focus
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
-          'relative flex min-h-14 w-full items-center gap-2 px-3 py-2 text-start focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
+          'relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
           !flush && 'rounded-xl',
           !disabled && 'hover:bg-chrome-fill',
           selected && 'bg-chrome-fill',
         )}
         onClick={onClick}
       >
-        {leading}
-        {text}
-        {trailing}
+        <span className="flex min-w-0 flex-1 pressable-content items-center gap-2 pressable-row">
+          {leading}
+          {text}
+          {trailing}
+        </span>
       </button>
     );
   }
@@ -100,33 +102,35 @@ export const ListItem = ({
       data-testid={testId}
       title={title}
       className={cnTw(
-        'relative flex min-h-14 w-full items-center gap-3 px-3 py-2 text-start',
+        'relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors',
         !flush && 'rounded-xl',
         onClick && !disabled && 'hover:bg-chrome-fill',
         selected && 'bg-chrome-fill',
       )}
     >
-      {leading}
-      {onClick ? (
-        <button
-          type="button"
-          disabled={disabled}
-          aria-current={selected ? 'true' : undefined}
-          data-no-app-focus
-          style={{ appRegion: 'no-drag' }}
-          className={cnTw(
-            'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chrome-focus',
-            !flush && 'after:rounded-xl',
-          )}
-          onClick={onClick}
-        >
-          {text}
-        </button>
-      ) : (
-        text
-      )}
-      {trailing}
-      {action ? <span className="relative flex shrink-0">{action}</span> : null}
+      <span className={cnTw('flex min-w-0 flex-1 items-center gap-3', onClick && !disabled && 'pressable-content pressable-row')}>
+        {leading}
+        {onClick ? (
+          <button
+            type="button"
+            disabled={disabled}
+            aria-current={selected ? 'true' : undefined}
+            data-no-app-focus
+            style={{ appRegion: 'no-drag' }}
+            className={cnTw(
+              'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chrome-focus',
+              !flush && 'after:rounded-xl',
+            )}
+            onClick={onClick}
+          >
+            {text}
+          </button>
+        ) : (
+          text
+        )}
+        {trailing}
+        {action ? <span className="relative flex shrink-0">{action}</span> : null}
+      </span>
     </div>
   );
 };

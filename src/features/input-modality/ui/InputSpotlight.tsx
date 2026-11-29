@@ -420,7 +420,7 @@ const InputSpotlightSurface = () => {
               <button
                 type="button"
                 aria-label={t('feature.inputModality.attach')}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full transition-[background-color,transform] hover:bg-bg-selection-container-hover active:scale-90"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full pressable pressable-compact hover:bg-bg-selection-container-hover"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <Paperclip className="size-4 text-fg-secondary" aria-hidden />
