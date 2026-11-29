@@ -124,7 +124,6 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
                 session={selectedSession}
                 header={
                   <QuickChatPageHeader
-                    sticky
                     session={selectedSession}
                     onBack={handleBackToList}
                     onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
@@ -156,16 +155,15 @@ type QuickChatPageHeaderProps = {
   session?: ChatSession | null;
   onBack?: VoidFunction;
   onExpand: VoidFunction;
-  sticky?: boolean;
 };
 
-const QuickChatPageHeader = ({ session, onBack, onExpand, sticky }: QuickChatPageHeaderProps) => {
+const QuickChatPageHeader = ({ session, onBack, onExpand }: QuickChatPageHeaderProps) => {
   const { t } = useTranslation();
   const rawSessionName = useObservable(session?.name ?? of(''), '');
   const sessionName = session ? chatService.formatPeerName(rawSessionName, session.roomId) : '';
 
   return (
-    <SurfaceHeader.Root inset="bar" sticky={sticky}>
+    <SurfaceHeader.Root inset="bar" sticky>
       {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
       <SurfaceHeader.Icon>{session ? <Avatar label={sessionName} size="24" /> : <MessageCircleIcon />}</SurfaceHeader.Icon>
       <SurfaceHeader.Title>{session ? sessionName : t('feature.chat.quickChat')}</SurfaceHeader.Title>
@@ -192,43 +190,41 @@ const ChatList = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
-        <QuickChatPageHeader sticky onExpand={onExpand} />
-        <SyncStatusBanner />
-        {chatListEntries.length === 0 ? (
-          <EmptyState
-            icon={<MessagesSquareIcon />}
-            title={t('feature.chat.noChatsYet')}
-            description={t('feature.chat.yourChatsWillAppear')}
-          />
-        ) : (
-          chatListEntries.map(entry => {
-            if (entry.kind === 'incoming') {
-              return (
-                <NewRequestsItem
-                  key="incoming-requests"
-                  count={entry.requests.length}
-                  subtitle={requesterNames}
-                  onClick={() => onExpand()}
-                />
-              );
-            }
-            if (entry.kind === 'outgoing') {
-              return (
-                <OutgoingRequestItem
-                  key={entry.request.requestId}
-                  request={entry.request}
-                  selected={false}
-                  onClick={() => onExpand(entry.request.peerId)}
-                />
-              );
-            }
+    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+      <QuickChatPageHeader onExpand={onExpand} />
+      <SyncStatusBanner />
+      {chatListEntries.length === 0 ? (
+        <EmptyState
+          icon={<MessagesSquareIcon />}
+          title={t('feature.chat.noChatsYet')}
+          description={t('feature.chat.yourChatsWillAppear')}
+        />
+      ) : (
+        chatListEntries.map(entry => {
+          if (entry.kind === 'incoming') {
+            return (
+              <NewRequestsItem
+                key="incoming-requests"
+                count={entry.requests.length}
+                subtitle={requesterNames}
+                onClick={() => onExpand()}
+              />
+            );
+          }
+          if (entry.kind === 'outgoing') {
+            return (
+              <OutgoingRequestItem
+                key={entry.request.requestId}
+                request={entry.request}
+                selected={false}
+                onClick={() => onExpand(entry.request.peerId)}
+              />
+            );
+          }
 
-            return <ChatItem key={entry.session.sessionId} session={entry.session} onClick={() => onSelect(entry.session)} />;
-          })
-        )}
-      </div>
+          return <ChatItem key={entry.session.sessionId} session={entry.session} onClick={() => onSelect(entry.session)} />;
+        })
+      )}
     </div>
   );
 };
