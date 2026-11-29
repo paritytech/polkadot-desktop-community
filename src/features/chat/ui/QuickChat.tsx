@@ -109,7 +109,7 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={() => onOpenChange(false)} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        {/* The radius matches the popover surface's (FloatingSurface, rounded-2xl) so the sticky header's tint stays inside its rounded corners. */}
+        {/* The radius matches the popover surface's (FloatingSurface, rounded-2xl) so the sticky header's backdrop blur stays inside its rounded corners. */}
         <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-2xl">
           {showList ? (
             <ChatList
@@ -120,14 +120,18 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
             />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <QuickChatPageHeader
-                session={selectedSession}
-                onBack={handleBackToList}
-                onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
-              />
-
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <MessageFlow session={selectedSession} />
+                <MessageFlow
+                  session={selectedSession}
+                  header={
+                    <QuickChatPageHeader
+                      sticky
+                      session={selectedSession}
+                      onBack={handleBackToList}
+                      onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
+                    />
+                  }
+                />
               </div>
 
               {selectedSession && footer.type !== 'none' ? (

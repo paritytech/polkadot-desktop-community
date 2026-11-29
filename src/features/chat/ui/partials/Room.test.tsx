@@ -53,6 +53,34 @@ describe('Room', () => {
     expect(screen.getByTestId(TEST_IDS.chatRoomHeaderMenuTrigger)).toBeInTheDocument();
   });
 
+  it('sticks the room header inside the message flow and lifts it above the search bar while searching', async () => {
+    const { container } = renderRoom(makeSession());
+    await screen.findByRole('heading', { level: 2 });
+
+    const header = container.querySelector('[data-slot="surface-header"]');
+    const scroller = header?.parentElement;
+    expect(scroller).toHaveClass('overflow-y-auto');
+    expect(scroller?.firstElementChild).toBe(header);
+    expect(header).toHaveClass('sticky');
+
+    const placeholder = screen.getByTestId(TEST_IDS.chatNoMessagesPlaceholder);
+    expect(header?.nextElementSibling).toHaveClass('grow');
+    expect(placeholder.parentElement).toBe(header?.nextElementSibling);
+    expect(placeholder).toHaveClass('flex-1');
+    expect(placeholder).not.toHaveClass('size-full');
+
+    act(() => {
+      screen.getByRole('button', { name: 'Search' }).click();
+    });
+
+    const searchHeader = container.querySelector('[data-slot="surface-header"]');
+    if (!searchHeader) throw new Error('header not found');
+    expect(searchHeader.closest('.overflow-y-auto')).toBeNull();
+    expect(searchHeader).not.toHaveClass('sticky');
+    const field = screen.getByPlaceholderText('Search in chat...');
+    expect(searchHeader.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('shows the composer for a session without a footer', async () => {
     renderRoom(makeSession());
 
