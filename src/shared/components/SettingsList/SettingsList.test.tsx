@@ -25,6 +25,15 @@ describe('SettingsList', () => {
     expect(header).toHaveClass('sticky');
     expect(header?.parentElement?.firstElementChild).toBe(header);
     expect(header?.closest('.overflow-y-auto')).toHaveClass('scroll-pt-12');
+
+    const column = header?.parentElement;
+    const scroller = header?.closest('.overflow-y-auto');
+    let node = column?.parentElement;
+    while (node && node !== scroller) {
+      expect(node.childElementCount).toBe(1);
+      node = node.parentElement;
+    }
+    expect(node).toBe(scroller);
   });
 
   it('pads the scroll by the taller bar when the header has a description', () => {

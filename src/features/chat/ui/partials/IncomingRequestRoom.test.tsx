@@ -114,4 +114,17 @@ describe('IncomingRequestRoom', () => {
     expect(screen.getByText("Hi! Here's the update we discussed.")).toBeInTheDocument();
     expect(queryHeaderMenuTrigger()).not.toBeInTheDocument();
   });
+
+  it('sticks the header as the first child of the scroller when cancelled', () => {
+    const { container } = render(
+      <TranslationProvider>
+        <IncomingRequestRoom cancelled request={baseRequest} hideByDefault={false} onReveal={vi.fn()} />
+      </TranslationProvider>,
+    );
+
+    const header = container.querySelector('[data-slot="surface-header"]');
+    expect(header).toHaveClass('sticky');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto');
+    expect(header?.parentElement?.firstElementChild).toBe(header);
+  });
 });

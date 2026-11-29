@@ -120,19 +120,17 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
             />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                <MessageFlow
-                  session={selectedSession}
-                  header={
-                    <QuickChatPageHeader
-                      sticky
-                      session={selectedSession}
-                      onBack={handleBackToList}
-                      onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
-                    />
-                  }
-                />
-              </div>
+              <MessageFlow
+                session={selectedSession}
+                header={
+                  <QuickChatPageHeader
+                    sticky
+                    session={selectedSession}
+                    onBack={handleBackToList}
+                    onExpand={() => handleExpandToFullscreen(selectedSession?.sessionId)}
+                  />
+                }
+              />
 
               {selectedSession && footer.type !== 'none' ? (
                 <div className="shrink-0 border-t border-stroke-primary p-2">
