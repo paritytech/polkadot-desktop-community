@@ -19,24 +19,26 @@ export const SettingsPage = memo(() => {
   return (
     <div className="flex size-full h-full gap-2 p-2">
       <aside style={sideMenuStyle} className="flex shrink-0 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
-        <SurfaceHeader.Root inset="bar">
-          <SurfaceHeader.Icon>
-            <CogIcon />
-          </SurfaceHeader.Icon>
-          <SurfaceHeader.Title>{t('feature.settings.title')}</SurfaceHeader.Title>
-        </SurfaceHeader.Root>
-        <div className="min-h-0 flex-1 gap-4 p-2">
-          <Sidebar.Group title={t('feature.settings.group.preferences')}>
-            <Slot id={settingsPreferencesNavSlot} />
-          </Sidebar.Group>
-          <Sidebar.Group title={t('feature.settings.group.privacy')}>
-            <Slot id={settingsPrivacyNavSlot} />
-          </Sidebar.Group>
-          {!isProductionBuild() && (
-            <Sidebar.Group title={t('feature.settings.group.development')}>
-              <Slot id={settingsDevelopmentNavSlot} />
+        <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+          <SurfaceHeader.Root inset="bar" sticky>
+            <SurfaceHeader.Icon>
+              <CogIcon />
+            </SurfaceHeader.Icon>
+            <SurfaceHeader.Title>{t('feature.settings.title')}</SurfaceHeader.Title>
+          </SurfaceHeader.Root>
+          <div className="p-2">
+            <Sidebar.Group title={t('feature.settings.group.preferences')}>
+              <Slot id={settingsPreferencesNavSlot} />
             </Sidebar.Group>
-          )}
+            <Sidebar.Group title={t('feature.settings.group.privacy')}>
+              <Slot id={settingsPrivacyNavSlot} />
+            </Sidebar.Group>
+            {!isProductionBuild() && (
+              <Sidebar.Group title={t('feature.settings.group.development')}>
+                <Slot id={settingsDevelopmentNavSlot} />
+              </Sidebar.Group>
+            )}
+          </div>
         </div>
       </aside>
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-bg-surface-container">
