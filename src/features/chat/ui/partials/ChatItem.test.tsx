@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { type ReactNode } from 'react';
+import { type PropsWithChildren } from 'react';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -13,7 +13,6 @@ import { type ChatSession } from '@/domains/chat';
 import { ChatItem } from './ChatItem';
 
 function makeSession(): ChatSession {
-  // Tests are exempt from the no-`as` rule; we only need the observable surface.
   return {
     sessionId: 's1',
     roomId: 'room-1',
@@ -28,7 +27,7 @@ function makeSession(): ChatSession {
   } as unknown as ChatSession;
 }
 
-const wrapper = ({ children }: { children: ReactNode }) => <TranslationProvider>{children}</TranslationProvider>;
+const wrapper = ({ children }: PropsWithChildren) => <TranslationProvider>{children}</TranslationProvider>;
 
 const rightClickRow = () => {
   fireEvent.contextMenu(screen.getByTestId(TEST_IDS.chatRoomItem));

@@ -88,6 +88,11 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   const [declineOpen, setDeclineOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const leftPanelRef = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef(selected);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useAnnounceProductRoomOpen(selected);
 
@@ -284,12 +289,12 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
     async (session: ChatSession) => {
       try {
         await session.deleteSession();
-        if (session.sessionId === selected) onDeselect?.();
+        if (session.sessionId === selectedRef.current) onDeselect?.();
       } catch (e) {
         console.error('[chat] Failed to leave chat:', e);
       }
     },
-    [selected, onDeselect],
+    [onDeselect],
   );
 
   return (

@@ -93,7 +93,8 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
 
   return (
     <ContextMenu.Root>
-      {/* ListItem takes no trigger props, so the trigger is its own element; display: contents keeps it out of the layout and the menu opens at the pointer. */}
+      {/* ListItem takes no trigger props, so the trigger is its own element;
+          display: contents keeps it out of the layout and the menu opens at the pointer. */}
       <ContextMenu.Trigger asChild>
         <div className="contents">{content}</div>
       </ContextMenu.Trigger>
