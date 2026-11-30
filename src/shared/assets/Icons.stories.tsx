@@ -1,7 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type FC, type SVGProps } from 'react';
 
-import LastChatsIcon from './images/header/last-chats.svg?jsx';
 import PolkadotHalfLogo from './images/polkadot-half-logo.svg?jsx';
 import {
   ChatIcon,
@@ -41,7 +40,6 @@ const otherAssets: { name: string; Asset: FC<SVGProps<SVGSVGElement>> }[] = [
   { name: 'ShoppingBagIcon', Asset: ShoppingBagIcon },
   { name: 'TicketIcon', Asset: TicketIcon },
   { name: 'polkadot-half-logo', Asset: PolkadotHalfLogo },
-  { name: 'header/last-chats', Asset: LastChatsIcon },
 ];
 
 export const OtherAssets: Story = {
