@@ -18,6 +18,12 @@ export { layoutInteractionSession } from './DashboardGrid/layoutInteractionSessi
 export { ElectronSplashScreen } from './ElectronSplashScreen/ElectronSplashScreen';
 export { FallbackScreen } from './FallbackScreen/FallbackScreen';
 export { ListItem } from './ListItem/ListItem';
+export {
+  MessageScroller,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from './MessageScroller/MessageScroller';
 export { ScrollArea } from './ScrollArea/ScrollArea';
 export { RouteErrorFallback } from './RouteErrorFallback/RouteErrorFallback';
 export { Sidebar } from './Sidebar/Sidebar';
