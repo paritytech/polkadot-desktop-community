@@ -1,5 +1,9 @@
-import { MessageScroller as MessageScrollerPrimitive } from '@shadcn/react/message-scroller';
-import { type ComponentProps } from 'react';
+import {
+  MessageScroller as MessageScrollerPrimitive,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+} from '@shadcn/react/message-scroller';
+import { type ComponentProps, type KeyboardEvent, type WheelEvent } from 'react';
 
 import { cnTw } from '@/shared/utils';
 
@@ -22,7 +26,23 @@ type ViewportProps = Omit<ComponentProps<typeof MessageScrollerPrimitive.Viewpor
   stickyHeader?: 'bar' | 'bar-with-description';
 };
 
-const Viewport = ({ label, stickyHeader, ...props }: ViewportProps) => {
+const Viewport = ({ label, stickyHeader, onWheel, onKeyDown, ...props }: ViewportProps) => {
+  const { scrollToEnd } = useMessageScroller();
+  const { end } = useMessageScrollerScrollable();
+
+  // TODO(message-scroller): remove when @shadcn/react ships shadcn-ui/ui#12782. 0.3.1 releases bottom-follow on any
+  // wheel or scroll key, and a downward one at the end fires no scroll event to re-arm it (shadcn-ui/ui#12766).
+  const handleWheel = (event: WheelEvent<HTMLDivElement>) => {
+    onWheel?.(event);
+    if (event.deltaY > 0 && !end) scrollToEnd({ behavior: 'smooth' });
+  };
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+    const pointsDown =
+      event.key === 'ArrowDown' || event.key === 'PageDown' || event.key === 'End' || (event.key === ' ' && !event.shiftKey);
+    if (pointsDown && !end) scrollToEnd({ behavior: 'smooth' });
+  };
+
   return (
     <MessageScrollerPrimitive.Viewport
       aria-label={label}
@@ -32,6 +52,8 @@ const Viewport = ({ label, stickyHeader, ...props }: ViewportProps) => {
         stickyHeader === 'bar' && 'scroll-pt-12',
         stickyHeader === 'bar-with-description' && 'scroll-pt-16',
       )}
+      onWheel={handleWheel}
+      onKeyDown={handleKeyDown}
       {...props}
     />
   );
