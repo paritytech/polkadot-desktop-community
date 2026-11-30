@@ -1,27 +1,27 @@
 import { type PropsWithChildren } from 'react';
 
+import { ChatBubble } from '@/shared/components';
 import { CheckIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
+import { cnTw } from '@/shared/utils';
 
-const OutgoingBubble = ({ time, children }: PropsWithChildren<{ time: string }>) => (
-  <div className="flex justify-end">
-    <div className="flex max-w-[80%] items-end gap-1.5 rounded-2xl bg-bg-action-primary px-3 py-2">
-      <span className="text-sm text-fg-primary-inverted">{children}</span>
-      <span className="flex shrink-0 items-center gap-0.5 pb-0.5 text-2xs font-medium text-fg-primary-inverted/60">
-        {time}
-        <CheckIcon className="size-3" />
-      </span>
-    </div>
-  </div>
-);
+type PreviewBubbleProps = PropsWithChildren<{ direction: 'outgoing' | 'incoming'; time: string }>;
 
-const IncomingBubble = ({ time, children }: PropsWithChildren<{ time: string }>) => (
-  <div className="flex justify-start">
-    <div className="flex max-w-[80%] items-end gap-1.5 rounded-2xl bg-bg-surface-container px-3 py-2">
-      <span className="text-sm text-fg-primary">{children}</span>
-      <span className="shrink-0 pb-0.5 text-2xs font-medium text-fg-tertiary">{time}</span>
-    </div>
+const PreviewBubble = ({ direction, time, children }: PreviewBubbleProps) => (
+  <div className={cnTw('flex', direction === 'outgoing' ? 'justify-end' : 'justify-start')}>
+    <ChatBubble.Root direction={direction} tail>
+      <ChatBubble.Body
+        meta={
+          <ChatBubble.Meta>
+            {time}
+            {direction === 'outgoing' && <CheckIcon className="size-3" />}
+          </ChatBubble.Meta>
+        }
+      >
+        {children}
+      </ChatBubble.Body>
+    </ChatBubble.Root>
   </div>
 );
 
@@ -32,11 +32,17 @@ export const ThemePreview = () => {
     <div
       aria-hidden
       data-testid={TEST_IDS.themePreview}
-      className="flex flex-col gap-3 overflow-hidden rounded-2xl bg-bg-surface-nested p-4 select-none"
+      className="chrome-rim flex flex-col gap-1 overflow-hidden rounded-2xl bg-bg-surface-container p-4 select-none"
     >
-      <OutgoingBubble time="2:33">{t('feature.themeToggle.preview.outgoingFirst')}</OutgoingBubble>
-      <IncomingBubble time="2:33">{t('feature.themeToggle.preview.incoming')}</IncomingBubble>
-      <OutgoingBubble time="12:42">{t('feature.themeToggle.preview.outgoingSecond')}</OutgoingBubble>
+      <PreviewBubble direction="outgoing" time="2:33">
+        {t('feature.themeToggle.preview.outgoingFirst')}
+      </PreviewBubble>
+      <PreviewBubble direction="incoming" time="2:33">
+        {t('feature.themeToggle.preview.incoming')}
+      </PreviewBubble>
+      <PreviewBubble direction="outgoing" time="12:42">
+        {t('feature.themeToggle.preview.outgoingSecond')}
+      </PreviewBubble>
     </div>
   );
 };
