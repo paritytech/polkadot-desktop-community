@@ -1,4 +1,4 @@
-import { type ChatSession, type P2PChatRequest, p2pService } from '@/domains/chat';
+import { type ChatMessage, type ChatSession, type P2PChatRequest, type ReactionAggregate, p2pService } from '@/domains/chat';
 import { type DotNsUrl, dotNsService } from '@/domains/product';
 
 type RoomPane =
@@ -225,6 +225,33 @@ function toMessageSegments(text: string, tld: string): MessageSegment[] {
   return segments;
 }
 
+// Stable identity for a reaction across re-aggregation, so it's never double-counted as unread.
+// Newline join is collision-safe: ids, emoji, and names are all single-line.
+function reactionKey(messageId: string, emoji: string, reactorName: string): string {
+  return `${messageId}\n${emoji}\n${reactorName}`;
+}
+
+function messageIdOfReactionKey(key: string): string {
+  return key.slice(0, key.indexOf('\n'));
+}
+
+// Own-device reactions are deliberately kept (not filtered by `isMe`): in multi-device a reaction made
+// elsewhere is still news, and it only becomes "unread" once its message is off screen.
+function reactionKeysOnOwnMessages(messages: ChatMessage[], reactions: Map<string, ReactionAggregate[]>): Set<string> {
+  const keys = new Set<string>();
+  for (const message of messages) {
+    if (message.status.direction !== 'outgoing') continue;
+    const aggregates = reactions.get(message.messageId);
+    if (!aggregates) continue;
+    for (const aggregate of aggregates) {
+      for (const reactor of aggregate.reactors) {
+        keys.add(reactionKey(message.messageId, aggregate.emoji, reactor.name));
+      }
+    }
+  }
+  return keys;
+}
+
 export const chatService = {
   formatPeerName,
   formatRequesterNames,
@@ -238,4 +265,6 @@ export const chatService = {
   formatRequestTime,
   formatCallDuration,
   toMessageSegments,
+  reactionKeysOnOwnMessages,
+  messageIdOfReactionKey,
 };

@@ -376,7 +376,8 @@
       "roomActions": "Chat actions",
       "scroll": {
         "toBottom": "Scroll to latest",
-        "toReaction": "Scroll to reaction"
+        "toReaction": "Scroll to reaction",
+        "region": "Messages"
       },
       "reactions": {
         "you": "You"

@@ -1,32 +1,10 @@
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { type ChatMessage, type ReactionAggregate } from '@/domains/chat';
+import { chatService } from '../service';
 
 // Within this many px of the bottom counts as "at the bottom" (autoscroll on, badge hidden).
 const BOTTOM_THRESHOLD_PX = 80;
-
-// Stable identity for a reaction across re-aggregation, so it's never double-counted as unread.
-// Newline join is collision-safe: ids, emoji, and names are all single-line.
-const reactionKey = (messageId: string, emoji: string, reactorName: string) => `${messageId}\n${emoji}\n${reactorName}`;
-
-const messageIdOfKey = (key: string) => key.slice(0, key.indexOf('\n'));
-
-// Own-device reactions are deliberately kept (not filtered by `isMe`): in multi-device a reaction made
-// elsewhere is still news, and it only becomes "unread" once its message is off screen.
-export function reactionKeysOnOwnMessages(messages: ChatMessage[], reactions: Map<string, ReactionAggregate[]>): Set<string> {
-  const keys = new Set<string>();
-  for (const message of messages) {
-    if (message.status.direction !== 'outgoing') continue;
-    const aggregates = reactions.get(message.messageId);
-    if (!aggregates) continue;
-    for (const aggregate of aggregates) {
-      for (const reactor of aggregate.reactors) {
-        keys.add(reactionKey(message.messageId, aggregate.emoji, reactor.name));
-      }
-    }
-  }
-  return keys;
-}
 
 // "Seen" once any part of the row overlaps the viewport — i.e. its reaction pill is on screen.
 function isMessageVisible(container: HTMLElement, messageId: string): boolean {
@@ -150,7 +128,7 @@ export const useScrollControls = ({ scrollRef, messages, reactions }: UseScrollC
   // A new reaction on one of my messages becomes unread unless its message is already on screen;
   // it clears when the message scrolls into view (onScroll) or on heart click.
   useEffect(() => {
-    const currentKeys = reactionKeysOnOwnMessages(messages, reactions);
+    const currentKeys = chatService.reactionKeysOnOwnMessages(messages, reactions);
 
     if (processedReactionKeysRef.current === null) {
       // Snapshot reactions already present on open as seen.
@@ -178,7 +156,7 @@ export const useScrollControls = ({ scrollRef, messages, reactions }: UseScrollC
 
       // Record newly-arrived reactions whose message is off screen.
       for (const key of newKeys) {
-        const messageId = messageIdOfKey(key);
+        const messageId = chatService.messageIdOfReactionKey(key);
         if (container && isMessageVisible(container, messageId)) continue;
         const set = new Set(next.get(messageId) ?? []);
         if (!set.has(key)) {
