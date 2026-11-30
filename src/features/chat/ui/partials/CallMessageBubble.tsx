@@ -1,5 +1,6 @@
 import { type MouseEvent } from 'react';
 
+import { ChatBubble } from '@/shared/components';
 import { useAnyOf } from '@/shared/di';
 import { ArrowDownLeftIcon, ArrowUpRightIcon, PhoneIcon, VideoIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
@@ -34,13 +35,7 @@ export const CallMessageBubble = ({ message, content, state, isMe, isSeen = fals
   const statusArrowColor = isMissedOrDeclined ? 'text-fg-error' : 'text-fg-success';
 
   return (
-    <div
-      className={cnTw(
-        'flex flex-col items-start rounded-2xl',
-        isMe ? 'bg-bg-surface-container-inverted' : 'bg-bg-surface-nested',
-      )}
-      onContextMenu={onContextMenu}
-    >
+    <ChatBubble.Root direction={isMe ? 'outgoing' : 'incoming'} onContextMenu={onContextMenu}>
       <div className="flex w-full items-end justify-between gap-2 ps-3 pe-2 pt-1.5 pb-1.5">
         <div className="flex items-center gap-2 py-0.5 pe-2">
           <div
@@ -66,20 +61,12 @@ export const CallMessageBubble = ({ message, content, state, isMe, isSeen = fals
             </div>
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-center gap-0.5 self-end">
-          <span
-            className={cnTw('text-xs font-medium whitespace-nowrap', isMe ? 'text-fg-secondary-inverted' : 'text-fg-tertiary')}
-          >
-            {chatService.formatMessageDate(message.timestamp)}
-          </span>
-          {isMe && (
-            <div className="flex size-3 items-center justify-center">
-              <StatusIcon status={message.status} isSeen={isSeen} className={cnTw('size-3', 'text-fg-secondary-inverted')} />
-            </div>
-          )}
-        </div>
+        <ChatBubble.Meta>
+          <span>{chatService.formatMessageDate(message.timestamp)}</span>
+          {isMe && <StatusIcon status={message.status} isSeen={isSeen} className="size-3" />}
+        </ChatBubble.Meta>
       </div>
-    </div>
+    </ChatBubble.Root>
   );
 };
 
