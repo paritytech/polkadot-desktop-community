@@ -245,6 +245,9 @@ export type MessagePosition = { timestamp: number; messageId: string };
 export type RoomFooter =
   { type: 'text' } | { type: 'none' } | { type: 'card'; productId: string; messageType: string; payload: Uint8Array };
 
+/** What a conversation supports beyond messaging. */
+export type ChatCapability = 'audioCall' | 'videoCall';
+
 export type ChatSession = {
   readonly sessionId: string;
   readonly roomId: string;
@@ -253,6 +256,7 @@ export type ChatSession = {
   readonly lastMessage: Observable<ChatMessage | null>;
   readonly unreadCount: Observable<number>;
   readonly participants: Observable<MessagePeer[]>;
+  readonly capabilities: Observable<readonly ChatCapability[]>;
   // Only sessions that support per-peer blocking expose this pair (currently P2P).
   // UI gates the block menu on `setBlocked` being present.
   readonly isBlocked?: Observable<boolean>;

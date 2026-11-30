@@ -3,7 +3,7 @@
  * Mirrors product/session.ts but backed by P2P resources and manager.
  */
 
-import { distinctUntilChanged, from, map } from 'rxjs';
+import { distinctUntilChanged, from, map, of } from 'rxjs';
 
 import { chatMessageService } from '../session/service';
 import { type ChatSession, type MessageContent } from '../session/types';
@@ -66,6 +66,7 @@ export const createP2PChatSession = (peer: P2PPeer, room: P2PRoom, manager: P2PC
     sessionId: room.sessionId,
     roomId: room.peerId,
     participants,
+    capabilities: of(['audioCall', 'videoCall']),
     name,
     messages,
     lastMessage,

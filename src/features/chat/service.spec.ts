@@ -260,6 +260,7 @@ describe('chooseRoomPane', () => {
     lastMessage: NEVER,
     unreadCount: NEVER,
     participants: NEVER,
+    capabilities: NEVER,
     sendMessage: async () => ({ messageId: 'm' }),
     markAsRead: async () => {},
     deleteSession: async () => {},
