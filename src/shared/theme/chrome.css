@@ -223,7 +223,7 @@
 }
 
 :root.dark {
-  --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 60%, var(--chrome-top));
+  --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 95%, var(--chrome-top));
   --bg-surface-container: color-mix(in srgb, var(--chrome-text) 7%, var(--bg-surface-main));
   --bg-surface-nested: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
   --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 10%, var(--bg-surface-main));
