@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { type Modifier } from '@parity/truapi';
 import { render, screen } from '@testing-library/react';
 import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -26,11 +27,38 @@ vi.mock(import('@/shared/hooks'), async importOriginal => {
 
 const textTree = (text: string): RendererTreeNode => ({ tag: 'String', value: { text } });
 
+const text = (content: string): RendererTreeNode => ({
+  tag: 'Text',
+  value: { modifiers: [], props: {}, children: [textTree(content)] },
+});
+
+const box = (modifiers: Modifier[], children: RendererTreeNode[] = []): RendererTreeNode => ({
+  tag: 'Box',
+  value: { modifiers, props: {}, children },
+});
+
+const spacer = (modifiers: Modifier[]): RendererTreeNode => ({ tag: 'Spacer', value: { modifiers } });
+
+function rootNode(container: HTMLElement): HTMLElement {
+  const node = container.firstElementChild?.firstElementChild;
+  if (!(node instanceof HTMLElement)) throw new Error('no root node drawn');
+
+  return node;
+}
+
+function childAt(element: HTMLElement, index: number): HTMLElement {
+  const child = element.children[index];
+  if (!(child instanceof HTMLElement)) throw new Error(`no child at ${index}`);
+
+  return child;
+}
+
 function renderWithSink() {
   // A holder, not a `let`: TypeScript narrows a closure-assigned local back to its
   // initializer here and the null check below would leave it `never`.
   const holder: { current: Nullable<RenderSink> } = { current: null };
   const teardown = vi.fn();
+  const onAction = vi.fn();
 
   const view = render(
     <RendererTree
@@ -40,14 +68,14 @@ function renderWithSink() {
 
         return teardown;
       }}
-      onAction={vi.fn()}
+      onAction={onAction}
     />,
   );
 
   const sink = holder.current;
   if (!sink) throw new Error('subscribe was never called');
 
-  return { sink, teardown, unmount: view.unmount };
+  return { sink, teardown, unmount: view.unmount, container: view.container, onAction };
 }
 
 describe('RendererTree', () => {
@@ -119,5 +147,241 @@ describe('RendererTree', () => {
     act(() => unmount());
 
     expect(teardown).toHaveBeenCalledTimes(1);
+  });
+
+  describe('layout', () => {
+    it('draws a bare string root', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(textTree('hi')));
+      expect(screen.getByText('hi')).toBeInTheDocument();
+
+      act(() => sink.onNode({ tag: 'Nil' }));
+      expect(container.firstElementChild?.firstElementChild).toBeNull();
+    });
+
+    it('stacks Box children in one cell at the top start', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(box([], [text('a'), text('b')])));
+
+      const root = rootNode(container);
+      expect(root).toHaveStyle({ alignItems: 'start', justifyItems: 'start' });
+      expect(childAt(root, 0).style.gridArea).toBe('1 / 1');
+      expect(childAt(root, 1).style.gridArea).toBe('1 / 1');
+    });
+
+    it('aligns Column children to the start and Row children to the top', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode({ tag: 'Column', value: { modifiers: [], props: {}, children: [] } }));
+      expect(rootNode(container)).toHaveStyle({ alignItems: 'flex-start' });
+
+      act(() => sink.onNode({ tag: 'Row', value: { modifiers: [], props: {}, children: [] } }));
+      expect(rootNode(container)).toHaveStyle({ alignItems: 'flex-start' });
+    });
+
+    it('hugs the root unless it fills', () => {
+      const { sink, container } = renderWithSink();
+
+      expect(container.firstElementChild).toHaveClass('items-start');
+
+      act(() => sink.onNode(box([{ tag: 'FillWidth', value: true }])));
+      expect(rootNode(container)).toHaveStyle({ alignSelf: 'stretch' });
+    });
+
+    it('keeps padding outside a fixed size', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode(
+          box([
+            { tag: 'Width', value: 100 },
+            { tag: 'Padding', value: { top: 8, end: 16 } },
+          ]),
+        ),
+      );
+
+      expect(rootNode(container)).toHaveStyle({ boxSizing: 'content-box', width: '100px', padding: '8px 16px' });
+    });
+
+    it('draws a border inside the node', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode(box([{ tag: 'Border', value: { width: 2, color: 'FgPrimary', shape: { tag: 'Rounded', value: 8 } } }])),
+      );
+
+      const root = rootNode(container);
+      expect(root).toHaveStyle({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '-2px', borderRadius: '8px' });
+      expect(root.style.outlineColor).toBe('var(--fg-primary)');
+      expect(root.style.borderWidth).toBe('');
+    });
+
+    it('clips to a shaped background and draws a circle as a capsule', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(box([{ tag: 'Background', value: { color: 'BgSurfaceContainer', shape: { tag: 'Circle' } } }])));
+
+      const root = rootNode(container);
+      expect(root).toHaveStyle({ overflow: 'hidden', borderRadius: '9999px' });
+      expect(root.style.backgroundColor).toBe('var(--bg-surface-container)');
+    });
+
+    // The background comes first, so a plain "last one wins" fails here.
+    it("takes the background's radius over the border's", () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode(
+          box([
+            { tag: 'Background', value: { color: 'BgSurfaceNested', shape: { tag: 'Rounded', value: 12 } } },
+            { tag: 'Border', value: { width: 1, color: 'FgSecondary', shape: { tag: 'Rounded', value: 4 } } },
+          ]),
+        ),
+      );
+
+      expect(rootNode(container)).toHaveStyle({ borderRadius: '12px' });
+    });
+
+    it("fills along the parent's axis unless sized", () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Row',
+          value: {
+            modifiers: [],
+            props: {},
+            children: [
+              box([{ tag: 'FillWidth', value: true }]),
+              box([
+                { tag: 'FillWidth', value: true },
+                { tag: 'Width', value: 40 },
+              ]),
+              box([{ tag: 'FillHeight', value: true }]),
+            ],
+          },
+        }),
+      );
+
+      const row = rootNode(container);
+      expect(childAt(row, 0)).toHaveStyle({ flexGrow: '1' });
+      expect(childAt(row, 1)).toHaveStyle({ width: '40px', flexShrink: '0' });
+      expect(childAt(row, 1).style.flexGrow).toBe('');
+      expect(childAt(row, 2)).toHaveStyle({ alignSelf: 'stretch' });
+
+      act(() =>
+        sink.onNode({
+          tag: 'Column',
+          value: {
+            modifiers: [],
+            props: {},
+            children: [box([{ tag: 'FillWidth', value: true }]), box([{ tag: 'FillHeight', value: true }])],
+          },
+        }),
+      );
+
+      const column = rootNode(container);
+      expect(childAt(column, 0)).toHaveStyle({ alignSelf: 'stretch' });
+      expect(childAt(column, 1)).toHaveStyle({ flexGrow: '1' });
+
+      act(() =>
+        sink.onNode(
+          box(
+            [],
+            [
+              box([
+                { tag: 'FillWidth', value: true },
+                { tag: 'FillHeight', value: true },
+              ]),
+            ],
+          ),
+        ),
+      );
+
+      expect(childAt(rootNode(container), 0)).toHaveStyle({ justifySelf: 'stretch', alignSelf: 'stretch' });
+    });
+
+    it('grows a Spacer only when unsized along its stack', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Column',
+          value: { modifiers: [], props: {}, children: [spacer([]), spacer([{ tag: 'Height', value: 8 }])] },
+        }),
+      );
+
+      const column = rootNode(container);
+      expect(childAt(column, 0)).toHaveStyle({ flexGrow: '1' });
+      expect(childAt(column, 1)).toHaveStyle({ height: '8px', flexShrink: '0' });
+      expect(childAt(column, 1).style.flexGrow).toBe('');
+
+      act(() =>
+        sink.onNode({
+          tag: 'Row',
+          value: { modifiers: [], props: {}, children: [spacer([{ tag: 'Width', value: 8 }])] },
+        }),
+      );
+
+      expect(childAt(rootNode(container), 0).style.flexGrow).toBe('');
+    });
+
+    it('distributes a stack only when it has a size of its own', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Column',
+          value: { modifiers: [{ tag: 'MinHeight', value: 100 }], props: { verticalArrangement: 'SpaceBetween' }, children: [] },
+        }),
+      );
+      expect(rootNode(container).style.justifyContent).toBe('');
+
+      act(() =>
+        sink.onNode({
+          tag: 'Column',
+          value: { modifiers: [{ tag: 'Height', value: 100 }], props: { verticalArrangement: 'SpaceBetween' }, children: [] },
+        }),
+      );
+      expect(rootNode(container)).toHaveStyle({ justifyContent: 'space-between' });
+
+      act(() =>
+        sink.onNode({
+          tag: 'Row',
+          value: { modifiers: [{ tag: 'FillWidth', value: true }], props: { horizontalArrangement: 'Center' }, children: [] },
+        }),
+      );
+      expect(rootNode(container)).toHaveStyle({ justifyContent: 'center' });
+    });
+
+    it('takes no press when fully transparent', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(box([{ tag: 'Opacity', value: 0 }])));
+
+      expect(rootNode(container)).toHaveStyle({ opacity: '0', pointerEvents: 'none' });
+    });
+
+    it('places Materials like a Box', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(box([], [text('a'), { tag: 'Materials', value: { props: { layers: [] }, children: [text('b')] } }])));
+
+      const materials = childAt(rootNode(container), 1);
+      expect(materials).toHaveStyle({ alignItems: 'start', justifyItems: 'start' });
+      expect(materials.style.gridArea).toBe('1 / 1');
+    });
+
+    it('stacks a bare string in a Box with its siblings', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(box([], [textTree('a'), text('b')])));
+
+      const holder = screen.getByText('a');
+      expect(holder.tagName).toBe('SPAN');
+      expect(holder.style.gridArea).toBe('1 / 1');
+    });
   });
 });

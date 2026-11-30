@@ -2,6 +2,7 @@ import { type ImageFit, type ImageProps, type Modifier } from '@parity/truapi';
 import { type CSSProperties } from 'react';
 
 import { useRendererImage } from '@/domains/product';
+import { type ParentKind } from '../types';
 
 import { modifiersToStyle } from './renderNode';
 
@@ -15,6 +16,7 @@ const OBJECT_FIT: Record<ImageFit, NonNullable<CSSProperties['objectFit']>> = {
 
 type Props = {
   productId: string;
+  parent: ParentKind;
   modifiers: Modifier[];
   props: ImageProps;
 };
@@ -30,7 +32,7 @@ type Props = {
  * Draws nothing until the bytes resolve, and nothing at all when they do not, which
  * is how every other unresolvable node in the tree degrades.
  */
-export const RendererImage = ({ productId, modifiers, props }: Props) => {
+export const RendererImage = ({ productId, parent, modifiers, props }: Props) => {
   const { data: dataUrl } = useRendererImage(productId, props.source);
 
   if (!dataUrl) return null;
@@ -41,7 +43,7 @@ export const RendererImage = ({ productId, modifiers, props }: Props) => {
       // The wire carries no alternative text, and inventing one would describe bytes
       // the host has deliberately not interpreted.
       alt=""
-      style={{ ...modifiersToStyle(modifiers), objectFit: OBJECT_FIT[props.fit ?? 'Fill'] }}
+      style={{ ...modifiersToStyle(modifiers, parent), objectFit: OBJECT_FIT[props.fit ?? 'Fill'] }}
     />
   );
 };

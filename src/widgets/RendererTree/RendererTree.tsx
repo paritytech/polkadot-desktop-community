@@ -44,7 +44,12 @@ export const RendererTree = ({ productId, subscribe, onAction }: Props) => {
 
   // The tree is walked once per node, not once per parent render: a chat list
   // re-renders on every message, and the input surface on every keystroke.
-  const tree = useMemo(() => (node ? renderNode(node, productId, onAction) : null), [node, productId, onAction]);
+  const tree = useMemo(() => (node ? renderNode(node, 'column', productId, onAction) : null), [node, productId, onAction]);
 
-  return <div ref={containerRef}>{tree}</div>;
+  // The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
+  return (
+    <div ref={containerRef} className="flex flex-col items-start">
+      {tree}
+    </div>
+  );
 };

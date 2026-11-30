@@ -3,7 +3,7 @@ import { type CSSProperties, type ReactNode, useId } from 'react';
 
 import { Button, Input, Label } from '@/shared/components';
 import { ALIGN_TO_FLEX, ARRANGEMENT_TO_JUSTIFY, BLEND_MODE_CSS, COLOR_TOKEN_CSS, CONTENT_ALIGNMENT } from '../constants';
-import { type ActionHandler, type RendererTreeNode } from '../types';
+import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
 import { RendererImage } from './RendererImage';
 
@@ -41,7 +41,8 @@ const textEncoder = new TextEncoder();
 
 function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
   if (!shape) return undefined;
-  if (shape.tag === 'Circle') return '50%';
+  // A capsule, as the mobile hosts draw a circle: `50%` makes an ellipse of a node that is not square.
+  if (shape.tag === 'Circle') return '9999px';
   if (shape.tag === 'Square') return '0';
 
   return px(shape.value);
@@ -53,57 +54,108 @@ function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
   return `${px(top)} ${px(end)} ${px(bottom ?? top)} ${px(start ?? end)}`;
 }
 
-export function modifiersToStyle(modifiers: Modifier[]): CSSProperties {
-  const style: CSSProperties = {};
+type FoldedModifiers = { [M in Modifier as M['tag']]?: M['value'] };
+
+function foldModifiers(modifiers: Modifier[]): FoldedModifiers {
+  const folded: FoldedModifiers = {};
 
   for (const mod of modifiers) {
     switch (mod.tag) {
-      case 'Width':
-        style.width = px(mod.value);
-        break;
-      case 'Height':
-        style.height = px(mod.value);
-        break;
-      case 'MinWidth':
-        style.minWidth = px(mod.value);
-        break;
-      case 'MinHeight':
-        style.minHeight = px(mod.value);
-        break;
-      case 'FillWidth':
-        if (mod.value) style.width = '100%';
-        break;
-      case 'FillHeight':
-        if (mod.value) style.height = '100%';
-        break;
-      // The wire carries a byte; CSS wants a fraction.
-      case 'Opacity':
-        style.opacity = mod.value / 255;
-        break;
-      case 'BlendingMode':
-        style.mixBlendMode = BLEND_MODE_CSS[mod.value];
-        break;
       case 'Margin':
-        style.margin = dimensionsToCss(mod.value);
+        folded.Margin = mod.value;
         break;
       case 'Padding':
-        style.padding = dimensionsToCss(mod.value);
+        folded.Padding = mod.value;
         break;
-      case 'Background': {
-        style.backgroundColor = COLOR_TOKEN_CSS[mod.value.color];
-        const radius = shapeToBorderRadius(mod.value.shape);
-        if (radius) style.borderRadius = radius;
+      case 'Background':
+        folded.Background = mod.value;
         break;
-      }
-      case 'Border': {
-        style.borderWidth = px(mod.value.width);
-        style.borderColor = COLOR_TOKEN_CSS[mod.value.color];
-        style.borderStyle = 'solid';
-        const radius = shapeToBorderRadius(mod.value.shape);
-        if (radius) style.borderRadius = radius;
+      case 'Border':
+        folded.Border = mod.value;
         break;
-      }
+      case 'Height':
+        folded.Height = mod.value;
+        break;
+      case 'Width':
+        folded.Width = mod.value;
+        break;
+      case 'MinWidth':
+        folded.MinWidth = mod.value;
+        break;
+      case 'MinHeight':
+        folded.MinHeight = mod.value;
+        break;
+      case 'FillWidth':
+        folded.FillWidth = mod.value;
+        break;
+      case 'FillHeight':
+        folded.FillHeight = mod.value;
+        break;
+      case 'Opacity':
+        folded.Opacity = mod.value;
+        break;
+      case 'BlendingMode':
+        folded.BlendingMode = mod.value;
+        break;
     }
+  }
+
+  return folded;
+}
+
+export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSSProperties {
+  const folded = foldModifiers(modifiers);
+  // The wire makes a fixed or minimum size the content's, with padding around it;
+  // the Tailwind preflight would put the padding inside.
+  const style: CSSProperties = { boxSizing: 'content-box' };
+
+  if (folded.Width !== undefined) style.width = px(folded.Width);
+  if (folded.Height !== undefined) style.height = px(folded.Height);
+  if (folded.MinWidth !== undefined) style.minWidth = px(folded.MinWidth);
+  if (folded.MinHeight !== undefined) style.minHeight = px(folded.MinHeight);
+  if (folded.Margin) style.margin = dimensionsToCss(folded.Margin);
+  if (folded.Padding) style.padding = dimensionsToCss(folded.Padding);
+  if (folded.BlendingMode) style.mixBlendMode = BLEND_MODE_CSS[folded.BlendingMode];
+
+  if (folded.Opacity !== undefined) {
+    // The wire carries a byte; CSS wants a fraction.
+    style.opacity = folded.Opacity / 255;
+    // A hidden node takes no press, as on iOS.
+    if (folded.Opacity === 0) style.pointerEvents = 'none';
+  }
+
+  if (folded.Background) {
+    style.backgroundColor = COLOR_TOKEN_CSS[folded.Background.color];
+    if (folded.Background.shape) style.overflow = 'hidden';
+  }
+
+  // An inset outline: the wire draws a border inside the node, taking no space, where a
+  // CSS border would add to its size.
+  if (folded.Border) {
+    const width = px(folded.Border.width);
+    style.outlineWidth = width;
+    style.outlineStyle = 'solid';
+    style.outlineColor = COLOR_TOKEN_CSS[folded.Border.color];
+    style.outlineOffset = `-${width}`;
+  }
+
+  const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape);
+  if (radius) style.borderRadius = radius;
+
+  // A fixed size wins over a fill.
+  const fillsWidth = folded.FillWidth === true && folded.Width === undefined;
+  const fillsHeight = folded.FillHeight === true && folded.Height === undefined;
+
+  if (parent === 'box') {
+    style.gridArea = '1 / 1';
+    if (fillsWidth) style.justifySelf = 'stretch';
+    if (fillsHeight) style.alignSelf = 'stretch';
+  } else {
+    const [fillsMain, fillsCross, mainSize] =
+      parent === 'column' ? [fillsHeight, fillsWidth, folded.Height] : [fillsWidth, fillsHeight, folded.Width];
+    if (fillsMain) style.flexGrow = 1;
+    if (fillsCross) style.alignSelf = 'stretch';
+    if (mainSize !== undefined) style.flexShrink = 0;
   }
 
   return style;
@@ -112,16 +164,17 @@ export function modifiersToStyle(modifiers: Modifier[]): CSSProperties {
 type TextFieldValue = Extract<RendererTreeNode, { tag: 'TextField' }>['value'];
 
 type RendererTextFieldProps = {
+  parent: ParentKind;
   modifiers: TextFieldValue['modifiers'];
   props: TextFieldValue['props'];
   onAction: ActionHandler;
 };
 
-const RendererTextField = ({ modifiers, props, onAction }: RendererTextFieldProps) => {
+const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextFieldProps) => {
   const inputId = useId();
   const valueChangeAction = props.valueChangeAction;
   return (
-    <div className="flex flex-col gap-1" style={modifiersToStyle(modifiers)}>
+    <div className="flex flex-col gap-1" style={modifiersToStyle(modifiers, parent)}>
       {props.label && <Label htmlFor={inputId}>{props.label}</Label>}
       <Input
         id={inputId}
@@ -142,57 +195,79 @@ const RendererTextField = ({ modifiers, props, onAction }: RendererTextFieldProp
  * own design system here. That is what keeps a product's own drawing inside the
  * host's look and unable to reach past it.
  */
-export function renderNode(node: RendererTreeNode, productId: string, onAction: ActionHandler, key?: string | number): ReactNode {
+export function renderNode(
+  node: RendererTreeNode,
+  parent: ParentKind,
+  productId: string,
+  onAction: ActionHandler,
+  key?: string | number,
+): ReactNode {
   switch (node.tag) {
     case 'Nil':
       return null;
 
     case 'String':
+      // A bare text node cannot take a grid placement, so in a box it would get a cell of its own.
+      if (parent === 'box') {
+        return (
+          <span key={key} style={{ gridArea: '1 / 1' }}>
+            {node.value.text}
+          </span>
+        );
+      }
       return node.value.text;
 
     case 'Box': {
       const { modifiers, props, children } = node.value;
-      const alignment = props.contentAlignment;
-      const [alignItems, justifyItems] = alignment ? CONTENT_ALIGNMENT[alignment] : [];
-      const style: CSSProperties = { alignItems, justifyItems, ...modifiersToStyle(modifiers) };
+      const [alignItems, justifyItems] = CONTENT_ALIGNMENT[props.contentAlignment ?? 'TopStart'];
+      const style: CSSProperties = { alignItems, justifyItems, ...modifiersToStyle(modifiers, parent) };
       return (
         <div key={key} className="grid" style={style}>
-          {children.map((child, i) => renderNode(child, productId, onAction, i))}
+          {children.map((child, i) => renderNode(child, 'box', productId, onAction, i))}
         </div>
       );
     }
 
     case 'Column': {
       const { modifiers, props, children } = node.value;
+      const folded = foldModifiers(modifiers);
+      // A column with no height of its own hugs its children: there is nothing to distribute.
+      const hasHeight = folded.Height !== undefined || folded.FillHeight === true;
       const style: CSSProperties = {
-        alignItems: props.horizontalAlignment ? ALIGN_TO_FLEX[props.horizontalAlignment] : undefined,
-        justifyContent: props.verticalArrangement ? ARRANGEMENT_TO_JUSTIFY[props.verticalArrangement] : undefined,
-        ...modifiersToStyle(modifiers),
+        alignItems: ALIGN_TO_FLEX[props.horizontalAlignment ?? 'Start'],
+        justifyContent: hasHeight && props.verticalArrangement ? ARRANGEMENT_TO_JUSTIFY[props.verticalArrangement] : undefined,
+        ...modifiersToStyle(modifiers, parent),
       };
       return (
         <div key={key} className="flex flex-col" style={style}>
-          {children.map((child, i) => renderNode(child, productId, onAction, i))}
+          {children.map((child, i) => renderNode(child, 'column', productId, onAction, i))}
         </div>
       );
     }
 
     case 'Row': {
       const { modifiers, props, children } = node.value;
+      const folded = foldModifiers(modifiers);
+      // A row with no width of its own hugs its children: there is nothing to distribute.
+      const hasWidth = folded.Width !== undefined || folded.FillWidth === true;
       const style: CSSProperties = {
-        justifyContent: props.horizontalArrangement ? ARRANGEMENT_TO_JUSTIFY[props.horizontalArrangement] : undefined,
-        alignItems: props.verticalAlignment ? ALIGN_TO_FLEX[props.verticalAlignment] : undefined,
-        ...modifiersToStyle(modifiers),
+        justifyContent: hasWidth && props.horizontalArrangement ? ARRANGEMENT_TO_JUSTIFY[props.horizontalArrangement] : undefined,
+        alignItems: ALIGN_TO_FLEX[props.verticalAlignment ?? 'Top'],
+        ...modifiersToStyle(modifiers, parent),
       };
       return (
         <div key={key} className="flex flex-row" style={style}>
-          {children.map((child, i) => renderNode(child, productId, onAction, i))}
+          {children.map((child, i) => renderNode(child, 'row', productId, onAction, i))}
         </div>
       );
     }
 
     case 'Spacer': {
       const { modifiers } = node.value;
-      return <div key={key} className="flex-1" style={modifiersToStyle(modifiers)} />;
+      const folded = foldModifiers(modifiers);
+      const grows = (parent === 'column' && folded.Height === undefined) || (parent === 'row' && folded.Width === undefined);
+      const style = modifiersToStyle(modifiers, parent);
+      return <div key={key} style={grows ? { ...style, flexGrow: 1 } : style} />;
     }
 
     case 'Text': {
@@ -200,11 +275,11 @@ export function renderNode(node: RendererTreeNode, productId: string, onAction: 
       const style: CSSProperties = {
         ...(props.style ? TYPOGRAPHY_CSS[props.style] : {}),
         ...(props.color ? { color: COLOR_TOKEN_CSS[props.color] } : {}),
-        ...modifiersToStyle(modifiers),
+        ...modifiersToStyle(modifiers, parent),
       };
       return (
         <span key={key} style={style}>
-          {children.map((child, i) => renderNode(child, productId, onAction, i))}
+          {children.map((child, i) => renderNode(child, parent, productId, onAction, i))}
         </span>
       );
     }
@@ -218,7 +293,7 @@ export function renderNode(node: RendererTreeNode, productId: string, onAction: 
           key={key}
           variant={variant}
           disabled={props.enabled === false || props.loading === true}
-          style={modifiersToStyle(modifiers)}
+          style={modifiersToStyle(modifiers, parent)}
           onClick={clickAction ? () => onAction(clickAction) : undefined}
         >
           {props.text}
@@ -228,12 +303,12 @@ export function renderNode(node: RendererTreeNode, productId: string, onAction: 
 
     case 'TextField': {
       const { modifiers, props } = node.value;
-      return <RendererTextField key={key} modifiers={modifiers} props={props} onAction={onAction} />;
+      return <RendererTextField key={key} parent={parent} modifiers={modifiers} props={props} onAction={onAction} />;
     }
 
     case 'Image': {
       const { modifiers, props } = node.value;
-      return <RendererImage key={key} productId={productId} modifiers={modifiers} props={props} />;
+      return <RendererImage key={key} productId={productId} parent={parent} modifiers={modifiers} props={props} />;
     }
 
     case 'Materials': {
@@ -241,9 +316,11 @@ export function renderNode(node: RendererTreeNode, productId: string, onAction: 
       // so every node takes the RFC's fallback: its children, placed like a `Box`,
       // with the layers skipped.
       const { children } = node.value;
+      const [alignItems, justifyItems] = CONTENT_ALIGNMENT.TopStart;
+      const style: CSSProperties = { alignItems, justifyItems, ...modifiersToStyle([], parent) };
       return (
-        <div key={key} className="grid">
-          {children.map((child, i) => renderNode(child, productId, onAction, i))}
+        <div key={key} className="grid" style={style}>
+          {children.map((child, i) => renderNode(child, 'box', productId, onAction, i))}
         </div>
       );
     }
