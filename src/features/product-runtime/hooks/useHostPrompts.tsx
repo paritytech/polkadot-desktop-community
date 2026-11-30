@@ -17,7 +17,7 @@ import { ProductReviewDialog } from '../ui/ProductReviewDialog';
  * the core persists whatever it is told, so a rejection leaves the product unanswered and
  * nothing persisted, where a `'Deny'` would be a permanent refusal the user never chose.
  *
- * Both permission callbacks answer with a lifetime the core then owns: under the core's
+ * Every permission answer carries a lifetime the core then owns: under the core's
  * contract the core persists an `AllowAlways` itself. The one grant written here is the
  * session-scoped one a device `AllowOnce` needs at the native gate.
  */

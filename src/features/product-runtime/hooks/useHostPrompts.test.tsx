@@ -331,7 +331,6 @@ describe('permission prompts', () => {
     );
   });
 
-  // Allow Once answers a one-shot grant.
   it('maps an approved confirmPermission review to a one-shot grant', async () => {
     const { result } = renderHook(() => useHostPrompts(), { wrapper });
 
