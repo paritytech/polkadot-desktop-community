@@ -262,22 +262,21 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   const handleDeclineConfirm = useCallback(async () => {
     if (!declineTarget) return;
     const name = chatService.formatPeerName(declineTarget.peerUsername, declineTarget.peerId);
-    const wasSelected = declineTarget.peerId === selected;
     try {
       await declineRequest(declineTarget.requestId);
       toast.info({ title: t('feature.chat.request.declinedToast', { name }) });
-      if (wasSelected) onDeselect?.();
+      if (declineTarget.peerId === selectedRef.current) onDeselect?.();
     } catch (e) {
       console.error('[chat] Failed to decline request:', e);
     }
     setDeclineOpen(false);
-  }, [declineRequest, declineTarget, selected, onDeselect, t]);
+  }, [declineRequest, declineTarget, onDeselect, t]);
 
   const handleCancelOutgoingRequest = useCallback(
     async (request: P2PChatRequest) => {
       try {
         await cancelOutgoingRequest(request.requestId, request.peerId);
-        onDeselect?.();
+        if (request.peerId === selectedRef.current) onDeselect?.();
       } catch (e) {
         console.error('[chat] Failed to cancel outgoing request:', e);
       }
