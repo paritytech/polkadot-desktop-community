@@ -44,7 +44,7 @@ describe('IncomingRequestRoom', () => {
 
     const header = container.querySelector('[data-slot="surface-header"]');
     expect(header).toHaveClass('sticky');
-    expect(header?.parentElement).toHaveClass('overflow-y-auto', 'scroll-pt-12');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto', 'scroll-below-header-12');
     expect(header?.parentElement?.firstElementChild).toBe(header);
   });
 

@@ -223,7 +223,7 @@
 }
 
 :root.dark {
-  --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 60%, var(--chrome-top));
+  --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 95%, var(--chrome-top));
   --bg-surface-container: color-mix(in srgb, var(--chrome-text) 7%, var(--bg-surface-main));
   --bg-surface-nested: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
   --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 10%, var(--bg-surface-main));
@@ -398,6 +398,18 @@
     :active:not(:disabled, [aria-disabled='true'], [data-disabled]) > & {
       scale: var(--pressable-scale, 0.97);
     }
+  }
+}
+
+/*
+ * Scroll margin on the content below a sticky header, not scroll padding on the container: padding also covers the
+ * header, so a header control taking focus would scroll the container. The header MUST be the container's first child.
+ * The `:where()` keeps the specificity at the class's own.
+ */
+@utility scroll-below-header-* {
+  & > :where(:not(:first-child)),
+  & > :where(:not(:first-child)) * {
+    scroll-margin-top: --spacing(--value(integer));
   }
 }
 

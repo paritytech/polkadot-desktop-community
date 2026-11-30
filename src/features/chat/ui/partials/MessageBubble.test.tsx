@@ -5,8 +5,10 @@ import { type FC, type SVGProps } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { CheckCheckIcon, CheckIcon, ClockIcon } from '@/shared/icons';
+import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
 import { type ChatMessage, type ChatMessageStatus } from '@/domains/chat';
+import { chatService } from '../../service';
 
 import { MessageBubble, StatusIcon } from './MessageBubble';
 
@@ -53,13 +55,14 @@ describe('MessageBubble', () => {
   };
 
   it('shows a double check on my message the peer has seen', async () => {
+    const linked: ChatMessage = { ...message, content: { type: 'text', text: 'open coff3r.dot' } };
     const { container } = render(
       <TranslationProvider>
-        <MessageBubble productId="p" roomId="r" message={message} isMe isSeen />
+        <MessageBubble productId="p" roomId="r" message={linked} isMe isSeen />
       </TranslationProvider>,
     );
 
-    await screen.findByText('hello');
+    await screen.findByTestId(TEST_IDS.chatMessageLink);
     expect(iconMarkups(container)).toContain(markupOf(CheckCheckIcon));
   });
 
@@ -74,5 +77,29 @@ describe('MessageBubble', () => {
 
     const quotedText = await screen.findByText('the original');
     expect(quotedText.closest('.bg-bg-surface-nested-inverted')).not.toBeNull();
+  });
+
+  it('keeps the quoted card 4px inside my reply', async () => {
+    const quoted: ChatMessage = { ...message, messageId: 'm-0', content: { type: 'text', text: 'the original' } };
+
+    render(
+      <TranslationProvider>
+        <MessageBubble productId="p" roomId="r" message={message} isMe quotedMessage={quoted} quotedSenderName="Alice" />
+      </TranslationProvider>,
+    );
+
+    const quotedText = await screen.findByText('the original');
+    expect(quotedText.closest('.px-1.pt-1')).not.toBeNull();
+  });
+
+  it('puts the status mark beside the time', async () => {
+    render(
+      <TranslationProvider>
+        <MessageBubble productId="p" roomId="r" message={message} isMe isSeen />
+      </TranslationProvider>,
+    );
+
+    const time = await screen.findByText(chatService.formatMessageDate(message.timestamp));
+    expect(time.parentElement?.querySelector(':scope > svg')).not.toBeNull();
   });
 });

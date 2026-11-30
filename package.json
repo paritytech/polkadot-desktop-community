@@ -127,6 +127,7 @@
     "@radix-ui/react-tooltip": "1.4.1",
     "@scure/sr25519": "2.4.0",
     "@sentry/electron": "8.4.0",
+    "@shadcn/react": "0.3.1",
     "@substrate/connect": "2.1.8",
     "@tanstack/react-router": "1.170.46",
     "@uiw/react-json-view": "2.0.0-alpha.46",

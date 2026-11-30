@@ -10,18 +10,22 @@ type Props = {
   text: ReactNode;
   media?: ReactNode;
   tone?: 'default' | 'inverted';
+  frame?: 'bubble' | 'composer';
   testId?: string;
   onDismiss?: VoidFunction;
 };
 
-export const QuotedMessage = ({ title, text, media, tone = 'default', testId, onDismiss }: Props) => {
+export const QuotedMessage = ({ title, text, media, tone = 'default', frame = 'bubble', testId, onDismiss }: Props) => {
   const { t } = useTranslation();
 
   return (
     <div
       data-testid={testId}
       className={cnTw(
-        'flex gap-2 rounded-xl border-s-4 px-3 py-2',
+        'flex gap-2 border-s-4 px-3 py-2',
+        // Concentric with the host, 4px inside it: a bubble (16px) or the composer field (8px).
+        frame === 'bubble' && 'rounded-xl',
+        frame === 'composer' && 'rounded-sm',
         tone === 'default' && 'border-stroke-tertiary bg-bg-surface-container text-fg-primary',
         tone === 'inverted' && 'border-fg-secondary-inverted bg-bg-surface-nested-inverted text-fg-primary-inverted',
       )}

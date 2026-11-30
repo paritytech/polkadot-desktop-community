@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
-import { MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
+import { ContextMenu, EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
+import { LogOutIcon, MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import {
@@ -88,6 +88,11 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   const [declineOpen, setDeclineOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const leftPanelRef = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef(selected);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useAnnounceProductRoomOpen(selected);
 
@@ -257,27 +262,38 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
   const handleDeclineConfirm = useCallback(async () => {
     if (!declineTarget) return;
     const name = chatService.formatPeerName(declineTarget.peerUsername, declineTarget.peerId);
-    const wasSelected = declineTarget.peerId === selected;
     try {
       await declineRequest(declineTarget.requestId);
       toast.info({ title: t('feature.chat.request.declinedToast', { name }) });
-      if (wasSelected) onDeselect?.();
+      if (declineTarget.peerId === selectedRef.current) onDeselect?.();
     } catch (e) {
       console.error('[chat] Failed to decline request:', e);
     }
     setDeclineOpen(false);
-  }, [declineRequest, declineTarget, selected, onDeselect, t]);
+  }, [declineRequest, declineTarget, onDeselect, t]);
 
   const handleCancelOutgoingRequest = useCallback(
     async (request: P2PChatRequest) => {
       try {
         await cancelOutgoingRequest(request.requestId, request.peerId);
-        onDeselect?.();
+        if (request.peerId === selectedRef.current) onDeselect?.();
       } catch (e) {
         console.error('[chat] Failed to cancel outgoing request:', e);
       }
     },
     [cancelOutgoingRequest, onDeselect],
+  );
+
+  const handleLeaveSession = useCallback(
+    async (session: ChatSession) => {
+      try {
+        await session.deleteSession();
+        if (session.sessionId === selectedRef.current) onDeselect?.();
+      } catch (e) {
+        console.error('[chat] Failed to leave chat:', e);
+      }
+    },
+    [onDeselect],
   );
 
   return (
@@ -294,7 +310,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
               onDecline={openDecline}
             />
           ) : (
-            <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+            <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
               <ListHeader />
               <ChatListSearchBar
                 query={query}
@@ -360,6 +376,12 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
                           key={entry.session.sessionId}
                           session={entry.session}
                           isSelected={selectedSession?.sessionId === entry.session.sessionId}
+                          contextActions={
+                            <ContextMenu.Item variant="danger" onSelect={() => handleLeaveSession(entry.session)}>
+                              <LogOutIcon />
+                              {t('feature.chat.leaveChat')}
+                            </ContextMenu.Item>
+                          }
                           onClick={() => onSelect(entry.session.sessionId)}
                         />
                       );
@@ -472,7 +494,7 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+    <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
       <SurfaceHeader.Root inset="bar" sticky>
         <SurfaceHeader.BackButton onClick={onBack} />
         <SurfaceHeader.Title>{t('feature.chat.request.entryTitle')}</SurfaceHeader.Title>

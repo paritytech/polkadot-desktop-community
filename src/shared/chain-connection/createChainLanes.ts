@@ -1,6 +1,6 @@
 // The lanes of one chain: several connections to it, each with its own broker, opened and closed so each stays under
 // the chain's follow limit. Lane 0 lives as long as the lanes. Another lane opens when no lane has room and closes once
-// no session is on it.
+// no session is on it. Every statement request goes to lane 0.
 
 import { type BrokerConnection, getErrorMessage } from './brokerMessages';
 import { type BrokerWarner } from './createBrokerWarner';
@@ -27,8 +27,8 @@ type ChainLanesParams = {
   onStatus: (status: ConnectionStatus) => void;
 };
 
-// Whether a session is a consumer's own, on its home lane, or one the consumer's router opened for a follow.
-type SessionRole = 'home' | 'follow';
+// Whether a session is a consumer's own, on its home lane, or one the consumer's router opened on another lane.
+type SessionRole = 'home' | 'routed';
 
 type Lane = {
   // Unique among the chain's lanes for the chain's life.
@@ -132,11 +132,17 @@ export function createChainLanes({
     }
     const roomy = hasRoom(home) ? home : lanes.find(hasRoom);
     try {
-      return createHandle(roomy ?? addLane(), 'follow');
+      return createHandle(roomy ?? addLane(), 'routed');
     } catch {
       // A lane that cannot be built leaves no lane for the follow, which the router answers with an error.
       return null;
     }
+  }
+
+  // Lane 0, as it lives as long as the lanes, so every statement subscription of the chain shares one connection.
+  function pickStatementLane(): LaneHandle | null {
+    const laneZero = findLane(0);
+    return laneZero === undefined ? null : createHandle(laneZero, 'routed');
   }
 
   function getLaneSessionId(lane: LaneHandle): string {
@@ -224,9 +230,9 @@ export function createChainLanes({
     );
   }
 
-  // A consumer's connection, which sends its requests on its home lane and each follow on a lane with room. Throws when
-  // `sessionId` names an open consumer, after `disconnectAll`, or what a new home lane throws as it is built or as its
-  // first session opens.
+  // A consumer's connection, which sends its requests on its home lane, each follow on a lane with room and each
+  // statement request on lane 0. Throws when `sessionId` names an open consumer, after `disconnectAll`, or what a new
+  // home lane throws as it is built or as its first session opens.
   function connect(params: LaneConnectParams): BrokerConnection {
     if (closed) {
       throw new Error(`${label} closed, so ${params.sessionId} cannot connect`);
@@ -239,6 +245,7 @@ export function createChainLanes({
       ...params,
       home: createHandle(home, 'home'),
       pickFollowLane: () => pickFollowLane(home),
+      pickStatementLane,
       getLaneSessionId,
     });
   }

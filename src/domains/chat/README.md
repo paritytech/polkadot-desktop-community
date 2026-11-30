@@ -9,6 +9,7 @@ The unit of consumption is a **`ChatSession`**: a uniform observable interface t
 ### Session-level (transport-agnostic)
 
 - **ChatSession** — Observable façade over a single conversation: messages stream, peer metadata, send, mark-as-read. The same shape regardless of whether the conversation is P2P or product-scoped.
+- **Capability** — What a conversation supports beyond messaging, listed on the session: `audioCall`, `videoCall`. A P2P session lists both; a product room lists none, so it offers no calls. Say capability, not feature or permission.
 - **ChatMessage** — Immutable record on the session: `messageId`, `peer`, `content`, `status`, `timestamp`.
 - **ChatMessageStatus** — Either an outgoing lifecycle (new / sent / delivered) or an incoming state (new / seen). Seen on an outgoing message is derived, not a stored state (see **Seen**).
 - **MessagePeer** — Who a message is from. One of `UserPeer` (an account, optionally pinned), `P2PPeer` (an SS58 account string in a P2P session), or `ProductPeer` (a product instance).

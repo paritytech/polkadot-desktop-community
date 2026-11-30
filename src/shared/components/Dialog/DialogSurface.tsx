@@ -27,7 +27,7 @@ export const DialogCard = ({ width = 'sm', height = 'content', style, ...rest }:
     <div
       {...rest}
       className={cnTw(
-        'group/dialog chrome-rim fixed inset-0 z-50 m-auto flex max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] animate-dialog-in flex-col gap-4 rounded-3xl bg-(image:--chrome-glass) p-5 text-chrome-text shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150 outline-none data-[state=closed]:animate-dialog-out motion-reduce:[animation-duration:0.01ms] motion-reduce:data-[state=closed]:[animation-duration:0.01ms]',
+        'group/dialog chrome-rim fixed inset-0 z-50 m-auto flex max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] animate-dialog-in flex-col gap-4 rounded-surface bg-(image:--chrome-glass) p-5 text-chrome-text shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150 outline-none data-[state=closed]:animate-dialog-out motion-reduce:[animation-duration:0.01ms] motion-reduce:data-[state=closed]:[animation-duration:0.01ms]',
         width === 'sm' && 'max-w-100',
         width === 'md' && 'max-w-140',
         width === 'lg' && 'max-w-180',

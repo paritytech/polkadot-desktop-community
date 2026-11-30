@@ -78,6 +78,10 @@ describe('QuickChat', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
 
     expect(await screen.findByText('Quick Chat')).toBeInTheDocument();
+    const header = screen.getByText('Quick Chat').closest('[data-slot="surface-header"]');
+    expect(header).toHaveClass('sticky');
+    expect(header?.parentElement).toHaveClass('overflow-y-auto', 'scroll-below-header-12');
+    expect(header?.parentElement?.firstElementChild).toBe(header);
     expect(screen.getByTestId(TEST_IDS.chatRoomItem)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     expect(screen.getByTestId(TEST_IDS.quickChatExpandButton)).toBeInTheDocument();

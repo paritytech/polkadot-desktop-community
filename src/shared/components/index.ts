@@ -2,6 +2,7 @@ export { BlurhashCanvas } from './BlurhashCanvas/BlurhashCanvas';
 export { Badge } from './Badge/Badge';
 export { Box } from './Box/Box';
 export { Button } from './Button/Button';
+export { ChatBubble } from './ChatBubble/ChatBubble';
 export { ConfirmationProvider, useConfirmation } from './Confirmation/Confirmation';
 export { CopyButton } from './CopyButton/CopyButton';
 export { DismissOverlay } from './DismissOverlay/DismissOverlay';
@@ -18,6 +19,12 @@ export { layoutInteractionSession } from './DashboardGrid/layoutInteractionSessi
 export { ElectronSplashScreen } from './ElectronSplashScreen/ElectronSplashScreen';
 export { FallbackScreen } from './FallbackScreen/FallbackScreen';
 export { ListItem } from './ListItem/ListItem';
+export {
+  MessageScroller,
+  useMessageScroller,
+  useMessageScrollerScrollable,
+  useMessageScrollerVisibility,
+} from './MessageScroller/MessageScroller';
 export { ScrollArea } from './ScrollArea/ScrollArea';
 export { RouteErrorFallback } from './RouteErrorFallback/RouteErrorFallback';
 export { Sidebar } from './Sidebar/Sidebar';
@@ -38,7 +45,6 @@ export { WebSplashScreen } from './WebSplashScreen/WebSplashScreen';
 export { Web3SummitEndedScreen } from './Web3SummitEndedScreen/Web3SummitEndedScreen';
 export { QrCode } from './QrCode/QrCode';
 export { Input } from './Input/Input';
-export { TextArea } from './TextArea/TextArea';
 export { Label } from './Label/Label';
 export { Switch } from './Switch/Switch';
 export { RadioGroup } from './RadioGroup/RadioGroup';

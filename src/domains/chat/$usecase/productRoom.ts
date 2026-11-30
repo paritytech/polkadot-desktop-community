@@ -9,6 +9,7 @@ import {
   map,
   merge,
   mergeMap,
+  of,
   pairwise,
 } from 'rxjs';
 
@@ -153,6 +154,7 @@ function createProductChatSession(peer: UserPeer, room: ProductChatRoom): ChatSe
     sessionId: room.sessionId,
     roomId: room.roomId,
     participants,
+    capabilities: of([]),
     name,
     messages,
     lastMessage,

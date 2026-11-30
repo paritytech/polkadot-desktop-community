@@ -1,5 +1,6 @@
 export type {
   CallSignalContent,
+  ChatCapability,
   ChatMessage,
   ChatMessageStatus,
   ChatSession,

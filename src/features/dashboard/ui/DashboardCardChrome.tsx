@@ -61,14 +61,14 @@ export const DashboardCardChrome = ({
     <div
       data-testid={testId}
       className={cnTw(
-        'group/widget chrome-rim relative flex h-full w-full flex-col overflow-hidden rounded-xl bg-bg-surface-container',
+        'group/widget chrome-rim relative flex h-full w-full flex-col overflow-hidden rounded-surface bg-bg-surface-container',
         isMenuOpen && WIDGET_TOPBAR_MENU_OPEN_CLASS,
         isLoading && 'animate-widget-pulse',
       )}
       style={isLoading ? { animationDelay: `${(card.x % GRID_COLS) * 200}ms` } : undefined}
     >
       <div className="shrink-0">
-        <div className="widget-topbar-drag-handle flex w-full cursor-grab items-center gap-2 p-2 active:cursor-grabbing">
+        <div className="widget-topbar-drag-handle flex w-full cursor-grab items-center gap-2 p-2 ps-3 active:cursor-grabbing">
           {metadata?.icon ?? null}
           <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-primary">{metadata?.label ?? null}</span>
           {switchableSizes && switchableSizes.length > 0 ? (

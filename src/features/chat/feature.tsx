@@ -1,6 +1,5 @@
 import { FormattedMessage } from 'react-intl';
 
-import LastChatsIcon from '@/shared/assets/images/header/last-chats.svg?jsx';
 import { Sidebar } from '@/shared/components';
 import { createFeature } from '@/shared/feature';
 import { Maximize2Icon, MessageCircleIcon } from '@/shared/icons';
@@ -57,9 +56,7 @@ chatFeature.inject(resolveAddressBarProductIconTransformer, ({ productId }) =>
   productId === CHAT ? <ChatAddressBarIcon /> : null,
 );
 
-// Two-tone tile authored for light theme (dark tile, white bubble); invert it in
-// dark theme so it flips with the theme like the Favourites/Settings icons.
-const CHAT_TOPBAR_ICON = <LastChatsIcon className="size-6 dark:invert" aria-hidden />;
+const CHAT_TOPBAR_ICON = <MessageCircleIcon className="size-4 text-fg-primary" />;
 
 /** Icon slot content for add-widget sidebar/modal — parent components constrain size. */
 const CHAT_ADD_WIDGET_ICON = <MessageCircleIcon className="size-full" />;

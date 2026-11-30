@@ -109,8 +109,8 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={() => onOpenChange(false)} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        {/* The radius matches the popover surface's (FloatingSurface, rounded-2xl) so the sticky header's backdrop blur stays inside its rounded corners. */}
-        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-2xl">
+        {/* The radius matches the popover surface's (FloatingSurface, rounded-surface) so the sticky header's backdrop blur stays inside its rounded corners. */}
+        <div data-testid={TEST_IDS.quickChatPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-surface">
           {showList ? (
             <ChatList
               chatListEntries={chatListEntries}
@@ -190,7 +190,7 @@ const ChatList = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+    <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
       <QuickChatPageHeader onExpand={onExpand} />
       <SyncStatusBanner />
       {chatListEntries.length === 0 ? (

@@ -75,6 +75,8 @@ type ChainConnection<C extends ChainConfig, T = PolkadotClient> = {
  * ids and subscription tokens, and a home connection that stays open while the consumer is connected.
  * A follow is placed on a connection holding fewer than `followLimit(chain)` follows; when none has
  * room, a new connection opens, and it closes once empty.
+ * Every statement request goes to the chain's first connection, which lives as long as the chain, so one connection
+ * holds every statement subscription.
  */
 export function createChainConnection<C extends ChainConfig, T = PolkadotClient>({
   resolve,

@@ -105,17 +105,16 @@ export class ContactSearchPage {
    * "Could not find encryption key for {address}" when the peer's P256 key
    * hasn't propagated through the Alice-side chain client yet (common right
    * after both users finished sign-in), and the draft room says so and comes
-   * back. A timeout is not a retryable signal here: `MessageInput` unmounts the
-   * send button for the whole `useTransition` that the send runs in, so while a
-   * send is still in flight there is nothing left to click and a retry can only
-   * fail on a locator that will not resolve until the send settles. So each
-   * attempt waits out the on-chain round trip, and the next one starts only
-   * once the app has said the last one failed.
+   * back. A timeout is not a retryable signal here: `MessageInput` keeps the send
+   * button disabled for the whole `useTransition` that the send runs in, so while
+   * a send is still in flight a retry has nothing to press until the send
+   * settles. So each attempt waits out the on-chain round trip, and the next one
+   * starts only once the app has said the last one failed.
    */
   async submitRequest(options: { retries?: number } = {}) {
     const { retries = 3 } = options;
     for (let attempt = 1; attempt <= retries; attempt++) {
-      await expect(this.sendButton).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+      await expect(this.sendButton).toBeEnabled({ timeout: DEFAULT_TIMEOUT });
       await this.sendButton.click();
 
       // Whichever lands first decides: the draft closing is success, the error

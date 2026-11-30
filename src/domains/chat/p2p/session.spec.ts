@@ -72,3 +72,11 @@ describe('createP2PChatSession peerSeen', () => {
     ]);
   });
 });
+
+describe('createP2PChatSession capabilities', () => {
+  it('lists audio and video calls', async () => {
+    const session = createP2PChatSession(peer, room(), manager);
+
+    await expect(firstValueFrom(session.capabilities)).resolves.toEqual(['audioCall', 'videoCall']);
+  });
+});

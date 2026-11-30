@@ -1,5 +1,6 @@
 import { type FC, type MouseEvent, type SVGProps } from 'react';
 
+import { ChatBubble } from '@/shared/components';
 import { ArrowDownIcon, ArrowUpIcon, CheckCheckIcon, CheckIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { amountToString, cnTw } from '@/shared/utils';
@@ -62,63 +63,54 @@ export const CoinageTransferMessageBubble = ({ message, content, isMe, isSeen = 
   const statusLabel = statusRow ? t(statusRow.labelKey) : fallbackLabel;
 
   return (
-    <div
-      className={cnTw(
-        'flex w-62.5 flex-col items-start gap-2 ps-3 pe-2 pt-3 pb-2',
-        'rounded-ss-2xl rounded-se-2xl',
-        isMe
-          ? 'rounded-ee-sm rounded-es-2xl bg-bg-surface-container-inverted'
-          : 'rounded-ee-2xl rounded-es-sm bg-bg-surface-nested',
-      )}
-      onContextMenu={onContextMenu}
-    >
-      <div className="flex w-full flex-col items-start gap-2 pe-1">
-        <p className={cnTw('w-full text-sm', isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}>{headerLabel}</p>
-        <div
-          className={cnTw(
-            'flex w-full flex-col items-center justify-center rounded-xl p-4',
-            isMe ? 'bg-bg-surface-nested-inverted' : 'bg-bg-surface-container',
-          )}
-        >
-          <p className={cnTw('text-3xl font-semibold whitespace-nowrap', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')}>
-            {formattedAmount}
-          </p>
-          <p
+    <ChatBubble.Root direction={isMe ? 'outgoing' : 'incoming'} tail onContextMenu={onContextMenu}>
+      <div className="flex w-62.5 flex-col items-start gap-2 ps-3 pe-2 pt-3 pb-2">
+        <div className="flex w-full flex-col items-start gap-2 pe-1">
+          <p className={cnTw('w-full text-sm', isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}>{headerLabel}</p>
+          <div
             className={cnTw(
-              'text-sm font-medium tracking-wide whitespace-nowrap',
-              isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+              'flex w-full flex-col items-center justify-center rounded-xl p-4',
+              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-bg-surface-container',
             )}
           >
-            {asset.symbol}
+            <p
+              className={cnTw('text-3xl font-semibold whitespace-nowrap', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')}
+            >
+              {formattedAmount}
+            </p>
+            <p
+              className={cnTw(
+                'text-sm font-medium tracking-wide whitespace-nowrap',
+                isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+              )}
+            >
+              {asset.symbol}
+            </p>
+          </div>
+        </div>
+        <div className="flex w-full items-center gap-1">
+          <StatusRowIcon
+            className={cnTw(
+              'size-3 shrink-0',
+              statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+            )}
+          />
+          <p
+            className={cnTw(
+              'text-sm whitespace-nowrap',
+              statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+            )}
+          >
+            {statusLabel}
           </p>
         </div>
+        <div className="flex w-full justify-end">
+          <ChatBubble.Meta>
+            <span>{chatService.formatMessageDate(message.timestamp)}</span>
+            {isMe && <StatusIcon status={message.status} isSeen={isSeen} className="size-3" />}
+          </ChatBubble.Meta>
+        </div>
       </div>
-      <div className="flex w-full items-center gap-1">
-        <StatusRowIcon
-          className={cnTw(
-            'size-3 shrink-0',
-            statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
-          )}
-        />
-        <p
-          className={cnTw(
-            'text-sm whitespace-nowrap',
-            statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
-          )}
-        >
-          {statusLabel}
-        </p>
-      </div>
-      <div className="flex w-full items-center justify-end gap-0.5">
-        <span className={cnTw('text-xs whitespace-nowrap', isMe ? 'text-fg-secondary-inverted' : 'text-fg-tertiary')}>
-          {chatService.formatMessageDate(message.timestamp)}
-        </span>
-        {isMe && (
-          <div className="flex size-3 items-center justify-center">
-            <StatusIcon status={message.status} isSeen={isSeen} className="size-3 text-fg-secondary-inverted" />
-          </div>
-        )}
-      </div>
-    </div>
+    </ChatBubble.Root>
   );
 };

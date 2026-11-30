@@ -32,10 +32,10 @@ type Props = {
 export const CandidateCard = ({ group, index, onSelect }: Props) => (
   <div
     style={{ animationDelay: staggerDelay(index) }}
-    // Concentric with the card: the panel insets these by 8px, so a 16px radius
-    // here keeps the curves parallel instead of running the inner corner tighter
-    // than the outer one at the same nominal radius.
-    className="animate-spotlight-row-in flex flex-col overflow-hidden rounded-2xl bg-bg-surface-nested/60"
+    // Concentric with the spotlight: the panel insets these by 8px, so an 8px
+    // radius here (the surface's 16px less the inset) keeps the curves parallel
+    // instead of running the inner corner wider than the outer one.
+    className="animate-spotlight-row-in flex flex-col overflow-hidden rounded-lg bg-bg-surface-nested/60"
   >
     <div className="px-4 pt-3 pb-1.5">
       <ProductIdentity productId={group.productId} />

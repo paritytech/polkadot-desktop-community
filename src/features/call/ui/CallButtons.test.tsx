@@ -7,19 +7,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
-import { type ChatSession } from '@/domains/chat';
+import { type ChatCapability, type ChatSession } from '@/domains/chat';
 import { setCallActive, setCallIdle } from '../state/callActivity';
 
 import { CallButtons } from './CallButtons';
 
 const openCallWindow = vi.fn().mockResolvedValue(undefined);
 
-const session = { sessionId: 's1', name: of('mysticRiver.88') } as unknown as ChatSession;
+const sessionWith = (capabilities: ChatCapability[]) =>
+  ({ sessionId: 's1', name: of('mysticRiver.88'), capabilities: of(capabilities) }) as unknown as ChatSession;
 
-const renderButtons = () =>
+const renderButtons = (capabilities: ChatCapability[] = ['audioCall', 'videoCall']) =>
   render(
     <TranslationProvider>
-      <CallButtons session={session} />
+      <CallButtons session={sessionWith(capabilities)} />
     </TranslationProvider>,
   );
 
@@ -76,5 +77,19 @@ describe('CallButtons', () => {
     renderButtons();
     await userEvent.click(videoButton());
     expect(openCallWindow).not.toHaveBeenCalled();
+  });
+
+  it('shows no call button in a session without call capabilities', () => {
+    setCallIdle();
+    renderButtons([]);
+    expect(screen.queryByTestId(TEST_IDS.callAudioButton)).not.toBeInTheDocument();
+    expect(screen.queryByTestId(TEST_IDS.callVideoButton)).not.toBeInTheDocument();
+  });
+
+  it('shows only the audio button when the session lists only audio calls', () => {
+    setCallIdle();
+    renderButtons(['audioCall']);
+    expect(audioButton()).toBeEnabled();
+    expect(screen.queryByTestId(TEST_IDS.callVideoButton)).not.toBeInTheDocument();
   });
 });

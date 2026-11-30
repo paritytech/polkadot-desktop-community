@@ -1,6 +1,5 @@
 import { FormattedMessage } from 'react-intl';
 
-import { AppIcon } from '@/shared/components';
 import { createFeature } from '@/shared/feature';
 import { StarIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -86,11 +85,7 @@ type FolderPayload = {
 };
 
 const FOLDER_METADATA: DashboardCardMetadata = {
-  icon: (
-    <AppIcon size="24" alt="">
-      <StarIcon className="size-4" />
-    </AppIcon>
-  ),
+  icon: <StarIcon className="size-4 text-fg-primary" />,
   label: <FormattedMessage id="feature.dashboard.favorites.title" />,
   removeLabel: <FormattedMessage id="feature.dashboard.favorites.removeFolder" />,
 };

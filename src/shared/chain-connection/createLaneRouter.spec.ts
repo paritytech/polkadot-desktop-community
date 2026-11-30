@@ -13,7 +13,7 @@ type FakeLaneParams = {
   id: number;
   // The local tokens a session on this lane holds.
   tokens?: string[];
-  // Thrown by `connect`, as a lane that refuses a session does.
+  // Thrown by the first `connect` only, as a lane that refuses a session and takes the next does.
   refusal?: Error;
   // Thrown by a session's `disconnect` after it counted, as a lane whose close fails does.
   disconnectFailure?: unknown;
@@ -24,12 +24,15 @@ function createFakeLane({ id, tokens = [], refusal, disconnectFailure }: FakeLan
   sessions: FakeSession[];
 } {
   const sessions: FakeSession[] = [];
+  let pendingRefusal = refusal;
   const lane: LaneHandle = {
     id,
     hasToken: localToken => tokens.includes(localToken),
     connect(params) {
-      if (refusal) {
-        throw refusal;
+      if (pendingRefusal) {
+        const thrown = pendingRefusal;
+        pendingRefusal = undefined;
+        throw thrown;
       }
       const session: FakeSession = { params, sent: [], disconnects: 0 };
       sessions.push(session);
@@ -57,6 +60,20 @@ function getLaneSessionId(lane: LaneHandle): string {
   return `consumer-1@${String(lane.id)}`;
 }
 
+const subscribe: JsonRpcRequest = {
+  jsonrpc: '2.0',
+  id: 1,
+  method: 'statement_subscribeStatement',
+  params: [{ matchAll: [] }],
+};
+const unsubscribe: JsonRpcRequest = {
+  jsonrpc: '2.0',
+  id: 2,
+  method: 'statement_unsubscribeStatement',
+  params: ['statement-0'],
+};
+const submit: JsonRpcRequest = { jsonrpc: '2.0', id: 3, method: 'statement_submit', params: ['0x00'] };
+
 describe('createLaneRouter', () => {
   it('sends a follow to the picked lane under the session id given for that lane', () => {
     // Given a home lane with no room and an overflow lane
@@ -68,6 +85,7 @@ describe('createLaneRouter', () => {
       onMessage,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
 
@@ -90,6 +108,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     router.send(createFollow(1));
@@ -117,6 +136,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     router.send(createFollow(1));
@@ -147,6 +167,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => home.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     const batch = [createFollow(1)];
@@ -174,6 +195,7 @@ describe('createLaneRouter', () => {
       },
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
 
@@ -200,6 +222,7 @@ describe('createLaneRouter', () => {
       },
       home: home.lane,
       pickFollowLane: () => null,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
 
@@ -222,6 +245,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     router.send(createFollow(1));
@@ -244,6 +268,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     router.send(createFollow(1));
@@ -267,6 +292,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => overflow.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
     router.send(createFollow(1));
@@ -293,6 +319,7 @@ describe('createLaneRouter', () => {
       onMessage: () => undefined,
       home: home.lane,
       pickFollowLane: () => home.lane,
+      pickStatementLane: () => home.lane,
       getLaneSessionId,
     });
 
@@ -307,5 +334,155 @@ describe('createLaneRouter', () => {
         errors: ['home lane close failed'],
       }),
     );
+  });
+
+  it('sends every statement request to the statement lane under the session id given for that lane', () => {
+    // Given a consumer homed on lane 1 and lane 0 as the statement lane
+    const home = createFakeLane({ id: 1 });
+    const statementLane = createFakeLane({ id: 0 });
+    const onMessage = (): void => undefined;
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage,
+      home: home.lane,
+      pickFollowLane: () => home.lane,
+      pickStatementLane: () => statementLane.lane,
+      getLaneSessionId,
+    });
+
+    // When it subscribes, unsubscribes and submits
+    router.send(subscribe);
+    router.send(unsubscribe);
+    router.send(submit);
+
+    // Then all three reach one session on the statement lane, under its own id, and none reaches home
+    expect(statementLane.sessions.map(s => [s.params.sessionId, s.params.onMessage])).toEqual([['consumer-1@0', onMessage]]);
+    expect(statementLane.sessions[0]?.sent).toEqual([subscribe, unsubscribe, submit]);
+    expect(home.sessions[0]?.sent).toEqual([]);
+  });
+
+  it('sends statement requests home when home is the statement lane', () => {
+    // Given a consumer homed on the statement lane, picked as a distinct handle with the same id
+    const home = createFakeLane({ id: 0 });
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage: () => undefined,
+      home: home.lane,
+      pickFollowLane: () => home.lane,
+      pickStatementLane: () => ({ ...home.lane }),
+      getLaneSessionId,
+    });
+
+    // When it subscribes
+    router.send(subscribe);
+
+    // Then the subscribe goes on its home session, and no second session opens
+    expect(home.sessions).toHaveLength(1);
+    expect(home.sessions[0]?.sent).toEqual([subscribe]);
+  });
+
+  it('shares one session on a lane between a follow and statement requests', () => {
+    // Given a consumer homed on lane 1 whose follow lane and statement lane are both lane 0
+    const home = createFakeLane({ id: 1 });
+    const laneZero = createFakeLane({ id: 0 });
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage: () => undefined,
+      home: home.lane,
+      pickFollowLane: () => laneZero.lane,
+      pickStatementLane: () => laneZero.lane,
+      getLaneSessionId,
+    });
+
+    // When it follows, then subscribes to statements
+    router.send(createFollow(1));
+    router.send(subscribe);
+
+    // Then both reach one session on lane 0
+    expect(laneZero.sessions).toHaveLength(1);
+    expect(laneZero.sessions[0]?.sent).toEqual([createFollow(1), subscribe]);
+  });
+
+  it('answers a statement request no lane can take with an error', () => {
+    // Given a chain with no statement lane
+    const home = createFakeLane({ id: 1 });
+    const heard: JsonRpcMessage[] = [];
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage: message => {
+        heard.push(message);
+      },
+      home: home.lane,
+      pickFollowLane: () => home.lane,
+      pickStatementLane: () => null,
+      getLaneSessionId,
+    });
+
+    // When it subscribes
+    router.send(subscribe);
+
+    // Then it hears the error under its subscribe's id, and nothing is sent
+    expect(heard).toEqual([
+      { jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'No lane can take a statement request of consumer-1' } },
+    ]);
+    expect(home.sessions[0]?.sent).toEqual([]);
+  });
+
+  it('answers a statement request whose lane refuses the session with an error, and tries the lane again on the next', () => {
+    // Given a statement lane that refuses the first session
+    const home = createFakeLane({ id: 1 });
+    const statementLane = createFakeLane({ id: 0, refusal: new Error('Duplicate broker session: consumer-1@0') });
+    const heard: JsonRpcMessage[] = [];
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage: message => {
+        heard.push(message);
+      },
+      home: home.lane,
+      pickFollowLane: () => home.lane,
+      pickStatementLane: () => statementLane.lane,
+      getLaneSessionId,
+    });
+
+    // When it subscribes
+    expect(() => {
+      router.send(subscribe);
+    }).not.toThrow();
+
+    // Then it hears the refusal under its subscribe's id, and home hears nothing
+    expect(heard).toEqual([
+      { jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'Duplicate broker session: consumer-1@0' } },
+    ]);
+    expect(home.sessions[0]?.sent).toEqual([]);
+
+    // When it subscribes again
+    router.send(subscribe);
+
+    // Then the lane takes a session this time, and the second subscribe reaches it
+    expect(statementLane.sessions).toHaveLength(1);
+    expect(statementLane.sessions[0]?.sent).toEqual([subscribe]);
+  });
+
+  it('sends a request with no token home after statement requests', () => {
+    // Given a consumer homed on lane 1 that subscribed to statements on lane 0
+    const home = createFakeLane({ id: 1 });
+    const statementLane = createFakeLane({ id: 0 });
+    const router = createLaneRouter({
+      sessionId: 'consumer-1',
+      onMessage: () => undefined,
+      home: home.lane,
+      pickFollowLane: () => home.lane,
+      pickStatementLane: () => statementLane.lane,
+      getLaneSessionId,
+    });
+    router.send(subscribe);
+    const genesis: JsonRpcRequest = { jsonrpc: '2.0', id: 4, method: 'chainSpec_v1_genesisHash', params: [] };
+
+    // When it sends a request without a token
+    router.send(genesis);
+
+    // Then it goes home, and the statement lane keeps only the subscribe
+    expect(home.sessions[0]?.sent).toEqual([genesis]);
+    expect(statementLane.sessions[0]?.sent).toEqual([subscribe]);
   });
 });

@@ -205,6 +205,12 @@ describe('createProductChatSession', () => {
     const messages = await firstValueFrom(otherSession.messages);
     expect(messages.map(m => m.content)).not.toContainEqual({ type: 'text', text: 'Only room 1' });
   });
+
+  it('lists no capabilities, so a product room offers no calls', async () => {
+    const session = productRoomUseCase.createProductChatSession(peer, room);
+
+    await expect(firstValueFrom(session.capabilities)).resolves.toEqual([]);
+  });
 });
 
 describe('createProductChatSession footer', () => {

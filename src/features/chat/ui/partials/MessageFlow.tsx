@@ -1,8 +1,8 @@
-import { type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type MouseEvent, type ReactNode, Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useObservable } from 'react-rx';
 import { type Observable, of } from 'rxjs';
 
-import { EmptyState } from '@/shared/components';
+import { EmptyState, MessageScroller, useMessageScrollerScrollable } from '@/shared/components';
 import { useWindowFocus } from '@/shared/hooks';
 import { MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -18,7 +18,6 @@ import {
   useToggleReaction,
 } from '@/domains/chat';
 import { useTruapiSession, useTruapiUserId } from '@/aggregates/truapi-runtime';
-import { useScrollControls } from '../../hooks/useScrollControls';
 import { chatService } from '../../service';
 import { type CallState, deriveCallStates } from '../helpers/callState';
 import { deriveLatestEdits, getEditHistory, getPlainText } from '../helpers/message';
@@ -48,7 +47,6 @@ type ContextMenuState = {
 
 export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversationViewProps) => {
   const { t } = useTranslation();
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const messages = useObservable(session.messages, []);
   const peerSeen = useObservable(session.peerSeen ?? NO_PEER_SEEN, null);
@@ -69,8 +67,6 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
 
   const displayMessages = useMemo(() => messages.filter(m => chatMessageService.isStandaloneMessage(m.content)), [messages]);
   const groupedMessages = useGroupedMessages(displayMessages);
-  const { isAtBottom, unreadCount, unreadReactionCount, onScroll, scrollToBottom, scrollToOldestUnreadReaction } =
-    useScrollControls({ scrollRef, messages: displayMessages, reactions: messageReactions });
 
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [editHistoryTarget, setEditHistoryTarget] = useState<ChatMessage | null>(null);
@@ -81,14 +77,6 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
   }, [messages, editHistoryTarget]);
 
   const hasMessages = groupedMessages.length > 0;
-
-  const isWindowFocused = useWindowFocus();
-
-  // A read sends a seen receipt (RFC 0006), and Seen means displayed: an unfocused window, or a view scrolled up
-  // while new messages land below it, must not read.
-  useEffect(() => {
-    if (isWindowFocused && isAtBottom) session.markAsRead();
-  }, [session, groupedMessages, isWindowFocused, isAtBottom]);
 
   const handleContextMenu = useCallback((e: MouseEvent, message: ChatMessage) => {
     e.preventDefault();
@@ -118,18 +106,14 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
 
   return (
     <>
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        <div
-          ref={scrollRef}
-          className={cnTw('flex min-h-0 flex-1 flex-col overflow-y-auto', { 'scroll-pt-12': header })}
-          onScroll={onScroll}
-        >
-          {header}
-          <div className="flex grow flex-col px-4 py-2">
+      <MessageScroller.Provider key={session.sessionId} autoScroll>
+        <MessageScroller.Root>
+          <MessageScroller.Viewport label={t('feature.chat.scroll.region')} stickyHeader={header ? 'bar' : undefined}>
+            {header}
             {hasMessages ? (
-              <>
+              <MessageScroller.Content className="px-4 py-2">
                 {groupedMessages.map(group => (
-                  <div key={group.date} className="relative">
+                  <Fragment key={group.date}>
                     <DateSeparator text={group.date} />
                     {group.messages.map((message, idx) => {
                       const { type } = message.content;
@@ -141,7 +125,11 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                               ? t('feature.chat.request.youApproved')
                               : t('feature.chat.request.peerApproved', { name: peerName })
                             : t('feature.chat.request.leftChat', { name: peerName });
-                        return <ChatEventItem key={message.messageId} text={text} />;
+                        return (
+                          <MessageScroller.Item key={message.messageId} messageId={message.messageId}>
+                            <ChatEventItem text={text} />
+                          </MessageScroller.Item>
+                        );
                       }
 
                       const nextMessage = group.messages[idx + 1];
@@ -157,8 +145,9 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                         const content = message.content;
                         const Bubble = content.kind === 'coinage' ? CoinageTransferMessageBubble : TransferMessageBubble;
                         return (
-                          <div
+                          <MessageScroller.Item
                             key={message.messageId}
+                            messageId={message.messageId}
                             className={cnTw('flex w-full flex-col py-0.5', { 'items-end': isMe, 'items-start': !isMe })}
                           >
                             <Bubble
@@ -168,7 +157,7 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                               isSeen={chatMessageService.isSeenByPeer(message, peerSeen)}
                               onContextMenu={e => handleContextMenu(e, message)}
                             />
-                          </div>
+                          </MessageScroller.Item>
                         );
                       }
 
@@ -177,8 +166,9 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                         const fallback: CallState = { kind: 'calling' };
                         const callState = callStates.get(message.messageId) ?? fallback;
                         return (
-                          <div
+                          <MessageScroller.Item
                             key={message.messageId}
+                            messageId={message.messageId}
                             className={cnTw('flex w-full flex-col py-0.5', { 'items-end': isMe, 'items-start': !isMe })}
                           >
                             <CallMessageBubble
@@ -189,7 +179,7 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                               isSeen={chatMessageService.isSeenByPeer(message, peerSeen)}
                               onContextMenu={e => handleContextMenu(e, message)}
                             />
-                          </div>
+                          </MessageScroller.Item>
                         );
                       }
 
@@ -207,9 +197,9 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                           : peerName
                         : undefined;
                       return (
-                        <div
+                        <MessageScroller.Item
                           key={message.messageId}
-                          data-message-id={message.messageId}
+                          messageId={message.messageId}
                           className={cnTw('flex w-full flex-col py-0.5', {
                             'items-end': isMe,
                             'items-start': !isMe,
@@ -232,31 +222,31 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
                             onToggleReaction={onToggleReaction}
                             onViewEditHistory={() => handleViewEditHistory(message)}
                           />
-                        </div>
+                        </MessageScroller.Item>
                       );
                     })}
-                  </div>
+                  </Fragment>
                 ))}
-              </>
+              </MessageScroller.Content>
             ) : (
-              <div data-testid={TEST_IDS.chatNoMessagesPlaceholder} className="flex flex-1 flex-col items-center justify-center">
-                <EmptyState
-                  icon={<MessagesSquareIcon />}
-                  title={t('feature.chat.noMessages')}
-                  description={t('feature.chat.sendMessageToBegin')}
-                />
+              <div className="flex grow flex-col px-4 py-2">
+                <div
+                  data-testid={TEST_IDS.chatNoMessagesPlaceholder}
+                  className="flex flex-1 flex-col items-center justify-center"
+                >
+                  <EmptyState
+                    icon={<MessagesSquareIcon />}
+                    title={t('feature.chat.noMessages')}
+                    description={t('feature.chat.sendMessageToBegin')}
+                  />
+                </div>
               </div>
             )}
-          </div>
-        </div>
-        <ScrollControls
-          isAtBottom={isAtBottom}
-          unreadCount={unreadCount}
-          unreadReactionCount={unreadReactionCount}
-          onScrollToBottom={scrollToBottom}
-          onScrollToReaction={scrollToOldestUnreadReaction}
-        />
-      </div>
+          </MessageScroller.Viewport>
+          <ScrollControls messages={displayMessages} reactions={messageReactions} />
+        </MessageScroller.Root>
+        <MarkAsReadAtBottom session={session} messages={displayMessages} />
+      </MessageScroller.Provider>
       {contextMenu && (
         <MessageContextMenu
           message={contextMenu.message}
@@ -287,6 +277,24 @@ export const MessageFlow = ({ session, onReply, onEdit, header }: ChatConversati
       )}
     </>
   );
+};
+
+type MarkAsReadAtBottomProps = {
+  session: ChatSession;
+  messages: ChatMessage[];
+};
+
+const MarkAsReadAtBottom = ({ session, messages }: MarkAsReadAtBottomProps) => {
+  const isAtBottom = !useMessageScrollerScrollable().end;
+  const isWindowFocused = useWindowFocus();
+
+  // A read sends a seen receipt (RFC 0006), and Seen means displayed: an unfocused window, or a view scrolled up
+  // while new messages land below it, must not read.
+  useEffect(() => {
+    if (isWindowFocused && isAtBottom) session.markAsRead();
+  }, [session, messages, isWindowFocused, isAtBottom]);
+
+  return null;
 };
 
 type MessageGroup = {

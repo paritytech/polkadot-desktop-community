@@ -21,7 +21,7 @@ type Props = {
 // absorbs the difference and only the label row is fixed.
 export const FolderItemCell = ({ iconUrl, iconNode, name, iconSize }: Props) => {
   return (
-    <span className="chrome-rim flex h-full w-full flex-col overflow-hidden rounded-xl bg-bg-surface-container">
+    <span className="chrome-rim flex h-full w-full flex-col overflow-hidden rounded-surface bg-bg-surface-container">
       <span className="flex min-h-0 flex-1 items-center justify-center bg-bg-surface-nested">
         <AppIcon size={iconSize} src={iconUrl} alt={name}>
           {iconNode ? (

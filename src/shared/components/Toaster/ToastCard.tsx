@@ -18,7 +18,7 @@ export const ToastCard = ({ tone, title, description, action, onClose }: ToastCa
 
   return (
     <div
-      className="chrome-rim flex w-full animate-toast-in items-center gap-3 rounded-2xl bg-(image:--chrome-glass) px-3 py-2 text-chrome-text shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150 motion-reduce:[animation-duration:0.01ms]"
+      className="chrome-rim flex w-full animate-toast-in items-center gap-3 rounded-surface bg-(image:--chrome-glass) px-3 py-2 text-chrome-text shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150 motion-reduce:[animation-duration:0.01ms]"
       style={{ appRegion: 'no-drag' }}
     >
       {tone === 'success' && <CircleCheckIcon className="size-5 text-chrome-ok" />}
