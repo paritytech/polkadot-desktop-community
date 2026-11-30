@@ -58,7 +58,7 @@ describe('ChatBubble', () => {
     );
 
     expect(screen.getByText('hello').tagName).toBe('P');
-    expect(screen.getByText('2:33')).toBeInTheDocument();
+    expect(screen.getByText('hello').parentElement).toContainElement(screen.getByText('2:33'));
   });
 
   it('forwards the context menu', () => {
