@@ -503,15 +503,16 @@ describe('RendererTree', () => {
 
     it('keeps what the person typed and reports it', () => {
       const { sink, onAction } = renderWithSink();
-      const tree = textField({ text: 'draft', label: 'Amount', valueChangeAction: 'amount' });
+      // A fresh object per push, as a product sends: the same object again would not re-render.
+      const tree = () => textField({ text: 'draft', label: 'Amount', valueChangeAction: 'amount' });
 
-      act(() => sink.onNode(tree));
+      act(() => sink.onNode(tree()));
       const input = screen.getByLabelText('Amount');
       fireEvent.change(input, { target: { value: 'draft 2' } });
 
       expect(onAction).toHaveBeenCalledWith('amount', new TextEncoder().encode('draft 2'));
 
-      act(() => sink.onNode(tree));
+      act(() => sink.onNode(tree()));
       expect(screen.getByLabelText('Amount')).toHaveValue('draft 2');
     });
 
