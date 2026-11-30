@@ -195,13 +195,11 @@ When('the user presses {string} in the chat composer', async ({ authenticatedApp
 });
 
 Then('the chat send control is unavailable', async ({ authenticatedApp }) => {
-  // The send button is conditionally rendered (only mounts once the composer
-  // has content), so "disabled for empty/whitespace" means "not present".
-  await expect(new ChatPage(authenticatedApp.window).sendButton).toBeHidden({ timeout: DEFAULT_TIMEOUT });
+  await expect(new ChatPage(authenticatedApp.window).sendButton).toBeDisabled({ timeout: DEFAULT_TIMEOUT });
 });
 
 Then('the chat send control is available', async ({ authenticatedApp }) => {
-  await expect(new ChatPage(authenticatedApp.window).sendButton).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+  await expect(new ChatPage(authenticatedApp.window).sendButton).toBeEnabled({ timeout: DEFAULT_TIMEOUT });
 });
 
 Then('the chat composer contains a newline', async ({ authenticatedApp }) => {
