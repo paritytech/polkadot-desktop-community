@@ -2,6 +2,7 @@ export { BlurhashCanvas } from './BlurhashCanvas/BlurhashCanvas';
 export { Badge } from './Badge/Badge';
 export { Box } from './Box/Box';
 export { Button } from './Button/Button';
+export { ChatBubble } from './ChatBubble/ChatBubble';
 export { ConfirmationProvider, useConfirmation } from './Confirmation/Confirmation';
 export { CopyButton } from './CopyButton/CopyButton';
 export { DismissOverlay } from './DismissOverlay/DismissOverlay';
