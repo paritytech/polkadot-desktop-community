@@ -9,4 +9,9 @@ describe('cnTw', () => {
     expect(cnTw('min-h-10 min-h-control')).toBe('min-h-control');
     expect(cnTw('h-control h-control-sm')).toBe('h-control-sm');
   });
+
+  it('treats the surface radius as a radius', () => {
+    expect(cnTw('rounded-lg rounded-surface')).toBe('rounded-surface');
+    expect(cnTw('rounded-full rounded-surface')).toBe('rounded-full');
+  });
 });
