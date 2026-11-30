@@ -13,7 +13,7 @@ type FakeLaneParams = {
   id: number;
   // The local tokens a session on this lane holds.
   tokens?: string[];
-  // Thrown by `connect`, as a lane that refuses a session does.
+  // Thrown by the first `connect` only, as a lane that refuses a session and takes the next does.
   refusal?: Error;
   // Thrown by a session's `disconnect` after it counted, as a lane whose close fails does.
   disconnectFailure?: unknown;
@@ -24,12 +24,15 @@ function createFakeLane({ id, tokens = [], refusal, disconnectFailure }: FakeLan
   sessions: FakeSession[];
 } {
   const sessions: FakeSession[] = [];
+  let pendingRefusal = refusal;
   const lane: LaneHandle = {
     id,
     hasToken: localToken => tokens.includes(localToken),
     connect(params) {
-      if (refusal) {
-        throw refusal;
+      if (pendingRefusal) {
+        const thrown = pendingRefusal;
+        pendingRefusal = undefined;
+        throw thrown;
       }
       const session: FakeSession = { params, sent: [], disconnects: 0 };
       sessions.push(session);
@@ -425,8 +428,8 @@ describe('createLaneRouter', () => {
     expect(home.sessions[0]?.sent).toEqual([]);
   });
 
-  it('answers a statement request whose lane refuses the session with an error, and nothing throws', () => {
-    // Given a statement lane that refuses the session
+  it('answers a statement request whose lane refuses the session with an error, and tries the lane again on the next', () => {
+    // Given a statement lane that refuses the first session
     const home = createFakeLane({ id: 1 });
     const statementLane = createFakeLane({ id: 0, refusal: new Error('Duplicate broker session: consumer-1@0') });
     const heard: JsonRpcMessage[] = [];
@@ -451,6 +454,13 @@ describe('createLaneRouter', () => {
       { jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'Duplicate broker session: consumer-1@0' } },
     ]);
     expect(home.sessions[0]?.sent).toEqual([]);
+
+    // When it subscribes again
+    router.send(subscribe);
+
+    // Then the lane takes a session this time, and the second subscribe reaches it
+    expect(statementLane.sessions).toHaveLength(1);
+    expect(statementLane.sessions[0]?.sent).toEqual([subscribe]);
   });
 
   it('sends a request with no token home after statement requests', () => {
