@@ -98,6 +98,10 @@ export function isRequestMessage(value: unknown): value is JsonRpcRequest {
   return isRecord(value) && typeof value['method'] === 'string';
 }
 
+export function isStatementMethod(method: string): boolean {
+  return method.startsWith('statement_');
+}
+
 export function isResponseMessage(value: unknown): value is JsonRpcResponse {
   return isRecord(value) && 'id' in value && !('method' in value);
 }

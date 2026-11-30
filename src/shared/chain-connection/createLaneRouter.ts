@@ -1,5 +1,6 @@
 // One consumer's connection to a chain that holds several lanes. Requests go to the consumer's home lane, a follow goes
-// to the lane picked for it, and a call on a follow's token goes to the lane that holds it.
+// to the lane picked for it, a call on a follow's token goes to the lane that holds it, and a statement request goes to
+// the chain's statement lane.
 
 import { type JsonRpcRequest } from '@polkadot-api/json-rpc-provider';
 
@@ -9,6 +10,7 @@ import {
   createJsonRpcError,
   getErrorMessage,
   isRequestMessage,
+  isStatementMethod,
 } from './brokerMessages';
 import { type ChainBroker } from './createChainBroker';
 import { runEvery } from './runEvery';
@@ -32,6 +34,8 @@ type Params = LaneConnectParams & {
   // The lane for a follow the consumer sends now: home while it has room, else another. Null when no lane with room can be
   // built. Never throws.
   pickFollowLane: () => LaneHandle | null;
+  // The lane every statement request goes to. Null when no lane can take it. Never throws.
+  pickStatementLane: () => LaneHandle | null;
   // The consumer's session id on a lane other than home, unique among every session of the chain.
   getLaneSessionId: (lane: LaneHandle) => string;
 };
@@ -44,7 +48,14 @@ type LaneSession = {
 // Opens the consumer's session on `home` and routes what it sends across the chain's lanes. Throws what `home.connect`
 // throws. The connection's `send` never throws, and its `disconnect` ends every session it opened, once, even past one
 // that throws, then throws what they threw.
-export function createLaneRouter({ home, pickFollowLane, getLaneSessionId, sessionId, onMessage }: Params): BrokerConnection {
+export function createLaneRouter({
+  home,
+  pickFollowLane,
+  pickStatementLane,
+  getLaneSessionId,
+  sessionId,
+  onMessage,
+}: Params): BrokerConnection {
   let disconnected = false;
   const homeConnection = home.connect({ sessionId, onMessage });
   // The sessions on lanes other than home, by lane id, kept until `disconnect`.
@@ -57,17 +68,24 @@ export function createLaneRouter({ home, pickFollowLane, getLaneSessionId, sessi
       homeConnection.send(message);
       return;
     }
+    // smoldot keeps one statement topic filter per chain, and each light-client connection replaces it with the filter of
+    // its own subscriptions, so statement subscriptions on two lanes undo each other.
+    // TODO(chain-connection): route statement requests like any other once smoldot merges the statement filters of a
+    // chain's JSON-RPC services.
+    if (isStatementMethod(message.method)) {
+      sendOnLane(message, pickStatementLane(), `No lane can take a statement request of ${sessionId}`);
+      return;
+    }
     if (message.method === CHAIN_HEAD_FOLLOW) {
-      sendFollow(message);
+      sendOnLane(message, pickFollowLane(), `No lane can take a follow of ${sessionId}`);
       return;
     }
     (findTokenLane(message) ?? homeConnection).send(message);
   }
 
-  function sendFollow(request: JsonRpcRequest): void {
-    const lane = pickFollowLane();
+  function sendOnLane(request: JsonRpcRequest, lane: LaneHandle | null, noLane: string): void {
     if (lane === null) {
-      answerUnsent(request, `No lane can take a follow of ${sessionId}`);
+      answerUnsent(request, noLane);
       return;
     }
     if (lane.id === home.id) {
