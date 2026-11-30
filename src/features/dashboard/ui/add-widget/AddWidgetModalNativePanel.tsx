@@ -117,7 +117,7 @@ export const AddWidgetModalNativePanel = ({
   };
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-surface-container">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ProductDialogHeader
         name={t(entry.displayNameKey)}
         description={entry.descriptionKey ? t(entry.descriptionKey) : undefined}
