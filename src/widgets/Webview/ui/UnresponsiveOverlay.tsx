@@ -16,7 +16,7 @@ export const UnresponsiveOverlay = ({ info, onReload }: Props) => {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-12">
       <div
-        className="chrome-rim flex max-w-sm flex-col items-center gap-6 rounded-lg bg-bg-surface-main/85 p-6 shadow-chrome-pop backdrop-blur-sm"
+        className="chrome-rim flex max-w-sm flex-col items-center gap-6 rounded-surface bg-bg-surface-main/85 p-6 shadow-chrome-pop backdrop-blur-sm"
         style={{ appRegion: 'no-drag' }}
       >
         <div className="flex flex-col items-center gap-2 self-stretch">
