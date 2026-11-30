@@ -1,36 +1,11 @@
-import {
-  type Arrangement,
-  type BlendingMode,
-  type ColorToken,
-  type ContentAlignment,
-  type Dimensions,
-  type HorizontalAlignment,
-  type Modifier,
-  type Shape,
-  type TypographyStyle,
-  type VerticalAlignment,
-} from '@parity/truapi';
+import { type Dimensions, type Modifier, type Shape, type TypographyStyle } from '@parity/truapi';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
 import { Button, Input, Label } from '@/shared/components';
+import { ALIGN_TO_FLEX, ARRANGEMENT_TO_JUSTIFY, BLEND_MODE_CSS, COLOR_TOKEN_CSS, CONTENT_ALIGNMENT } from '../constants';
 import { type ActionHandler, type RendererTreeNode } from '../types';
 
 import { RendererImage } from './RendererImage';
-
-// v0.8 migrated the custom-renderer design tokens to the hierarchical design-system scale.
-// The on-wire variant order is unchanged — these are TypeScript-level identifier renames, so
-// each new token keeps the CSS variable its v0.7 predecessor mapped to.
-const COLOR_TOKEN_CSS: Record<ColorToken, string> = {
-  FgPrimary: 'var(--fg-primary)',
-  FgSecondary: 'var(--fg-secondary)',
-  FgTertiary: 'var(--fg-tertiary)',
-  BgSurfaceMain: 'var(--bg-surface-main)',
-  BgSurfaceContainer: 'var(--bg-surface-container)',
-  BgSurfaceNested: 'var(--bg-surface-nested)',
-  FgError: 'var(--fg-error)',
-  FgSuccess: 'var(--fg-success)',
-  FgWarning: 'var(--fg-warning)',
-};
 
 const TYPOGRAPHY_CSS: Record<TypographyStyle, CSSProperties> = {
   HeadlineLarge: {
@@ -58,55 +33,6 @@ const TYPOGRAPHY_CSS: Record<TypographyStyle, CSSProperties> = {
     lineHeight: '1rem',
     fontWeight: '400',
   },
-};
-
-const ARRANGEMENT_TO_JUSTIFY: Record<Arrangement, string> = {
-  Start: 'flex-start',
-  End: 'flex-end',
-  Center: 'center',
-  SpaceBetween: 'space-between',
-  SpaceAround: 'space-around',
-  SpaceEvenly: 'space-evenly',
-};
-
-const ALIGN_TO_FLEX: Record<HorizontalAlignment | VerticalAlignment, string> = {
-  Start: 'flex-start',
-  End: 'flex-end',
-  Center: 'center',
-  Top: 'flex-start',
-  Bottom: 'flex-end',
-};
-
-const CONTENT_ALIGNMENT: Record<ContentAlignment, [alignItems: string, justifyItems: string]> = {
-  TopStart: ['start', 'start'],
-  TopCenter: ['start', 'center'],
-  TopEnd: ['start', 'end'],
-  CenterStart: ['center', 'start'],
-  Center: ['center', 'center'],
-  CenterEnd: ['center', 'end'],
-  BottomStart: ['end', 'start'],
-  BottomCenter: ['end', 'center'],
-  BottomEnd: ['end', 'end'],
-};
-
-// The wire names the same set CSS does, so this is a spelling map and nothing more.
-const BLEND_MODE_CSS: Record<BlendingMode, NonNullable<CSSProperties['mixBlendMode']>> = {
-  Normal: 'normal',
-  Multiply: 'multiply',
-  Screen: 'screen',
-  Overlay: 'overlay',
-  Darken: 'darken',
-  Lighten: 'lighten',
-  ColorDodge: 'color-dodge',
-  ColorBurn: 'color-burn',
-  HardLight: 'hard-light',
-  SoftLight: 'soft-light',
-  Difference: 'difference',
-  Exclusion: 'exclusion',
-  Hue: 'hue',
-  Saturation: 'saturation',
-  Color: 'color',
-  Luminosity: 'luminosity',
 };
 
 const px = (v: number | bigint) => `${Number(v)}px`;
