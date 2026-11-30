@@ -1,7 +1,7 @@
 import { type JsonRpcConnection, type JsonRpcMessage, type JsonRpcRequest } from '@polkadot-api/json-rpc-provider';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type BrokerConnection, CHAIN_HEAD_FOLLOW, CHAIN_HEAD_UNFOLLOW, isRecord } from './brokerMessages';
+import { type BrokerConnection, CHAIN_HEAD_FOLLOW, CHAIN_HEAD_UNFOLLOW, isRecord, isStatementMethod } from './brokerMessages';
 import { type ChainLanes, createChainLanes } from './createChainLanes';
 import { type RestartableJsonRpcProvider } from './createRestartableProvider';
 import { type ConnectionStatus } from './types';
@@ -319,11 +319,13 @@ describe('createChainLanes', () => {
     consumer.connection.send({ jsonrpc: '2.0', id: 2, method: 'statement_unsubscribeStatement', params: [token] });
 
     // Then lane 0 gets both, the unsubscribe under the token lane 0's node answered with, and lane 1 gets none
-    const [unsubscribe] = listSent(nth(built, 0), 'statement_unsubscribeStatement');
+    const unsubscribes = listSent(nth(built, 0), 'statement_unsubscribeStatement');
+    const [unsubscribe] = unsubscribes;
+    expect(unsubscribes).toHaveLength(1);
     expect(listSent(nth(built, 0), 'statement_subscribeStatement')).toHaveLength(1);
     expect(unsubscribe?.params?.[0]).toEqual(expect.stringMatching(/^statement_subscribeStatement-/));
     expect(unsubscribe?.params?.[0]).not.toEqual(token);
-    expect(nth(built, 1).sent.filter(message => message.method.startsWith('statement_'))).toEqual([]);
+    expect(nth(built, 1).sent.filter(message => isStatementMethod(message.method))).toEqual([]);
   });
 
   it('As an RPC chain, I answer a statement request after disconnectAll with an error and reopen nothing', () => {
@@ -343,7 +345,9 @@ describe('createChainLanes', () => {
     });
 
     // Then the request is answered with an error, and no lane sent it or opened again
-    expect(readAnswer(consumer, 1)).toHaveProperty('error');
+    expect(readAnswer(consumer, 1)).toMatchObject({
+      error: { message: 'No lane can take a statement request of local:e' },
+    });
     expect(listSent(nth(built, 0), 'statement_subscribeStatement')).toEqual([]);
     expect(nth(built, 0).calls).toEqual(['open', 'disconnect']);
     expect(nth(built, 1).calls).toEqual(['open', 'disconnect']);

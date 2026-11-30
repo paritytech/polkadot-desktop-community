@@ -230,7 +230,7 @@ export function createChainLanes({
     );
   }
 
-  // A consumer's connection, which sends its requests on its home lane and each follow on a lane with room. Throws when
+  // A consumer's connection, which sends its requests on its home lane, each follow on a lane with room and each statement request on lane 0. Throws when
   // `sessionId` names an open consumer, after `disconnectAll`, or what a new home lane throws as it is built or as its
   // first session opens.
   function connect(params: LaneConnectParams): BrokerConnection {
