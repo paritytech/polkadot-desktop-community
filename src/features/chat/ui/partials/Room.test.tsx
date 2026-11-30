@@ -231,7 +231,10 @@ describe('Room', () => {
   });
 
   it('counts a new reaction on my message and scrolls to it from the heart button', async () => {
-    const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+    const messages = new BehaviorSubject<ChatMessage[]>([
+      outgoingText('m-1', 'mine', 1_700_000_000_000),
+      incomingText('m-2', 'reply', 1_700_000_000_500),
+    ]);
     renderRoom(makeSession(undefined, { messages }));
     const viewport = layOutMessageFlow(await rowOf('mine'));
     const scrollTo = vi.fn();
@@ -250,6 +253,45 @@ describe('Room', () => {
     // Centring the 40 px row whose top sits at 1960 in a 500 px viewport: 1960 - (500 - 40) / 2.
     expect(scrollTo).toHaveBeenCalledWith({ top: 1730, behavior: 'smooth' });
     await waitFor(() => expect(screen.queryByTestId(TEST_IDS.chatUnreadReactionsButton)).not.toBeInTheDocument());
+  });
+
+  it('scrolls to the end from the heart button when the reaction is on the newest message', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('mine'));
+    await scrollViewportTo(viewport, 0);
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo;
+
+    act(() => {
+      messages.next([...messages.value, reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000)]);
+    });
+    fireEvent.click(await screen.findByTestId(TEST_IDS.chatUnreadReactionsButton));
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1500, behavior: 'smooth' });
+  });
+
+  it('keeps following the bottom after the heart scrolls to the newest message', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('mine'));
+    await scrollViewportTo(viewport, 0);
+    act(() => {
+      messages.next([...messages.value, reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000)]);
+    });
+    fireEvent.click(await screen.findByTestId(TEST_IDS.chatUnreadReactionsButton));
+    viewport.scrollTop = 1500;
+    await settleViewport(viewport);
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo;
+    Object.defineProperty(viewport, 'scrollHeight', { configurable: true, value: 2060 });
+
+    act(() => {
+      messages.next([...messages.value, incomingText('m-3', 'later', 1_700_000_002_000)]);
+    });
+    await screen.findByText('later');
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 1560, behavior: 'auto' }));
   });
 
   it('counts no reaction that was already there when the room opened', async () => {

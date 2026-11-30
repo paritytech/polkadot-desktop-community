@@ -123,7 +123,12 @@ export const useScrollControls = ({ messages, reactions }: UseScrollControlsPara
     if (oldestId === null) return;
 
     // A row that is not mounted cannot be reached; its entry clears anyway so the heart never sticks on it.
-    scrollToMessage(oldestId, { align: 'center', behavior: 'smooth' });
+    if (oldestTimestamp === Math.max(...messages.map(m => m.timestamp))) {
+      // Centring the newest row leaves the scroller in jump mode, which stops following.
+      scrollToEnd({ behavior: 'smooth' });
+    } else {
+      scrollToMessage(oldestId, { align: 'center', behavior: 'smooth' });
+    }
 
     const clearedId = oldestId;
     setUnreadReactions(prev => {
@@ -132,7 +137,7 @@ export const useScrollControls = ({ messages, reactions }: UseScrollControlsPara
       next.delete(clearedId);
       return next;
     });
-  }, [messages, unreadReactions, scrollToMessage]);
+  }, [messages, unreadReactions, scrollToEnd, scrollToMessage]);
 
   return { isAtBottom: !end, unreadCount, unreadReactionCount, scrollToBottom, scrollToOldestUnreadReaction };
 };
