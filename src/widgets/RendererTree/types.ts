@@ -29,3 +29,6 @@ export type RenderSink = {
   onNode(node: RendererTreeNode): void;
   onError(): void;
 };
+
+/** The stack a node sits in, which decides how its fill and size modifiers lay it out. */
+export type ParentKind = 'column' | 'row' | 'box';
