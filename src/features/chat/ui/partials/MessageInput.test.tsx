@@ -2,7 +2,7 @@
 
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
@@ -19,6 +19,27 @@ const renderInput = (props: Partial<Parameters<typeof MessageInput>[0]> = {}) =>
 const field = () => screen.getByTestId<HTMLTextAreaElement>(TEST_IDS.chatMessageInput);
 const sendButton = () => screen.getByTestId(TEST_IDS.chatSendButton);
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
+
+const select = (start: number, end: number) => {
+  field().selectionStart = start;
+  field().selectionEnd = end;
+};
+
+// happy-dom writes setRangeText through the value setter React installs on the node, which keeps React's value tracker
+// current; Chromium writes past it, and only that path leaves the tracker stale. The double writes as Chromium does.
+const stubNativeSetRangeText = () =>
+  vi.spyOn(HTMLTextAreaElement.prototype, 'setRangeText').mockImplementation(function (
+    this: HTMLTextAreaElement,
+    replacement: string,
+    start?: number,
+    end?: number,
+  ) {
+    const from = start ?? 0;
+    const to = end ?? 0;
+    const next = this.value.slice(0, from) + replacement + this.value.slice(to);
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(this, next);
+    this.setSelectionRange(from + replacement.length, from + replacement.length);
+  });
 
 const replyPreview = {
   testId: TEST_IDS.chatReplyComposer,
@@ -67,6 +88,63 @@ describe('MessageInput', () => {
     expect(submitAction).toHaveBeenCalledWith('hello', undefined);
 
     await waitFor(() => expect(field()).toHaveValue(''));
+  });
+
+  it('breaks the line on Cmd+Enter, replacing the selection, without sending', () => {
+    const submitAction = vi.fn().mockResolvedValue(undefined);
+    renderInput({ submitAction });
+
+    type('hello world');
+    select(5, 11);
+    fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+
+    expect(field()).toHaveValue('hello\n');
+    expect(field().selectionStart).toBe(6);
+    expect(field().selectionEnd).toBe(6);
+    expect(submitAction).not.toHaveBeenCalled();
+  });
+
+  describe('Cmd+Enter written past the value setter', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the sent text equal to the field after Cmd+Enter', async () => {
+      stubNativeSetRangeText();
+      const submitAction = vi.fn().mockResolvedValue(undefined);
+      renderInput({ submitAction });
+
+      type('hi');
+      select(2, 2);
+      fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+      expect(field()).toHaveValue('hi\n');
+
+      type('hi');
+      fireEvent.keyDown(field(), { key: 'Enter' });
+
+      expect(submitAction).toHaveBeenCalledTimes(1);
+      expect(submitAction).toHaveBeenCalledWith('hi', undefined);
+      await waitFor(() => expect(field()).toHaveValue(''));
+    });
+
+    it('sends the line break Cmd+Enter inserted', async () => {
+      stubNativeSetRangeText();
+      const submitAction = vi.fn().mockResolvedValue(undefined);
+      renderInput({ submitAction });
+
+      type('hello world');
+      select(5, 5);
+      fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
+      expect(field()).toHaveValue('hello\n world');
+      expect(field().selectionStart).toBe(6);
+      expect(field().selectionEnd).toBe(6);
+
+      fireEvent.keyDown(field(), { key: 'Enter' });
+
+      expect(submitAction).toHaveBeenCalledTimes(1);
+      expect(submitAction).toHaveBeenCalledWith('hello\n world', undefined);
+      await waitFor(() => expect(field()).toHaveValue(''));
+    });
   });
 
   describe('send in flight', () => {

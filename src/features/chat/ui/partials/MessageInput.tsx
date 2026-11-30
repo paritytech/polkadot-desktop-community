@@ -91,7 +91,16 @@ export const MessageInput = ({ ref, initialText, preview, submitAction }: Props)
     });
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Chromium inserts no line break for Cmd+Enter on its own; Shift+Enter gets the textarea's. The input event lets
+    // React's onChange see a value written outside its setter.
+    if (e.key === 'Enter' && e.metaKey) {
+      e.preventDefault();
+      e.currentTarget.setRangeText('\n', e.currentTarget.selectionStart, e.currentTarget.selectionEnd, 'end');
+      e.currentTarget.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       send();
