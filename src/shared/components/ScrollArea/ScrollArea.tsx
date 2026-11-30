@@ -4,9 +4,9 @@ import { cnTw } from '@/shared/utils';
 
 type Props = PropsWithChildren<{
   /**
-   * The content starts with a sticky `SurfaceHeader` bar: the scroll padding of its height keeps focused and
-   * scrolled-to content clear of it. `bar` is a title alone (48 px), `bar-with-description` a title with a
-   * description (64 px).
+   * The content starts with a sticky `SurfaceHeader` bar: the content below it takes a scroll margin of its height, so
+   * focused content stays clear of it while the bar's own controls take focus without scrolling. `bar` is a title
+   * alone (48 px), `bar-with-description` a title with a description (64 px).
    */
   stickyHeader?: 'bar' | 'bar-with-description';
 }>;

@@ -19,7 +19,10 @@ type SurfaceHeaderRootProps = PropsWithChildren<
         /**
          * Sticks the bar to the top of its scroll container, blurs what scrolls under it, and draws the bottom line once
          * the container is scrolled. The header MUST be the container's first child: the line follows the container's
-         * scroll position, so content above the header would show it before the header sticks.
+         * scroll position, so content above the header would show it before the header sticks. The container SHOULD
+         * carry `scroll-below-header-12` (`scroll-below-header-16` with a description), or the `stickyHeader` prop of
+         * a kit scroller that applies it. It MUST NOT use scroll padding, which scrolls the container when a control in
+         * the bar takes focus.
          */
         sticky?: boolean;
         /**

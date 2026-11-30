@@ -19,9 +19,10 @@ type ViewportProps = Omit<ComponentProps<typeof MessageScrollerPrimitive.Viewpor
   /** The accessible name of the scrolling region. */
   label: string;
   /**
-   * The content starts with a sticky `SurfaceHeader` bar: the scroll padding of its height keeps focused and
-   * scrolled-to rows clear of it. `bar` is a title alone (48 px), `bar-with-description` a title with a
-   * description (64 px).
+   * The content starts with a sticky `SurfaceHeader` bar: the rows below it take a scroll margin of its height, so a
+   * focused row stays clear of it while the bar's own controls take focus without scrolling. `scrollToMessage` takes
+   * its offset from the Provider's `scrollMargin` instead. `bar` is a title alone (48 px), `bar-with-description` a
+   * title with a description (64 px).
    */
   stickyHeader?: 'bar' | 'bar-with-description';
 };
