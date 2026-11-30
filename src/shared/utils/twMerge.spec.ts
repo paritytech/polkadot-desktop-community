@@ -11,7 +11,7 @@ describe('cnTw', () => {
   });
 
   it('treats the surface radius as a radius', () => {
-    expect(cnTw('rounded-lg rounded-surface')).toBe('rounded-surface');
-    expect(cnTw('rounded-full rounded-surface')).toBe('rounded-full');
+    expect(cnTw('rounded-lg', 'rounded-surface')).toBe('rounded-surface');
+    expect(cnTw('rounded-surface', 'rounded-full')).toBe('rounded-full');
   });
 });
