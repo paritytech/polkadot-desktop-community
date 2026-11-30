@@ -299,6 +299,56 @@ describe('createChainLanes', () => {
     expect(nth(built, 0).calls).toEqual(['open']);
   });
 
+  it('As an RPC chain, I send the statement requests of a consumer homed on another lane on lane 0', () => {
+    // Given lane 0 full of answered follows, and a consumer homed on lane 1
+    const { createTransport, built } = createTransports();
+    const { lanes } = createLanes({ createTransport });
+    fillLaneZero(lanes);
+    nth(built, 0).answer(CHAIN_HEAD_FOLLOW);
+    const consumer = connectConsumer(lanes, 'local:e');
+
+    // When it subscribes to statements, and unsubscribes with the token it was answered with
+    consumer.connection.send({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'statement_subscribeStatement',
+      params: [{ matchAll: [] }],
+    });
+    nth(built, 0).answer('statement_subscribeStatement');
+    const token = readAnswer(consumer, 1)['result'];
+    consumer.connection.send({ jsonrpc: '2.0', id: 2, method: 'statement_unsubscribeStatement', params: [token] });
+
+    // Then lane 0 gets both, the unsubscribe under the token lane 0's node answered with, and lane 1 gets none
+    const [unsubscribe] = listSent(nth(built, 0), 'statement_unsubscribeStatement');
+    expect(listSent(nth(built, 0), 'statement_subscribeStatement')).toHaveLength(1);
+    expect(unsubscribe?.params?.[0]).toEqual(expect.stringMatching(/^statement_subscribeStatement-/));
+    expect(unsubscribe?.params?.[0]).not.toEqual(token);
+    expect(nth(built, 1).sent.filter(message => message.method.startsWith('statement_'))).toEqual([]);
+  });
+
+  it('As an RPC chain, I answer a statement request after disconnectAll with an error and reopen nothing', () => {
+    // Given lane 0 full, and a consumer homed on lane 1, so a reopened lane 0 would show as a session on it
+    const { createTransport, built } = createTransports();
+    const { lanes } = createLanes({ createTransport });
+    fillLaneZero(lanes);
+    const consumer = connectConsumer(lanes, 'local:e');
+    lanes.disconnectAll();
+
+    // When the consumer subscribes to statements
+    consumer.connection.send({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'statement_subscribeStatement',
+      params: [{ matchAll: [] }],
+    });
+
+    // Then the request is answered with an error, and no lane sent it or opened again
+    expect(readAnswer(consumer, 1)).toHaveProperty('error');
+    expect(listSent(nth(built, 0), 'statement_subscribeStatement')).toEqual([]);
+    expect(nth(built, 0).calls).toEqual(['open', 'disconnect']);
+    expect(nth(built, 1).calls).toEqual(['open', 'disconnect']);
+  });
+
   it('As an RPC chain, I never give a new lane the id of a closed one', () => {
     // Given lane 0 full of answered follows, and lane 1 opened and closed again
     const { createTransport, built } = createTransports();
