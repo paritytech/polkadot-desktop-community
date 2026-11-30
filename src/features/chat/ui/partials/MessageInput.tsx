@@ -155,7 +155,6 @@ export const MessageInput = ({ ref, initialText, preview, submitAction }: Props)
               placeholder={t('common.action.writeMessage')}
               onChange={handleChange}
               onKeyDown={handleKeyDown}
-              onInput={event => fitToContent(event.currentTarget)}
             />
           </div>
           <IconButton

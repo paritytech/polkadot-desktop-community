@@ -11,6 +11,7 @@ describe('cnTw', () => {
   });
 
   it('treats the surface radius as a radius', () => {
+    // Separate arguments: prettier sorts the classes inside one cnTw string, which would flip the order under test.
     expect(cnTw('rounded-lg', 'rounded-surface')).toBe('rounded-surface');
     expect(cnTw('rounded-surface', 'rounded-full')).toBe('rounded-full');
   });

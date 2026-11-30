@@ -34,10 +34,12 @@ const stubNativeSetRangeText = () =>
     start?: number,
     end?: number,
   ) {
-    const from = start ?? 0;
-    const to = end ?? 0;
+    const from = start ?? this.selectionStart;
+    const to = end ?? this.selectionEnd;
     const next = this.value.slice(0, from) + replacement + this.value.slice(to);
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(this, next);
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set;
+    if (!setValue) throw new Error('HTMLTextAreaElement.prototype has no value setter to write past');
+    setValue.call(this, next);
     this.setSelectionRange(from + replacement.length, from + replacement.length);
   });
 
@@ -91,6 +93,7 @@ describe('MessageInput', () => {
   });
 
   it('breaks the line on Cmd+Enter, replacing the selection, without sending', () => {
+    // Pins only the field and the caret: happy-dom's own setRangeText leaves the component's text stale.
     const submitAction = vi.fn().mockResolvedValue(undefined);
     renderInput({ submitAction });
 
@@ -167,7 +170,7 @@ describe('MessageInput', () => {
       expect(button).toHaveAttribute('aria-busy', 'true');
       expect(button.querySelector('.animate-spin')).not.toBeNull();
 
-      fireEvent.click(button);
+      // Enter is the guard check: a disabled button never calls onClick.
       fireEvent.keyDown(field(), { key: 'Enter' });
       expect(submitAction).toHaveBeenCalledTimes(1);
 

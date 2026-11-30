@@ -106,10 +106,10 @@ export class ContactSearchPage {
    * hasn't propagated through the Alice-side chain client yet (common right
    * after both users finished sign-in), and the draft room says so and comes
    * back. A timeout is not a retryable signal here: `MessageInput` keeps the send
-   * button disabled for the whole `useTransition` that the send runs in, so while a
-   * send is still in flight a retry has nothing to press until the send settles. So each
-   * attempt waits out the on-chain round trip, and the next one starts only
-   * once the app has said the last one failed.
+   * button disabled for the whole `useTransition` that the send runs in, so while
+   * a send is still in flight a retry has nothing to press until the send
+   * settles. So each attempt waits out the on-chain round trip, and the next one
+   * starts only once the app has said the last one failed.
    */
   async submitRequest(options: { retries?: number } = {}) {
     const { retries = 3 } = options;
