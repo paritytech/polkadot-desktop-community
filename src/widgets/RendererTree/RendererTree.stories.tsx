@@ -12,7 +12,9 @@ function subscribeTo(tree: RendererTreeNode): SubscribeToNode {
   };
 }
 
-function text(content: string, style?: TypographyStyle, color?: ColorToken, modifiers: Modifier[] = []): RendererTreeNode {
+type TextOptions = { style?: TypographyStyle; color?: ColorToken; modifiers?: Modifier[] };
+
+function text(content: string, { style, color, modifiers = [] }: TextOptions = {}): RendererTreeNode {
   return {
     tag: 'Text',
     value: { modifiers, props: { style, color }, children: [{ tag: 'String', value: { text: content } }] },
@@ -33,13 +35,16 @@ const transferCard: RendererTreeNode = {
     ],
     props: {},
     children: [
-      text('Transfer DOT', 'TitleMediumRegular'),
-      text('Send tokens to another account', 'BodySmallRegular', 'FgSecondary'),
+      text('Transfer DOT', { style: 'TitleMediumRegular' }),
+      text('Send tokens to another account', { style: 'BodySmallRegular', color: 'FgSecondary' }),
       spacerOf(8),
-      text('Connected', 'BodySmallRegular', undefined, [
-        { tag: 'Padding', value: { top: 4, end: 8 } },
-        { tag: 'Background', value: { color: 'BgSurfaceNested', shape: { tag: 'Rounded', value: 8 } } },
-      ]),
+      text('Connected', {
+        style: 'BodySmallRegular',
+        modifiers: [
+          { tag: 'Padding', value: { top: 4, end: 8 } },
+          { tag: 'Background', value: { color: 'BgSurfaceNested', shape: { tag: 'Rounded', value: 8 } } },
+        ],
+      }),
       spacerOf(8),
       {
         tag: 'TextField',
@@ -75,13 +80,13 @@ const vocabulary: RendererTreeNode = {
     modifiers: [],
     props: {},
     children: [
-      text('HeadlineLarge', 'HeadlineLarge'),
-      text('BodyLargeRegular', 'BodyLargeRegular'),
-      text('BodyMediumRegular', 'BodyMediumRegular'),
-      text('FgError', undefined, 'FgError'),
-      text('FgSuccess', undefined, 'FgSuccess'),
-      text('FgWarning', undefined, 'FgWarning'),
-      text('FgTertiary', undefined, 'FgTertiary'),
+      text('HeadlineLarge', { style: 'HeadlineLarge' }),
+      text('BodyLargeRegular', { style: 'BodyLargeRegular' }),
+      text('BodyMediumRegular', { style: 'BodyMediumRegular' }),
+      text('FgError', { color: 'FgError' }),
+      text('FgSuccess', { color: 'FgSuccess' }),
+      text('FgWarning', { color: 'FgWarning' }),
+      text('FgTertiary', { color: 'FgTertiary' }),
       {
         tag: 'Box',
         value: {
@@ -127,11 +132,11 @@ const vocabulary: RendererTreeNode = {
           children: [text('Start'), { tag: 'Spacer', value: { modifiers: [] } }, text('End')],
         },
       },
-      text('Opacity 128', undefined, undefined, [{ tag: 'Opacity', value: 128 }]),
-      text('Multiply', undefined, undefined, [{ tag: 'BlendingMode', value: 'Multiply' }]),
+      text('Opacity 128', { modifiers: [{ tag: 'Opacity', value: 128 }] }),
+      text('Multiply', { modifiers: [{ tag: 'BlendingMode', value: 'Multiply' }] }),
       { tag: 'Button', value: { modifiers: [], props: { text: 'Text button', variant: 'Text' }, children: [] } },
       { tag: 'Button', value: { modifiers: [], props: { text: 'Disabled', enabled: false }, children: [] } },
-      text('Margin', undefined, undefined, [{ tag: 'Margin', value: { top: 8, end: 0 } }]),
+      text('Margin', { modifiers: [{ tag: 'Margin', value: { top: 8, end: 0 } }] }),
       {
         tag: 'Box',
         value: {

@@ -1,10 +1,17 @@
-import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
+import { type Dimensions, type Modifier, type Shape, type TypographyStyle } from '@parity/truapi';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
 import { Button, Input, Label } from '@/shared/components';
 import { LoaderCircleIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
-import { ALIGN_TO_FLEX, ARRANGEMENT_TO_JUSTIFY, BLEND_MODE_CSS, COLOR_TOKEN_CSS, CONTENT_ALIGNMENT } from '../constants';
+import {
+  ALIGN_TO_FLEX,
+  ARRANGEMENT_TO_JUSTIFY,
+  BLEND_MODE_CSS,
+  BUTTON_VARIANT,
+  COLOR_TOKEN_CSS,
+  CONTENT_ALIGNMENT,
+} from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
 import { RendererImage } from './RendererImage';
@@ -26,6 +33,26 @@ function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
 // `end`/`start` and lets each optional side fall back to its opposite.
 function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
   return `${px(top)} ${px(end)} ${px(bottom ?? top)} ${px(start ?? end)}`;
+}
+
+function typographyClassName(style: TypographyStyle): string {
+  switch (style) {
+    case 'HeadlineLarge':
+      return cnTw('text-2xl font-semibold');
+    case 'TitleMediumRegular':
+      return cnTw('text-lg');
+    case 'BodyLargeRegular':
+      return cnTw('text-base');
+    case 'BodyMediumRegular':
+      return cnTw('text-sm');
+    case 'BodySmallRegular':
+      return cnTw('text-xs');
+    default: {
+      const unhandled: never = style;
+
+      return unhandled;
+    }
+  }
 }
 
 type FoldedModifiers = { [M in Modifier as M['tag']]?: M['value'] };
@@ -71,6 +98,11 @@ function foldModifiers(modifiers: Modifier[]): FoldedModifiers {
       case 'BlendingMode':
         folded.BlendingMode = mod.value;
         break;
+      default: {
+        const unhandled: never = mod;
+
+        return unhandled;
+      }
     }
   }
 
@@ -255,17 +287,7 @@ export function renderNode(
       // Only the text runs, as the iOS host draws a `Text`: a nested node has no stack to lay out in.
       const content = children.map(child => (child.tag === 'String' ? child.value.text : '')).join('');
       return (
-        <span
-          key={key}
-          className={cnTw(
-            typography === 'HeadlineLarge' && 'text-2xl font-semibold',
-            typography === 'TitleMediumRegular' && 'text-lg',
-            typography === 'BodyLargeRegular' && 'text-base',
-            typography === 'BodyMediumRegular' && 'text-sm',
-            typography === 'BodySmallRegular' && 'text-xs',
-          )}
-          style={style}
-        >
+        <span key={key} className={typographyClassName(typography)} style={style}>
           {content}
         </span>
       );
@@ -273,8 +295,7 @@ export function renderNode(
 
     case 'Button': {
       const { modifiers, props } = node.value;
-      const wireVariant = props.variant ?? 'Primary';
-      const variant = wireVariant === 'Primary' ? 'primary' : wireVariant === 'Secondary' ? 'secondary' : 'ghost';
+      const variant = BUTTON_VARIANT[props.variant ?? 'Primary'];
       const clickAction = props.clickAction;
       // A frame takes the product's size and padding, so they wrap the control instead of
       // resizing it: the control keeps its own height, centred in a taller frame.

@@ -1,6 +1,7 @@
 import {
   type Arrangement,
   type BlendingMode,
+  type ButtonVariant,
   type ColorToken,
   type ContentAlignment,
   type HorizontalAlignment,
@@ -70,4 +71,10 @@ export const BLEND_MODE_CSS: Record<BlendingMode, NonNullable<CSSProperties['mix
   Saturation: 'saturation',
   Color: 'color',
   Luminosity: 'luminosity',
+};
+
+export const BUTTON_VARIANT: Record<ButtonVariant, 'primary' | 'secondary' | 'ghost'> = {
+  Primary: 'primary',
+  Secondary: 'secondary',
+  Text: 'ghost',
 };
