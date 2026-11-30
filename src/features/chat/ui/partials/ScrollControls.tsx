@@ -4,23 +4,20 @@ import { IconButton } from '@/shared/components';
 import { ChevronDownIcon, HeartIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
+import { type ChatMessage, type ReactionAggregate } from '@/domains/chat';
+import { useScrollControls } from '../../hooks/useScrollControls';
 
 type ScrollControlsProps = {
-  isAtBottom: boolean;
-  unreadCount: number;
-  unreadReactionCount: number;
-  onScrollToBottom: () => void;
-  onScrollToReaction: () => void;
+  messages: ChatMessage[];
+  reactions: Map<string, ReactionAggregate[]>;
 };
 
-export const ScrollControls = ({
-  isAtBottom,
-  unreadCount,
-  unreadReactionCount,
-  onScrollToBottom,
-  onScrollToReaction,
-}: ScrollControlsProps) => {
+export const ScrollControls = ({ messages, reactions }: ScrollControlsProps) => {
   const { t } = useTranslation();
+  const { isAtBottom, unreadCount, unreadReactionCount, scrollToBottom, scrollToOldestUnreadReaction } = useScrollControls({
+    messages,
+    reactions,
+  });
 
   const showChevron = !isAtBottom;
   const showHeart = unreadReactionCount > 0;
@@ -34,7 +31,7 @@ export const ScrollControls = ({
           testId={TEST_IDS.chatUnreadReactionsButton}
           label={t('feature.chat.scroll.toReaction')}
           count={unreadReactionCount}
-          onClick={onScrollToReaction}
+          onClick={scrollToOldestUnreadReaction}
         >
           <HeartIcon />
         </FabButton>
@@ -44,7 +41,7 @@ export const ScrollControls = ({
           testId={TEST_IDS.chatScrollToBottomButton}
           label={t('feature.chat.scroll.toBottom')}
           count={unreadCount}
-          onClick={onScrollToBottom}
+          onClick={scrollToBottom}
         >
           <ChevronDownIcon />
         </FabButton>
@@ -57,7 +54,7 @@ type FabButtonProps = PropsWithChildren<{
   testId: string;
   label: string;
   count: number;
-  onClick: () => void;
+  onClick: VoidFunction;
 }>;
 
 const FabButton = ({ testId, label, count, onClick, children }: FabButtonProps) => (

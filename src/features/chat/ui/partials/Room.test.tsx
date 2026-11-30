@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Observable, BehaviorSubject, of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -44,6 +44,51 @@ const incomingText = (messageId: string, text: string, timestamp: number): ChatM
   content: { type: 'text', text },
   status: { direction: 'incoming', state: 'new' },
 });
+
+const outgoingText = (messageId: string, text: string, timestamp: number): ChatMessage => ({
+  ...incomingText(messageId, text, timestamp),
+  status: { direction: 'outgoing', state: 'sent' },
+});
+
+// happy-dom does no layout. The scroller measures its content from its rows' boxes, so one row gets a box whose
+// bottom sits 2000 px down the content, and the viewport a 500 px client height.
+function layOutMessageFlow(row: HTMLElement) {
+  const viewport = row.closest<HTMLElement>('[role="region"]');
+  if (!viewport) throw new Error('message viewport not found');
+  Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 500 });
+  Object.defineProperty(viewport, 'scrollHeight', { configurable: true, value: 2000 });
+  row.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 1960 - viewport.scrollTop, width: 100, height: 40 });
+  return viewport;
+}
+
+// A wheel event is the reader's intent: it releases bottom-follow before the scroll lands.
+async function scrollViewportTo(viewport: HTMLElement, top: number) {
+  act(() => {
+    viewport.dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    viewport.scrollTop = top;
+    viewport.dispatchEvent(new Event('scroll'));
+  });
+  await act(() => new Promise(resolve => requestAnimationFrame(() => resolve(undefined))));
+}
+
+// A scroll event with no wheel before it: the scroller re-measures without the reader's intent to leave the bottom.
+async function settleViewport(viewport: HTMLElement) {
+  act(() => {
+    viewport.dispatchEvent(new Event('scroll'));
+  });
+  await act(() => new Promise(resolve => requestAnimationFrame(() => resolve(undefined))));
+}
+
+const reactionOn = (messageId: string, targetId: string, emoji: string, timestamp: number): ChatMessage => ({
+  ...incomingText(messageId, '', timestamp),
+  content: { type: 'reacted', messageId: targetId, emoji },
+});
+
+const rowOf = async (text: string) => {
+  const row = (await screen.findByText(text)).closest<HTMLElement>('[data-message-id]');
+  if (!row) throw new Error(`row of "${text}" not found`);
+  return row;
+};
 
 describe('Room', () => {
   it('titles the header with the room name and offers the room actions menu', async () => {
@@ -132,23 +177,10 @@ describe('Room', () => {
     const markAsRead = vi.fn(async () => {});
     const messages = new BehaviorSubject<ChatMessage[]>([incomingText('m-1', 'first', 1_700_000_000_000)]);
     renderRoom(makeSession(undefined, { messages, markAsRead }));
-
     await waitFor(() => expect(markAsRead).toHaveBeenCalled());
+    const viewport = layOutMessageFlow(await rowOf('first'));
 
-    // happy-dom does no layout, so the scroll container gets a fixed geometry.
-    const scroller = (await screen.findByText('first')).closest<HTMLElement>('.overflow-y-auto');
-    if (!scroller) throw new Error('scroll container not found');
-    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 2000 });
-    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 500 });
-    const scrollTo = async (top: number) => {
-      scroller.scrollTop = top;
-      act(() => {
-        scroller.dispatchEvent(new Event('scroll'));
-      });
-      await act(() => new Promise(resolve => requestAnimationFrame(() => resolve(undefined))));
-    };
-
-    await scrollTo(0);
+    await scrollViewportTo(viewport, 0);
     markAsRead.mockClear();
     act(() => {
       messages.next([...messages.value, incomingText('m-2', 'second', 1_700_000_001_000)]);
@@ -156,7 +188,107 @@ describe('Room', () => {
     await screen.findByText('second');
     expect(markAsRead).not.toHaveBeenCalled();
 
-    await scrollTo(1500);
+    await scrollViewportTo(viewport, 1500);
     await waitFor(() => expect(markAsRead).toHaveBeenCalledTimes(1));
+  });
+
+  it('counts messages that arrive while scrolled up on the scroll-to-bottom button', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([incomingText('m-1', 'first', 1_700_000_000_000)]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('first'));
+
+    await scrollViewportTo(viewport, 0);
+    act(() => {
+      messages.next([
+        ...messages.value,
+        incomingText('m-2', 'second', 1_700_000_001_000),
+        incomingText('m-3', 'third', 1_700_000_002_000),
+      ]);
+    });
+    await screen.findByText('third');
+
+    const button = await screen.findByTestId(TEST_IDS.chatScrollToBottomButton);
+    await waitFor(() => expect(button.parentElement).toHaveTextContent('2'));
+
+    await scrollViewportTo(viewport, 1500);
+    await waitFor(() => expect(screen.queryByTestId(TEST_IDS.chatScrollToBottomButton)).not.toBeInTheDocument());
+  });
+
+  it('jumps to the bottom when I send while scrolled up', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([incomingText('m-1', 'first', 1_700_000_000_000)]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('first'));
+    await scrollViewportTo(viewport, 0);
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo;
+
+    act(() => {
+      messages.next([...messages.value, outgoingText('m-2', 'mine', 1_700_000_001_000)]);
+    });
+    await screen.findByText('mine');
+
+    await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 1500, behavior: 'smooth' }));
+  });
+
+  it('counts a new reaction on my message and scrolls to it from the heart button', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('mine'));
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo;
+
+    act(() => {
+      messages.next([...messages.value, reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000)]);
+    });
+
+    // happy-dom's IntersectionObserver never reports, so no row counts as on screen and the reaction is unread.
+    const heart = await screen.findByTestId(TEST_IDS.chatUnreadReactionsButton);
+    expect(heart.parentElement).toHaveTextContent('1');
+
+    fireEvent.click(heart);
+
+    // Centring the 40 px row whose top sits at 1960 in a 500 px viewport: 1960 - (500 - 40) / 2.
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1730, behavior: 'smooth' });
+    await waitFor(() => expect(screen.queryByTestId(TEST_IDS.chatUnreadReactionsButton)).not.toBeInTheDocument());
+  });
+
+  it('counts no reaction that was already there when the room opened', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([
+      outgoingText('m-1', 'mine', 1_700_000_000_000),
+      reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000),
+    ]);
+    renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('mine'));
+    await settleViewport(viewport);
+
+    expect(screen.queryByTestId(TEST_IDS.chatUnreadReactionsButton)).not.toBeInTheDocument();
+  });
+
+  it('starts a switched-to room fresh', async () => {
+    const messages = new BehaviorSubject<ChatMessage[]>([incomingText('m-1', 'first', 1_700_000_000_000)]);
+    const { rerender } = renderRoom(makeSession(undefined, { messages }));
+    const viewport = layOutMessageFlow(await rowOf('first'));
+    await scrollViewportTo(viewport, 0);
+    act(() => {
+      messages.next([...messages.value, incomingText('m-2', 'second', 1_700_000_001_000)]);
+    });
+    await screen.findByTestId(TEST_IDS.chatScrollToBottomButton);
+
+    // ChatFullscreen swaps the session of a mounted Room, with no key.
+    rerender(
+      <TranslationProvider>
+        <Room
+          session={makeSession(undefined, {
+            sessionId: 's2',
+            messages: of([incomingText('n-1', 'other room', 1_700_000_002_000)]),
+          })}
+        />
+      </TranslationProvider>,
+    );
+    const otherViewport = layOutMessageFlow(await rowOf('other room'));
+    await settleViewport(otherViewport);
+
+    // A fresh scroller follows the bottom, so nothing reads as scrolled up and nothing as unread.
+    expect(screen.queryByTestId(TEST_IDS.chatScrollToBottomButton)).not.toBeInTheDocument();
   });
 });
