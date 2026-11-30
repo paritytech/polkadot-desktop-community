@@ -50,12 +50,8 @@ export function useHostPrompts(): HostPrompts {
       return decision === 'AllowOnce' || decision === 'AllowAlways';
     };
 
-    const askPermissionReview = async (review: UserConfirmationReview): Promise<PermissionDecision> => {
-      const pending = openReview(review, true);
-      if (!pending) return 'Deny';
-
-      return pending;
-    };
+    const askPermissionReview = async (review: UserConfirmationReview): Promise<PermissionDecision> =>
+      (await openReview(review, true)) ?? 'Deny';
 
     // `capability` is the wire value, which is already the copy key the shared dialog
     // looks up — `HostDevicePermissionRequest` is a bare string ("Camera", "NFC") and
