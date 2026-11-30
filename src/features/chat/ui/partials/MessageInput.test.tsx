@@ -69,6 +69,35 @@ describe('MessageInput', () => {
     await waitFor(() => expect(field()).toHaveValue(''));
   });
 
+  describe('send in flight', () => {
+    it('keeps the send button mounted, disabled, busy and spinning while a send is in flight', async () => {
+      // The send is held by the test and released at the end: React entangles every pending async action in one
+      // module-level scope, so a send left pending would keep the transitions of later tests pending too.
+      let release!: VoidFunction;
+      const held = new Promise<void>(resolve => {
+        release = resolve;
+      });
+      const submitAction = vi.fn(() => held);
+      renderInput({ submitAction });
+
+      type('hello');
+      fireEvent.click(sendButton());
+
+      await waitFor(() => expect(sendButton()).toBeDisabled());
+
+      const button = sendButton();
+      expect(button).toHaveAttribute('aria-busy', 'true');
+      expect(button.querySelector('.animate-spin')).not.toBeNull();
+
+      fireEvent.click(button);
+      fireEvent.keyDown(field(), { key: 'Enter' });
+      expect(submitAction).toHaveBeenCalledTimes(1);
+
+      release();
+      await waitFor(() => expect(sendButton()).toHaveAttribute('aria-busy', 'false'));
+    });
+  });
+
   it('marks the reply card with the reply composer test id', () => {
     renderInput({ preview: replyPreview });
 
@@ -135,31 +164,5 @@ describe('MessageInput', () => {
     renderInput({ ref });
 
     expect(ref.current).toBe(field());
-  });
-
-  // Last in the file: React entangles every pending async action in one module-level scope, so a send that never
-  // settles would keep the transition of any later test pending too.
-  describe('send in flight', () => {
-    // A send that never settles — the invitation case from issue #873. Handed in as a
-    // prop rather than mocked: the seam is already there.
-    const neverSettles = () => new Promise<void>(() => {});
-
-    it('keeps the send button mounted, disabled, busy and spinning while a send is in flight', async () => {
-      const submitAction = vi.fn(neverSettles);
-      renderInput({ submitAction });
-
-      type('hello');
-      fireEvent.click(sendButton());
-
-      await waitFor(() => expect(sendButton()).toBeDisabled());
-
-      const button = sendButton();
-      expect(button).toHaveAttribute('aria-busy', 'true');
-      expect(button.querySelector('.animate-spin')).not.toBeNull();
-
-      fireEvent.click(button);
-      fireEvent.keyDown(field(), { key: 'Enter' });
-      expect(submitAction).toHaveBeenCalledTimes(1);
-    });
   });
 });
