@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import { Button } from '../Button/Button';
 
@@ -14,13 +14,13 @@ export default meta;
 
 type Story = StoryObj<typeof MessageScroller.Provider>;
 
-const ConversationDemo = () => {
+const ConversationDemo = (args: ComponentProps<typeof MessageScroller.Provider>) => {
   const [rowCount, setRowCount] = useState(40);
 
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="flex h-64 w-72 flex-col rounded-lg border border-chrome-line">
-        <MessageScroller.Provider autoScroll>
+        <MessageScroller.Provider {...args}>
           <MessageScroller.Root>
             <MessageScroller.Viewport label="Messages">
               <MessageScroller.Content className="px-3 py-2">
@@ -40,5 +40,6 @@ const ConversationDemo = () => {
 };
 
 export const Conversation: Story = {
-  render: () => <ConversationDemo />,
+  args: { autoScroll: true },
+  render: args => <ConversationDemo {...args} />,
 };

@@ -122,11 +122,12 @@ export const useScrollControls = ({ messages, reactions }: UseScrollControlsPara
     }
     if (oldestId === null) return;
 
-    // A row that is not mounted cannot be reached; its entry clears anyway so the heart never sticks on it.
-    if (oldestTimestamp === Math.max(...messages.map(m => m.timestamp))) {
+    const newestTimestamp = messages.reduce((newest, m) => Math.max(newest, m.timestamp), Number.NEGATIVE_INFINITY);
+    if (oldestTimestamp === newestTimestamp) {
       // Centring the newest row leaves the scroller in jump mode, which stops following.
       scrollToEnd({ behavior: 'smooth' });
     } else {
+      // A row that is not mounted cannot be reached; its entry clears anyway so the heart never sticks on it.
       scrollToMessage(oldestId, { align: 'center', behavior: 'smooth' });
     }
 

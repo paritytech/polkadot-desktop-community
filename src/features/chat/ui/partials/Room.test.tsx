@@ -2,7 +2,7 @@
 
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type Observable, BehaviorSubject, of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
@@ -292,6 +292,54 @@ describe('Room', () => {
     await screen.findByText('later');
 
     await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 1560, behavior: 'auto' }));
+  });
+
+  describe('with the viewport measured from row boxes', () => {
+    // Without IntersectionObserver the scroller decides what is on screen from the rows' boxes, so a test can move a row
+    // into or out of view. The viewport box spans 500 px from the top.
+    const measureFromBoxes = (viewport: HTMLElement) => {
+      viewport.getBoundingClientRect = () => DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 500 });
+    };
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('clears the heart once the reacted row scrolls on screen', async () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+      const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+      renderRoom(makeSession(undefined, { messages }));
+      const viewport = layOutMessageFlow(await rowOf('mine'));
+      measureFromBoxes(viewport);
+      await scrollViewportTo(viewport, 0);
+
+      act(() => {
+        messages.next([...messages.value, reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000)]);
+      });
+      expect(await screen.findByTestId(TEST_IDS.chatUnreadReactionsButton)).toBeInTheDocument();
+
+      viewport.scrollTop = 1500;
+      await settleViewport(viewport);
+
+      await waitFor(() => expect(screen.queryByTestId(TEST_IDS.chatUnreadReactionsButton)).not.toBeInTheDocument());
+    });
+
+    it('never lights the heart for a reaction on a row that is already on screen', async () => {
+      vi.stubGlobal('IntersectionObserver', undefined);
+      const messages = new BehaviorSubject<ChatMessage[]>([outgoingText('m-1', 'mine', 1_700_000_000_000)]);
+      renderRoom(makeSession(undefined, { messages }));
+      const viewport = layOutMessageFlow(await rowOf('mine'));
+      measureFromBoxes(viewport);
+      viewport.scrollTop = 1500;
+      await settleViewport(viewport);
+
+      act(() => {
+        messages.next([...messages.value, reactionOn('r-1', 'm-1', '👍', 1_700_000_001_000)]);
+      });
+      await settleViewport(viewport);
+
+      expect(screen.queryByTestId(TEST_IDS.chatUnreadReactionsButton)).not.toBeInTheDocument();
+    });
   });
 
   it('counts no reaction that was already there when the room opened', async () => {
