@@ -402,6 +402,17 @@
 }
 
 /*
+ * Scroll margin on the content below a sticky header, not scroll padding on the container: padding also covers the
+ * header, so a header control taking focus would scroll the container. The header MUST be the container's first child.
+ */
+@utility scroll-below-header-* {
+  & > :not(:first-child),
+  & > :not(:first-child) * {
+    scroll-margin-top: --spacing(--value(integer));
+  }
+}
+
+/*
  * The overlay's containing block. In the base layer, so a surface's own `fixed` or `absolute` utility, in the
  * utilities layer, always wins over it.
  */

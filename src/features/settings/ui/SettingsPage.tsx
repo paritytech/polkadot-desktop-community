@@ -22,7 +22,7 @@ export const SettingsPage = memo(() => {
         style={sideMenuStyle}
         className="chrome-rim flex shrink-0 flex-col overflow-hidden rounded-surface bg-bg-surface-container"
       >
-        <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+        <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
           <SurfaceHeader.Root inset="bar" sticky>
             <SurfaceHeader.Icon>
               <CogIcon />

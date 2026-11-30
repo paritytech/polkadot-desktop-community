@@ -294,7 +294,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
               onDecline={openDecline}
             />
           ) : (
-            <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+            <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
               <ListHeader />
               <ChatListSearchBar
                 query={query}
@@ -472,7 +472,7 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+    <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
       <SurfaceHeader.Root inset="bar" sticky>
         <SurfaceHeader.BackButton onClick={onBack} />
         <SurfaceHeader.Title>{t('feature.chat.request.entryTitle')}</SurfaceHeader.Title>

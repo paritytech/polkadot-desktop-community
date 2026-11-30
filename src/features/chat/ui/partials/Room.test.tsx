@@ -105,7 +105,7 @@ describe('Room', () => {
     const header = container.querySelector('[data-slot="surface-header"]');
     const scroller = header?.parentElement;
     expect(scroller).toHaveClass('overflow-y-auto');
-    expect(scroller).toHaveClass('scroll-pt-12');
+    expect(scroller).toHaveClass('scroll-below-header-12');
     expect(scroller?.firstElementChild).toBe(header);
     expect(header).toHaveClass('sticky');
 

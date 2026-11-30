@@ -34,7 +34,7 @@ export const IncomingRequestRoom = (props: IncomingRequestRoomProps) => {
   return (
     <div className="flex min-w-111 flex-1">
       <RoomPane>
-        <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+        <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
           {actions ? (
             <RequestRoomHeader
               sticky

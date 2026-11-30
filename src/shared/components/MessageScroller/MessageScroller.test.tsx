@@ -75,20 +75,20 @@ describe('MessageScroller', () => {
     expect(screen.getByText('first row')).toHaveAttribute('data-message-id', 'm1');
   });
 
-  it('pads the scroll for a sticky header', () => {
+  it('offsets the rows below a sticky header', () => {
     const { unmount } = renderScroller('bar');
-    expect(screen.getByRole('region')).toHaveClass('scroll-pt-12');
+    expect(screen.getByRole('region')).toHaveClass('scroll-below-header-12');
     unmount();
 
     renderScroller('bar-with-description');
-    expect(screen.getByRole('region')).toHaveClass('scroll-pt-16');
+    expect(screen.getByRole('region')).toHaveClass('scroll-below-header-16');
   });
 
-  it('adds no scroll padding without a sticky header', () => {
+  it('adds no row offset without a sticky header', () => {
     renderScroller();
 
-    expect(screen.getByRole('region')).not.toHaveClass('scroll-pt-12');
-    expect(screen.getByRole('region')).not.toHaveClass('scroll-pt-16');
+    expect(screen.getByRole('region')).not.toHaveClass('scroll-below-header-12');
+    expect(screen.getByRole('region')).not.toHaveClass('scroll-below-header-16');
   });
 
   it('keeps following the bottom after a downward wheel at the end', async () => {

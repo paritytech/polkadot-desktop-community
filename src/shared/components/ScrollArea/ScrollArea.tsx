@@ -16,8 +16,8 @@ export const ScrollArea = ({ stickyHeader, children }: Props) => {
     <div
       className={cnTw(
         'size-full min-h-0 overflow-y-auto overscroll-contain',
-        stickyHeader === 'bar' && 'scroll-pt-12',
-        stickyHeader === 'bar-with-description' && 'scroll-pt-16',
+        stickyHeader === 'bar' && 'scroll-below-header-12',
+        stickyHeader === 'bar-with-description' && 'scroll-below-header-16',
       )}
     >
       {children}

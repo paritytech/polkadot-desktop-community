@@ -174,7 +174,7 @@ const stickyRows = Array.from({ length: 30 }, (_, i) => i + 1);
 export const Sticky: Story = {
   render: () => (
     <FloatingSurface>
-      <div className="flex h-80 w-89 scroll-pt-12 flex-col overflow-y-auto rounded-surface">
+      <div className="flex h-80 w-89 scroll-below-header-12 flex-col overflow-y-auto rounded-surface">
         <SurfaceHeader.Root inset="bar" sticky>
           {smallIcon}
           <SurfaceHeader.Title>Sticky bar</SurfaceHeader.Title>

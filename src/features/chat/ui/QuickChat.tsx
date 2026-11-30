@@ -190,7 +190,7 @@ const ChatList = ({
   const { t } = useTranslation();
 
   return (
-    <div className="flex min-h-0 flex-1 scroll-pt-12 flex-col overflow-y-auto">
+    <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
       <QuickChatPageHeader onExpand={onExpand} />
       <SyncStatusBanner />
       {chatListEntries.length === 0 ? (

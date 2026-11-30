@@ -49,8 +49,8 @@ const Viewport = ({ label, stickyHeader, onWheel, onKeyDown, ...props }: Viewpor
       className={cnTw(
         'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain data-pending-scroll:invisible',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
-        stickyHeader === 'bar' && 'scroll-pt-12',
-        stickyHeader === 'bar-with-description' && 'scroll-pt-16',
+        stickyHeader === 'bar' && 'scroll-below-header-12',
+        stickyHeader === 'bar-with-description' && 'scroll-below-header-16',
       )}
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
