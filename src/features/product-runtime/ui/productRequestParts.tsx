@@ -326,13 +326,14 @@ type RequestFooterProps = {
   primaryLabel: string;
   primaryTestId?: string;
   primaryDisabled?: boolean;
+  secondary?: { label: string; testId?: string; onClick: VoidFunction };
   onCancel: VoidFunction;
   onPrimary: VoidFunction;
 };
 
-/** The two-button footer: deny left, the action right. */
+/** The footer: deny left, an optional middle answer, the action right. */
 export const RequestFooter = memo(
-  ({ cancelLabel, primaryLabel, primaryTestId, primaryDisabled, onCancel, onPrimary }: RequestFooterProps) => (
+  ({ cancelLabel, primaryLabel, primaryTestId, primaryDisabled, secondary, onCancel, onPrimary }: RequestFooterProps) => (
     <div className="shrink-0">
       <Dialog.Footer>
         <div className="flex w-full min-w-0 flex-row gap-2">
@@ -341,6 +342,13 @@ export const RequestFooter = memo(
               {cancelLabel}
             </Button>
           </div>
+          {secondary ? (
+            <div className="min-w-0 flex-1">
+              <Button type="button" horizontalSize="fill" data-testid={secondary.testId} onClick={secondary.onClick}>
+                {secondary.label}
+              </Button>
+            </div>
+          ) : null}
           <div className="min-w-0 flex-1">
             <Button
               type="button"

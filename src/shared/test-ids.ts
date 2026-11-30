@@ -96,19 +96,21 @@ export const TEST_IDS = {
   signReviewContinueButton: 'sign-review-continue-button',
 
   // Permission dialogs
-  // `RemotePermissionRequestDialog` is the app's single permission surface: it answers
-  // both the core's device/remote prompt and the host's own remote-URL interception.
-  // Deny, allow-once and allow-always are always rendered.
+  // `RemotePermissionRequestDialog` (the `permissionDialog*` ids) answers the core's device/remote
+  // prompt and the host's own remote-URL interception, always with Deny, Allow Once and Always Allow.
+  // The review modals carry their own ids; identity disclosure and account access also offer Always Allow.
   permissionDialogAllowAlways: 'permission-dialog-allow-always',
   permissionDialogAllowOnce: 'permission-dialog-allow-once',
   permissionDialogDeny: 'permission-dialog-deny',
   accountAccessDialog: 'account-access-dialog',
   accountAccessAllow: 'account-access-allow',
+  accountAccessAllowAlways: 'account-access-allow-always',
   productSubtreeDialog: 'product-subtree-dialog',
   productSubtreeAllow: 'product-subtree-allow',
   aliasPermissionAllow: 'alias-permission-allow',
   aliasPermissionDialog: 'alias-permission-dialog',
   identityDisclosureAllow: 'identity-disclosure-allow',
+  identityDisclosureAllowAlways: 'identity-disclosure-allow-always',
   identityDisclosureDialog: 'identity-disclosure-dialog',
   proofPermissionAllow: 'proof-permission-allow',
   proofPermissionDialog: 'proof-permission-dialog',

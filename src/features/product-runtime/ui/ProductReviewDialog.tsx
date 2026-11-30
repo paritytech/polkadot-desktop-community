@@ -1,3 +1,5 @@
+import { type PermissionDecision } from '@parity/truapi-host';
+
 import { type ReviewModalProps } from '../service';
 
 import { AccountAccessModal } from './requests/AccountAccessModal';
@@ -14,11 +16,12 @@ import { StatementSignModal } from './requests/StatementSignModal';
 
 type Props = {
   props: ReviewModalProps;
-  onDecide: (approved: boolean) => void;
+  /** The answer in the core's terms; a yes-or-no review approves with `'AllowOnce'`. */
+  onDecide: (decision: PermissionDecision) => void;
   /**
    * The "no answer" path for `confirmPermission` reviews (identity disclosure, account
    * access): Esc / X leaves the core unanswered instead of persisting a refusal. When
-   * absent, a dismissal is `onDecide(false)`.
+   * absent, a dismissal answers `'Deny'`.
    */
   onDismiss?: VoidFunction;
 };
@@ -35,30 +38,32 @@ type Props = {
  * fails to compile here rather than reaching a user as a blank dialog.
  */
 export const ProductReviewDialog = ({ props, onDecide, onDismiss }: Props) => {
+  const decideOnce = (approved: boolean) => onDecide(approved ? 'AllowOnce' : 'Deny');
+
   switch (props.target) {
     case 'createTransaction':
-      return <CreateTransactionModal review={props.review} onDecide={onDecide} />;
+      return <CreateTransactionModal review={props.review} onDecide={decideOnce} />;
 
     case 'signPayload':
-      return <SignPayloadModal review={props.review} onDecide={onDecide} />;
+      return <SignPayloadModal review={props.review} onDecide={decideOnce} />;
 
     case 'signRaw':
-      return <SignRawModal review={props.review} onDecide={onDecide} />;
+      return <SignRawModal review={props.review} onDecide={decideOnce} />;
 
     case 'signVrf':
-      return <SignVrfModal review={props.review} onDecide={onDecide} />;
+      return <SignVrfModal review={props.review} onDecide={decideOnce} />;
 
     case 'allowance':
-      return <AllocationRequestModal review={props.review} onDecide={onDecide} />;
+      return <AllocationRequestModal review={props.review} onDecide={decideOnce} />;
 
     case 'statementSign':
-      return <StatementSignModal review={props.review} onDecide={onDecide} />;
+      return <StatementSignModal review={props.review} onDecide={decideOnce} />;
 
     case 'createProof':
-      return <ProofPermissionModal review={props.review} onDecide={onDecide} />;
+      return <ProofPermissionModal review={props.review} onDecide={decideOnce} />;
 
     case 'accountAlias':
-      return <AliasPermissionModal review={props.review} onDecide={onDecide} />;
+      return <AliasPermissionModal review={props.review} onDecide={decideOnce} />;
 
     case 'identityDisclosure':
       return <IdentityDisclosureModal review={props.review} onDecide={onDecide} onDismiss={onDismiss} />;
@@ -67,6 +72,6 @@ export const ProductReviewDialog = ({ props, onDecide, onDismiss }: Props) => {
       return <AccountAccessModal review={props.review} onDecide={onDecide} onDismiss={onDismiss} />;
 
     case 'productSubtree':
-      return <ProductSubtreeModal review={props.review} onDecide={onDecide} />;
+      return <ProductSubtreeModal review={props.review} onDecide={decideOnce} />;
   }
 };

@@ -189,6 +189,15 @@ describe('confirmUserAction', () => {
     await expect(second).resolves.toBe(true);
     expect(settled).toEqual(['second']);
   });
+
+  it('answers a yes-or-no review true when the user always allows', async () => {
+    const { result } = renderHook(() => useHostPrompts(), { wrapper });
+
+    const approved = openPrompt(() => result.current.userConfirmation.confirmUserAction(identityReview));
+    await userEvent.click(await screen.findByTestId(TEST_IDS.identityDisclosureAllowAlways));
+
+    await expect(approved).resolves.toBe(true);
+  });
 });
 
 describe('permission prompts', () => {
@@ -322,8 +331,6 @@ describe('permission prompts', () => {
     );
   });
 
-  // `confirmPermission` shares the review surface with `confirmUserAction` and never
-  // offers a lifetime, so an approval is one-shot.
   it('maps an approved confirmPermission review to a one-shot grant', async () => {
     const { result } = renderHook(() => useHostPrompts(), { wrapper });
 
@@ -331,6 +338,36 @@ describe('permission prompts', () => {
     await userEvent.click(await screen.findByTestId(TEST_IDS.identityDisclosureAllow));
 
     await expect(decision).resolves.toBe('AllowOnce');
+  });
+
+  it('returns a lasting grant when the user always allows an identity disclosure', async () => {
+    const { result } = renderHook(() => useHostPrompts(), { wrapper });
+
+    const decision = openPrompt(() => result.current.userConfirmation.confirmPermission(identityReview));
+    await userEvent.click(await screen.findByTestId(TEST_IDS.identityDisclosureAllowAlways));
+
+    await expect(decision).resolves.toBe('AllowAlways');
+  });
+
+  it('returns a lasting grant when the user always allows account access', async () => {
+    const { result } = renderHook(() => useHostPrompts(), { wrapper });
+
+    const decision = openPrompt(() => result.current.userConfirmation.confirmPermission(accountAccessReview));
+    await userEvent.click(await screen.findByTestId(TEST_IDS.accountAccessAllowAlways));
+
+    await expect(decision).resolves.toBe('AllowAlways');
+  });
+
+  it.each([
+    [TEST_IDS.accountAccessAllow, 'AllowOnce'],
+    [TEST_IDS.productRequestDeny, 'Deny'],
+  ] as const)('answers account access once or not at all: %s', async (testId, expected) => {
+    const { result } = renderHook(() => useHostPrompts(), { wrapper });
+
+    const decision = openPrompt(() => result.current.userConfirmation.confirmPermission(accountAccessReview));
+    await userEvent.click(await screen.findByTestId(testId));
+
+    await expect(decision).resolves.toBe(expected);
   });
 
   // A rejection leaves the core with no answer, so nothing is persisted; a 'Deny' would

@@ -16,6 +16,8 @@ type Props = {
   allowLabel: string;
   dialogTestId?: string;
   allowTestId?: string;
+  /** The lasting answer, offered by a request whose answer carries a lifetime. */
+  allowAlways?: { label: string; testId: string; onAllow: VoidFunction };
   onAllow: VoidFunction;
   onDeny: VoidFunction;
   /** Esc / X. Defaults to `onDeny`. */
@@ -24,7 +26,7 @@ type Props = {
 
 /**
  * The shape every "may this product do X" request shares: the product asking, a
- * question, a sentence of what it enables, the consequence, and two answers.
+ * question, a sentence of what it enables, the consequence, and two or three answers.
  *
  * Each request kind supplies its own copy and test ids rather than restating this
  * markup, so the five permission surfaces stay identical to each other by construction
@@ -40,6 +42,7 @@ export const PermissionRequestModal = ({
   allowLabel,
   dialogTestId,
   allowTestId,
+  allowAlways,
   onAllow,
   onDeny,
   onDismiss,
@@ -58,10 +61,11 @@ export const PermissionRequestModal = ({
 
     <RequestFooter
       cancelLabel={denyLabel}
-      primaryLabel={allowLabel}
-      primaryTestId={allowTestId}
+      secondary={allowAlways ? { label: allowLabel, testId: allowTestId, onClick: onAllow } : undefined}
+      primaryLabel={allowAlways ? allowAlways.label : allowLabel}
+      primaryTestId={allowAlways ? allowAlways.testId : allowTestId}
       onCancel={onDeny}
-      onPrimary={onAllow}
+      onPrimary={allowAlways ? allowAlways.onAllow : onAllow}
     />
   </ProductRequestDialog.Root>
 );
