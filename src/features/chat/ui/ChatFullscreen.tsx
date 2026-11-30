@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
-import { MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
+import { ContextMenu, EmptyState, SectionLabel, SurfaceHeader, toast, widgetSpanWidthCss } from '@/shared/components';
+import { LogOutIcon, MessageCircleIcon, MessagesSquareIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import {
@@ -280,6 +280,18 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
     [cancelOutgoingRequest, onDeselect],
   );
 
+  const handleLeaveSession = useCallback(
+    async (session: ChatSession) => {
+      try {
+        await session.deleteSession();
+        if (session.sessionId === selected) onDeselect?.();
+      } catch (e) {
+        console.error('[chat] Failed to leave chat:', e);
+      }
+    },
+    [selected, onDeselect],
+  );
+
   return (
     <div className="relative flex size-full gap-2 p-2">
       <div ref={leftPanelRef} style={sideMenuStyle} className="flex shrink-0">
@@ -360,6 +372,12 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
                           key={entry.session.sessionId}
                           session={entry.session}
                           isSelected={selectedSession?.sessionId === entry.session.sessionId}
+                          contextActions={
+                            <ContextMenu.Item variant="danger" onSelect={() => handleLeaveSession(entry.session)}>
+                              <LogOutIcon />
+                              {t('feature.chat.leaveChat')}
+                            </ContextMenu.Item>
+                          }
                           onClick={() => onSelect(entry.session.sessionId)}
                         />
                       );
