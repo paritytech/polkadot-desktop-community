@@ -38,7 +38,7 @@ function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
 function typographyClassName(style: TypographyStyle): string {
   switch (style) {
     case 'HeadlineLarge':
-      return cnTw('text-2xl font-semibold');
+      return cnTw('text-3xl font-bold');
     case 'TitleMediumRegular':
       return cnTw('text-lg');
     case 'BodyLargeRegular':

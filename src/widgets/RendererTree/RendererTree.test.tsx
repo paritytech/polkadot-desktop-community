@@ -421,7 +421,7 @@ describe('RendererTree', () => {
     });
 
     it.each<[TypographyStyle, string[]]>([
-      ['HeadlineLarge', ['text-2xl', 'font-semibold']],
+      ['HeadlineLarge', ['text-3xl', 'font-bold']],
       ['TitleMediumRegular', ['text-lg']],
       ['BodyLargeRegular', ['text-base']],
       ['BodyMediumRegular', ['text-sm']],
