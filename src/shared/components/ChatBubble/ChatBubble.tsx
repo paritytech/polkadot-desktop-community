@@ -58,7 +58,8 @@ export const ChatBubble = {
    */
   Body: ChatBubbleBody,
   /**
-   * The time, then an optional `size-3` status mark. The mark takes the part's colour through `currentColor`.
+   * An optional "edited" control, then the time, then an optional `size-3` status mark. Each takes the part's colour
+   * through `currentColor`.
    */
   Meta: ChatBubbleMeta,
 };
