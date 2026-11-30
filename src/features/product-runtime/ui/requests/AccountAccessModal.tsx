@@ -1,4 +1,4 @@
-import { type AccountAccessReview } from '@parity/truapi-host';
+import { type AccountAccessReview, type PermissionDecision } from '@parity/truapi-host';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -7,7 +7,7 @@ import { PermissionRequestModal } from './PermissionRequestModal';
 
 type Props = {
   review: AccountAccessReview;
-  onDecide: (approved: boolean) => void;
+  onDecide: (decision: PermissionDecision) => void;
   onDismiss?: VoidFunction;
 };
 
@@ -28,11 +28,16 @@ export const AccountAccessModal = ({ review, onDecide, onDismiss }: Props) => {
       subtitle={t('feature.productRuntime.review.accountAccess.subtitle')}
       warning={t('feature.productRuntime.review.accountAccess.warning')}
       denyLabel={t('feature.productRuntime.review.deny')}
-      allowLabel={t('common.action.allow')}
+      allowLabel={t('feature.productPermissions.permissionRequest.allowOnce')}
       dialogTestId={TEST_IDS.accountAccessDialog}
       allowTestId={TEST_IDS.accountAccessAllow}
-      onAllow={() => onDecide(true)}
-      onDeny={() => onDecide(false)}
+      allowAlways={{
+        label: t('feature.productPermissions.permissionRequest.allowAlways'),
+        testId: TEST_IDS.accountAccessAllowAlways,
+        onAllow: () => onDecide('AllowAlways'),
+      }}
+      onAllow={() => onDecide('AllowOnce')}
+      onDeny={() => onDecide('Deny')}
       onDismiss={onDismiss}
     />
   );

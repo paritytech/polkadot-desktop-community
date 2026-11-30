@@ -1,4 +1,4 @@
-import { type IdentityDisclosureReview } from '@parity/truapi-host';
+import { type IdentityDisclosureReview, type PermissionDecision } from '@parity/truapi-host';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -7,7 +7,7 @@ import { PermissionRequestModal } from './PermissionRequestModal';
 
 type Props = {
   review: IdentityDisclosureReview;
-  onDecide: (approved: boolean) => void;
+  onDecide: (decision: PermissionDecision) => void;
   onDismiss?: VoidFunction;
 };
 
@@ -25,11 +25,16 @@ export const IdentityDisclosureModal = ({ review, onDecide, onDismiss }: Props) 
       subtitle={t('feature.productRuntime.review.identityDisclosure.subtitle')}
       warning={t('feature.productRuntime.review.identityDisclosure.warning')}
       denyLabel={t('feature.productRuntime.review.deny')}
-      allowLabel={t('common.action.allow')}
+      allowLabel={t('feature.productPermissions.permissionRequest.allowOnce')}
       dialogTestId={TEST_IDS.identityDisclosureDialog}
       allowTestId={TEST_IDS.identityDisclosureAllow}
-      onAllow={() => onDecide(true)}
-      onDeny={() => onDecide(false)}
+      allowAlways={{
+        label: t('feature.productPermissions.permissionRequest.allowAlways'),
+        testId: TEST_IDS.identityDisclosureAllowAlways,
+        onAllow: () => onDecide('AllowAlways'),
+      }}
+      onAllow={() => onDecide('AllowOnce')}
+      onDeny={() => onDecide('Deny')}
       onDismiss={onDismiss}
     />
   );

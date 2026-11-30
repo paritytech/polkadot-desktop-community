@@ -30,12 +30,12 @@ export function useHostPrompts(): HostPrompts {
     // A distinct id per review: `useConfirmation` keys entries by id and rejects
     // the previous holder of a reused one, which would resolve a live prompt as
     // denied while the user was still looking at it.
-    const openReview = (review: UserConfirmationReview, rejectOnDismiss: boolean): Promise<boolean> | null => {
+    const openReview = (review: UserConfirmationReview, rejectOnDismiss: boolean): Promise<PermissionDecision> | null => {
       const id = `truapi-review:${nextReviewId.current++}`;
       const props = productRuntimeService.toModalProps(review);
       if (!props) return null;
 
-      return confirmRef()<boolean>(id, ({ resolve, reject }) => (
+      return confirmRef()<PermissionDecision>(id, ({ resolve, reject }) => (
         <ProductReviewDialog
           props={props}
           onDecide={resolve}
@@ -44,14 +44,17 @@ export function useHostPrompts(): HostPrompts {
       ));
     };
 
-    const ask = async (review: UserConfirmationReview): Promise<boolean> =>
-      (await openReview(review, false)?.catch(() => false)) ?? false;
+    const ask = async (review: UserConfirmationReview): Promise<boolean> => {
+      const decision = await openReview(review, false)?.catch((): PermissionDecision => 'Deny');
+
+      return decision === 'AllowOnce' || decision === 'AllowAlways';
+    };
 
     const askPermissionReview = async (review: UserConfirmationReview): Promise<PermissionDecision> => {
       const pending = openReview(review, true);
       if (!pending) return 'Deny';
 
-      return (await pending) ? 'AllowOnce' : 'Deny';
+      return pending;
     };
 
     // `capability` is the wire value, which is already the copy key the shared dialog
@@ -86,8 +89,7 @@ export function useHostPrompts(): HostPrompts {
     return {
       userConfirmation: {
         confirmUserAction: ask,
-        // No lifetime is offered for an identity or account disclosure — the review
-        // surface asks about one action — so an approval is always one-shot.
+        // Identity disclosure and account access offer Allow Once and Always Allow; the core gets the answer as picked.
         confirmPermission: askPermissionReview,
       },
 
