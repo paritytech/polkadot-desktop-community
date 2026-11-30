@@ -404,10 +404,11 @@
 /*
  * Scroll margin on the content below a sticky header, not scroll padding on the container: padding also covers the
  * header, so a header control taking focus would scroll the container. The header MUST be the container's first child.
+ * The `:where()` keeps the specificity at the class's own.
  */
 @utility scroll-below-header-* {
-  & > :not(:first-child),
-  & > :not(:first-child) * {
+  & > :where(:not(:first-child)),
+  & > :where(:not(:first-child)) * {
     scroll-margin-top: --spacing(--value(integer));
   }
 }
