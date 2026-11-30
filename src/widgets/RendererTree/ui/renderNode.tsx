@@ -1,39 +1,13 @@
-import { type Dimensions, type Modifier, type Shape, type TypographyStyle } from '@parity/truapi';
+import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
 import { Button, Input, Label } from '@/shared/components';
+import { LoaderCircleIcon } from '@/shared/icons';
+import { cnTw } from '@/shared/utils';
 import { ALIGN_TO_FLEX, ARRANGEMENT_TO_JUSTIFY, BLEND_MODE_CSS, COLOR_TOKEN_CSS, CONTENT_ALIGNMENT } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
 import { RendererImage } from './RendererImage';
-
-const TYPOGRAPHY_CSS: Record<TypographyStyle, CSSProperties> = {
-  HeadlineLarge: {
-    fontSize: '2rem',
-    lineHeight: '2.5rem',
-    fontWeight: '700',
-  },
-  TitleMediumRegular: {
-    fontSize: '1.5rem',
-    lineHeight: '2rem',
-    fontWeight: '700',
-  },
-  BodyLargeRegular: {
-    fontSize: '0.875rem',
-    lineHeight: '1.25rem',
-    fontWeight: '400',
-  },
-  BodyMediumRegular: {
-    fontSize: '0.75rem',
-    lineHeight: '1rem',
-    fontWeight: '400',
-  },
-  BodySmallRegular: {
-    fontSize: '0.6875rem',
-    lineHeight: '1rem',
-    fontWeight: '400',
-  },
-};
 
 const px = (v: number | bigint) => `${Number(v)}px`;
 
@@ -174,14 +148,18 @@ const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextF
   const inputId = useId();
   const valueChangeAction = props.valueChangeAction;
   return (
-    <div className="flex flex-col gap-1" style={modifiersToStyle(modifiers, parent)}>
+    <div className="flex flex-col gap-1" style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}>
       {props.label && <Label htmlFor={inputId}>{props.label}</Label>}
+      {/* Uncontrolled, as on iOS: a controlled value would revert each keystroke until the
+          product's next tree arrives, and a later `text` must not overwrite what was typed. */}
       <Input
         id={inputId}
-        value={props.text}
+        defaultValue={props.text}
         placeholder={props.placeholder}
         disabled={props.enabled === false}
-        onChange={valueChangeAction ? e => onAction(valueChangeAction, textEncoder.encode(e.target.value)) : undefined}
+        onChange={e => {
+          if (valueChangeAction) onAction(valueChangeAction, textEncoder.encode(e.target.value));
+        }}
       />
     </div>
   );
@@ -272,32 +250,50 @@ export function renderNode(
 
     case 'Text': {
       const { modifiers, props, children } = node.value;
-      const style: CSSProperties = {
-        ...(props.style ? TYPOGRAPHY_CSS[props.style] : {}),
-        ...(props.color ? { color: COLOR_TOKEN_CSS[props.color] } : {}),
-        ...modifiersToStyle(modifiers, parent),
-      };
+      const typography = props.style ?? 'BodyLargeRegular';
+      const style: CSSProperties = { color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'], ...modifiersToStyle(modifiers, parent) };
+      // Only the text runs, as the iOS host draws a `Text`: a nested node has no stack to lay out in.
+      const content = children.map(child => (child.tag === 'String' ? child.value.text : '')).join('');
       return (
-        <span key={key} style={style}>
-          {children.map((child, i) => renderNode(child, parent, productId, onAction, i))}
+        <span
+          key={key}
+          className={cnTw(
+            typography === 'HeadlineLarge' && 'text-2xl font-semibold',
+            typography === 'TitleMediumRegular' && 'text-lg',
+            typography === 'BodyLargeRegular' && 'text-base',
+            typography === 'BodyMediumRegular' && 'text-sm',
+            typography === 'BodySmallRegular' && 'text-xs',
+          )}
+          style={style}
+        >
+          {content}
         </span>
       );
     }
 
     case 'Button': {
       const { modifiers, props } = node.value;
-      const variant = props.variant === 'Primary' ? 'primary' : props.variant === 'Secondary' ? 'secondary' : 'ghost';
+      const wireVariant = props.variant ?? 'Primary';
+      const variant = wireVariant === 'Primary' ? 'primary' : wireVariant === 'Secondary' ? 'secondary' : 'ghost';
       const clickAction = props.clickAction;
+      // A frame takes the product's size and padding, so they wrap the control instead of
+      // resizing it: the control keeps its own height, centred in a taller frame.
       return (
-        <Button
+        <div
           key={key}
-          variant={variant}
-          disabled={props.enabled === false || props.loading === true}
-          style={modifiersToStyle(modifiers, parent)}
-          onClick={clickAction ? () => onAction(clickAction) : undefined}
+          className="grid items-center"
+          style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}
         >
-          {props.text}
-        </Button>
+          <Button
+            variant={variant}
+            horizontalSize="fill"
+            disabled={props.enabled === false || props.loading === true}
+            aria-label={props.loading ? props.text : undefined}
+            onClick={clickAction ? () => onAction(clickAction) : undefined}
+          >
+            {props.loading ? <LoaderCircleIcon className="animate-spin" /> : props.text}
+          </Button>
+        </div>
       );
     }
 

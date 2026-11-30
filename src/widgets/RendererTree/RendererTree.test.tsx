@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { type Modifier } from '@parity/truapi';
-import { render, screen } from '@testing-library/react';
+import { type ButtonProps, type ButtonVariant, type Modifier, type TextFieldProps, type TypographyStyle } from '@parity/truapi';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -38,6 +38,16 @@ const box = (modifiers: Modifier[], children: RendererTreeNode[] = []): Renderer
 });
 
 const spacer = (modifiers: Modifier[]): RendererTreeNode => ({ tag: 'Spacer', value: { modifiers } });
+
+const button = (props: ButtonProps, modifiers: Modifier[] = []): RendererTreeNode => ({
+  tag: 'Button',
+  value: { modifiers, props, children: [] },
+});
+
+const textField = (props: TextFieldProps, modifiers: Modifier[] = []): RendererTreeNode => ({
+  tag: 'TextField',
+  value: { modifiers, props },
+});
 
 function rootNode(container: HTMLElement): HTMLElement {
   const node = container.firstElementChild?.firstElementChild;
@@ -382,6 +392,161 @@ describe('RendererTree', () => {
       const holder = screen.getByText('a');
       expect(holder.tagName).toBe('SPAN');
       expect(holder.style.gridArea).toBe('1 / 1');
+    });
+  });
+
+  describe('nodes', () => {
+    it('draws text in the body style and primary colour by default', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(text('hi')));
+
+      const element = screen.getByText('hi');
+      expect(element).toHaveClass('text-base');
+      expect(element.style.color).toBe('var(--fg-primary)');
+    });
+
+    it('draws only the text runs of a Text', () => {
+      const { sink } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Text',
+          value: { modifiers: [], props: {}, children: [textTree('a'), button({ text: 'nested' }), textTree('b')] },
+        }),
+      );
+
+      expect(screen.getByText('ab')).toBeInTheDocument();
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it.each<[TypographyStyle, string[]]>([
+      ['HeadlineLarge', ['text-2xl', 'font-semibold']],
+      ['TitleMediumRegular', ['text-lg']],
+      ['BodyLargeRegular', ['text-base']],
+      ['BodyMediumRegular', ['text-sm']],
+      ['BodySmallRegular', ['text-xs']],
+    ])('maps each typography style to its type step: %s', (style, classes) => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode({ tag: 'Text', value: { modifiers: [], props: { style }, children: [textTree('hi')] } }));
+
+      const element = screen.getByText('hi');
+      expect(element).toHaveClass(...classes);
+      expect(element.style.fontSize).toBe('');
+    });
+
+    it('draws an unstyled button as primary, filling its width', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toHaveClass('text-chrome-on-primary');
+      expect(control.parentElement).toHaveStyle({ alignSelf: 'stretch' });
+    });
+
+    it.each<[ButtonVariant, string]>([
+      ['Primary', 'text-chrome-on-primary'],
+      ['Secondary', 'bg-chrome-fill'],
+      ['Text', 'bg-transparent'],
+    ])('maps each button variant: %s', (variant, className) => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send', variant })));
+
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(className);
+    });
+
+    it('lets a product size a button', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'FillWidth', value: false }])));
+      expect(screen.getByRole('button', { name: 'Send' }).parentElement?.style.alignSelf).toBe('');
+
+      act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Width', value: 120 }])));
+      const frame = screen.getByRole('button', { name: 'Send' }).parentElement;
+      expect(frame).toHaveStyle({ width: '120px' });
+      expect(frame?.style.alignSelf).toBe('');
+    });
+
+    it("frames a button with the product's padding", () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Padding', value: { top: 8, end: 8 } }])));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control.parentElement).toHaveStyle({ padding: '8px' });
+      expect(control.style.padding).toBe('');
+    });
+
+    it('spins and takes no press while loading', () => {
+      const { sink, onAction } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send', loading: true, clickAction: 'send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toBeDisabled();
+      expect(control.querySelector('svg')).toHaveClass('animate-spin');
+
+      fireEvent.click(control);
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it('fills its width with a text field by default', () => {
+      const { sink, container } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: '' })));
+
+      expect(rootNode(container)).toHaveStyle({ alignSelf: 'stretch' });
+    });
+
+    it('keeps what the person typed and reports it', () => {
+      const { sink, onAction } = renderWithSink();
+      const tree = textField({ text: 'draft', label: 'Amount', valueChangeAction: 'amount' });
+
+      act(() => sink.onNode(tree));
+      const input = screen.getByLabelText('Amount');
+      fireEvent.change(input, { target: { value: 'draft 2' } });
+
+      expect(onAction).toHaveBeenCalledWith('amount', new TextEncoder().encode('draft 2'));
+
+      act(() => sink.onNode(tree));
+      expect(screen.getByLabelText('Amount')).toHaveValue('draft 2');
+    });
+
+    it('takes input without an action', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: '', label: 'Note' })));
+      const input = screen.getByLabelText('Note');
+      fireEvent.change(input, { target: { value: 'x' } });
+
+      expect(input).toHaveValue('x');
+    });
+
+    it("keeps an unresolved image's space", async () => {
+      const { sink, container } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Image',
+          value: {
+            modifiers: [
+              { tag: 'Width', value: 40 },
+              { tag: 'Height', value: 30 },
+            ],
+            props: { source: { tag: 'Inline', value: '0x00' } },
+          },
+        }),
+      );
+
+      await waitFor(() => {
+        const root = rootNode(container);
+        expect(root.tagName).toBe('DIV');
+        expect(root).toHaveStyle({ width: '40px', height: '30px' });
+        expect(container.querySelector('img')).toBeNull();
+      });
     });
   });
 });

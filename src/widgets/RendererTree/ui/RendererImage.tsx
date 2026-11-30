@@ -29,13 +29,14 @@ type Props = {
  * Bulletin CID or an archive-relative path — so the host fetches and the product
  * never gets to name an address the host will load.
  *
- * Draws nothing until the bytes resolve, and nothing at all when they do not, which
- * is how every other unresolvable node in the tree degrades.
+ * Draws empty space at the node's size until the bytes resolve, and keeps it when
+ * they do not, as the RFC's "draws as empty space" says: the layout around it never
+ * jumps.
  */
 export const RendererImage = ({ productId, parent, modifiers, props }: Props) => {
   const { data: dataUrl } = useRendererImage(productId, props.source);
 
-  if (!dataUrl) return null;
+  if (!dataUrl) return <div style={modifiersToStyle(modifiers, parent)} />;
 
   return (
     <img
