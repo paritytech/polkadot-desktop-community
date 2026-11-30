@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { useObservable } from 'react-rx';
 import { map } from 'rxjs';
 
-import { Avatar, ListItem } from '@/shared/components';
+import { Avatar, ContextMenu, ListItem } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
+import { useTranslation } from '@/shared/translation';
 import { type ChatSession } from '@/domains/chat';
 import { useLastMessagePreview } from '../../hooks/useLastMessagePreview';
 import { type ChatItemDensity, chatService } from '../../service';
@@ -19,9 +20,12 @@ type ChatItemProps = {
   // Fixed row height in px for the non-scrolling widget; the row stretches to it and a shorter slot clips it.
   itemHeight?: number;
   onClick?: VoidFunction;
+  // The rows of the row's context menu, as `ContextMenu.Item`s. Absent, the row has no context menu.
+  contextActions?: ReactNode;
 };
 
-export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight, onClick }: ChatItemProps) => {
+export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight, onClick, contextActions }: ChatItemProps) => {
+  const { t } = useTranslation();
   const rawName = useObservable(session.name, '');
   const name = chatService.formatPeerName(rawName, session.roomId);
   const lastMessage = useObservable(session.lastMessage, null);
@@ -76,11 +80,24 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
     />
   );
 
-  if (itemHeight == null) return row;
+  const content =
+    itemHeight == null ? (
+      row
+    ) : (
+      <div className="flex overflow-hidden" style={rowStyle}>
+        {row}
+      </div>
+    );
+
+  if (contextActions == null) return content;
 
   return (
-    <div className="flex overflow-hidden" style={rowStyle}>
-      {row}
-    </div>
+    <ContextMenu.Root>
+      {/* ListItem takes no trigger props, so the trigger is its own element; display: contents keeps it out of the layout and the menu opens at the pointer. */}
+      <ContextMenu.Trigger asChild>
+        <div className="contents">{content}</div>
+      </ContextMenu.Trigger>
+      <ContextMenu.Content aria-label={t('feature.chat.roomActions')}>{contextActions}</ContextMenu.Content>
+    </ContextMenu.Root>
   );
 };
