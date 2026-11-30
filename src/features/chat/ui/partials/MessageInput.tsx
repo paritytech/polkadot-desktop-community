@@ -139,7 +139,7 @@ export const MessageInput = ({ ref, initialText, preview, submitAction }: Props)
           </div>
         )}
         <div className="flex min-h-12 items-end gap-2 py-2 ps-4 pe-2" onMouseDown={focusField}>
-          <div className="flex min-h-8 flex-1 items-center">
+          <div className="flex min-h-control flex-1 items-center">
             <textarea
               ref={field => {
                 fieldRef.current = field;
