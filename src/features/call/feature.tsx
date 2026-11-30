@@ -22,7 +22,7 @@ callFeature.inject(persistentSlot, () => <IncomingCallDetector />);
 
 callFeature.inject(persistentSlot, () => <BridgeEndpointBinding />);
 
-// Answers chat's capability probe. `createFeature` reports every handler this feature
+// Answers chat's call availability probe. `createFeature` reports every handler this feature
 // injects as unavailable while the `calls` flag is off, so chat receives `false` without
 // ever learning that the flag exists.
 callFeature.inject(canPlaceCallAnyOf, () => true);
