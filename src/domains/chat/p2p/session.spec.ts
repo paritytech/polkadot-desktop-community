@@ -75,10 +75,7 @@ describe('createP2PChatSession peerSeen', () => {
 
 describe('createP2PChatSession capabilities', () => {
   it('lists audio and video calls', async () => {
-    const live = room();
-    p2pRoomsResource.instead(() => of([live]));
-
-    const session = createP2PChatSession(peer, live, manager);
+    const session = createP2PChatSession(peer, room(), manager);
 
     await expect(firstValueFrom(session.capabilities)).resolves.toEqual(['audioCall', 'videoCall']);
   });
