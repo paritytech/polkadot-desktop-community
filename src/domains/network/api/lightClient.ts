@@ -157,6 +157,11 @@ export function connectLightClientWorker(
         case 'lifecycle':
           onLifecycle(event.genesisHash, event.lifecycle);
           break;
+        // A worker's console does not reach the app's log file, so the worker sends its lines here.
+        case 'log':
+          // eslint-disable-next-line no-console -- the rule cannot read a computed method; `level` is debug, info, warn or error, all allowed
+          console[event.level](...event.values);
+          break;
         default:
           event satisfies never;
       }

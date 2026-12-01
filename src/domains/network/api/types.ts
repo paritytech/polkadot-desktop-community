@@ -35,4 +35,5 @@ export type LightClientWorkerEvent =
   | { type: 'response'; id: number; raw: string }
   | { type: 'ended'; id: number }
   | { type: 'failed'; id: number; message: string }
-  | { type: 'lifecycle'; genesisHash: GenesisHash; lifecycle: ChainLifecycle | null };
+  | { type: 'lifecycle'; genesisHash: GenesisHash; lifecycle: ChainLifecycle | null }
+  | { type: 'log'; level: 'debug' | 'info' | 'warn' | 'error'; values: string[] };

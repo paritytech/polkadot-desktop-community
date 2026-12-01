@@ -423,6 +423,11 @@ const INIT: LightClientWorkerRequest = {
   logLevel: 'off',
 };
 
+// The host replaces its console's methods, so a spec hands it this one and keeps the global console intact.
+function createFakeConsole() {
+  return { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+}
+
 async function startHost(
   handle: ReturnType<typeof createFakeHandle>['handle'],
   options: { genesisHashes?: string[]; loadLightSpecs?: () => Promise<void> } = {},
@@ -436,7 +441,7 @@ async function startHost(
     }),
   );
 
-  createLightClientHost(fake.scope, { build });
+  createLightClientHost(fake.scope, { build, console: createFakeConsole() });
   fake.request(INIT);
   await fake.posted('ready');
 
@@ -446,6 +451,26 @@ async function startHost(
 describe('createLightClientHost', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('posts each console line as a log event with its values serialised, and does not print it', () => {
+    const fake = createFakeScope();
+    const fakeConsole = createFakeConsole();
+    const { warn: originalWarn, debug: originalDebug } = fakeConsole;
+    createLightClientHost(fake.scope, { build: vi.fn(), console: fakeConsole });
+
+    const error = new Error('boom');
+    fakeConsole.warn('x', error);
+    const stackless = new TypeError('no stack');
+    stackless.stack = undefined;
+    fakeConsole.debug({ peers: 3 }, 7, stackless);
+
+    expect(fake.events()).toEqual([
+      { type: 'log', level: 'warn', values: ['x', error.stack] },
+      { type: 'log', level: 'debug', values: ['{"peers":3}', '7', 'TypeError: no stack'] },
+    ]);
+    expect(originalWarn).not.toHaveBeenCalled();
+    expect(originalDebug).not.toHaveBeenCalled();
   });
 
   it('posts ready with the genesis hashes the build reports', async () => {
@@ -462,6 +487,7 @@ describe('createLightClientHost', () => {
     const fake = createFakeScope();
     createLightClientHost(fake.scope, {
       build: () => Promise.reject(new Error('bad stack')),
+      console: createFakeConsole(),
     });
 
     fake.request(INIT);
@@ -475,7 +501,7 @@ describe('createLightClientHost', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fake = createFakeScope();
     const build = vi.fn();
-    createLightClientHost(fake.scope, { build });
+    createLightClientHost(fake.scope, { build, console: createFakeConsole() });
 
     fake.request({ type: 'save' });
     fake.request({ type: 'connect', id: 1, genesisHash: CHAIN });
@@ -490,6 +516,7 @@ describe('createLightClientHost', () => {
     const fake = createFakeScope();
     createLightClientHost(fake.scope, {
       build: () => Promise.reject(new Error('bad stack')),
+      console: createFakeConsole(),
     });
     fake.request(INIT);
     await fake.posted('initFailed');

@@ -244,6 +244,23 @@ describe('connectLightClientWorker', () => {
     ]);
   });
 
+  it("logs each log event through the console's level, before and after ready", async () => {
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
+
+    fake.emit({ type: 'log', level: 'warn', values: ['x', 'Error: boom'] });
+    expect(consoleWarn).toHaveBeenCalledWith('x', 'Error: boom');
+
+    fake.emit({ type: 'ready', genesisHashes: [CHAIN] });
+    await starting;
+    fake.emit({ type: 'log', level: 'info', values: ['Database starting at #1'] });
+
+    expect(consoleInfo).toHaveBeenCalledWith('Database starting at #1');
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
+  });
+
   it('posts save', async () => {
     const { fake, client } = await readyClient();
 

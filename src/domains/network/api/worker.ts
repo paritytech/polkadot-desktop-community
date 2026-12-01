@@ -38,9 +38,16 @@ type BuiltLightClient = {
   loadLightSpecs: () => Promise<void>;
 };
 
+type LogEvent = Extract<LightClientWorkerEvent, { type: 'log' }>;
+
+type LightClientConsole = Pick<Console, LogEvent['level']>;
+
 type LightClientHostDeps = {
   build: (request: InitRequest) => Promise<BuiltLightClient>;
+  console: LightClientConsole;
 };
+
+const LOG_LEVELS: LogEvent['level'][] = ['debug', 'info', 'warn', 'error'];
 
 // What the host uses of a dedicated worker's global scope. `self` satisfies it under `lib: dom`.
 type LightClientWorkerScope = {
@@ -188,15 +195,42 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+// A logged value need not be cloneable (an `Error` from smoldot may not be), so every
+// value crosses to the main thread as a string.
+function serializeLogValue(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (value instanceof Error) return value.stack ?? `${value.name}: ${value.message}`;
+
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}
+
+// A worker's console does not reach the app's log file, which only the main thread's
+// console feeds. Each line goes to the main thread instead, which logs it there; it is
+// not also printed here, since the main thread's line already shows in DevTools.
+function sendConsoleToMainThread(target: LightClientConsole, scope: LightClientWorkerScope): void {
+  for (const level of LOG_LEVELS) {
+    target[level] = (...values: unknown[]) => {
+      scope.postMessage({ type: 'log', level, values: values.map(serializeLogValue) });
+    };
+  }
+}
+
 export function createLightClientHost(
   scope: LightClientWorkerScope,
-  deps: LightClientHostDeps = { build: buildLightClient },
+  deps: LightClientHostDeps = { build: buildLightClient, console },
 ): void {
+  // First, so the provider's and smoldot's lines, which read `console` when they log, are carried too.
+  sendConsoleToMainThread(deps.console, scope);
+
   let built: Promise<BuiltLightClient> | null = null;
   const connections = new Map<number, ConnectionRecord>();
 
   // Chains a connection has been opened for this run. Only these have a smoldot
-  // database worth snapshotting — an RPC-mode chain has none at all.
+  // database worth snapshotting.
   const connectedGenesisHashes = new Set<string>();
 
   const lifecycleWatches = createLifecycleWatches((genesisHash, lifecycle) => {
@@ -319,7 +353,6 @@ export function createLightClientHost(
     const supportedGenesisHashes = new Set(client.genesisHashes);
 
     for (const genesisHash of connectedGenesisHashes) {
-      // RPC-mode chains reach `connect` too, but have no smoldot database behind them.
       if (!supportedGenesisHashes.has(genesisHash)) continue;
 
       try {

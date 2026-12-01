@@ -55,7 +55,7 @@ The static dependency rules — what each artifact may import and who may import
 | `resource.ts`                      | the data layer — one read or write        | gateway, repository, service — **never a resource or a use case** (see below)                                                                                | hooks, use cases                                          |
 | `$usecase/*.ts`                    | composes ≥2 resources                     | everything in the domain + other domains' public surfaces                                                                                                    | hooks, other use cases                                    |
 | `hooks.ts` / `$usecase/*.hooks.ts` | React binding via `useRead` / `useAction` | resources, use cases, services                                                                                                                               | features, widgets, aggregate hooks                        |
-| `worker.ts`                        | leaf — the module's Web Worker entry      | its own module's gateway, repository, service, types, constants; type imports from its own domain; `@/shared` libraries that touch no `window` or `document` | its own module's files, through a `?worker` import only   |
+| `worker.ts`                        | leaf — the module's Web Worker entry      | its own module's gateway, repository, service, types, constants; type imports from its own domain; `@/shared` libraries that touch no `window` or `document` | its own module's files via `?worker`; its co-located spec |
 | aggregate `state/`                 | RxJS state                                | `@/shared/rxstate`                                                                                                                                           | aggregate use cases, aggregate hooks                      |
 | aggregate `*UseCase.ts`            | composes domain surfaces + own state      | domain public surfaces, own state                                                                                                                            | aggregate hooks                                           |
 | feature UI / hooks                 | calls domain + aggregate hooks            | domain + aggregate public surfaces, DI primitives                                                                                                            | route, other features only via DI                         |
@@ -290,14 +290,17 @@ root file** — a sub-module must not carry its own `bootstrap.ts` (the architec
 **`worker.ts`** _(optional, in a leaf module)_ — the module's Web Worker entry, for work of the module that must not run on the
 renderer's main thread.
 
-- **Loaded only by its own module's files**, through a Vite `?worker` import. No other module imports it, and no `index.ts`
-  re-exports it.
+- **Loaded only by its own module's files**, through a Vite `?worker` import, and imported by its co-located spec. No other module
+  imports it, and no `index.ts` re-exports it.
 - **Imports**: its own module's `gateway.ts`, `repository.ts`, `service.ts`, `types.ts` and `constants.ts`, type imports from its own
   domain, and `@/shared` libraries that touch no `window` or `document`. It never imports a resource, a hook, a use case or another
   domain's surface, which belong to the main thread's caches and React tree.
 - **Messages**: it talks to the main thread only through messages typed in the module's `types.ts`.
 - **Factory**: it exports its message handling as a factory that takes the worker scope as a parameter, so a spec can drive it with a
   fake scope. Its last statement hands `self` to that factory.
+- **Diagnostics**: a worker's `console` does not reach the app's log file, which only the main thread's console feeds
+  (`setupRendererConsoleLogging` in `src/index.tsx`). It sends its diagnostics to the main thread as typed messages, which
+  the main thread logs.
 - Precedent: `src/domains/network/api/worker.ts`.
 
 ---
