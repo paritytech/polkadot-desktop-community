@@ -58,8 +58,7 @@ const TabRamUsageRow = ({ tabId }: { tabId: string }) => {
 };
 
 const useTabMemory = (tabId: string): number | null => {
-  const [webContentIds] = useRxState(webviewRegistry.ids$);
-  const webContentsId = webContentIds[tabId];
+  const [webContentsId] = useRxState(webviewRegistry.ids$, ids => ids[tabId]);
   const [memory, setMemory] = useState<number | null>(null);
 
   useEffect(() => {
