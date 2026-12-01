@@ -10,6 +10,9 @@ export const TEST_IDS = {
   onboardingSkip: 'onboarding-skip',
   onboardingCompletingPairing: 'onboarding-completing-pairing',
   onboardingPairingError: 'onboarding-pairing-error',
+  onboardingStep: 'onboarding-step',
+  onboardingContinue: 'onboarding-continue',
+  onboardingBack: 'onboarding-back',
 
   // Top Bar
   quickChatButton: 'quick-chat-button',
