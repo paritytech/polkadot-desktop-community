@@ -144,6 +144,44 @@ describe('getNextOverdueAt', () => {
   });
 });
 
+describe('getNextStallAt', () => {
+  const now = 50_000;
+
+  it.each<{ story: string; chains: ChainClock[]; expected: number | null }>([
+    { story: 'whose chain has no block yet', chains: [createChain({ sinceLast: null })], expected: null },
+    {
+      story: 'whose 6 s chain last blocked 1 s ago',
+      chains: [createChain({ sinceLast: 1000 })],
+      expected: now - 1000 + 60_000,
+    },
+    {
+      story: 'whose 1 s chain is held to the 30 s floor',
+      chains: [createChain({ blockTimeMs: 1000, sinceLast: 0 })],
+      expected: now + 30_000,
+    },
+    { story: 'whose only chain already reads stalled', chains: [createChain({ sinceLast: 61_000 })], expected: null },
+    {
+      story: 'whose two chains stall at different times',
+      chains: [createChain({ sinceLast: 1000 }), createChain({ genesisHash: HUB, sinceLast: 20_000 })],
+      expected: now - 20_000 + 60_000,
+    },
+  ])('As a user $story, I wait and the next stall is at $expected', ({ chains, expected }) => {
+    // When
+    const at = networkHealthService.getNextStallAt(chains, now, now);
+
+    // Then
+    expect(at).toBe(expected);
+  });
+
+  it('As a user whose network was read 5 s ago, I see the stall counted from the read', () => {
+    // When
+    const at = networkHealthService.getNextStallAt([createChain({ sinceLast: 1000 })], now - 5000, now);
+
+    // Then
+    expect(at).toBe(now - 5000 - 1000 + 60_000);
+  });
+});
+
 // A 6 s chain, read as stalled after 60 s with no block.
 const CHAIN = {
   reachable: true,

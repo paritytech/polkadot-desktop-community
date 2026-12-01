@@ -66,6 +66,25 @@ function getNextOverdueAt(chains: readonly ChainClock[], now: number): number | 
   return at;
 }
 
+// When a chain next reads stalled with no event: the first chain whose last block ages past the stall limit. Null when none can. A chain still coming up never reads stalled, so its time only costs the caller one early wake.
+function getNextStallAt(
+  chains: readonly Pick<ChainStatus, 'blockTimeMs' | 'sinceLast'>[],
+  readAt: number,
+  now: number,
+): number | null {
+  let at: number | null = null;
+  for (const chain of chains) {
+    if (chain.sinceLast === null) {
+      continue;
+    }
+    const due = readAt - chain.sinceLast + stallLimit(chain.blockTimeMs);
+    if (due > now) {
+      at = at === null ? due : Math.min(at, due);
+    }
+  }
+  return at;
+}
+
 function readChainHealthFacts(
   chain: Pick<ChainStatus, 'genesisHash'>,
   { network, health, now }: ReadChainHealthFactsParams,
@@ -119,8 +138,12 @@ function isOverdue(chain: ChainClock): boolean {
   return chain.state === 'live' && chain.sinceLast !== null && chain.sinceLast > chain.blockTimeMs * OVERDUE_BLOCK_TIMES;
 }
 
+function stallLimit(blockTimeMs: number): number {
+  return Math.max(MIN_STALL_MS, MIN_STALL_BLOCKS * blockTimeMs);
+}
+
 function isStalled(blockTimeMs: number, sinceLast: number): boolean {
-  return sinceLast >= Math.max(MIN_STALL_MS, MIN_STALL_BLOCKS * blockTimeMs);
+  return sinceLast >= stallLimit(blockTimeMs);
 }
 
 // The mean of the last two block intervals, null until two bars exist.
@@ -134,6 +157,7 @@ export const networkHealthService = {
   judgeNetworkHealth,
   isNetworkOffline,
   getNextOverdueAt,
+  getNextStallAt,
   readChainHealthFacts,
   describeChainHealth,
 };
