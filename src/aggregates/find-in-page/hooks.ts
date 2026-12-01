@@ -10,8 +10,8 @@ const EMPTY_SESSION: FindSession = { visible: false, query: '', matches: 0, acti
 
 /** Selector for the find bar UI — the session for a single tab. */
 export function useFindSession(tabId: string): FindSession {
-  const [sessions] = useRxState(findInPage.sessions$);
-  return useMemo(() => sessions[tabId] ?? EMPTY_SESSION, [sessions, tabId]);
+  const [session] = useRxState(findInPage.sessions$, sessions => sessions[tabId] ?? EMPTY_SESSION);
+  return session;
 }
 
 /** Command bindings for the find bar UI, pre-scoped to a tab. */
@@ -34,8 +34,7 @@ export function useFindControls(tabId: string) {
  * is the sole caller. Keeps DOM refs out of the aggregate state itself.
  */
 export function useFindInPageExecutor(tabId: string, webview: WebviewTag | null): void {
-  const [requests] = useRxState(findInPage.requests$);
-  const request = requests[tabId] ?? null;
+  const [request] = useRxState(findInPage.requests$, requests => requests[tabId] ?? null);
 
   // Run each dispatched command once. requests$ only changes when a command is
   // issued (seq bump) or cleared, so `request` identity is a safe trigger.

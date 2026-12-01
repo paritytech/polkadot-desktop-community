@@ -18,10 +18,9 @@ export const useTabHistoryNavigation = () => {
   const navigate = useNavigate();
   const [tabs] = useRxState(browserTabs.tabs$);
   const [selectedTabId] = useRxState(browserTabs.selectedTabId$);
-  const [histories] = useRxState(tabHistories$);
 
   const tabKey = selectedTabId ? browserTabs.findTabKey(tabs, selectedTabId) : null;
-  const history = tabKey ? histories[tabKey] : undefined;
+  const [history] = useRxState(tabHistories$, histories => (tabKey ? histories[tabKey] : undefined));
 
   const canGoBack = canGoBackFn(history);
   const canGoForward = canGoForwardFn(history);
