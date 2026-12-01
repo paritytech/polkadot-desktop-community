@@ -26,16 +26,12 @@ describe('useOnboardingSteps', () => {
 
     expect(result.current.step).toBe('welcome');
     expect(result.current.index).toBe(0);
-    expect(result.current.canBack).toBe(false);
-    expect(result.current.canContinue).toBe(true);
   });
 
   it('starts at sign-in when returning', () => {
     const { result, onIntroCompleted } = render(false);
 
     expect(result.current.step).toBe('signIn');
-    expect(result.current.canBack).toBe(false);
-    expect(result.current.canContinue).toBe(false);
     expect(onIntroCompleted).not.toHaveBeenCalled();
   });
 
@@ -73,17 +69,6 @@ describe('useOnboardingSteps', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('goes back', () => {
-    const { result } = render(true);
-
-    act(() => result.current.next());
-    act(() => vi.advanceTimersByTime(200));
-    act(() => result.current.back());
-    act(() => vi.advanceTimersByTime(200));
-
-    expect(result.current.step).toBe('welcome');
-  });
-
   it('records the intro on reaching sign-in, once', () => {
     const { result, onIntroCompleted } = render(true);
 
@@ -93,17 +78,36 @@ describe('useOnboardingSteps', () => {
     }
 
     expect(result.current.step).toBe('signIn');
-    expect(result.current.canBack).toBe(true);
-    expect(result.current.canContinue).toBe(false);
     expect(onIntroCompleted).toHaveBeenCalledTimes(1);
+  });
 
-    act(() => result.current.back());
-    act(() => vi.advanceTimersByTime(200));
-    expect(result.current.step).toBe('appearance');
+  it('skips straight to sign-in', () => {
+    const { result, onIntroCompleted } = render(true);
 
-    act(() => result.current.next());
+    act(() => result.current.skip());
     act(() => vi.advanceTimersByTime(200));
+
     expect(result.current.step).toBe('signIn');
     expect(onIntroCompleted).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores a skip while leaving', () => {
+    const { result } = render(true);
+
+    act(() => result.current.next());
+    act(() => result.current.skip());
+    act(() => vi.advanceTimersByTime(200));
+
+    expect(result.current.step).toBe('modalities');
+  });
+
+  it('does nothing on sign-in', () => {
+    const { result } = render(false);
+
+    act(() => result.current.skip());
+    expect(result.current.leaving).toBe(false);
+
+    act(() => result.current.next());
+    expect(result.current.leaving).toBe(false);
   });
 });

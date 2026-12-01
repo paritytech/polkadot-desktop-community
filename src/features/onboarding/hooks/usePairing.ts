@@ -37,8 +37,8 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
   }, [authState?.tag]);
 
   // The core stays `Disconnected` until `Pairing` arrives, so the tag alone cannot tell a
-  // request in flight from none: a second request (Back, then Continue, while the first is
-  // in flight) would strand the deeplink of the first.
+  // request in flight from none: the effect running again meanwhile (`active` toggling) would
+  // send a second request and strand the deeplink of the first.
   const loginRequested = useRef(false);
   const startLogin = useCallback((failureLabel: string) => {
     loginRequested.current = true;

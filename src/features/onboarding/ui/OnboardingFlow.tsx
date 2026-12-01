@@ -60,10 +60,10 @@ export const OnboardingFlow: FC<Props> = ({ startsWithIntro }) => {
       keepPaneOnNarrow={showsPairing}
       actions={
         <>
-          {steps.canBack ? (
+          {!onSignIn ? (
             <div className="me-auto">
-              <Button variant="ghost" data-testid={TEST_IDS.onboardingBack} onClick={steps.back}>
-                {t('common.action.back')}
+              <Button variant="ghost" data-testid={TEST_IDS.onboardingSkipIntro} onClick={steps.skip}>
+                {t('feature.onboarding.skipIntro')}
               </Button>
             </div>
           ) : null}
@@ -72,7 +72,7 @@ export const OnboardingFlow: FC<Props> = ({ startsWithIntro }) => {
               {t('common.action.skip')}
             </Button>
           ) : null}
-          {steps.canContinue ? (
+          {!onSignIn ? (
             <Button variant="primary" data-testid={TEST_IDS.onboardingContinue} onClick={steps.next}>
               {t('feature.onboarding.continue')}
             </Button>

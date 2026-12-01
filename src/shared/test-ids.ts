@@ -12,7 +12,7 @@ export const TEST_IDS = {
   onboardingPairingError: 'onboarding-pairing-error',
   onboardingStep: 'onboarding-step',
   onboardingContinue: 'onboarding-continue',
-  onboardingBack: 'onboarding-back',
+  onboardingSkipIntro: 'onboarding-skip-intro',
 
   // Top Bar
   quickChatButton: 'quick-chat-button',

@@ -13,9 +13,7 @@ type OnboardingSteps = {
   step: OnboardingStep;
   index: number;
   leaving: boolean;
-  canBack: boolean;
-  canContinue: boolean;
-  back: VoidFunction;
+  skip: VoidFunction;
   next: VoidFunction;
 };
 
@@ -25,7 +23,6 @@ export const useOnboardingSteps = ({ startsWithIntro, onIntroCompleted }: Params
   // The pending leave lives in a ref, not in `leaving`: a second click handled from a stale
   // closure would still read `leaving` as false and schedule a second move.
   const leaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const introRecorded = useRef(false);
   const getOnIntroCompleted = useLooseRef(onIntroCompleted);
 
   const step = ONBOARDING_STEPS[index] ?? 'signIn';
@@ -39,14 +36,13 @@ export const useOnboardingSteps = ({ startsWithIntro, onIntroCompleted }: Params
   }, []);
 
   useEffect(() => {
-    if (!startsWithIntro || step !== 'signIn' || introRecorded.current) return;
+    if (!startsWithIntro || step !== 'signIn') return;
 
-    introRecorded.current = true;
     getOnIntroCompleted()();
   }, [startsWithIntro, step, getOnIntroCompleted]);
 
   const go = (target: number) => {
-    if (leaveTimeout.current !== null || target < 0 || target >= ONBOARDING_STEPS.length) return;
+    if (leaveTimeout.current !== null || target === index || target >= ONBOARDING_STEPS.length) return;
 
     setLeaving(true);
     leaveTimeout.current = setTimeout(() => {
@@ -60,9 +56,7 @@ export const useOnboardingSteps = ({ startsWithIntro, onIntroCompleted }: Params
     step,
     index,
     leaving,
-    canBack: startsWithIntro && index > 0,
-    canContinue: index < ONBOARDING_STEPS.length - 1,
-    back: () => go(index - 1),
+    skip: () => go(ONBOARDING_STEPS.length - 1),
     next: () => go(index + 1),
   };
 };
