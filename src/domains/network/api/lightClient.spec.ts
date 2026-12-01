@@ -12,6 +12,7 @@ import {
   createLifecycleReplay,
   createLightClientProvider,
   createLightClientStarter,
+  startDatabaseSaveLoop,
 } from './lightClient';
 import { type LightClientWorkerEvent, type LightClientWorkerRequest } from './types';
 
@@ -474,7 +475,7 @@ describe('createLightClientProvider', () => {
     expect(onHalt).toHaveBeenCalledWith();
   });
 
-  it('logs, reports disconnected and halts with an Error carrying the message on failed', async () => {
+  it('reports disconnected and halts with an Error carrying the message on failed, leaving the log to the worker', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const fake = createFakeClient();
     const client = Promise.resolve(fake.client);
@@ -485,7 +486,7 @@ describe('createLightClientProvider', () => {
     await client;
     fake.events().onFailed('connection cap');
 
-    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, 'connection cap');
+    expect(consoleError).toHaveBeenCalledTimes(0);
     expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
     expect(onHalt).toHaveBeenCalledTimes(1);
     expect(onHalt).toHaveBeenCalledWith(new Error('connection cap'));
@@ -561,6 +562,26 @@ describe('createLightClientProvider', () => {
     expect(onMessage).toHaveBeenCalledTimes(0);
   });
 
+  it('halts with the error and closes the connection when reporting connected throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const error = new Error('status consumer broke');
+    const onStatusChanged = vi.fn((status: string) => {
+      if (status === 'connected') throw error;
+    });
+    const onHalt = vi.fn();
+
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(vi.fn());
+    await client;
+    fake.events().onOpened();
+
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(error);
+  });
+
   it('halts with the error and closes the connection when onMessage throws', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fake = createFakeClient();
@@ -595,5 +616,25 @@ describe('createLightClientProvider', () => {
     expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, error);
     expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
     expect(onHalt).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('startDatabaseSaveLoop', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('warns and keeps ticking when the light client cannot be reached', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = new Error('no worker');
+    const getClient = vi.fn(() => Promise.reject(error));
+
+    const stop = startDatabaseSaveLoop(getClient);
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    stop();
+
+    expect(getClient).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith('[network] could not reach the light client to store its state', error);
   });
 });

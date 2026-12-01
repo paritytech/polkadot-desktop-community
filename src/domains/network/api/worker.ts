@@ -181,7 +181,6 @@ async function buildLightClient(request: InitRequest): Promise<BuiltLightClient>
   const loadLightSpecs = createLightSpecLoader(locations, handle);
   void loadLightSpecs();
 
-  // Reported only after `build()` succeeds, so a build that throws leaves every chain on RPC.
   return { handle, genesisHashes: locations.map(({ genesisHash }) => genesisHash.toLowerCase()), loadLightSpecs };
 }
 
@@ -208,6 +207,7 @@ export function createLightClientHost(
     const building = deps.build(request);
     built = building;
 
+    // `ready` is posted only once the build resolves, so a build that throws leaves every chain on RPC.
     building.then(
       ({ genesisHashes }) => {
         scope.postMessage({ type: 'ready', genesisHashes });
@@ -350,6 +350,8 @@ export function createLightClientHost(
       case 'save':
         void saveConnectedDatabases();
         break;
+      default:
+        request satisfies never;
     }
   });
 }

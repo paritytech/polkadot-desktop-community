@@ -299,7 +299,7 @@ export async function initLightClient(bundledStack: BundledStack): Promise<void>
  * discards it, because on this path the loop lives as long as the app does; the
  * teardown exists so a caller that does not own the app's lifetime can stop it.
  */
-function startDatabaseSaveLoop(): VoidFunction {
+export function startDatabaseSaveLoop(getClient: () => Promise<LightClientClient> = () => starter.getClient()): VoidFunction {
   if (saveLoop) return () => {};
 
   // `appActive$` replays its latest value on subscribe, so this is current from the
@@ -312,7 +312,7 @@ function startDatabaseSaveLoop(): VoidFunction {
   const interval = setInterval(() => {
     if (!active) return;
 
-    void starter.getClient().then(
+    void getClient().then(
       client => client.save(),
       (error: unknown) => console.warn('[network] could not reach the light client to store its state', error),
     );
@@ -376,7 +376,16 @@ export function createLightClientProvider(
 
         connection = client.connect(chainId, {
           onOpened() {
-            if (!closed) onStatusChanged('connected');
+            if (closed) return;
+
+            try {
+              onStatusChanged('connected');
+            } catch (error) {
+              console.error(`[network] light client failed for ${chainId}`, error);
+              close();
+              onStatusChanged('disconnected');
+              onHalt(error);
+            }
           },
           // A frame that cannot be delivered ends the lane, so the pool rebuilds it
           // instead of the lane carrying on with a response missing.
@@ -402,10 +411,10 @@ export function createLightClientProvider(
           },
           // A refused connect (such as one past the 32-connection cap) lands here. Without the
           // halt the lane would stay dead for good; `disconnect` closing the connection must not halt.
+          // The worker has logged the failure.
           onFailed(message) {
             if (closed) return;
 
-            console.error(`[network] light client failed for ${chainId}`, message);
             onStatusChanged('disconnected');
             onHalt(new Error(message));
           },
