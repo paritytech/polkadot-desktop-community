@@ -2,6 +2,7 @@ import { type AuthState } from '@parity/truapi-host';
 import { describe, expect, it } from 'vitest';
 
 import { onboardingService } from './service';
+import { type OnboardingConnectionState, type PairingCardState } from './types';
 
 const pairing: AuthState = { tag: 'Pairing', value: { deeplink: 'polkadotapp://pair' } };
 const authenticating: AuthState = { tag: 'Authenticating', value: undefined };
@@ -48,5 +49,38 @@ describe('onboardingService.pairingCardState', () => {
       kind: 'connection',
       state: 'accountSetup',
     });
+  });
+});
+
+describe('onboardingService.isBootReconnecting', () => {
+  it.each<[OnboardingConnectionState, Nullable<AuthState>, boolean, boolean]>([
+    ['pairing', null, false, true],
+    ['pairing', authenticating, false, true],
+    ['pairing', null, true, false],
+    ['pairing', authenticating, true, false],
+    ['pairing', disconnected, false, false],
+    ['pairing', pairing, false, false],
+    ['pairing', connected, false, false],
+    ['pairing', other, false, false],
+    ['offline', null, false, false],
+    ['reaching', authenticating, false, false],
+    ['restored', null, false, false],
+    ['accountSetup', authenticating, false, false],
+  ])('%s, %j, sawPairing %s → %s', (connectionState, authState, sawPairing, expected) => {
+    expect(onboardingService.isBootReconnecting(connectionState, authState, sawPairing)).toBe(expected);
+  });
+});
+
+describe('onboardingService.isNetworkLocked', () => {
+  it.each<[PairingCardState, boolean]>([
+    [{ kind: 'loading' }, true],
+    [{ kind: 'authenticating' }, true],
+    [{ kind: 'qr', deeplink: 'polkadotapp://pair' }, false],
+    [{ kind: 'error', error: 'generic', reason: 'boom' }, false],
+    [{ kind: 'error', error: 'noFreeSlots', reason: 'r' }, false],
+    [{ kind: 'connection', state: 'offline' }, false],
+    [{ kind: 'connection', state: 'accountSetup' }, false],
+  ])('%j → %s', (card, expected) => {
+    expect(onboardingService.isNetworkLocked(card)).toBe(expected);
   });
 });

@@ -92,22 +92,14 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
     };
   }, [authState?.tag, sawPairing, getOnConnected]);
 
-  // `Disconnected` is not gated: pairing starts on the sign-in step, so a signed-out user sees
-  // the intro or sign-in. The core emits `Authenticating` only after a wallet accepted, so
-  // without a QR on this screen it means a restore.
-  const bootReconnecting =
-    connectionState === 'pairing' && !sawPairing && (authState === null || authState.tag === 'Authenticating');
-
-  const networkLocked = connectionState === 'pairing' && (card.kind === 'loading' || card.kind === 'authenticating');
-
   // The core owns the device identity and mints fresh pairing material per attempt, so a
   // retry is just another login.
   const retry = useCallback(() => startLogin('[truapi] login retry failed'), [startLogin]);
 
   return {
-    bootReconnecting,
+    bootReconnecting: onboardingService.isBootReconnecting(connectionState, authState, sawPairing),
     card,
-    networkLocked,
+    networkLocked: onboardingService.isNetworkLocked(card),
     finalePetals: playsFinale ? (lastPetalLit ? 6 : 5) : null,
     retry,
   };

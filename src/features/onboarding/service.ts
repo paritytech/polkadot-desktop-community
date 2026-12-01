@@ -21,4 +21,18 @@ function pairingCardState(connectionState: OnboardingConnectionState, authState:
   }
 }
 
-export const onboardingService = { pairingCardState };
+// `Disconnected` is not gated: pairing starts on the sign-in step, so a signed-out user sees the intro or sign-in.
+// The core emits `Authenticating` only after a wallet accepted, so without a QR on this screen it means a restore.
+function isBootReconnecting(
+  connectionState: OnboardingConnectionState,
+  authState: Nullable<AuthState>,
+  sawPairing: boolean,
+): boolean {
+  return connectionState === 'pairing' && !sawPairing && (!authState || authState.tag === 'Authenticating');
+}
+
+function isNetworkLocked(card: PairingCardState): boolean {
+  return card.kind === 'loading' || card.kind === 'authenticating';
+}
+
+export const onboardingService = { pairingCardState, isBootReconnecting, isNetworkLocked };

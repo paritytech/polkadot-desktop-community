@@ -25,8 +25,8 @@ Feature: Onboarding Network Selection
 
   # TC-1.2.3 (14683) Network segment buttons are disabled while pairing is in progress — SKIPPED.
   # The selector is only locked in a narrow window:
-  #   networkLocked = connectionState === 'pairing' && (card.kind === 'loading' || card.kind === 'authenticating')
-  # (usePairing.ts; the switch itself is PairingPane.tsx). While the QR is displayed and waiting for a
+  #   isNetworkLocked(card) = card.kind === 'loading' || card.kind === 'authenticating'
+  # (onboardingService in src/features/onboarding/service.ts; the switch itself is PairingPane.tsx). While the QR is displayed and waiting for a
   # phone the buttons stay ENABLED (card.kind === 'qr'), and they stay enabled during the connection
   # states and on the error card. The disabled windows are the on-chain "Completing pairing…" phase
   # (card.kind === 'authenticating') of a live pairing, which requires a real signer handshake AND
