@@ -7,6 +7,38 @@ import { DEFAULT_TIMEOUT, VERY_LONG_TIMEOUT } from '../helpers/timeouts';
 export class OnboardingPage {
   constructor(private readonly page: Page) {}
 
+  /** The onboarding stage; its `data-step` names the step on screen (`welcome` … `signIn`). */
+  get step() {
+    return this.page.getByTestId(TEST_IDS.onboardingStep);
+  }
+
+  get continueButton() {
+    return this.page.getByTestId(TEST_IDS.onboardingContinue);
+  }
+
+  /**
+   * Clicks Continue until the sign-in step is on screen. A fresh profile starts at `welcome`, one that reached
+   * sign-in once starts at `signIn`, so this is a no-op there. Each round waits for `data-step` to change: the stage
+   * swaps after a leave animation that ignores further clicks, so clicking again before the swap would be lost.
+   *
+   * The first wait is budgeted as a handshake: the stage stays behind `<LoadingScreen/>` until the core reports its
+   * auth state (`usePairing.ts`'s `bootReconnecting`).
+   */
+  async reachSignIn() {
+    await expect(this.step).toBeVisible({ timeout: VERY_LONG_TIMEOUT });
+
+    for (let round = 0; round < 5; round++) {
+      const current = await this.step.getAttribute('data-step');
+      if (current === 'signIn') break;
+      if (current === null) throw new Error('[onboarding] the onboarding step has no data-step attribute');
+
+      await this.continueButton.click();
+      await expect(this.step).not.toHaveAttribute('data-step', current, { timeout: DEFAULT_TIMEOUT });
+    }
+
+    await expect(this.step).toHaveAttribute('data-step', 'signIn', { timeout: DEFAULT_TIMEOUT });
+  }
+
   get qrContainer() {
     return this.page.getByTestId(TEST_IDS.onboardingQrContainer);
   }
@@ -44,11 +76,9 @@ export class OnboardingPage {
    * case — the peer reported no free allowance slots (the bot user's daily
    * device-registration budget is exhausted); everything else is `generic`.
    *
-   * The kind is still derived by matching the reason STRING (`OnboardingScreen`'s
-   * `errorContent`), because the core surfaces the failure as free text with no
-   * typed variant — see `docs/_plans/truapi-upstream-issues.md`. If that regex
-   * stops matching, this selector silently never resolves and the sign-in helper
-   * burns its full timeout instead of failing fast.
+   * The kind comes from the core's typed `LoginFailed.kind`: `NoFreeAllowanceSlots`
+   * maps to `noFreeSlots` in `src/features/onboarding/service.ts`, and the panel is
+   * painted by `PairingCard.tsx`.
    */
   get pairingError() {
     return this.page.getByTestId(TEST_IDS.onboardingPairingError);
@@ -66,25 +96,27 @@ export class OnboardingPage {
   /**
    * Budgeted as a handshake, not as a UI wait, because that is what it is.
    *
-   * Neither the container nor the image is in the DOM until the core reaches
-   * `AuthState.Pairing`: until then `OnboardingScreen`'s `isBootReconnecting` renders
-   * `<LoadingScreen/>` over the whole screen. Reaching `Pairing` means `requestLogin()`
-   * completing against the network, so `DEFAULT_TIMEOUT` was the wrong category of budget
-   * — 30s is what an element takes to render, not what a chain takes to answer.
+   * The container renders with the sign-in step, and the login is requested only on that
+   * step (`usePairing.ts`), so this first walks the intro. The image appears only once the
+   * core reaches `AuthState.Pairing` (`PairingCard.tsx` shows a spinner until then).
+   * Reaching `Pairing` means `requestLogin()` completing against the network, so
+   * `DEFAULT_TIMEOUT` is the wrong category of budget — 30s is what an element takes to
+   * render, not what a chain takes to answer.
    *
-   * A genuinely failed pairing does NOT land here: `LoginFailed` clears
-   * `isBootReconnecting` and paints the error panel inside this container, so the wait
-   * ends. Reaching this timeout therefore means the handshake is still in flight, and the
-   * only question is whether it would ever finish.
+   * The `<LoadingScreen/>` covers the screen only for a session restored at boot
+   * (`usePairing.ts`'s `bootReconnecting`), not on the way to a new pairing. A failed
+   * pairing paints the error panel inside this container instead of the image; the
+   * sign-in helper watches {@link pairingError} for that.
    */
   async waitForQrCode() {
+    await this.reachSignIn();
     await expect(this.qrContainer).toBeVisible({ timeout: VERY_LONG_TIMEOUT });
     await expect(this.qrImage).toBeVisible({ timeout: VERY_LONG_TIMEOUT });
   }
 
   /**
    * The `polkadotapp://pair?...` deeplink behind the rendered QR, published by
-   * `OnboardingScreen` under autotest mode. Waits on the attribute rather than the
+   * `PairingCard.tsx` under autotest mode. Waits on the attribute rather than the
    * image: the QR can be painted a frame before the attribute lands.
    */
   async pairingDeeplink(): Promise<string> {
@@ -107,14 +139,13 @@ export class OnboardingPage {
   }
 
   /**
-   * The skip button sits in the same block `isBootReconnecting` replaces with
-   * `<LoadingScreen/>`, so it is gated on the pairing handshake exactly like
-   * {@link waitForQrCode} — even though skipping is the act of not caring about pairing.
-   * It therefore gets the handshake budget; the navigation that follows the click does
-   * not, being ordinary routing.
+   * Skip renders with the sign-in step, not with the QR, so it waits on the intro only:
+   * {@link reachSignIn} carries the budget for the stage to appear, and the click and the
+   * navigation that follows are ordinary UI waits.
    */
   async skipOnboarding() {
-    await this.skipButton.click({ timeout: VERY_LONG_TIMEOUT });
+    await this.reachSignIn();
+    await this.skipButton.click({ timeout: DEFAULT_TIMEOUT });
     await this.page.waitForURL(/dashboard/, { timeout: DEFAULT_TIMEOUT });
   }
 
@@ -125,7 +156,7 @@ export class OnboardingPage {
   /**
    * Assert the onboarding network selector has `environmentId` selected, and that
    * it is the ONLY selected segment. The active segment carries `aria-pressed=true`
-   * (the SegmentedControl's `value`, `settings.environmentId`, in OnboardingScreen).
+   * (the SegmentedControl's `value`, `settings.environmentId`, in `PairingPane.tsx`).
    */
   async expectSelectedEnvironment(environmentId: E2eEnvironmentId) {
     await expect(this.networkButton(environmentId)).toHaveAttribute('aria-pressed', 'true', {
@@ -188,12 +219,10 @@ export class OnboardingPage {
    * Triggers an app reload, so caller must re-wait for QR after calling this.
    */
   async selectEnvironment(environmentId: E2eEnvironmentId) {
-    // The picker is NOT stably mounted before the QR is. `OnboardingScreen`'s
-    // `isBootReconnecting` replaces the whole screen with `<LoadingScreen/>` while the
-    // core is still reaching `Pairing`, and that window opens *after* the people-chain
-    // status settles — so the buttons render during the `reaching` phase, vanish, then
-    // come back with the QR. Clicking in between finds the element, loses it mid-action,
-    // and burns the full timeout on `waiting for getByTestId('network-button-<id>')`.
+    // The picker renders with the sign-in step (`PairingPane.tsx`) but is not clickable
+    // before the QR is: `usePairing.ts`'s `networkLocked` disables it while the card is
+    // loading or completing a pairing. Waiting for the QR is what makes the click land
+    // instead of burning the timeout on a disabled `network-button-<id>`.
     await this.waitForQrCode();
 
     const button = this.page.getByTestId(`${TEST_IDS.networkButton}-${environmentId}`);

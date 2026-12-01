@@ -24,28 +24,29 @@ Feature: Onboarding Network Selection
     And the QR code is displayed on onboarding screen
 
   # TC-1.2.3 (14683) Network segment buttons are disabled while pairing is in progress — SKIPPED.
-  # The selector is only locked in a single narrow branch:
-  #   isNetworkSelectionDisabled = connectionState === 'pairing' && !showQR && !hasError && !handshakeLoading
-  # (OnboardingScreen.tsx). While the QR is displayed and waiting for a phone the buttons stay
-  # ENABLED (showQR === true), and they stay enabled during the connection states. The ONLY disabled
-  # window is the on-chain Pending phase ("Completing pairing…" spinner) of a live pairing, which
-  # requires a real signer handshake AND winning a race against handshake completion + scarce
-  # bot slots. The pre-QR-payload window (mount → first payload) is likewise sub-second. This is the
-  # same sub-second-race class that already left TC-2.1.5 (connect-gating) skipped. Not
-  # deterministically observable; left manual.
+  # The selector is only locked in a narrow window:
+  #   networkLocked = connectionState === 'pairing' && (card.kind === 'loading' || card.kind === 'authenticating')
+  # (usePairing.ts; the switch itself is PairingPane.tsx). While the QR is displayed and waiting for a
+  # phone the buttons stay ENABLED (card.kind === 'qr'), and they stay enabled during the connection
+  # states and on the error card. The disabled windows are the on-chain "Completing pairing…" phase
+  # (card.kind === 'authenticating') of a live pairing, which requires a real signer handshake AND
+  # winning a race against handshake completion + scarce bot slots, and the pre-QR-payload window
+  # (card.kind === 'loading', mount → first payload), which is sub-second. This is the same
+  # sub-second-race class that already left TC-2.1.5 (connect-gating) skipped. Not deterministically
+  # observable; left manual.
 
   # TC-1.2.4 (14684) Pairing error shows retry and allows re-authentication — SKIPPED.
-  # The error UI (inline "retry" Button in renderQrBoxContent + accountSetup `onboardingRetryButton`)
-  # is reached only when handshakeState.tag === 'Failed' (host-papp PairingStatus.step === 'pairingError').
-  # That Failed/pairingError state is produced by the host-papp peer over the real on-chain handshake;
-  # there is no renderer-side fault-injection hook to force it, and pointing at an unreachable network
-  # yields the connection-panel offline/reaching states (deriveOnboardingConnectionState), not a
-  # handshake 'Failed'. No deterministic way to induce the failure → left manual.
+  # The error UI (the error card's "retry" Button in PairingCard.tsx + the connection panel's
+  # `onboardingRetryButton`) is reached only when the core reports `AuthState.LoginFailed`.
+  # That failure is produced by the peer over the real on-chain handshake; there is no renderer-side
+  # fault-injection hook to force it, and pointing at an unreachable network yields the
+  # connection-panel offline/reaching states (deriveOnboardingConnectionState), not a LoginFailed.
+  # No deterministic way to induce the failure → left manual.
 
   # TC-1.2.5 (14685) "Logging in" info toast appears when pairing reaches pending — SKIPPED.
   # The toast is not implemented in the current build: the `feature.onboarding.loggingInToast`
   # i18n string ("Logging in... Just a moment") is orphaned — it is defined in en.json but never
-  # referenced in source (grep-confirmed). The only Pending-state surface is the in-box
-  # "Completing pairing…" spinner (showHandshakeProgress in OnboardingScreen.tsx); the sole toast in
-  # the onboarding flow is the `toastError` for generic pairing FAILURES, not a pending info toast.
-  # No UI to assert on → left manual until the toast is wired.
+  # referenced in source (grep-confirmed). The only Pending-state surface is the in-card
+  # "Completing pairing…" spinner (the `authenticating` card in PairingCard.tsx); the sole toast in
+  # the onboarding flow is the `toast.error` for generic pairing FAILURES (usePairing.ts), not a
+  # pending info toast. No UI to assert on → left manual until the toast is wired.

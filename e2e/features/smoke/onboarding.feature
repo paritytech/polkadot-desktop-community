@@ -7,3 +7,9 @@ Feature: Onboarding QR Code
     Then the QR code is visible on onboarding screen
     And the QR code width is at least 280
     And the QR code height is at least 280
+
+  Scenario: The first launch walks through the intro to sign-in
+    Given the app is launched
+    Then the onboarding intro is shown
+    When the user continues through the intro
+    Then the QR code is visible on onboarding screen
