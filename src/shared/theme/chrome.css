@@ -55,7 +55,7 @@
   --chrome-shadow-line: inset 0 0 0 1px var(--chrome-line);
   --chrome-shadow-selected: inset 0 0 0 2px var(--chrome-ring-strong);
   --chrome-shadow-danger: inset 0 0 0 1px var(--chrome-danger-ring);
-  --chrome-surface: color-mix(in srgb, color-mix(in srgb, var(--chrome-top) 75%, var(--chrome-bottom)) 97%, transparent);
+  --chrome-surface: color-mix(in srgb, color-mix(in srgb, var(--chrome-top) 75%, var(--chrome-bottom)) 90%, transparent);
   --chrome-scrim: rgba(0, 0, 0, 0.32);
   --chrome-danger-ink: #a11b1b;
   --chrome-err: #c81e1e;
