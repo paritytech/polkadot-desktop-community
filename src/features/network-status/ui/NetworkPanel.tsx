@@ -14,7 +14,7 @@ import { StatusDot } from './StatusDot';
 
 export const NetworkPanel: FC = memo(() => {
   const { t } = useTranslation();
-  const { networkHealth, chains } = useChainHealth();
+  const { networkHealth, chains } = useChainHealth('tick');
 
   const knownChains = chains.filter(({ chain }) => chain.role !== null);
   const otherChains = chains.filter(({ chain }) => chain.role === null);
