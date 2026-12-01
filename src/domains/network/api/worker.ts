@@ -201,9 +201,9 @@ function errorMessage(error: unknown): string {
 // value crosses to the main thread as a string.
 function serializeLogValue(value: unknown): string {
   if (typeof value === 'string') return value;
-  if (value instanceof Error) return value.stack ?? `${value.name}: ${value.message}`;
-
   try {
+    if (value instanceof Error) return value.stack ?? `${value.name}: ${value.message}`;
+
     return JSON.stringify(value) ?? String(value);
   } catch {
     try {

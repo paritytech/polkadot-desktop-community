@@ -491,6 +491,27 @@ describe('createLightClientHost', () => {
     expect(fake.events()).toEqual([{ type: 'log', level: 'error', values: ['[unserialisable value]', 'after'] }]);
   });
 
+  it('posts a placeholder for an error whose stack getter throws, and does not throw', () => {
+    const fake = createFakeScope();
+    const fakeConsole = createFakeConsole();
+    createLightClientHost(fake.scope, { build: vi.fn(), console: fakeConsole });
+
+    const hostile = new Error('boom');
+    Object.defineProperty(hostile, 'stack', {
+      get() {
+        throw new Error('no stack');
+      },
+    });
+    Object.defineProperty(hostile, 'message', {
+      get() {
+        throw new Error('no message');
+      },
+    });
+
+    expect(() => fakeConsole.error(hostile, 'after')).not.toThrow();
+    expect(fake.events()).toEqual([{ type: 'log', level: 'error', values: ['[unserialisable value]', 'after'] }]);
+  });
+
   it('posts ready with the genesis hashes the build reports', async () => {
     const { handle } = createFakeHandle(() => Promise.reject(new Error('unused')));
 
