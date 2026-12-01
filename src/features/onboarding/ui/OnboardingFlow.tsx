@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { type FC } from 'react';
+import { type FC, useEffect, useRef } from 'react';
 
 import { Button, LoadingScreen, PetalProgress } from '@/shared/components';
 import { isProductionBuild } from '@/shared/env';
@@ -29,6 +29,17 @@ export const OnboardingFlow: FC<Props> = ({ startsWithIntro }) => {
 
   const onSignIn = steps.step === 'signIn';
   const pairing = usePairing({ active: onSignIn, onConnected: () => void navigate({ to: '/dashboard' }) });
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+
+      return;
+    }
+    stageRef.current?.focus();
+  }, [steps.step]);
 
   if (pairing.bootReconnecting) {
     return <LoadingScreen />;
@@ -71,11 +82,13 @@ export const OnboardingFlow: FC<Props> = ({ startsWithIntro }) => {
     >
       <div
         key={steps.step}
+        ref={stageRef}
+        tabIndex={-1}
         data-testid={TEST_IDS.onboardingStep}
         data-step={steps.step}
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
-          'flex max-w-140 flex-col gap-6',
+          'flex max-w-140 flex-col gap-6 outline-none',
           steps.leaving ? 'motion-safe:animate-onboarding-step-out' : 'motion-safe:animate-onboarding-step-in',
         )}
       >
