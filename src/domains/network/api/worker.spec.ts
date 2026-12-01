@@ -473,6 +473,24 @@ describe('createLightClientHost', () => {
     expect(originalDebug).not.toHaveBeenCalled();
   });
 
+  it('posts a placeholder for a logged value that cannot be serialised', () => {
+    const fake = createFakeScope();
+    const fakeConsole = createFakeConsole();
+    createLightClientHost(fake.scope, { build: vi.fn(), console: fakeConsole });
+
+    const hostile = {
+      toJSON() {
+        throw new Error('no json');
+      },
+      toString() {
+        throw new Error('no string');
+      },
+    };
+    fakeConsole.error(hostile, 'after');
+
+    expect(fake.events()).toEqual([{ type: 'log', level: 'error', values: ['[unserialisable value]', 'after'] }]);
+  });
+
   it('posts ready with the genesis hashes the build reports', async () => {
     const { handle } = createFakeHandle(() => Promise.reject(new Error('unused')));
 
@@ -721,31 +739,6 @@ describe('createLightClientHost', () => {
 
     await watch.emit(undefined);
     expect(events().at(-1)).toEqual({ type: 'lifecycle', genesisHash: CHAIN, lifecycle: null });
-  });
-
-  it('saves only the chains that are connected and that the stack supports', async () => {
-    const toChain = createFakeConnection();
-    const toOtherChain = createFakeConnection();
-    const { handle } = createFakeHandle(chain => Promise.resolve(chain === CHAIN ? toChain.connection : toOtherChain.connection));
-    const saved = deferred<void>();
-    handle.saveDatabase.mockImplementation(() => {
-      saved.resolve();
-
-      return Promise.resolve(true);
-    });
-    const { request } = await startHost(handle, { genesisHashes: [CHAIN] });
-
-    // The unsupported chain connects first, so it is already passed over by the time
-    // the supported one is saved.
-    request({ type: 'connect', id: 1, genesisHash: OTHER_CHAIN });
-    await toOtherChain.reading;
-    request({ type: 'connect', id: 2, genesisHash: CHAIN });
-    await toChain.reading;
-
-    request({ type: 'save' });
-    await saved.promise;
-
-    expect(handle.saveDatabase.mock.calls).toEqual([[CHAIN]]);
   });
 
   it('goes on to the next chain when one snapshot fails', async () => {

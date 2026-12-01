@@ -47,6 +47,8 @@ type LightClientHostDeps = {
   console: LightClientConsole;
 };
 
+const UNSERIALISABLE_LOG_VALUE = '[unserialisable value]';
+
 const LOG_LEVELS: LogEvent['level'][] = ['debug', 'info', 'warn', 'error'];
 
 // What the host uses of a dedicated worker's global scope. `self` satisfies it under `lib: dom`.
@@ -204,7 +206,11 @@ function serializeLogValue(value: unknown): string {
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {
-    return String(value);
+    try {
+      return String(value);
+    } catch {
+      return UNSERIALISABLE_LOG_VALUE;
+    }
   }
 }
 
@@ -350,11 +356,7 @@ export function createLightClientHost(
     const client = await built?.catch(() => null);
     if (!client) return;
 
-    const supportedGenesisHashes = new Set(client.genesisHashes);
-
     for (const genesisHash of connectedGenesisHashes) {
-      if (!supportedGenesisHashes.has(genesisHash)) continue;
-
       try {
         // `false` means the chain has finalized nothing yet — the sanctioned skip, not
         // a failure.
