@@ -16,6 +16,11 @@ When('the user continues through the intro', async ({ electronApp }) => {
   await onboarding.reachSignIn();
 });
 
+When('the user skips the intro', async ({ electronApp }) => {
+  const onboarding = new OnboardingPage(electronApp.window);
+  await onboarding.skipIntro();
+});
+
 Then('the QR code is visible on onboarding screen', async ({ electronApp }) => {
   const onboarding = new OnboardingPage(electronApp.window);
   await onboarding.waitForQrCode();

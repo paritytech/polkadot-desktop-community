@@ -15,3 +15,10 @@ Feature: Onboarding QR Code
     Then the onboarding intro is shown
     When the user continues through the intro
     Then the QR code is visible on onboarding screen
+
+  # Extra coverage for the intro's Skip with no case in plan 900, so no @allure.id.
+  Scenario: Skip on the intro goes straight to sign-in
+    Given the app is launched
+    Then the onboarding intro is shown
+    When the user skips the intro
+    Then the QR code is visible on onboarding screen
