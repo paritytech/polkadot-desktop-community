@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Subject, take } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createQueryResource } from '@/shared/resource';
@@ -242,6 +242,62 @@ describe('useRead', () => {
     );
 
     await waitFor(() => expect(result.current.data).toEqual({ baseName: 'x.dot' }));
+  });
+
+  describe('with a resource cache shared by several keys', () => {
+    type Item = { value: string };
+    const setup = () => {
+      const values: Record<string, string> = { a: 'a1', b: 'b1', c: 'c1', d: 'd1' };
+      const resource = createQueryResource<{ id: string }>({ key: ({ id }) => id })
+        .request<Item>(async ({ id }) => ({ value: values[id] ?? id }))
+        .cache<Record<string, Item>>({
+          initial: {},
+          staleAfter: Number.POSITIVE_INFINITY,
+          map: (cache, value, { id }) => ({ ...cache, [id]: value }),
+        })
+        .build();
+      let renders = 0;
+      const hook = renderHook(() => {
+        renders += 1;
+        return useRead(resource, {
+          params: { id: 'a' },
+          map: (cache, { id }) => cache[id],
+        });
+      });
+      const readOther = async (id: string) => {
+        await act(async () => {
+          await resource.read$({ id }).pipe(take(1)).toPromise();
+        });
+      };
+      return { resource, values, hook, readOther, renders: () => renders };
+    };
+
+    it('stops re-rendering when other keys of the cache change', async () => {
+      const { hook, readOther, renders } = setup();
+      await waitFor(() => expect(hook.result.current.fulfilled).toBe(true));
+      const data = hook.result.current.data;
+
+      await readOther('b');
+      const baseline = renders();
+      await readOther('c');
+      await readOther('d');
+
+      expect(renders()).toBe(baseline);
+      expect(hook.result.current.data).toBe(data);
+    });
+
+    it('re-renders when the mapped value changes', async () => {
+      const { resource, values, hook } = setup();
+      await waitFor(() => expect(hook.result.current.data).toEqual({ value: 'a1' }));
+
+      values['a'] = 'a2';
+      act(() => resource.invalidate({ id: 'a' }));
+      await act(async () => {
+        await resource.read$({ id: 'a' }).pipe(take(1)).toPromise();
+      });
+
+      await waitFor(() => expect(hook.result.current.data).toEqual({ value: 'a2' }));
+    });
   });
 
   it('transforms each emission from a function source via map', async () => {
