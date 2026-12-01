@@ -155,7 +155,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-error-boundary": "6.1.6",
-    "react-grid-layout": "2.3.0",
+    "react-grid-layout": "2.2.4",
     "react-intl": "12.2.2",
     "react-rx": "7.1.0",
     "rxjs": "7.8.2",
