@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { Subject, of } from 'rxjs';
+import { Subject, firstValueFrom, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { useActiveEnvironment } from '@/domains/application';
+import { useDotNsTld } from '../dotns/hooks';
 
 import { useDisplayedProduct } from './hooks';
 import { type PersistedProduct } from './repository';
@@ -87,5 +90,36 @@ describe('useDisplayedProduct', () => {
 
     expect(seen.map(state => state.data?.baseName)).not.toContain(undefined);
     expect(result.current.data?.baseName).toBe('a.dot');
+  });
+
+  // Every chain resolve writes the one cache all identifiers share; a screen showing
+  // `a.dot` must not re-render because `b.dot` resolved elsewhere.
+  it('keeps the same product object while other identifiers resolve', async () => {
+    productsResource.instead(() => of([]));
+    chainResolveResource.instead(({ identifier }) => product(identifier));
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+
+      return {
+        product: useDisplayedProduct('a.dot'),
+        environment: useActiveEnvironment().data,
+        tld: useDotNsTld().data,
+      };
+    });
+    await waitFor(() => expect(result.current.product.data?.baseName).toBe('a.dot'));
+    const { environment, tld } = result.current;
+    if (!environment) throw new Error('no active environment');
+    const resolveOther = async (identifier: string) => {
+      await act(() => firstValueFrom(chainResolveResource.read$({ identifier, environment, tld })));
+    };
+    const data = result.current.product.data;
+
+    await resolveOther('b.dot');
+    const baseline = renders;
+    await resolveOther('c.dot');
+
+    expect(renders).toBe(baseline);
+    expect(result.current.product.data).toBe(data);
   });
 });
