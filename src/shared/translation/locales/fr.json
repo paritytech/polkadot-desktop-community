@@ -397,6 +397,7 @@
       },
       "networkLabel": "Réseau",
       "continue": "Continuer",
+      "skipIntro": "Ignorer",
       "waitingForCode": "En attente d’un code",
       "pairingCode": "Code d’appairage",
       "welcome": {

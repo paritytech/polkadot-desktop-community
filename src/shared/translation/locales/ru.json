@@ -397,6 +397,7 @@
       },
       "networkLabel": "Сеть",
       "continue": "Продолжить",
+      "skipIntro": "Пропустить",
       "waitingForCode": "Ожидание кода",
       "pairingCode": "Код связывания",
       "welcome": {

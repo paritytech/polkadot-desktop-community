@@ -414,6 +414,7 @@
       },
       "networkLabel": "Network",
       "continue": "Continue",
+      "skipIntro": "Skip",
       "waitingForCode": "Waiting for a code",
       "pairingCode": "Pairing code",
       "welcome": {

@@ -397,6 +397,7 @@
       },
       "networkLabel": "नेटवर्क",
       "continue": "जारी रखें",
+      "skipIntro": "छोड़ें",
       "waitingForCode": "कोड का इंतज़ार है",
       "pairingCode": "पेयरिंग कोड",
       "welcome": {

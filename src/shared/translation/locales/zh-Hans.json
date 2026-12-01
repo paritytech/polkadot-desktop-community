@@ -397,6 +397,7 @@
       },
       "networkLabel": "网络",
       "continue": "继续",
+      "skipIntro": "跳过",
       "waitingForCode": "正在等待代码",
       "pairingCode": "配对码",
       "welcome": {

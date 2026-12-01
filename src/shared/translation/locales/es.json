@@ -397,6 +397,7 @@
       },
       "networkLabel": "Red",
       "continue": "Continuar",
+      "skipIntro": "Omitir",
       "waitingForCode": "Esperando un código",
       "pairingCode": "Código de emparejamiento",
       "welcome": {

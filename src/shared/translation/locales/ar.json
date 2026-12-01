@@ -397,6 +397,7 @@
       },
       "networkLabel": "الشبكة",
       "continue": "متابعة",
+      "skipIntro": "تخطٍ",
       "waitingForCode": "في انتظار رمز",
       "pairingCode": "رمز الاقتران",
       "welcome": {

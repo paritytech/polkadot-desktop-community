@@ -397,6 +397,7 @@
       },
       "networkLabel": "Rede",
       "continue": "Continuar",
+      "skipIntro": "Pular",
       "waitingForCode": "Aguardando um código",
       "pairingCode": "Código de pareamento",
       "welcome": {

@@ -397,6 +397,7 @@
       },
       "networkLabel": "네트워크",
       "continue": "계속",
+      "skipIntro": "건너뛰기",
       "waitingForCode": "코드를 기다리는 중",
       "pairingCode": "페어링 코드",
       "welcome": {

@@ -397,6 +397,7 @@
       },
       "networkLabel": "Ağ",
       "continue": "Devam",
+      "skipIntro": "Atla",
       "waitingForCode": "Kod bekleniyor",
       "pairingCode": "Eşleştirme kodu",
       "welcome": {

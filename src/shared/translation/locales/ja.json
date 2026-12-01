@@ -397,6 +397,7 @@
       },
       "networkLabel": "ネットワーク",
       "continue": "続ける",
+      "skipIntro": "スキップ",
       "waitingForCode": "コードを待っています",
       "pairingCode": "ペアリングコード",
       "welcome": {

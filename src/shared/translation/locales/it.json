@@ -397,6 +397,7 @@
       },
       "networkLabel": "Rete",
       "continue": "Continua",
+      "skipIntro": "Salta",
       "waitingForCode": "In attesa di un codice",
       "pairingCode": "Codice di abbinamento",
       "welcome": {
