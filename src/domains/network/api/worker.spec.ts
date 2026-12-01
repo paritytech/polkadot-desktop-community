@@ -165,7 +165,7 @@ describe('createLifecycleWatches', () => {
   });
 
   it('starts one watch per chain however many connections open it', () => {
-    const watches = createLifecycleWatches();
+    const watches = createLifecycleWatches(vi.fn());
     const fake = createFakeWatch();
     const watchLifecycle = vi.fn(() => fake.watch);
 
@@ -175,50 +175,25 @@ describe('createLifecycleWatches', () => {
     expect(watchLifecycle).toHaveBeenCalledTimes(1);
   });
 
-  it('hands each state to every listener', async () => {
-    const watches = createLifecycleWatches();
+  it('reports each state the watch reads', async () => {
+    const report = vi.fn();
+    const watches = createLifecycleWatches(report);
     const fake = createFakeWatch();
-    const first = vi.fn();
-    const second = vi.fn();
-    watches.subscribe(first);
-    watches.subscribe(second);
 
     watches.open(CHAIN, () => fake.watch);
     await fake.emit(lifecycleAt(1));
     await fake.emit(lifecycleAt(2));
 
-    for (const listener of [first, second]) {
-      expect(listener.mock.calls).toEqual([
-        [CHAIN, lifecycleAt(1)],
-        [CHAIN, lifecycleAt(2)],
-      ]);
-    }
-  });
-
-  it('replays the latest state of every watched chain to a later listener', async () => {
-    const watches = createLifecycleWatches();
-    const fakeA = createFakeWatch();
-    const fakeB = createFakeWatch();
-    watches.open(CHAIN, () => fakeA.watch);
-    watches.open(OTHER_CHAIN, () => fakeB.watch);
-    await fakeA.emit(lifecycleAt(1));
-    await fakeA.emit(lifecycleAt(2));
-    await fakeB.emit(lifecycleAt(7));
-
-    const listener = vi.fn();
-    watches.subscribe(listener);
-
-    expect(listener.mock.calls).toEqual([
+    expect(report.mock.calls).toEqual([
+      [CHAIN, lifecycleAt(1)],
       [CHAIN, lifecycleAt(2)],
-      [OTHER_CHAIN, lifecycleAt(7)],
     ]);
   });
 
   it('closes the watch with the last connection and reports the chain gone when it ends', async () => {
-    const watches = createLifecycleWatches();
+    const report = vi.fn();
+    const watches = createLifecycleWatches(report);
     const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
     watches.open(CHAIN, () => fake.watch);
     watches.open(CHAIN, () => fake.watch);
     await fake.emit(lifecycleAt(1));
@@ -230,42 +205,36 @@ describe('createLifecycleWatches', () => {
     expect(fake.watch.close).toHaveBeenCalledTimes(1);
 
     await fake.emit(undefined);
-    expect(listener.mock.calls).toEqual([
+    expect(report.mock.calls).toEqual([
       [CHAIN, lifecycleAt(1)],
       [CHAIN, null],
     ]);
-
-    const later = vi.fn();
-    watches.subscribe(later);
-    expect(later).toHaveBeenCalledTimes(0);
   });
 
   it('reports the chain gone and warns when the watch cannot be opened', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const listener = vi.fn();
-    watches.subscribe(listener);
+    const report = vi.fn();
+    const watches = createLifecycleWatches(report);
 
     watches.open(CHAIN, () => {
       throw new Error('nothing is connected');
     });
 
-    expect(listener.mock.calls).toEqual([[CHAIN, null]]);
+    expect(report.mock.calls).toEqual([[CHAIN, null]]);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('reports the chain gone and warns when a read rejects', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
+    const report = vi.fn();
+    const watches = createLifecycleWatches(report);
     const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
     watches.open(CHAIN, () => fake.watch);
     await fake.emit(lifecycleAt(1));
 
     await fake.fail(new Error('provider gone'));
 
-    expect(listener.mock.calls).toEqual([
+    expect(report.mock.calls).toEqual([
       [CHAIN, lifecycleAt(1)],
       [CHAIN, null],
     ]);
@@ -273,11 +242,10 @@ describe('createLifecycleWatches', () => {
   });
 
   it('keeps a reopened watch when the closed one ends after it', async () => {
-    const watches = createLifecycleWatches();
+    const report = vi.fn();
+    const watches = createLifecycleWatches(report);
     const oldFake = createFakeWatch();
     const newFake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
     watches.open(CHAIN, () => oldFake.watch);
     await oldFake.emit(lifecycleAt(1));
 
@@ -287,19 +255,15 @@ describe('createLifecycleWatches', () => {
     await oldFake.emit(undefined);
     await newFake.emit(lifecycleAt(3));
 
-    expect(listener.mock.calls).toEqual([
+    expect(report.mock.calls).toEqual([
       [CHAIN, lifecycleAt(1)],
       [CHAIN, lifecycleAt(2)],
       [CHAIN, lifecycleAt(3)],
     ]);
-
-    const later = vi.fn();
-    watches.subscribe(later);
-    expect(later.mock.calls).toEqual([[CHAIN, lifecycleAt(3)]]);
   });
 
   it('starts a new watch on the next open after one ended while connections stayed open', async () => {
-    const watches = createLifecycleWatches();
+    const watches = createLifecycleWatches(vi.fn());
     const ended = createFakeWatch();
     const next = createFakeWatch();
     const watchLifecycle = vi.fn().mockReturnValueOnce(ended.watch).mockReturnValueOnce(next.watch);
@@ -314,7 +278,7 @@ describe('createLifecycleWatches', () => {
 
   it('starts a new watch on the next open after one could not be opened', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
+    const watches = createLifecycleWatches(vi.fn());
     const fake = createFakeWatch();
     const watchLifecycle = vi
       .fn()
@@ -330,49 +294,8 @@ describe('createLifecycleWatches', () => {
     expect(fake.watch.next).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the watch and the other listeners going when a listener throws', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(() => {
-      throw new Error('observer bug');
-    });
-    watches.subscribe(listener);
-
-    watches.open(CHAIN, () => fake.watch);
-    await fake.emit(lifecycleAt(1));
-    await fake.emit(lifecycleAt(2));
-
-    expect(listener.mock.calls).toEqual([
-      [CHAIN, lifecycleAt(1)],
-      [CHAIN, lifecycleAt(2)],
-    ]);
-    expect(fake.watch.next).toHaveBeenCalledTimes(3);
-    expect(fake.watch.close).toHaveBeenCalledTimes(0);
-    expect(error).toHaveBeenCalledTimes(2);
-  });
-
-  it('lets nothing a listener throws escape open', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const listener = vi.fn();
-    watches.subscribe(() => {
-      throw new Error('observer bug');
-    });
-    watches.subscribe(listener);
-
-    expect(() =>
-      watches.open(CHAIN, () => {
-        throw new Error('nothing is connected');
-      }),
-    ).not.toThrow();
-    expect(listener.mock.calls).toEqual([[CHAIN, null]]);
-  });
-
   it('ignores a close for a chain with no open connection', () => {
-    const watches = createLifecycleWatches();
+    const watches = createLifecycleWatches(vi.fn());
     const fake = createFakeWatch();
     const watchLifecycle = vi.fn(() => fake.watch);
 
@@ -513,7 +436,7 @@ async function startHost(
     }),
   );
 
-  createLightClientHost(fake.scope, { build, lifecycleWatches: createLifecycleWatches() });
+  createLightClientHost(fake.scope, { build });
   fake.request(INIT);
   await fake.posted('ready');
 
@@ -539,7 +462,6 @@ describe('createLightClientHost', () => {
     const fake = createFakeScope();
     createLightClientHost(fake.scope, {
       build: () => Promise.reject(new Error('bad stack')),
-      lifecycleWatches: createLifecycleWatches(),
     });
 
     fake.request(INIT);
@@ -553,7 +475,7 @@ describe('createLightClientHost', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fake = createFakeScope();
     const build = vi.fn();
-    createLightClientHost(fake.scope, { build, lifecycleWatches: createLifecycleWatches() });
+    createLightClientHost(fake.scope, { build });
 
     fake.request({ type: 'save' });
     fake.request({ type: 'connect', id: 1, genesisHash: CHAIN });
@@ -568,7 +490,6 @@ describe('createLightClientHost', () => {
     const fake = createFakeScope();
     createLightClientHost(fake.scope, {
       build: () => Promise.reject(new Error('bad stack')),
-      lifecycleWatches: createLifecycleWatches(),
     });
     fake.request(INIT);
     await fake.posted('initFailed');

@@ -1,5 +1,4 @@
 import init, {
-  type ChainLifecycle,
   type ChainProviderHandle,
   type Connection,
   type LifecycleWatch,
@@ -21,7 +20,6 @@ type ChainLifecycleWatch = Pick<LifecycleWatch, 'next' | 'close'>;
 type LifecycleWatches = {
   open(genesisHash: GenesisHash, watchLifecycle: () => ChainLifecycleWatch): void;
   close(genesisHash: GenesisHash): void;
-  subscribe(listener: LightClientLifecycleListener): VoidFunction;
 };
 
 type LightClientConnection = Pick<Connection, 'send' | 'nextResponse' | 'close'>;
@@ -42,7 +40,6 @@ type BuiltLightClient = {
 
 type LightClientHostDeps = {
   build: (request: InitRequest) => Promise<BuiltLightClient>;
-  lifecycleWatches: LifecycleWatches;
 };
 
 // What the host uses of a dedicated worker's global scope. `self` satisfies it under `lib: dom`.
@@ -96,36 +93,12 @@ export function createLightSpecLoader(
   };
 }
 
-// One running watch per chain while any connection to it is open. `null` tells the
-// listeners the chain has no light-client state any more: its connections all closed,
+// One running watch per chain while any connection to it is open. `null` tells
+// `report` the chain has no light-client state any more: its connections all closed,
 // or its watch ended or failed.
-export function createLifecycleWatches(): LifecycleWatches {
+export function createLifecycleWatches(report: LightClientLifecycleListener): LifecycleWatches {
   const openConnections = new Map<GenesisHash, number>();
   const running = new Map<GenesisHash, ChainLifecycleWatch>();
-  const latest = new Map<GenesisHash, ChainLifecycle>();
-  const listeners = new Set<LightClientLifecycleListener>();
-
-  // A listener that throws must not end a watch, keep the other listeners from
-  // hearing, or reach the provider that opened the watch.
-  function tell(listener: LightClientLifecycleListener, genesisHash: GenesisHash, lifecycle: ChainLifecycle | null): void {
-    try {
-      listener(genesisHash, lifecycle);
-    } catch (error) {
-      console.error('[network] a light-client lifecycle listener threw', error);
-    }
-  }
-
-  function report(genesisHash: GenesisHash, lifecycle: ChainLifecycle | null): void {
-    if (lifecycle) {
-      latest.set(genesisHash, lifecycle);
-    } else {
-      latest.delete(genesisHash);
-    }
-
-    for (const listener of listeners) {
-      tell(listener, genesisHash, lifecycle);
-    }
-  }
 
   function end(genesisHash: GenesisHash, watch: ChainLifecycleWatch): void {
     const current = running.get(genesisHash);
@@ -186,16 +159,6 @@ export function createLifecycleWatches(): LifecycleWatches {
       running.delete(genesisHash);
       watch?.close();
     },
-    subscribe(listener: LightClientLifecycleListener): VoidFunction {
-      listeners.add(listener);
-      for (const [genesisHash, lifecycle] of latest) {
-        tell(listener, genesisHash, lifecycle);
-      }
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
   };
 }
 
@@ -228,7 +191,7 @@ function errorMessage(error: unknown): string {
 
 export function createLightClientHost(
   scope: LightClientWorkerScope,
-  deps: LightClientHostDeps = { build: buildLightClient, lifecycleWatches: createLifecycleWatches() },
+  deps: LightClientHostDeps = { build: buildLightClient },
 ): void {
   let built: Promise<BuiltLightClient> | null = null;
   const connections = new Map<number, ConnectionRecord>();
@@ -237,7 +200,7 @@ export function createLightClientHost(
   // database worth snapshotting — an RPC-mode chain has none at all.
   const connectedGenesisHashes = new Set<string>();
 
-  deps.lifecycleWatches.subscribe((genesisHash, lifecycle) => {
+  const lifecycleWatches = createLifecycleWatches((genesisHash, lifecycle) => {
     scope.postMessage({ type: 'lifecycle', genesisHash, lifecycle });
   });
 
@@ -262,7 +225,7 @@ export function createLightClientHost(
     if (!record.watching) return;
 
     record.watching = false;
-    deps.lifecycleWatches.close(record.genesisHash);
+    lifecycleWatches.close(record.genesisHash);
   }
 
   async function connect(id: number, genesisHash: GenesisHash): Promise<void> {
@@ -298,7 +261,7 @@ export function createLightClientHost(
       scope.postMessage({ type: 'opened', id });
 
       record.watching = true;
-      deps.lifecycleWatches.open(genesisHash, () => handle.lifecycle(genesisHash));
+      lifecycleWatches.open(genesisHash, () => handle.lifecycle(genesisHash));
 
       for (const raw of record.queued) {
         connection.send(raw);
