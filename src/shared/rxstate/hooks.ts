@@ -3,6 +3,12 @@ import { useObservable } from 'react-rx';
 
 import { type RxState } from './state';
 
+const NOT_SELECTING: unique symbol = Symbol('not selecting');
+
+function readNotSelecting(): typeof NOT_SELECTING {
+  return NOT_SELECTING;
+}
+
 /**
  * Reads the state, or the part `select` picks from it, and returns it with the state's `set`.
  *
@@ -25,7 +31,11 @@ export function useRxState<T, S>(state: RxState<T>, select?: (value: T) => S): r
     },
     [state, selecting],
   );
-  const selected = useSyncExternalStore(subscribe, () => (select ? select(state.get()) : state.get()));
+  // A live read on the whole path would let React re-check it and re-render synchronously, undoing react-rx's deferral.
+  const selected = useSyncExternalStore<S | typeof NOT_SELECTING>(
+    subscribe,
+    select ? () => select(state.get()) : readNotSelecting,
+  );
 
-  return [selecting ? selected : whole, state.set] as const;
+  return [selected === NOT_SELECTING ? whole : selected, state.set] as const;
 }

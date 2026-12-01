@@ -205,6 +205,7 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
     [removeFolder, removeWidget],
   );
 
+  // `handleAutolayout` changes with `activePageIndex`; passed directly it would change every memoized card's props.
   const getAutolayout = useLooseRef(handleAutolayout);
   const cleanupCards = useCallback(() => getAutolayout()(), [getAutolayout]);
 

@@ -29,6 +29,7 @@ export function useChainHealth(clock: ChainHealthClock): { networkHealth: Networ
     return () => clearInterval(ticker);
   }, [ticking]);
 
+  // `now` re-arms the timeout after an early wake, which leaves `stallAt` unchanged.
   useEffect(() => {
     if (stallAt === null) {
       return;
