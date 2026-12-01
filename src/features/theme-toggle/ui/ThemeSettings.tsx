@@ -1,8 +1,7 @@
-import { SectionLabel, SettingsList } from '@/shared/components';
+import { SettingsList } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 
-import { ColorModeControl } from './ColorModeControl';
-import { ThemePicker } from './ThemePicker';
+import { ThemeControls } from './ThemeControls';
 import { ThemePreview } from './ThemePreview';
 
 export const ThemeSettings = () => {
@@ -12,16 +11,7 @@ export const ThemeSettings = () => {
     <SettingsList title={t('feature.themeToggle.title')}>
       <div className="flex flex-col gap-6">
         <ThemePreview />
-
-        <div className="flex flex-col gap-2">
-          <SectionLabel>{t('feature.themeToggle.colorMode')}</SectionLabel>
-          <ColorModeControl />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <SectionLabel>{t('feature.themeToggle.appearance')}</SectionLabel>
-          <ThemePicker />
-        </div>
+        <ThemeControls />
       </div>
     </SettingsList>
   );

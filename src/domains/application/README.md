@@ -1,8 +1,8 @@
 # application
 
 The `application` domain owns the cross-cutting plumbing every other domain and feature leans on: the active deployment
-environment, the dashboard layout, the imperative command bus, the Statement Store transport, and the Papp (Polkadot
-mobile) host bridge.
+environment, the dashboard layout, the app's theme, whether this install went through the intro, the imperative command
+bus, the Statement Store transport, and the Papp (Polkadot mobile) host bridge.
 
 It is the seam between the host shell (Electron or web) and the rest of the renderer. Anything that crosses that seam — a
 command-bus invocation, a Papp adapter handshake, a statement-store submission, an environment switch, a dashboard
@@ -80,6 +80,16 @@ else the app stores. Reads are async, so the first paint uses the defaults resol
 against the OS until the row comes back. Values are validated on read: the row is a
 trust boundary, and an unknown palette must not reach the UI kit.
 
+### Intro
+
+- **Intro** — the walkthrough the onboarding shows a first-time user before sign-in. Use this word; not "tutorial",
+  "wizard" or "tour".
+- **Intro completed** — this install has been through the intro to the sign-in step. Stored in `localStorage` under
+  `polkadot_intro_completed`, so it survives logout and is wiped by "reset app data". It is install-wide, not per
+  user.
+- **`useIntroCompleted` / `useCompleteIntro`** — the read (`null` until the stored value is read)
+  and the write.
+
 ### Papp provider
 
 > **Retired as the session authority.** The TrUAPI core owns the user session; the `truapi-runtime` aggregate is the single
@@ -127,6 +137,9 @@ This domain owns:
 - The Papp host provider and its legacy-state migrations.
 - The Web3 Summit gate: the `w3s_gate_mode` interpretation and its default policy.
 - The dashboard layout: schema, persistence, layout service, and the use cases that mutate it.
+- The app's theme: the theme preference and the theme name, persisted in the `themeSettings` row, and the variant they
+  resolve to.
+- Whether this install went through the intro (the `polkadot_intro_completed` flag), install-wide and kept across logout.
 
 ## Boundaries
 

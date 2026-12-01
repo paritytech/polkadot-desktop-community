@@ -371,10 +371,6 @@
       "openSettings": "Ayarları aç"
     },
     "onboarding": {
-      "logoText": "İnsanlar için ürünler",
-      "mainText": "Polkadot'u keşfetmek için giriş yap",
-      "description": "Giriş yapmak için kameranı kullan",
-      "phoneHint": "Bu, Polkadot App'i açacak",
       "errorTitle": "Kimlik doğrulama hatası",
       "error": "Kimlik doğrulama sırasında bir şeyler ters gitti",
       "errorNoFreeSlotsTitle": "Sınıra ulaşıldı",
@@ -399,7 +395,90 @@
           "subtitle": "Lütfen daha sonra yeniden dene"
         }
       },
-      "networkLabel": "Ağ"
+      "networkLabel": "Ağ",
+      "continue": "Devam",
+      "skipIntro": "Atla",
+      "waitingForCode": "Kod bekleniyor",
+      "pairingCode": "Eşleştirme kodu",
+      "welcome": {
+        "title": "İnsanlar ve ürünler, tek bir güvenli yerde.",
+        "description": "Polkadot Desktop ürünleri size uygun biçimde getirir, insanlarla ve ürünlerle güvenle konuşmanızı sağlar ve her ürünü kendi alanında tutar.",
+        "products": {
+          "label": "Her biçimde ürünler",
+          "description": "Bir uygulama, bir widget, bir sohbet, arka planda bir yardımcı"
+        },
+        "chat": {
+          "label": "Güvenli sohbet",
+          "description": "Kişilerinizle ve ürünlerle"
+        },
+        "safety": {
+          "label": "Tasarımdan güvenli",
+          "description": "Her ürün yalnızca izin verdiğinizi kullanır"
+        }
+      },
+      "modalities": {
+        "title": "Tek ürün, birçok biçim.",
+        "description": "Bir uygulama tek pencerede sıkışıp kalmaz. Aynı ürün tam boyutta açılabilir, panonuzda durabilir, sohbette sizinle konuşabilir veya arka planda çalışabilir.",
+        "app": {
+          "label": "Uygulama olarak",
+          "description": "Tam boyut, kendi sekmesinde"
+        },
+        "widget": {
+          "label": "Widget olarak",
+          "description": "Panonuzda bir bakışta"
+        },
+        "chat": {
+          "label": "Sohbette",
+          "description": "Onunla bir kişiyle konuşur gibi konuşun"
+        },
+        "background": {
+          "label": "Arka planda",
+          "description": "Açık olmadığında da çalışmaya devam eder"
+        }
+      },
+      "chat": {
+        "title": "İnsanlarla ve ürünlerle güvenle konuşun.",
+        "description": "Her konuşma uçtan uca şifrelidir. Bir arkadaşınıza yazın veya bir üründen bir şey isteyin, aynı yerde.",
+        "people": {
+          "label": "İnsanlar",
+          "description": "Kişilerinizle mesajlar ve aramalar"
+        },
+        "products": {
+          "label": "Ürünler",
+          "description": "Bir ürünle bir arkadaşınızla sohbet eder gibi sohbet edin"
+        }
+      },
+      "isolation": {
+        "title": "Her ürün kendi alanında çalışır.",
+        "description": "Bir ürün cihazınızı kullanamaz, zincirde işlem yapamaz veya kim olduğunuzu kendi başına öğrenemez. Sormak zorundadır ve yanıtınızı istediğiniz zaman Ayarlar’dan değiştirebilirsiniz.",
+        "device": {
+          "label": "Cihazınız",
+          "description": "Kamera, mikrofon, konum ve daha fazlası"
+        },
+        "chain": {
+          "label": "Zincir üstü işlemler",
+          "description": "İşlem gönderme ve bakiyenizi okuma"
+        },
+        "identity": {
+          "label": "Kim olduğunuz",
+          "description": "Kullanıcı adınız, yalnızca izin verirseniz paylaşılır"
+        },
+        "signing": {
+          "label": "İmzalama",
+          "description": "Her işlem telefonunuzda onaylanır"
+        }
+      },
+      "appearance": {
+        "title": "Ama önce, kendinize göre ayarlayın.",
+        "description": "Bir tema seçin ve ne zaman koyulaşacağını belirleyin. İkisini de daha sonra Ayarlar’dan değiştirebilirsiniz."
+      },
+      "signIn": {
+        "title": "Telefonunuzla giriş yapın.",
+        "description": "Kodu Polkadot App ile tarayın. Anahtarlarınız telefonunuzda kalır ve her işlem onaylamanız için size orada gelir.",
+        "openApp": "Polkadot App’i açın",
+        "tapScan": "Tara’ya dokunun",
+        "pointCamera": "Kamerayı koda doğrultun"
+      }
     },
     "dashboard": {
       "title": "Pano",

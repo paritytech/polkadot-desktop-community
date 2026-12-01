@@ -388,10 +388,6 @@
       "openSettings": "Open settings"
     },
     "onboarding": {
-      "logoText": "Products for people",
-      "mainText": "Login to Explore Polkadot",
-      "description": "Use your camera to Log in",
-      "phoneHint": "This will open the Polkadot App",
       "errorTitle": "Authentication Error",
       "error": "Something went wrong during authentication",
       "errorNoFreeSlotsTitle": "Limit Reached",
@@ -416,7 +412,90 @@
           "subtitle": "Please try again later"
         }
       },
-      "networkLabel": "Network"
+      "networkLabel": "Network",
+      "continue": "Continue",
+      "skipIntro": "Skip",
+      "waitingForCode": "Waiting for a code",
+      "pairingCode": "Pairing code",
+      "welcome": {
+        "title": "People and products, in one safe place.",
+        "description": "Polkadot Desktop brings products to you in whatever form fits, lets you talk securely with people and with products, and keeps every product in a space of its own.",
+        "products": {
+          "label": "Products in every form",
+          "description": "An app, a widget, a chat, a helper in the background"
+        },
+        "chat": {
+          "label": "Secure chat",
+          "description": "With your contacts and with products"
+        },
+        "safety": {
+          "label": "Safe by design",
+          "description": "Each product uses only what you allow"
+        }
+      },
+      "modalities": {
+        "title": "One product, many forms.",
+        "description": "An app isn’t stuck in one window. The same product can open full size, sit on your dashboard, talk to you in chat or work in the background.",
+        "app": {
+          "label": "As an app",
+          "description": "Full size, in a tab of its own"
+        },
+        "widget": {
+          "label": "As a widget",
+          "description": "At a glance on your dashboard"
+        },
+        "chat": {
+          "label": "In a chat",
+          "description": "Talk to it like a contact"
+        },
+        "background": {
+          "label": "In the background",
+          "description": "Keeps working when it isn’t open"
+        }
+      },
+      "chat": {
+        "title": "Talk securely, to people and to products.",
+        "description": "Every conversation is end-to-end encrypted. Message a friend or ask a product for something, in the same place.",
+        "people": {
+          "label": "People",
+          "description": "Messages and calls with your contacts"
+        },
+        "products": {
+          "label": "Products",
+          "description": "Chat with a product the way you chat with a friend"
+        }
+      },
+      "isolation": {
+        "title": "Every product runs in its own space.",
+        "description": "A product can’t use your device, act on chain or learn who you are on its own. It has to ask, and you can change your answer any time in Settings.",
+        "device": {
+          "label": "Your device",
+          "description": "Camera, microphone, location and more"
+        },
+        "chain": {
+          "label": "On-chain actions",
+          "description": "Sending transactions and reading your balance"
+        },
+        "identity": {
+          "label": "Who you are",
+          "description": "Your username, shared only if you allow it"
+        },
+        "signing": {
+          "label": "Signing",
+          "description": "Every transaction is approved on your phone"
+        }
+      },
+      "appearance": {
+        "title": "But first, make it feel like yours.",
+        "description": "Pick a theme and when it turns dark. You can change both later in Settings."
+      },
+      "signIn": {
+        "title": "Sign in with your phone.",
+        "description": "Scan the code with the Polkadot App. Your keys stay on your phone, and every transaction comes to you there to approve.",
+        "openApp": "Open the Polkadot App",
+        "tapScan": "Tap Scan",
+        "pointCamera": "Point the camera at the code"
+      }
     },
     "dashboard": {
       "title": "Dashboard",

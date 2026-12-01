@@ -1,9 +1,25 @@
 import { createBdd } from 'playwright-bdd';
 
 import { expect, test } from '../fixtures/base';
+import { VERY_LONG_TIMEOUT } from '../helpers/timeouts';
 import { OnboardingPage } from '../page-objects/OnboardingPage';
 
 const { Given, When, Then } = createBdd(test);
+
+Then('the onboarding intro is shown', async ({ electronApp }) => {
+  const onboarding = new OnboardingPage(electronApp.window);
+  await expect(onboarding.step).toHaveAttribute('data-step', 'welcome', { timeout: VERY_LONG_TIMEOUT });
+});
+
+When('the user continues through the intro', async ({ electronApp }) => {
+  const onboarding = new OnboardingPage(electronApp.window);
+  await onboarding.reachSignIn();
+});
+
+When('the user skips the intro', async ({ electronApp }) => {
+  const onboarding = new OnboardingPage(electronApp.window);
+  await onboarding.skipIntro();
+});
 
 Then('the QR code is visible on onboarding screen', async ({ electronApp }) => {
   const onboarding = new OnboardingPage(electronApp.window);

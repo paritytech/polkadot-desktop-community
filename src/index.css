@@ -59,6 +59,46 @@
       opacity: 0.35;
     }
   }
+
+  --animate-onboarding-step-in: onboarding-step-in 600ms var(--ease-chrome) both;
+  --animate-onboarding-step-out: onboarding-step-out 200ms ease-in both;
+  --animate-onboarding-swap: onboarding-swap 450ms var(--ease-chrome) both;
+  --animate-loading-track: loading-track 1.4s var(--ease-chrome) infinite;
+
+  @keyframes onboarding-step-in {
+    from {
+      translate: calc(24px * var(--onboarding-direction, 1)) 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes onboarding-step-out {
+    to {
+      translate: calc(-16px * var(--onboarding-direction, 1)) 0;
+      opacity: 0;
+    }
+  }
+
+  @keyframes onboarding-swap {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  @keyframes loading-track {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+}
+
+/* Keyframes are physical: `dir` mirrors layout only, so the step motion flips through this variable. */
+[dir='rtl'] {
+  --onboarding-direction: -1;
 }
 
 @layer base {

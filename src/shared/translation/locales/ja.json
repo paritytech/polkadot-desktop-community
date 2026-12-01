@@ -371,10 +371,6 @@
       "openSettings": "設定を開く"
     },
     "onboarding": {
-      "logoText": "人のためのプロダクト",
-      "mainText": "ログインして Polkadot を体験",
-      "description": "カメラを使ってログインします",
-      "phoneHint": "Polkadot App が開きます",
       "errorTitle": "認証エラー",
       "error": "認証中に問題が発生しました",
       "errorNoFreeSlotsTitle": "上限に達しました",
@@ -399,7 +395,90 @@
           "subtitle": "しばらくしてからもう一度お試しください"
         }
       },
-      "networkLabel": "ネットワーク"
+      "networkLabel": "ネットワーク",
+      "continue": "続ける",
+      "skipIntro": "スキップ",
+      "waitingForCode": "コードを待っています",
+      "pairingCode": "ペアリングコード",
+      "welcome": {
+        "title": "人とプロダクトが、ひとつの安全な場所に。",
+        "description": "Polkadot Desktop は、プロダクトをあなたに合った形で届け、人ともプロダクトとも安全に会話でき、各プロダクトを専用の空間で動かします。",
+        "products": {
+          "label": "あらゆる形のプロダクト",
+          "description": "アプリ、ウィジェット、チャット、バックグラウンドのヘルパー"
+        },
+        "chat": {
+          "label": "安全なチャット",
+          "description": "連絡先ともプロダクトとも"
+        },
+        "safety": {
+          "label": "設計から安全",
+          "description": "各プロダクトは許可したものだけを使います"
+        }
+      },
+      "modalities": {
+        "title": "ひとつのプロダクト、さまざまな形。",
+        "description": "アプリはひとつのウィンドウに縛られません。同じプロダクトを、全画面で開く、ダッシュボードに置く、チャットで話しかける、バックグラウンドで動かす、といった形で使えます。",
+        "app": {
+          "label": "アプリとして",
+          "description": "全画面で、専用のタブに"
+        },
+        "widget": {
+          "label": "ウィジェットとして",
+          "description": "ダッシュボードでひと目で確認"
+        },
+        "chat": {
+          "label": "チャットで",
+          "description": "連絡先のように話しかけられます"
+        },
+        "background": {
+          "label": "バックグラウンドで",
+          "description": "開いていなくても動き続けます"
+        }
+      },
+      "chat": {
+        "title": "人ともプロダクトとも、安全に会話。",
+        "description": "すべての会話はエンドツーエンドで暗号化されます。友だちにメッセージを送ることも、プロダクトに頼むことも、同じ場所でできます。",
+        "people": {
+          "label": "人",
+          "description": "連絡先とのメッセージと通話"
+        },
+        "products": {
+          "label": "プロダクト",
+          "description": "友だちと話すようにプロダクトとチャット"
+        }
+      },
+      "isolation": {
+        "title": "各プロダクトは専用の空間で動きます。",
+        "description": "プロダクトは、あなたのデバイスを使うことも、チェーン上で操作することも、あなたが誰かを知ることも、勝手にはできません。必ず許可を求め、答えはいつでも設定で変更できます。",
+        "device": {
+          "label": "あなたのデバイス",
+          "description": "カメラ、マイク、位置情報など"
+        },
+        "chain": {
+          "label": "オンチェーン操作",
+          "description": "トランザクションの送信と残高の読み取り"
+        },
+        "identity": {
+          "label": "あなたが誰か",
+          "description": "ユーザー名は、許可した場合のみ共有されます"
+        },
+        "signing": {
+          "label": "署名",
+          "description": "すべてのトランザクションはスマートフォンで承認します"
+        }
+      },
+      "appearance": {
+        "title": "まずは、自分好みに。",
+        "description": "テーマと、暗くなる時間帯を選びます。どちらも後から設定で変更できます。"
+      },
+      "signIn": {
+        "title": "スマートフォンでサインイン。",
+        "description": "Polkadot App でコードをスキャンします。キーはスマートフォンに残り、すべてのトランザクションは承認のためそこに届きます。",
+        "openApp": "Polkadot App を開く",
+        "tapScan": "「スキャン」をタップ",
+        "pointCamera": "カメラをコードに向ける"
+      }
     },
     "dashboard": {
       "title": "ダッシュボード",

@@ -37,6 +37,7 @@ export { HistoryNavigationButtons } from './HistoryNavigationButtons/HistoryNavi
 export { IconButton } from './IconButton/IconButton';
 export { LoadingScreen } from './LoadingScreen/LoadingScreen';
 export { ProductLoadingPhrase, ProductLoadingScreen } from './ProductLoadingScreen/ProductLoadingScreen';
+export { PetalProgress } from './PetalProgress/PetalProgress';
 export { Spinner } from './Spinner/Spinner';
 export { WidgetLoadingScreen } from './WidgetLoadingScreen/WidgetLoadingScreen';
 export { WidgetPlaceholder } from './WidgetPlaceholder/WidgetPlaceholder';

@@ -371,10 +371,6 @@
       "openSettings": "打开设置"
     },
     "onboarding": {
-      "logoText": "为人而生的产品",
-      "mainText": "登录以探索 Polkadot",
-      "description": "使用相机登录",
-      "phoneHint": "这将打开 Polkadot App",
       "errorTitle": "认证错误",
       "error": "认证过程中出了点问题",
       "errorNoFreeSlotsTitle": "已达上限",
@@ -399,7 +395,90 @@
           "subtitle": "请稍后重试"
         }
       },
-      "networkLabel": "网络"
+      "networkLabel": "网络",
+      "continue": "继续",
+      "skipIntro": "跳过",
+      "waitingForCode": "正在等待代码",
+      "pairingCode": "配对码",
+      "welcome": {
+        "title": "人与产品，尽在一处安全之地。",
+        "description": "Polkadot Desktop 以合适的形式把产品带给你，让你与人和产品安全交流，并让每个产品运行在各自独立的空间。",
+        "products": {
+          "label": "各种形式的产品",
+          "description": "应用、小组件、聊天、后台助手"
+        },
+        "chat": {
+          "label": "安全聊天",
+          "description": "与你的联系人和产品"
+        },
+        "safety": {
+          "label": "安全至上的设计",
+          "description": "每个产品只使用你允许的内容"
+        }
+      },
+      "modalities": {
+        "title": "一个产品，多种形式。",
+        "description": "应用不必困在一个窗口里。同一个产品可以全尺寸打开、放在仪表盘上、在聊天中与你交谈，或在后台运行。",
+        "app": {
+          "label": "作为应用",
+          "description": "全尺寸，在独立标签页中"
+        },
+        "widget": {
+          "label": "作为小组件",
+          "description": "在仪表盘上一目了然"
+        },
+        "chat": {
+          "label": "在聊天中",
+          "description": "像联系人一样与它交谈"
+        },
+        "background": {
+          "label": "在后台",
+          "description": "即使未打开也持续运行"
+        }
+      },
+      "chat": {
+        "title": "与人和产品安全交流。",
+        "description": "每段对话都经过端到端加密。在同一个地方给朋友发消息，或向产品提出请求。",
+        "people": {
+          "label": "人",
+          "description": "与联系人的消息和通话"
+        },
+        "products": {
+          "label": "产品",
+          "description": "像与朋友聊天一样与产品聊天"
+        }
+      },
+      "isolation": {
+        "title": "每个产品都在自己的空间中运行。",
+        "description": "产品无法自行使用你的设备、在链上操作或得知你是谁。它必须先征求同意，你也可以随时在设置中更改你的选择。",
+        "device": {
+          "label": "你的设备",
+          "description": "相机、麦克风、位置等"
+        },
+        "chain": {
+          "label": "链上操作",
+          "description": "发送交易和读取你的余额"
+        },
+        "identity": {
+          "label": "你是谁",
+          "description": "你的用户名，仅在你允许时共享"
+        },
+        "signing": {
+          "label": "签名",
+          "description": "每笔交易都在你的手机上批准"
+        }
+      },
+      "appearance": {
+        "title": "不过先让它成为你的风格。",
+        "description": "选择主题以及何时变为深色。两者之后都可以在设置中更改。"
+      },
+      "signIn": {
+        "title": "用手机登录。",
+        "description": "用 Polkadot App 扫描代码。你的密钥保留在手机上，每笔交易都会发送到手机上等你批准。",
+        "openApp": "打开 Polkadot App",
+        "tapScan": "点按“扫描”",
+        "pointCamera": "将相机对准代码"
+      }
     },
     "dashboard": {
       "title": "仪表板",
