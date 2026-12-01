@@ -80,6 +80,16 @@ else the app stores. Reads are async, so the first paint uses the defaults resol
 against the OS until the row comes back. Values are validated on read: the row is a
 trust boundary, and an unknown palette must not reach the UI kit.
 
+### Intro
+
+- **Intro** — the walkthrough the onboarding shows a first-time user before sign-in. Use this word; not "tutorial",
+  "wizard" or "tour".
+- **Intro completed** — this install has been through the intro to the sign-in step. Stored in `localStorage` under
+  `polkadot_intro_completed`, so it survives logout and is wiped by "reset app data". It is install-wide, not per
+  user.
+- **`useIntroCompleted` / `useCompleteIntro`** — `intro/hooks.ts`: the read (`null` until the stored value is read)
+  and the write.
+
 ### Papp provider
 
 > **Retired as the session authority.** The TrUAPI core owns the user session; the `truapi-runtime` aggregate is the single
