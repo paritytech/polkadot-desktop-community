@@ -66,7 +66,8 @@ function getNextOverdueAt(chains: readonly ChainClock[], now: number): number | 
   return at;
 }
 
-// When a chain next reads stalled with no event: the first chain whose last block ages past the stall limit. Null when none can. A chain still coming up never reads stalled, so its time only costs the caller one early wake.
+// When a chain next reads stalled with no event: the first chain whose last block ages past the stall limit. Null when
+// none can. A chain still coming up never reads stalled, so its time only costs the caller one early wake.
 function getNextStallAt(
   chains: readonly Pick<ChainStatus, 'blockTimeMs' | 'sinceLast'>[],
   readAt: number,
