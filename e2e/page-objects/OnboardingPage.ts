@@ -45,7 +45,6 @@ export class OnboardingPage {
     return this.page.getByTestId(TEST_IDS.onboardingSkipIntro);
   }
 
-  /** Clicks Skip on the intro, which jumps straight to the sign-in step. */
   async skipIntro() {
     await this.skipIntroButton.click({ timeout: DEFAULT_TIMEOUT });
     await expect(this.step).toHaveAttribute('data-step', 'signIn', { timeout: DEFAULT_TIMEOUT });

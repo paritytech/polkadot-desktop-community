@@ -91,6 +91,22 @@ describe('useOnboardingSteps', () => {
     expect(onIntroCompleted).toHaveBeenCalledTimes(1);
   });
 
+  it('skips from a middle step', () => {
+    const { result, onIntroCompleted } = render(true);
+
+    act(() => result.current.next());
+    act(() => vi.advanceTimersByTime(200));
+    act(() => result.current.next());
+    act(() => vi.advanceTimersByTime(200));
+    expect(result.current.step).toBe('chat');
+
+    act(() => result.current.skip());
+    act(() => vi.advanceTimersByTime(200));
+
+    expect(result.current.step).toBe('signIn');
+    expect(onIntroCompleted).toHaveBeenCalledTimes(1);
+  });
+
   it('ignores a skip while leaving', () => {
     const { result } = render(true);
 
