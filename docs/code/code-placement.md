@@ -30,16 +30,17 @@ orchestrates. Reach for one when the behaviour is reusable across features, rega
 
 **Domain** (`domains/{name}/`):
 
-| Code shape                                                   | File                        |
-| ------------------------------------------------------------ | --------------------------- |
-| stateless helper on a loaded entity                          | `service.ts`                |
-| external I/O (RPC/HTTP/IPFS/P2P)                             | `gateway.ts`                |
-| persistence (Dexie / localStorage)                           | `repository.ts`             |
-| any data access — cached/streamed read or write              | `resource.ts`               |
-| composition over ≥2 resources, or invariant enforcement      | `$usecase/{group}.ts`       |
-| React binding for a resource                                 | `hooks.ts`                  |
-| React binding for a use case                                 | `$usecase/{group}.hooks.ts` |
-| host-environment wiring (IPC handlers, native subscriptions) | `bootstrap.ts`              |
+| Code shape                                                              | File                        |
+| ----------------------------------------------------------------------- | --------------------------- |
+| stateless helper on a loaded entity                                     | `service.ts`                |
+| external I/O (RPC/HTTP/IPFS/P2P)                                        | `gateway.ts`                |
+| persistence (Dexie / localStorage)                                      | `repository.ts`             |
+| any data access — cached/streamed read or write                         | `resource.ts`               |
+| composition over ≥2 resources, or invariant enforcement                 | `$usecase/{group}.ts`       |
+| React binding for a resource                                            | `hooks.ts`                  |
+| React binding for a use case                                            | `$usecase/{group}.hooks.ts` |
+| host-environment wiring (IPC handlers, native subscriptions)            | `bootstrap.ts`              |
+| work that must not run on the renderer main thread (a Web Worker entry) | `worker.ts`                 |
 
 > **A domain has no runtime state.** There is deliberately no `state/` row above. A module-level `Subject` / `BehaviorSubject` /
 > `createState` / `createEvent` living in a domain — anything other than a localStorage-backed `repository.ts` using

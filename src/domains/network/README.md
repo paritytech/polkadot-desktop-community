@@ -109,6 +109,7 @@ A useful distinction: `network/account` deals with **identity** (how to encode a
 - [`@parity/truapi-provider`](https://github.com/paritytech/truapi) — the embedded light-client transport. The light client runs
   the active environment's stack (`setStack`) and fetches the light specs the stack's descriptor lists. The provider stores
   nothing itself, so this domain stores each chain's warm-start state per stack and genesis hash. The set of networks that can
-  serve a light client comes from that descriptor rather than from a table here.
+  serve a light client comes from that descriptor rather than from a table here. It runs in a Web Worker, together with the light-spec fetch and the warm-start store, so none of its work lands on
+  the renderer's main thread.
 - [Smoldot](https://github.com/smol-dot/smoldot) — the light client truapi-provider embeds.
 - `src/domains/network/chain/data/chains.json` — the curated chain catalog backing this domain.
