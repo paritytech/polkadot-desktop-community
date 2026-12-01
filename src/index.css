@@ -59,6 +59,41 @@
       opacity: 0.35;
     }
   }
+
+  --animate-onboarding-step-in: onboarding-step-in 600ms var(--ease-chrome) both;
+  --animate-onboarding-step-out: onboarding-step-out 200ms ease-in both;
+  --animate-onboarding-swap: onboarding-swap 450ms var(--ease-chrome) both;
+  --animate-loading-track: loading-track 1.4s var(--ease-chrome) infinite;
+
+  @keyframes onboarding-step-in {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
+
+  @keyframes onboarding-step-out {
+    to {
+      opacity: 0;
+      translate: -16px 0;
+    }
+  }
+
+  @keyframes onboarding-swap {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  @keyframes loading-track {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
 }
 
 @layer base {

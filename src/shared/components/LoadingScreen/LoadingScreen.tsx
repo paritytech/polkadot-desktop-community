@@ -1,9 +1,15 @@
-import { Spinner } from '../Spinner/Spinner';
+import { LogoIcon } from '@/shared/assets';
 
 export const LoadingScreen = () => {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-bg-surface-nested text-fg-primary duration-500 animate-in fade-in">
-      <Spinner size={120} />
+    <div
+      role="status"
+      className="flex h-full w-full flex-col items-center justify-center gap-8 bg-bg-surface-main text-fg-primary duration-500 animate-in fade-in"
+    >
+      <LogoIcon className="h-16 w-auto" />
+      <div aria-hidden className="relative h-0.5 w-50 overflow-hidden rounded-full bg-stroke-primary">
+        <span className="absolute inset-y-0 start-0 w-2/5 bg-fg-primary motion-safe:animate-loading-track motion-reduce:w-full motion-reduce:opacity-30" />
+      </div>
     </div>
   );
 };
