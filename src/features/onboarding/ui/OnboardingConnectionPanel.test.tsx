@@ -29,6 +29,16 @@ describe('OnboardingConnectionPanel', () => {
     expect(getByText('Attempting to reach the node again')).toBeTruthy();
   });
 
+  it('renders the restored copy', () => {
+    const { getByText } = renderPanel('restored');
+    expect(getByText('Internet connection restored')).toBeTruthy();
+  });
+
+  it('renders the account-setup copy', () => {
+    const { getByText } = renderPanel('accountSetup');
+    expect(getByText('Your account is still being set up')).toBeTruthy();
+  });
+
   it('renders account-setup copy with a Retry button that fires onRetry', () => {
     const onRetry = vi.fn();
     const { getByTestId } = renderPanel('accountSetup', onRetry);
