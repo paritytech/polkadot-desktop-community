@@ -388,10 +388,6 @@
       "openSettings": "Open settings"
     },
     "onboarding": {
-      "logoText": "Products for people",
-      "mainText": "Login to Explore Polkadot",
-      "description": "Use your camera to Log in",
-      "phoneHint": "This will open the Polkadot App",
       "errorTitle": "Authentication Error",
       "error": "Something went wrong during authentication",
       "errorNoFreeSlotsTitle": "Limit Reached",

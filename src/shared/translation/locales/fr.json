@@ -371,10 +371,6 @@
       "openSettings": "Ouvrir les paramètres"
     },
     "onboarding": {
-      "logoText": "Des produits pour les gens",
-      "mainText": "Connectez-vous pour explorer Polkadot",
-      "description": "Utilisez votre caméra pour vous connecter",
-      "phoneHint": "Cela ouvrira la Polkadot App",
       "errorTitle": "Erreur d'authentification",
       "error": "Une erreur est survenue lors de l'authentification",
       "errorNoFreeSlotsTitle": "Limite atteinte",
@@ -399,7 +395,89 @@
           "subtitle": "Réessayez plus tard"
         }
       },
-      "networkLabel": "Réseau"
+      "networkLabel": "Réseau",
+      "continue": "Continuer",
+      "waitingForCode": "En attente d’un code",
+      "pairingCode": "Code d’appairage",
+      "welcome": {
+        "title": "Des personnes et des produits, dans un lieu sûr.",
+        "description": "Polkadot Desktop vous apporte les produits sous la forme qui convient, vous permet de discuter en toute sécurité avec des personnes et des produits, et garde chaque produit dans son propre espace.",
+        "products": {
+          "label": "Des produits sous toutes les formes",
+          "description": "Une application, un widget, un chat, un assistant en arrière-plan"
+        },
+        "chat": {
+          "label": "Chat sécurisé",
+          "description": "Avec vos contacts et avec des produits"
+        },
+        "safety": {
+          "label": "Sûr par conception",
+          "description": "Chaque produit n’utilise que ce que vous autorisez"
+        }
+      },
+      "modalities": {
+        "title": "Un produit, plusieurs formes.",
+        "description": "Une application n’est pas coincée dans une seule fenêtre. Le même produit peut s’ouvrir en grand, s’afficher sur votre tableau de bord, vous parler dans un chat ou travailler en arrière-plan.",
+        "app": {
+          "label": "En application",
+          "description": "En grand, dans son propre onglet"
+        },
+        "widget": {
+          "label": "En widget",
+          "description": "D’un coup d’œil sur votre tableau de bord"
+        },
+        "chat": {
+          "label": "Dans un chat",
+          "description": "Parlez-lui comme à un contact"
+        },
+        "background": {
+          "label": "En arrière-plan",
+          "description": "Continue de fonctionner même fermé"
+        }
+      },
+      "chat": {
+        "title": "Discutez en toute sécurité, avec des personnes et des produits.",
+        "description": "Chaque conversation est chiffrée de bout en bout. Écrivez à un ami ou demandez quelque chose à un produit, au même endroit.",
+        "people": {
+          "label": "Personnes",
+          "description": "Messages et appels avec vos contacts"
+        },
+        "products": {
+          "label": "Produits",
+          "description": "Discutez avec un produit comme avec un ami"
+        }
+      },
+      "isolation": {
+        "title": "Chaque produit s’exécute dans son propre espace.",
+        "description": "Un produit ne peut pas utiliser votre appareil, agir sur la chaîne ni savoir qui vous êtes de lui-même. Il doit demander, et vous pouvez changer votre réponse à tout moment dans les Réglages.",
+        "device": {
+          "label": "Votre appareil",
+          "description": "Caméra, micro, position et plus"
+        },
+        "chain": {
+          "label": "Actions sur la chaîne",
+          "description": "Envoyer des transactions et lire votre solde"
+        },
+        "identity": {
+          "label": "Qui vous êtes",
+          "description": "Votre nom d’utilisateur, partagé uniquement si vous l’autorisez"
+        },
+        "signing": {
+          "label": "Signature",
+          "description": "Chaque transaction est approuvée sur votre téléphone"
+        }
+      },
+      "appearance": {
+        "title": "Mais d’abord, faites-en le vôtre.",
+        "description": "Choisissez un thème et le moment où il devient sombre. Vous pourrez changer les deux plus tard dans les Réglages."
+      },
+      "signIn": {
+        "title": "Connectez-vous avec votre téléphone.",
+        "description": "Scannez le code avec la Polkadot App. Vos clés restent sur votre téléphone, et chaque transaction vous y parvient pour approbation.",
+        "openApp": "Ouvrez la Polkadot App",
+        "tapScan": "Appuyez sur Scanner",
+        "pointCamera": "Pointez la caméra vers le code"
+      }
     },
     "dashboard": {
       "title": "Tableau de bord",

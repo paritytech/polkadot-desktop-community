@@ -371,10 +371,6 @@
       "openSettings": "Apri impostazioni"
     },
     "onboarding": {
-      "logoText": "Prodotti per le persone",
-      "mainText": "Accedi per esplorare Polkadot",
-      "description": "Usa la fotocamera per accedere",
-      "phoneHint": "Questo aprirà la Polkadot App",
       "errorTitle": "Errore di autenticazione",
       "error": "Qualcosa è andato storto durante l'autenticazione",
       "errorNoFreeSlotsTitle": "Limite raggiunto",
@@ -399,7 +395,89 @@
           "subtitle": "Riprova più tardi"
         }
       },
-      "networkLabel": "Rete"
+      "networkLabel": "Rete",
+      "continue": "Continua",
+      "waitingForCode": "In attesa di un codice",
+      "pairingCode": "Codice di abbinamento",
+      "welcome": {
+        "title": "Persone e prodotti, in un posto sicuro.",
+        "description": "Polkadot Desktop ti porta i prodotti nella forma più adatta, ti permette di parlare in sicurezza con persone e prodotti e tiene ogni prodotto in uno spazio tutto suo.",
+        "products": {
+          "label": "Prodotti in ogni forma",
+          "description": "Un’app, un widget, una chat, un aiutante in background"
+        },
+        "chat": {
+          "label": "Chat sicura",
+          "description": "Con i tuoi contatti e con i prodotti"
+        },
+        "safety": {
+          "label": "Sicuro per progetto",
+          "description": "Ogni prodotto usa solo ciò che consenti"
+        }
+      },
+      "modalities": {
+        "title": "Un prodotto, tante forme.",
+        "description": "Un’app non resta chiusa in una finestra. Lo stesso prodotto può aprirsi a tutto schermo, stare nella tua dashboard, parlarti in una chat o lavorare in background.",
+        "app": {
+          "label": "Come app",
+          "description": "A dimensione piena, in una scheda dedicata"
+        },
+        "widget": {
+          "label": "Come widget",
+          "description": "A colpo d’occhio nella dashboard"
+        },
+        "chat": {
+          "label": "In una chat",
+          "description": "Parlaci come con un contatto"
+        },
+        "background": {
+          "label": "In background",
+          "description": "Continua a funzionare anche quando non è aperto"
+        }
+      },
+      "chat": {
+        "title": "Parla in sicurezza, con persone e prodotti.",
+        "description": "Ogni conversazione è cifrata end-to-end. Scrivi a un amico o chiedi qualcosa a un prodotto, nello stesso posto.",
+        "people": {
+          "label": "Persone",
+          "description": "Messaggi e chiamate con i tuoi contatti"
+        },
+        "products": {
+          "label": "Prodotti",
+          "description": "Chatta con un prodotto come faresti con un amico"
+        }
+      },
+      "isolation": {
+        "title": "Ogni prodotto gira nel proprio spazio.",
+        "description": "Un prodotto non può usare il tuo dispositivo, agire sulla chain o sapere chi sei da solo. Deve chiedere, e puoi cambiare la risposta in qualsiasi momento nelle Impostazioni.",
+        "device": {
+          "label": "Il tuo dispositivo",
+          "description": "Fotocamera, microfono, posizione e altro"
+        },
+        "chain": {
+          "label": "Azioni on-chain",
+          "description": "Inviare transazioni e leggere il tuo saldo"
+        },
+        "identity": {
+          "label": "Chi sei",
+          "description": "Il tuo nome utente, condiviso solo se lo consenti"
+        },
+        "signing": {
+          "label": "Firma",
+          "description": "Ogni transazione si approva sul tuo telefono"
+        }
+      },
+      "appearance": {
+        "title": "Ma prima, rendilo tuo.",
+        "description": "Scegli un tema e quando diventa scuro. Puoi cambiare entrambi più tardi nelle Impostazioni."
+      },
+      "signIn": {
+        "title": "Accedi con il telefono.",
+        "description": "Scansiona il codice con la Polkadot App. Le tue chiavi restano sul telefono, e ogni transazione ti arriva lì da approvare.",
+        "openApp": "Apri la Polkadot App",
+        "tapScan": "Tocca Scansiona",
+        "pointCamera": "Inquadra il codice con la fotocamera"
+      }
     },
     "dashboard": {
       "title": "Dashboard",

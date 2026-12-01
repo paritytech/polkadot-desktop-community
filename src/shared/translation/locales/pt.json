@@ -371,10 +371,6 @@
       "openSettings": "Abrir configurações"
     },
     "onboarding": {
-      "logoText": "Produtos para as pessoas",
-      "mainText": "Entre para explorar o Polkadot",
-      "description": "Use sua câmera para entrar",
-      "phoneHint": "Isso abrirá o Polkadot App",
       "errorTitle": "Erro de autenticação",
       "error": "Algo deu errado durante a autenticação",
       "errorNoFreeSlotsTitle": "Limite atingido",
@@ -399,7 +395,89 @@
           "subtitle": "Tente novamente mais tarde"
         }
       },
-      "networkLabel": "Rede"
+      "networkLabel": "Rede",
+      "continue": "Continuar",
+      "waitingForCode": "Aguardando um código",
+      "pairingCode": "Código de emparelhamento",
+      "welcome": {
+        "title": "Pessoas e produtos, em um lugar seguro.",
+        "description": "O Polkadot Desktop traz os produtos na forma que couber, deixa você conversar com segurança com pessoas e produtos e mantém cada produto em um espaço próprio.",
+        "products": {
+          "label": "Produtos em todas as formas",
+          "description": "Um app, um widget, um chat, um ajudante em segundo plano"
+        },
+        "chat": {
+          "label": "Chat seguro",
+          "description": "Com seus contatos e com produtos"
+        },
+        "safety": {
+          "label": "Seguro por design",
+          "description": "Cada produto usa só o que você permite"
+        }
+      },
+      "modalities": {
+        "title": "Um produto, muitas formas.",
+        "description": "Um app não fica preso a uma janela. O mesmo produto pode abrir em tamanho total, ficar no seu painel, falar com você em um chat ou trabalhar em segundo plano.",
+        "app": {
+          "label": "Como app",
+          "description": "Em tamanho total, em uma aba própria"
+        },
+        "widget": {
+          "label": "Como widget",
+          "description": "De relance no seu painel"
+        },
+        "chat": {
+          "label": "Em um chat",
+          "description": "Fale com ele como com um contato"
+        },
+        "background": {
+          "label": "Em segundo plano",
+          "description": "Continua funcionando mesmo fechado"
+        }
+      },
+      "chat": {
+        "title": "Converse com segurança, com pessoas e com produtos.",
+        "description": "Toda conversa tem criptografia de ponta a ponta. Mande mensagem a um amigo ou peça algo a um produto, no mesmo lugar.",
+        "people": {
+          "label": "Pessoas",
+          "description": "Mensagens e chamadas com seus contatos"
+        },
+        "products": {
+          "label": "Produtos",
+          "description": "Converse com um produto como com um amigo"
+        }
+      },
+      "isolation": {
+        "title": "Cada produto roda em seu próprio espaço.",
+        "description": "Um produto não pode usar seu dispositivo, agir na chain nem saber quem você é por conta própria. Ele precisa pedir, e você pode mudar sua resposta quando quiser em Configurações.",
+        "device": {
+          "label": "Seu dispositivo",
+          "description": "Câmera, microfone, localização e mais"
+        },
+        "chain": {
+          "label": "Ações on-chain",
+          "description": "Enviar transações e ler seu saldo"
+        },
+        "identity": {
+          "label": "Quem você é",
+          "description": "Seu nome de usuário, compartilhado só se você permitir"
+        },
+        "signing": {
+          "label": "Assinatura",
+          "description": "Cada transação é aprovada no seu celular"
+        }
+      },
+      "appearance": {
+        "title": "Mas antes, deixe com a sua cara.",
+        "description": "Escolha um tema e quando ele escurece. Você pode mudar os dois depois em Configurações."
+      },
+      "signIn": {
+        "title": "Entre com o seu celular.",
+        "description": "Escaneie o código com o Polkadot App. Suas chaves ficam no celular, e cada transação chega até lá para você aprovar.",
+        "openApp": "Abra o Polkadot App",
+        "tapScan": "Toque em Escanear",
+        "pointCamera": "Aponte a câmera para o código"
+      }
     },
     "dashboard": {
       "title": "Painel",

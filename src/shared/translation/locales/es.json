@@ -371,10 +371,6 @@
       "openSettings": "Abrir ajustes"
     },
     "onboarding": {
-      "logoText": "Productos para las personas",
-      "mainText": "Inicia sesión para explorar Polkadot",
-      "description": "Usa tu cámara para iniciar sesión",
-      "phoneHint": "Esto abrirá la Polkadot App",
       "errorTitle": "Error de autenticación",
       "error": "Algo salió mal durante la autenticación",
       "errorNoFreeSlotsTitle": "Límite alcanzado",
@@ -399,7 +395,89 @@
           "subtitle": "Inténtalo de nuevo más tarde"
         }
       },
-      "networkLabel": "Red"
+      "networkLabel": "Red",
+      "continue": "Continuar",
+      "waitingForCode": "Esperando un código",
+      "pairingCode": "Código de vinculación",
+      "welcome": {
+        "title": "Personas y productos, en un lugar seguro.",
+        "description": "Polkadot Desktop te trae los productos en la forma que mejor encaje, te permite hablar de forma segura con personas y con productos, y mantiene cada producto en su propio espacio.",
+        "products": {
+          "label": "Productos en cualquier forma",
+          "description": "Una app, un widget, un chat, un ayudante en segundo plano"
+        },
+        "chat": {
+          "label": "Chat seguro",
+          "description": "Con tus contactos y con productos"
+        },
+        "safety": {
+          "label": "Seguro por diseño",
+          "description": "Cada producto usa solo lo que tú permites"
+        }
+      },
+      "modalities": {
+        "title": "Un producto, muchas formas.",
+        "description": "Una app no se queda en una sola ventana. El mismo producto puede abrirse a tamaño completo, estar en tu panel, hablarte en un chat o trabajar en segundo plano.",
+        "app": {
+          "label": "Como app",
+          "description": "A tamaño completo, en su propia pestaña"
+        },
+        "widget": {
+          "label": "Como widget",
+          "description": "De un vistazo en tu panel"
+        },
+        "chat": {
+          "label": "En un chat",
+          "description": "Habla con él como con un contacto"
+        },
+        "background": {
+          "label": "En segundo plano",
+          "description": "Sigue funcionando aunque no esté abierto"
+        }
+      },
+      "chat": {
+        "title": "Habla con seguridad, con personas y con productos.",
+        "description": "Cada conversación está cifrada de extremo a extremo. Escribe a un amigo o pídele algo a un producto, en el mismo lugar.",
+        "people": {
+          "label": "Personas",
+          "description": "Mensajes y llamadas con tus contactos"
+        },
+        "products": {
+          "label": "Productos",
+          "description": "Chatea con un producto como lo harías con un amigo"
+        }
+      },
+      "isolation": {
+        "title": "Cada producto se ejecuta en su propio espacio.",
+        "description": "Un producto no puede usar tu dispositivo, actuar en la cadena ni saber quién eres por sí solo. Tiene que pedirlo, y puedes cambiar tu respuesta cuando quieras en Ajustes.",
+        "device": {
+          "label": "Tu dispositivo",
+          "description": "Cámara, micrófono, ubicación y más"
+        },
+        "chain": {
+          "label": "Acciones en la cadena",
+          "description": "Enviar transacciones y leer tu saldo"
+        },
+        "identity": {
+          "label": "Quién eres",
+          "description": "Tu nombre de usuario, compartido solo si lo permites"
+        },
+        "signing": {
+          "label": "Firma",
+          "description": "Cada transacción se aprueba en tu teléfono"
+        }
+      },
+      "appearance": {
+        "title": "Pero primero, hazla tuya.",
+        "description": "Elige un tema y cuándo se oscurece. Puedes cambiar ambos más tarde en Ajustes."
+      },
+      "signIn": {
+        "title": "Inicia sesión con tu teléfono.",
+        "description": "Escanea el código con la Polkadot App. Tus claves se quedan en tu teléfono, y cada transacción te llega allí para aprobarla.",
+        "openApp": "Abre la Polkadot App",
+        "tapScan": "Toca Escanear",
+        "pointCamera": "Apunta la cámara al código"
+      }
     },
     "dashboard": {
       "title": "Panel",

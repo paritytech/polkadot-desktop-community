@@ -371,10 +371,6 @@
       "openSettings": "Einstellungen öffnen"
     },
     "onboarding": {
-      "logoText": "Produkte für Menschen",
-      "mainText": "Melde dich an, um Polkadot zu entdecken",
-      "description": "Nutze deine Kamera zum Anmelden",
-      "phoneHint": "Dies öffnet die Polkadot App",
       "errorTitle": "Authentifizierungsfehler",
       "error": "Bei der Authentifizierung ist etwas schiefgelaufen",
       "errorNoFreeSlotsTitle": "Limit erreicht",
@@ -399,7 +395,89 @@
           "subtitle": "Bitte versuche es später erneut"
         }
       },
-      "networkLabel": "Netzwerk"
+      "networkLabel": "Netzwerk",
+      "continue": "Weiter",
+      "waitingForCode": "Warten auf einen Code",
+      "pairingCode": "Kopplungscode",
+      "welcome": {
+        "title": "Menschen und Produkte, an einem sicheren Ort.",
+        "description": "Polkadot Desktop bringt Produkte in der Form zu dir, die passt, lässt dich sicher mit Menschen und Produkten sprechen und hält jedes Produkt in einem eigenen Bereich.",
+        "products": {
+          "label": "Produkte in jeder Form",
+          "description": "Eine App, ein Widget, ein Chat, ein Helfer im Hintergrund"
+        },
+        "chat": {
+          "label": "Sicherer Chat",
+          "description": "Mit deinen Kontakten und mit Produkten"
+        },
+        "safety": {
+          "label": "Sicher von Grund auf",
+          "description": "Jedes Produkt nutzt nur, was du erlaubst"
+        }
+      },
+      "modalities": {
+        "title": "Ein Produkt, viele Formen.",
+        "description": "Eine App steckt nicht in einem Fenster fest. Dasselbe Produkt kann in voller Größe öffnen, auf deinem Dashboard liegen, im Chat mit dir sprechen oder im Hintergrund arbeiten.",
+        "app": {
+          "label": "Als App",
+          "description": "In voller Größe, in einem eigenen Tab"
+        },
+        "widget": {
+          "label": "Als Widget",
+          "description": "Auf einen Blick im Dashboard"
+        },
+        "chat": {
+          "label": "In einem Chat",
+          "description": "Sprich mit ihm wie mit einem Kontakt"
+        },
+        "background": {
+          "label": "Im Hintergrund",
+          "description": "Arbeitet weiter, auch wenn es nicht geöffnet ist"
+        }
+      },
+      "chat": {
+        "title": "Sprich sicher, mit Menschen und mit Produkten.",
+        "description": "Jede Unterhaltung ist Ende-zu-Ende-verschlüsselt. Schreibe einem Freund oder bitte ein Produkt um etwas, am selben Ort.",
+        "people": {
+          "label": "Menschen",
+          "description": "Nachrichten und Anrufe mit deinen Kontakten"
+        },
+        "products": {
+          "label": "Produkte",
+          "description": "Chatte mit einem Produkt wie mit einem Freund"
+        }
+      },
+      "isolation": {
+        "title": "Jedes Produkt läuft in seinem eigenen Bereich.",
+        "description": "Ein Produkt kann dein Gerät nicht nutzen, nicht on-chain handeln und nicht wissen, wer du bist, ohne zu fragen. Es muss anfragen, und du kannst deine Antwort jederzeit in den Einstellungen ändern.",
+        "device": {
+          "label": "Dein Gerät",
+          "description": "Kamera, Mikrofon, Standort und mehr"
+        },
+        "chain": {
+          "label": "On-Chain-Aktionen",
+          "description": "Transaktionen senden und dein Guthaben lesen"
+        },
+        "identity": {
+          "label": "Wer du bist",
+          "description": "Dein Benutzername, nur geteilt, wenn du es erlaubst"
+        },
+        "signing": {
+          "label": "Signieren",
+          "description": "Jede Transaktion wird auf deinem Telefon bestätigt"
+        }
+      },
+      "appearance": {
+        "title": "Aber zuerst: Mach es zu deinem.",
+        "description": "Wähle ein Design und wann es dunkel wird. Beides kannst du später in den Einstellungen ändern."
+      },
+      "signIn": {
+        "title": "Melde dich mit deinem Telefon an.",
+        "description": "Scanne den Code mit der Polkadot App. Deine Schlüssel bleiben auf deinem Telefon, und jede Transaktion kommt dort zu dir zur Bestätigung.",
+        "openApp": "Öffne die Polkadot App",
+        "tapScan": "Tippe auf Scannen",
+        "pointCamera": "Richte die Kamera auf den Code"
+      }
     },
     "dashboard": {
       "title": "Dashboard",
