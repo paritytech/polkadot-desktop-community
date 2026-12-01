@@ -67,15 +67,15 @@
 
   @keyframes onboarding-step-in {
     from {
+      translate: calc(24px * var(--onboarding-direction, 1)) 0;
       opacity: 0;
-      translate: 24px 0;
     }
   }
 
   @keyframes onboarding-step-out {
     to {
+      translate: calc(-16px * var(--onboarding-direction, 1)) 0;
       opacity: 0;
-      translate: -16px 0;
     }
   }
 
@@ -94,6 +94,11 @@
       translate: 250% 0;
     }
   }
+}
+
+/* Keyframes are physical: `dir` mirrors layout only, so the step motion flips through this variable. */
+[dir='rtl'] {
+  --onboarding-direction: -1;
 }
 
 @layer base {

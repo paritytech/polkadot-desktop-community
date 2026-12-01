@@ -7,7 +7,7 @@ export const introCompletedResource = createQueryResource()
   .mock(() => false)
   .build();
 
-// Invalidated so the next mount of the onboarding reads the stored value, not the cached one.
+// Invalidated so the next read returns the stored flag, whatever the entry's age.
 export function completeIntro(): Promise<void> {
   introRepository.writeCompleted();
   introCompletedResource.invalidateAll();

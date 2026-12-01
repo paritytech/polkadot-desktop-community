@@ -1,7 +1,7 @@
 import { type FC } from 'react';
 
 import { cnTw } from '@/shared/utils';
-import { PETAL_PATHS } from '../Spinner/Spinner';
+import { PETAL_PATHS } from '../Spinner/constants';
 
 const LIT_ORDER = [3, 4, 5, 2, 1, 0];
 
