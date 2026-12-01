@@ -6,8 +6,8 @@ automation status (the former `regression-automation-plan.md` has been removed).
 
 Automation status as of 2026-09-16 — **189 of 270 linked** to automation via `@allure.id`:
 
-- **`+` (174)** — linked and active (each verified green at least twice locally).
-- **`s` (15)** — linked but `@skip`: body/page-objects/testids are ready, held by an external blocker
+- **`+` (173)** — linked and active (each verified green at least twice locally).
+- **`s` (16)** — linked but `@skip`: body/page-objects/testids are ready, held by an external blocker
   (mostly the paseo-next chat identity backend; a couple of sub-second-timing onboarding cases).
 - **`-` (81)** — not automated: genuinely HARD / manual-by-decision, app feature not yet implemented,
   or infra-blocked. See the relevant `.feature` file comments for the per-case reason.
@@ -28,7 +28,7 @@ on result upload.
 14679 | + | TC-1.1.5 Toolbar buttons align correctly when entering/leaving fullscreen
 14680 | - | TC-1.1.6 Window focus tinting on macOS
 14681 | + | TC-1.2.1 Default environment is Paseo Next V2 on a fresh start
-14682 | + | TC-1.2.2 Switching environment reloads the app and re-pairs on the new network
+14682 | s | TC-1.2.2 Switching environment reloads the app and re-pairs on the new network
 14683 | - | TC-1.2.3 Network segment buttons are disabled while pairing is in progress
 14684 | - | TC-1.2.4 Pairing error shows retry and allows re-authentication
 14685 | - | TC-1.2.5 "Logging in" info toast appears when pairing reaches pending
