@@ -8,8 +8,9 @@ export const AppearanceStep = () => {
   const { t } = useTranslation();
 
   return (
-    <StepCopy title={t('feature.onboarding.appearance.title')} description={t('feature.onboarding.appearance.description')}>
+    <>
+      <StepCopy title={t('feature.onboarding.appearance.title')} description={t('feature.onboarding.appearance.description')} />
       <Slot id={onboardingAppearanceSlot} />
-    </StepCopy>
+    </>
   );
 };
