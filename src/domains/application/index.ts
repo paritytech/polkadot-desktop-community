@@ -12,6 +12,7 @@ export {
   useThemePreference,
   useThemeVariant,
 } from './theme/hooks';
+export { useCompleteIntro, useIntroCompleted } from './intro/hooks';
 export { commandsService } from './commands/service';
 export { useSubmitError } from './statement-store/hooks';
 export type { Command } from './commands/types';
