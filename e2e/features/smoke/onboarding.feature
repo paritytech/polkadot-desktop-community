@@ -8,6 +8,8 @@ Feature: Onboarding QR Code
     And the QR code width is at least 280
     And the QR code height is at least 280
 
+  # Extra coverage for the intro with no case in plan 900, so no @allure.id. Related to TC-1.1.1 (14675), which
+  # app-launch.feature already links.
   Scenario: The first launch walks through the intro to sign-in
     Given the app is launched
     Then the onboarding intro is shown
