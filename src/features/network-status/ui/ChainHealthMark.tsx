@@ -41,78 +41,79 @@ export const ChainHealthMark = ({ mark, role, size = 'md' }: Props) => {
   const arc = networkStatusService.traceArc(mark);
 
   return (
-    <svg
-      className={cnTw('flex-none text-chrome-text', size === 'md' && 'size-7', size === 'sm' && 'size-5')}
-      viewBox="0 0 28 28"
-      fill="none"
+    <span
+      className={cnTw('relative flex-none text-chrome-text', size === 'md' && 'size-7', size === 'sm' && 'size-5')}
       aria-hidden
       data-kind={kind}
       data-testid={TEST_IDS.networkChainMark}
     >
-      <circle
-        className={cnTw(
-          'stroke-chrome-ring motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
-          kind === 'unused' ? 'stroke-1' : 'stroke-2',
-          kind === 'short' || kind === 'unused' ? 'opacity-100' : 'opacity-0',
-        )}
-        cx="14"
-        cy="14"
-        r={RING_RADIUS}
-      />
-      {/* Mirrored, so the arc fills counterclockwise from the top. */}
-      <circle
-        className={cnTw(
-          'motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
-          pickArcStroke(mark),
-          kind === 'healthy' || kind === 'short' || kind === 'outage' || kind === 'unavailable' ? 'opacity-100' : 'opacity-0',
-        )}
-        style={{ strokeDasharray: `${arc.dash} ${arc.gap}`, strokeDashoffset: arc.offset }}
-        cx="14"
-        cy="14"
-        r={RING_RADIUS}
-        strokeWidth={2}
-        strokeLinecap="round"
-        transform="translate(28 0) scale(-1 1) rotate(-90 14 14)"
-      />
-      <path
-        className={cnTw(
-          'origin-center stroke-chrome-ring-strong transform-view motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
-          kind === 'connecting' ? 'scale-100 rotate-0 opacity-100' : 'scale-86 -rotate-36 opacity-0',
-        )}
-        d={SCALLOP}
-        strokeWidth={1.5}
-      />
-      <circle
-        className={cnTw(
-          'origin-center fill-chrome-text transform-view motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
-          kind === 'healthy' ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
-        )}
-        cx="14"
-        cy="14"
-        r="14"
-      />
-      <path
-        className={cnTw(
-          'origin-center stroke-chrome-faint transform-fill motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
-          kind === 'outage' ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
-        )}
-        d="M3.7 3.7L6.7 6.7M6.7 3.7L3.7 6.7"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-      />
-      <g className={cnTw(kind === 'connecting' && 'motion-safe:animate-chain-pulse')} transform="translate(8 8)">
+      <svg className="size-full" viewBox="0 0 28 28" fill="none">
+        <circle
+          className={cnTw(
+            'stroke-chrome-ring motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
+            kind === 'unused' ? 'stroke-1' : 'stroke-2',
+            kind === 'short' || kind === 'unused' ? 'opacity-100' : 'opacity-0',
+          )}
+          cx="14"
+          cy="14"
+          r={RING_RADIUS}
+        />
+        {/* Mirrored, so the arc fills counterclockwise from the top. */}
+        <circle
+          className={cnTw(
+            'motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
+            pickArcStroke(mark),
+            kind === 'healthy' || kind === 'short' || kind === 'outage' || kind === 'unavailable' ? 'opacity-100' : 'opacity-0',
+          )}
+          style={{ strokeDasharray: `${arc.dash} ${arc.gap}`, strokeDashoffset: arc.offset }}
+          cx="14"
+          cy="14"
+          r={RING_RADIUS}
+          strokeWidth={2}
+          strokeLinecap="round"
+          transform="translate(28 0) scale(-1 1) rotate(-90 14 14)"
+        />
+        <path
+          className={cnTw(
+            'origin-center stroke-chrome-ring-strong transform-view motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
+            kind === 'connecting' ? 'scale-100 rotate-0 opacity-100' : 'scale-86 -rotate-36 opacity-0',
+          )}
+          d={SCALLOP}
+          strokeWidth={1.5}
+        />
+        <circle
+          className={cnTw(
+            'origin-center fill-chrome-text transform-view motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
+            kind === 'healthy' ? 'scale-100 opacity-100' : 'scale-50 opacity-0',
+          )}
+          cx="14"
+          cy="14"
+          r="14"
+        />
+        <path
+          className={cnTw(
+            'origin-center stroke-chrome-faint transform-fill motion-safe:transition-[opacity,rotate,scale,stroke,stroke-width,stroke-dasharray,stroke-dashoffset] motion-safe:duration-460 motion-safe:ease-chrome',
+            kind === 'outage' ? 'scale-100 opacity-100' : 'scale-0 opacity-0',
+          )}
+          d="M3.7 3.7L6.7 6.7M6.7 3.7L3.7 6.7"
+          strokeWidth={1.6}
+          strokeLinecap="round"
+        />
+      </svg>
+      {/* The glyph sits outside the svg: an animation on an svg child is not composited, so the pulse would repaint on the main thread every frame. */}
+      <span className={cnTw('absolute inset-0 m-auto flex size-3/7', kind === 'connecting' && 'motion-safe:animate-chain-pulse')}>
         <ChainGlyph
           role={role}
           className={cnTw(
-            // A host such as `Button` sizes every unsized descendant `svg`; `size-3` is the glyph's own 12 px.
-            'size-3',
+            // A host such as `Button` sizes every unsized descendant `svg`; `size-full` fills the glyph's 3/7 box (12 px of 28).
+            'size-full',
             'motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome',
             kind === 'healthy' && 'text-chrome-on-primary',
             (kind === 'outage' || kind === 'unavailable') && 'text-chrome-faint',
             kind === 'unused' && 'text-chrome-action-dim',
           )}
         />
-      </g>
-    </svg>
+      </span>
+    </span>
   );
 };
