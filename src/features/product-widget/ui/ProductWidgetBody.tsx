@@ -9,6 +9,9 @@ import { onProductRefreshRequestedSideEffect } from '@/aggregates/product-loadin
 import { Webview } from '@/widgets/Webview';
 import { useAnnounceWidgetOpen } from '../hooks/useAnnounceWidgetOpen';
 
+// One element for every render keeps the memoized `Webview`'s props equal.
+const WIDGET_LOADER = <WidgetLoadingScreen />;
+
 type Props = {
   productId: string;
   // Resolved product + whether its archive loaded + loading, owned by
@@ -67,13 +70,7 @@ export const ProductWidgetBody = memo(({ productId, product, hasContent, pending
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      <Webview
-        key={`${productId}-${refreshKey}`}
-        identifier={productId}
-        kind="widget"
-        loader={<WidgetLoadingScreen />}
-        visible={true}
-      />
+      <Webview key={`${productId}-${refreshKey}`} identifier={productId} kind="widget" loader={WIDGET_LOADER} visible={true} />
     </div>
   );
 });
