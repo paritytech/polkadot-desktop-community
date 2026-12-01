@@ -167,7 +167,7 @@ nothing to configure beyond the binary.
 **The seam.** Under AUTOTEST the onboarding screen publishes its pairing deeplink as a `data-pairing-deeplink`
 attribute on the QR container (`src/features/onboarding/ui/PairingCard.tsx`); outside autotest the attribute
 is absent entirely. A fresh app opens on the onboarding intro, and `OnboardingPage.reachSignIn()` (called by `waitForQrCode` and
-`skipOnboarding`) clicks Continue through it to the sign-in step. `OnboardingPage.pairingDeeplink()` waits for it, and `SigningHost.pair()`
+`skipOnboarding`) clicks Continue through it to the sign-in step. `OnboardingPage.pairingDeeplink()` waits for the attribute, and `SigningHost.pair()`
 (`e2e/helpers/signing-host.ts`) spawns `truapi-host signing-host --serve --deeplink <it>`, which answers the
 pairing and then stays up to sign for the rest of the test.
 

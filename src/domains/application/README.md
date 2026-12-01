@@ -87,7 +87,7 @@ trust boundary, and an unknown palette must not reach the UI kit.
 - **Intro completed** — this install has been through the intro to the sign-in step. Stored in `localStorage` under
   `polkadot_intro_completed`, so it survives logout and is wiped by "reset app data". It is install-wide, not per
   user.
-- **`useIntroCompleted` / `useCompleteIntro`** — `intro/hooks.ts`: the read (`null` until the stored value is read)
+- **`useIntroCompleted` / `useCompleteIntro`** — the read (`null` until the stored value is read)
   and the write.
 
 ### Papp provider

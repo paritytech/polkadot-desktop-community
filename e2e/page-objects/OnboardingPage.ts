@@ -21,8 +21,10 @@ export class OnboardingPage {
    * sign-in once starts at `signIn`, so this is a no-op there. Each round waits for `data-step` to change: the stage
    * swaps after a leave animation that ignores further clicks, so clicking again before the swap would be lost.
    *
-   * The first wait is budgeted as a handshake: the stage stays behind `<LoadingScreen/>` until the core reports its
-   * auth state (`usePairing.ts`'s `bootReconnecting`).
+   * `<LoadingScreen/>` covers the screen until the core first answers, and for a session restored at boot
+   * (`usePairing.ts`'s `bootReconnecting`).
+   *
+   * It takes one click per intro step, five today (`ONBOARDING_STEPS` in `src/features/onboarding/constants.ts`).
    */
   async reachSignIn() {
     await expect(this.step).toBeVisible({ timeout: VERY_LONG_TIMEOUT });
@@ -103,8 +105,8 @@ export class OnboardingPage {
    * `DEFAULT_TIMEOUT` is the wrong category of budget — 30s is what an element takes to
    * render, not what a chain takes to answer.
    *
-   * The `<LoadingScreen/>` covers the screen only for a session restored at boot
-   * (`usePairing.ts`'s `bootReconnecting`), not on the way to a new pairing. A failed
+   * `<LoadingScreen/>` covers the screen until the core first answers, and for a session restored at boot
+   * (`usePairing.ts`'s `bootReconnecting`). A failed
    * pairing paints the error panel inside this container instead of the image; the
    * sign-in helper watches {@link pairingError} for that.
    */

@@ -449,7 +449,7 @@
       },
       "isolation": {
         "title": "Chaque produit s’exécute dans son propre espace.",
-        "description": "Un produit ne peut pas utiliser votre appareil, agir sur la chaîne ni savoir qui vous êtes de lui-même. Il doit demander, et vous pouvez changer votre réponse à tout moment dans les Réglages.",
+        "description": "Un produit ne peut pas utiliser votre appareil, agir sur la chaîne ni savoir qui vous êtes de lui-même. Il doit demander, et vous pouvez changer votre réponse à tout moment dans les Paramètres.",
         "device": {
           "label": "Votre appareil",
           "description": "Caméra, micro, position et plus"
@@ -469,7 +469,7 @@
       },
       "appearance": {
         "title": "Mais d’abord, faites-en le vôtre.",
-        "description": "Choisissez un thème et le moment où il devient sombre. Vous pourrez changer les deux plus tard dans les Réglages."
+        "description": "Choisissez un thème et le moment où il devient sombre. Vous pourrez changer les deux plus tard dans les Paramètres."
       },
       "signIn": {
         "title": "Connectez-vous avec votre téléphone.",
