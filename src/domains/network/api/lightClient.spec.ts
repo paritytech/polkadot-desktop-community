@@ -537,4 +537,63 @@ describe('createLightClientProvider', () => {
     expect(fake.client.connect).toHaveBeenCalledTimes(0);
     expect(onHalt).toHaveBeenCalledTimes(0);
   });
+
+  it('halts with the parse error and closes the connection when a frame is not JSON', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onStatusChanged = vi.fn();
+    const onHalt = vi.fn();
+    const onMessage = vi.fn();
+
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(onMessage);
+    await client;
+    fake.events().onOpened();
+    fake.events().onResponse('not json');
+    fake.events().onResponse('{"a":1}');
+    fake.events().onEnded();
+
+    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, expect.any(SyntaxError));
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onStatusChanged.mock.calls).toEqual([['connecting'], ['connected'], ['disconnected']]);
+    expect(onHalt).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(expect.any(SyntaxError));
+    expect(onMessage).toHaveBeenCalledTimes(0);
+  });
+
+  it('halts with the error and closes the connection when onMessage throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onHalt = vi.fn();
+    const error = new Error('consumer broke');
+
+    createLightClientProvider(CHAIN, vi.fn(), onHalt, { getClient: () => client })(() => {
+      throw error;
+    });
+    await client;
+    fake.events().onResponse('{"a":1}');
+
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(error);
+  });
+
+  it('logs and reports disconnected, but never halts, when the client cannot start after disconnect', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('no worker');
+    const starting = deferred<LightClientClient>();
+    const onStatusChanged = vi.fn();
+    const onHalt = vi.fn();
+
+    const connection = createLightClientProvider(CHAIN, onStatusChanged, onHalt, {
+      getClient: () => starting.promise,
+    })(vi.fn());
+    connection.disconnect();
+    starting.reject(error);
+    await starting.promise.catch(() => {});
+
+    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, error);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(0);
+  });
 });

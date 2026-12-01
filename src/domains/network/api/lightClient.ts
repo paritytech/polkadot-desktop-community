@@ -157,6 +157,8 @@ export function connectLightClientWorker(
         case 'lifecycle':
           onLifecycle(event.genesisHash, event.lifecycle);
           break;
+        default:
+          event satisfies never;
       }
     });
     worker.addEventListener('error', event => onBroken('an error', event));
@@ -360,6 +362,12 @@ export function createLightClientProvider(
     let closed = false;
     const queued: string[] = [];
 
+    function close(): void {
+      closed = true;
+      connection?.close();
+      connection = null;
+    }
+
     onStatusChanged('connecting');
 
     void deps.getClient().then(
@@ -370,8 +378,19 @@ export function createLightClientProvider(
           onOpened() {
             if (!closed) onStatusChanged('connected');
           },
+          // A frame that cannot be delivered ends the lane, so the pool rebuilds it
+          // instead of the lane carrying on with a response missing.
           onResponse(raw) {
-            if (!closed) onMessage(JSON.parse(raw));
+            if (closed) return;
+
+            try {
+              onMessage(JSON.parse(raw));
+            } catch (error) {
+              console.error(`[network] light client failed for ${chainId}`, error);
+              close();
+              onStatusChanged('disconnected');
+              onHalt(error);
+            }
           },
           // The connection ended; the halt hands the retry to the pool, which
           // rebuilds the lane on its backoff.
@@ -398,11 +417,9 @@ export function createLightClientProvider(
         queued.length = 0;
       },
       (error: unknown) => {
-        if (closed) return;
-
         console.error(`[network] light client failed for ${chainId}`, error);
         onStatusChanged('disconnected');
-        onHalt(error);
+        if (!closed) onHalt(error);
       },
     );
 
@@ -418,9 +435,7 @@ export function createLightClientProvider(
         }
       },
       disconnect() {
-        closed = true;
-        connection?.close();
-        connection = null;
+        close();
       },
     };
   };
