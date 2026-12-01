@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { EMPTY, Subject, take } from 'rxjs';
+import { EMPTY, Subject, firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { createQueryResource } from '@/shared/resource';
@@ -266,7 +266,7 @@ describe('useRead', () => {
       });
       const readOther = async (id: string) => {
         await act(async () => {
-          await resource.read$({ id }).pipe(take(1)).toPromise();
+          await firstValueFrom(resource.read$({ id }));
         });
       };
       return { resource, values, hook, readOther, renders: () => renders };
@@ -293,7 +293,7 @@ describe('useRead', () => {
       values['a'] = 'a2';
       act(() => resource.invalidate({ id: 'a' }));
       await act(async () => {
-        await resource.read$({ id: 'a' }).pipe(take(1)).toPromise();
+        await firstValueFrom(resource.read$({ id: 'a' }));
       });
 
       await waitFor(() => expect(hook.result.current.data).toEqual({ value: 'a2' }));

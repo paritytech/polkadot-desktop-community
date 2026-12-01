@@ -36,7 +36,7 @@ export function useChainHealth(clock: ChainHealthClock): { networkHealth: Networ
     const wake = setTimeout(() => setNow(Date.now()), stallAt + 1 - Date.now());
 
     return () => clearTimeout(wake);
-  }, [stallAt]);
+  }, [stallAt, now]);
 
   const chains = status.chains.map(chain => ({
     chain,

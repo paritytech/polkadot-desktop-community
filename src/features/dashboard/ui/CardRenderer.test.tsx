@@ -71,6 +71,20 @@ describe('CardRenderer', () => {
     expect(props.onRemoveCard).toHaveBeenCalledWith(card);
   });
 
+  it('reaches its props once its page becomes active', () => {
+    const received = recordHandler();
+    const props = makeProps({ isActivePage: false });
+
+    const { rerender } = render(<CardRenderer {...props} />);
+    rerender(<CardRenderer {...props} isActivePage />);
+    const rendered = lastReceived(received);
+    rendered.onResizeCard({ w: 2, h: 4 });
+    rendered.onRemoveCard();
+
+    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 2, h: 4 });
+    expect(props.onRemoveCard).toHaveBeenCalledWith(card);
+  });
+
   it('does nothing for a card on another page', () => {
     const received = recordHandler();
     const props = makeProps({ isActivePage: false });

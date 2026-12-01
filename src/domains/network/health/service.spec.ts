@@ -160,6 +160,7 @@ describe('getNextStallAt', () => {
       expected: now + 30_000,
     },
     { story: 'whose only chain already reads stalled', chains: [createChain({ sinceLast: 61_000 })], expected: null },
+    { story: 'whose 6 s chain reaches its limit now', chains: [createChain({ sinceLast: 60_000 })], expected: null },
     {
       story: 'whose two chains stall at different times',
       chains: [createChain({ sinceLast: 1000 }), createChain({ genesisHash: HUB, sinceLast: 20_000 })],

@@ -7,8 +7,9 @@ import { onProductRefreshRequestedSideEffect } from './refresh';
 import { productLoading } from './state/loading';
 
 /** Whether the product is loading right now. */
-export function useIsProductLoading(productId: Nullable<string>) {
+export function useIsProductLoading(productId: Nullable<string>): boolean {
   const [isLoading] = useRxState(productLoading.identifiers$, identifiers => productId != null && identifiers.has(productId));
+
   return isLoading;
 }
 

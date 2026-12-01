@@ -118,6 +118,19 @@ describe('NetworkButton', () => {
     expect(readMarkKinds(button)[0]).toBe('outage');
   });
 
+  it('clears its stall timeout when it unmounts', async () => {
+    fakeTheClock();
+    seedProducingRelay();
+    const before = vi.getTimerCount();
+    const { unmount } = renderButton();
+    await screen.findByRole('button', { name: 'Network' });
+    expect(vi.getTimerCount()).toBeGreaterThan(before);
+
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(before);
+  });
+
   it('looks checked while its popover is open', async () => {
     const user = userEvent.setup();
     networkMonitor.model.set(networkMonitorService.createModel(KNOWN));

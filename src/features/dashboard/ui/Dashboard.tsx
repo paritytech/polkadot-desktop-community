@@ -3,6 +3,7 @@ import 'react-resizable/css/styles.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DashboardGrid } from '@/shared/components';
+import { useLooseRef } from '@/shared/hooks';
 import { type DashboardCard, useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
 import { DEFAULT_MARGIN, DEFAULT_ROW_HEIGHT } from '../constants';
 import { type WidgetSize } from '../types';
@@ -193,11 +194,6 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
     [resizeWidget],
   );
 
-  // Folder cards remove themselves via `removeFolder` (which keeps the
-  // page open even when emptied), every other card kind uses the standard
-  // `removeWidget` path. The dashboard owns this distinction because the
-  // service layer separates them — the renderer doesn't need to know
-  // anything else about payload kinds.
   const removeCard = useCallback(
     (card: DashboardCard) => {
       if (card.payload.kind === 'folder') {
@@ -208,6 +204,9 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
     },
     [removeFolder, removeWidget],
   );
+
+  const getAutolayout = useLooseRef(handleAutolayout);
+  const cleanupCards = useCallback(() => getAutolayout()(), [getAutolayout]);
 
   const renderLayoutItem = useCallback(
     (isActivePage: boolean) => (card: DashboardCard) => {
@@ -223,12 +222,12 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
             onMenuOpenChange={handleMenuOpenChange}
             onResizeCard={resizeCard}
             onRemoveCard={removeCard}
-            onCleanupCards={handleAutolayout}
+            onCleanupCards={cleanupCards}
           />
         </div>
       );
     },
-    [openMenuId, handleMenuOpenChange, resizeCard, removeCard, handleAutolayout],
+    [openMenuId, handleMenuOpenChange, resizeCard, removeCard, cleanupCards],
   );
 
   const renderPage = useCallback(

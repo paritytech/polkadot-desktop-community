@@ -42,7 +42,7 @@ export const ChainHealthMark = ({ mark, role, size = 'md' }: Props) => {
 
   return (
     <span
-      className={cnTw('relative flex-none text-chrome-text', size === 'md' && 'size-7', size === 'sm' && 'size-5')}
+      className={cnTw('relative flex flex-none text-chrome-text', size === 'md' && 'size-7', size === 'sm' && 'size-5')}
       aria-hidden
       data-kind={kind}
       data-testid={TEST_IDS.networkChainMark}
@@ -100,12 +100,14 @@ export const ChainHealthMark = ({ mark, role, size = 'md' }: Props) => {
           strokeLinecap="round"
         />
       </svg>
-      {/* The glyph sits outside the svg: an animation on an svg child is not composited, so the pulse would repaint on the main thread every frame. */}
+      {/* The glyph sits outside the svg: an animation on an svg child is not composited, so the pulse would repaint on
+          the main thread every frame. */}
       <span className={cnTw('absolute inset-0 m-auto flex size-3/7', kind === 'connecting' && 'motion-safe:animate-chain-pulse')}>
         <ChainGlyph
           role={role}
           className={cnTw(
-            // A host such as `Button` sizes every unsized descendant `svg`; `size-full` fills the glyph's 3/7 box (12 px of 28).
+            // A host such as `Button` sizes every unsized descendant `svg`; `size-full` fills the glyph's 3/7 box
+            // (12 of the ring's 28 units).
             'size-full',
             'motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome',
             kind === 'healthy' && 'text-chrome-on-primary',

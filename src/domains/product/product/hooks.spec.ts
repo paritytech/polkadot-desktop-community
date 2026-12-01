@@ -92,6 +92,21 @@ describe('useDisplayedProduct', () => {
     expect(result.current.data?.baseName).toBe('a.dot');
   });
 
+  it('shows the new product when a stale entry re-resolves to a different one', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    productsResource.instead(() => of([]));
+    let reads = 0;
+    chainResolveResource.instead(() => (reads++ === 0 ? product('a.dot') : { ...product('a.dot'), displayName: 'Renamed' }));
+    const first = renderHook(() => useDisplayedProduct('a.dot'));
+    await waitFor(() => expect(first.result.current.data?.displayName).toBe('App'));
+    first.unmount();
+
+    vi.setSystemTime(Date.now() + 61_000);
+    const { result } = renderHook(() => useDisplayedProduct('a.dot'));
+
+    await waitFor(() => expect(result.current.data?.displayName).toBe('Renamed'));
+  });
+
   // Every chain resolve writes the one cache all identifiers share; a screen showing
   // `a.dot` must not re-render because `b.dot` resolved elsewhere.
   it('keeps the same product object while other identifiers resolve', async () => {
