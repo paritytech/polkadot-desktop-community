@@ -1,13 +1,5 @@
 import { type BundledStack } from '@parity/truapi-host';
-import init, {
-  type ChainLifecycle,
-  type ChainProviderHandle,
-  type Connection,
-  type LifecycleWatch,
-  ChainProviderBuilder,
-  setLogLevel,
-} from '@parity/truapi-provider';
-import wasmUrl from '@parity/truapi-provider/truapi_provider_bg.wasm?url';
+import { type ChainLifecycle } from '@parity/truapi-provider';
 import { type JsonRpcProvider } from '@polkadot-api/json-rpc-provider';
 
 import { isDev } from '@/shared/env';
@@ -16,9 +8,12 @@ import { type GenesisHash } from '../chain/types';
 import { connectionRepository } from '../connection/repository';
 import { connectionService } from '../connection/service';
 
-import { lightClientGateway } from './gateway';
-import { lightClientRepository } from './repository';
-import { type ConnectionStatus } from './types';
+import {
+  type ConnectionStatus,
+  type LightClientLifecycleListener,
+  type LightClientWorkerEvent,
+  type LightClientWorkerRequest,
+} from './types';
 
 // Overrides the console verbosity of the embedded provider and smoldot. A
 // release build is silent by default, which leaves a light-client problem in the
@@ -26,24 +21,50 @@ import { type ConnectionStatus } from './types';
 // without shipping a new build.
 const LOG_LEVEL_OVERRIDE_KEY = 'polkadot:light-client-log';
 
-// Genesis hashes the stack's descriptor lists a light spec for, lowercased. Empty
-// until a boot or the settings screen builds the light client, so
-// `hasLightClientSupport` reports nothing supported before then.
-let supportedGenesisHashes: ReadonlySet<string> = new Set();
-
-let stack: BundledStack | null = null;
-let loadLightSpecs: () => Promise<void> = () => Promise.resolve();
-
-// Chains a connection has been opened for this run. Only these have a smoldot
-// database worth snapshotting — an RPC-mode chain has none at all.
-const connectedGenesisHashes = new Set<string>();
-
 // Long enough that a full round trip per chain is not a recurring cost, short enough
 // that an ordinary session stores something before it ends.
 const DATABASE_SAVE_INTERVAL_MS = 5 * 60 * 1000;
 
-let handlePromise: Promise<ChainProviderHandle> | null = null;
 let saveLoop: ReturnType<typeof setInterval> | null = null;
+
+// What the client uses of a `Worker`, so a spec can hand it a fake.
+type LightClientWorker = {
+  postMessage(request: LightClientWorkerRequest): void;
+  addEventListener(type: 'message', listener: (event: MessageEvent<LightClientWorkerEvent>) => void): void;
+  addEventListener(type: 'error' | 'messageerror', listener: (event: Event) => void): void;
+  terminate(): void;
+};
+
+type LightClientInitRequest = Extract<LightClientWorkerRequest, { type: 'init' }>;
+
+type LightClientConnectionEvents = {
+  onOpened: VoidFunction;
+  onResponse: (raw: string) => void;
+  onEnded: VoidFunction;
+  onFailed: (message: string) => void;
+};
+
+type LightClientConnection = {
+  send(raw: string): void;
+  close(): void;
+};
+
+type LightClientClient = {
+  genesisHashes: ReadonlySet<string>;
+  connect(genesisHash: GenesisHash, events: LightClientConnectionEvents): LightClientConnection;
+  save(): void;
+};
+
+type LightClientStarter = {
+  setStack(stack: BundledStack): void;
+  getClient(): Promise<LightClientClient>;
+  hasSupport(chainId: GenesisHash): boolean;
+};
+
+type LifecycleReplay = {
+  report: LightClientLifecycleListener;
+  subscribe(listener: LightClientLifecycleListener): VoidFunction;
+};
 
 // `error` | `warn` | `info` | `debug` | `trace`; anything else disables output.
 function providerLogLevel(): string {
@@ -57,83 +78,197 @@ function providerLogLevel(): string {
   return isDev() ? 'info' : 'off';
 }
 
-async function buildHandle(): Promise<ChainProviderHandle> {
-  if (!stack) {
-    throw new Error('[network] light client has no stack — initLightClient was not called');
+export function connectLightClientWorker(
+  worker: LightClientWorker,
+  init: LightClientInitRequest,
+  onLifecycle: LightClientLifecycleListener,
+): Promise<LightClientClient> {
+  const connections = new Map<number, LightClientConnectionEvents>();
+  let nextId = 0;
+  let ready = false;
+
+  function take(id: number): LightClientConnectionEvents | undefined {
+    const events = connections.get(id);
+    connections.delete(id);
+
+    return events;
   }
 
-  await init({ module_or_path: wasmUrl });
-  setLogLevel(providerLogLevel());
+  function createClient(genesisHashes: ReadonlySet<string>): LightClientClient {
+    return {
+      genesisHashes,
+      connect(genesisHash, events) {
+        const id = nextId++;
+        connections.set(id, events);
+        worker.postMessage({ type: 'connect', id, genesisHash });
 
-  const builder = new ChainProviderBuilder();
-  builder.setStack(stack.pointer, stack.descriptor);
+        return {
+          send(raw) {
+            worker.postMessage({ type: 'send', id, raw });
+          },
+          close() {
+            connections.delete(id);
+            worker.postMessage({ type: 'close', id });
+          },
+        };
+      },
+      save() {
+        worker.postMessage({ type: 'save' });
+      },
+    };
+  }
 
-  // Without a store every chain syncs from its chain-spec checkpoint on every run.
-  // The provider reads at most once per chain, on that chain's first add. Two stacks
-  // can share a genesis hash, so the store is keyed on the provider's `stack`
-  // argument too.
-  builder.setStorage(lightClientRepository);
+  return new Promise((resolve, reject) => {
+    function fail(reason: string, cause?: unknown): void {
+      worker.terminate();
+      reject(new Error(`[network] the light-client worker failed to start: ${reason}`, { cause }));
+    }
 
-  const locations = builder.lightSpecs().map(({ genesisHash, url }) => ({ genesisHash, url }));
-  const handle = builder.build();
+    // Before `ready` a broken worker rejects the start: a lost `ready` would otherwise hang boot.
+    function onBroken(reason: string, event: Event): void {
+      if (ready) {
+        console.error(`[network] the light-client worker reported ${reason}`, event);
+      } else {
+        fail(reason, event);
+      }
+    }
 
-  // Set only after `build()` succeeds, so a build that throws leaves every chain on RPC.
-  supportedGenesisHashes = new Set(locations.map(({ genesisHash }) => genesisHash.toLowerCase()));
-  loadLightSpecs = createLightSpecLoader(locations, handle);
-  void loadLightSpecs();
+    worker.addEventListener('message', ({ data: event }) => {
+      switch (event.type) {
+        case 'ready':
+          ready = true;
+          resolve(createClient(new Set(event.genesisHashes)));
+          break;
+        case 'initFailed':
+          fail(event.message);
+          break;
+        case 'opened':
+          connections.get(event.id)?.onOpened();
+          break;
+        case 'response':
+          connections.get(event.id)?.onResponse(event.raw);
+          break;
+        case 'ended':
+          take(event.id)?.onEnded();
+          break;
+        case 'failed':
+          take(event.id)?.onFailed(event.message);
+          break;
+        case 'lifecycle':
+          onLifecycle(event.genesisHash, event.lifecycle);
+          break;
+      }
+    });
+    worker.addEventListener('error', event => onBroken('an error', event));
+    worker.addEventListener('messageerror', event => onBroken('a message it could not deserialize', event));
 
-  return handle;
+    worker.postMessage(init);
+  });
 }
 
-// Concurrent calls share one fetch, and a spec that failed to arrive or was refused
-// is fetched again on the next call. Never rejects: callers await it on the connect
-// path, where a missing spec surfaces as the provider's own `connect` rejection.
-export function createLightSpecLoader(
-  locations: readonly { genesisHash: string; url: string }[],
-  handle: Pick<ChainProviderHandle, 'addLightSpec'>,
-  fetchLightSpec: (url: string) => Promise<Uint8Array> = lightClientGateway.fetchLightSpec,
-): () => Promise<void> {
-  const added = new Set<string>();
-  let inFlight: Promise<void> | null = null;
+// The latest state of every chain the light client watches, replayed on subscribe.
+// `null` tells the listeners the chain has no light-client state any more.
+export function createLifecycleReplay(): LifecycleReplay {
+  const latest = new Map<GenesisHash, ChainLifecycle>();
+  const listeners = new Set<LightClientLifecycleListener>();
 
-  async function addSpec(genesisHash: string, url: string): Promise<void> {
+  // A listener that throws must not keep the other listeners from hearing.
+  function tell(listener: LightClientLifecycleListener, genesisHash: GenesisHash, lifecycle: ChainLifecycle | null): void {
     try {
-      const bytes = await fetchLightSpec(url);
-      handle.addLightSpec(genesisHash, bytes);
-      added.add(genesisHash);
+      listener(genesisHash, lifecycle);
     } catch (error) {
-      console.warn(`[network] could not add the light spec of ${genesisHash} from ${url}`, error);
+      console.error('[network] a light-client lifecycle listener threw', error);
     }
   }
 
-  async function loadMissing(): Promise<void> {
-    const missing = locations.filter(({ genesisHash }) => !added.has(genesisHash));
-    await Promise.all(missing.map(({ genesisHash, url }) => addSpec(genesisHash, url)));
-  }
+  return {
+    report(genesisHash, lifecycle) {
+      if (lifecycle) {
+        latest.set(genesisHash, lifecycle);
+      } else {
+        latest.delete(genesisHash);
+      }
 
-  return function ensure(): Promise<void> {
-    inFlight ??= loadMissing().finally(() => {
-      inFlight = null;
-    });
+      for (const listener of listeners) {
+        tell(listener, genesisHash, lifecycle);
+      }
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      for (const [genesisHash, lifecycle] of latest) {
+        tell(listener, genesisHash, lifecycle);
+      }
 
-    return inFlight;
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }
 
-function getHandle(): Promise<ChainProviderHandle> {
-  handlePromise ??= buildHandle().catch((error: unknown) => {
-    // Drop the cached promise so a later attempt retries instead of handing the
-    // same dead rejection to every caller forever.
-    handlePromise = null;
-    throw error;
-  });
+const lifecycleReplay = createLifecycleReplay();
 
-  return handlePromise;
+function loadLightClientWorker(): Promise<LightClientWorker> {
+  return import('./worker?worker').then(({ default: WorkerConstructor }) => new WorkerConstructor());
 }
+
+export function createLightClientStarter(
+  loadWorker: () => Promise<LightClientWorker> = loadLightClientWorker,
+  onLifecycle: LightClientLifecycleListener = lifecycleReplay.report,
+): LightClientStarter {
+  let stack: BundledStack | null = null;
+  let starting: Promise<LightClientClient> | null = null;
+
+  // Genesis hashes the stack's descriptor lists a light spec for, lowercased. Empty
+  // until the worker is ready, so a start that fails leaves every chain on RPC.
+  let supportedGenesisHashes: ReadonlySet<string> = new Set();
+
+  function start(): Promise<LightClientClient> {
+    if (!stack) {
+      return Promise.reject(new Error('[network] light client has no stack — initLightClient was not called'));
+    }
+
+    const init: LightClientInitRequest = {
+      type: 'init',
+      pointer: stack.pointer,
+      descriptor: stack.descriptor,
+      logLevel: providerLogLevel(),
+    };
+
+    return loadWorker()
+      .then(worker => connectLightClientWorker(worker, init, onLifecycle))
+      .then(client => {
+        supportedGenesisHashes = client.genesisHashes;
+
+        return client;
+      });
+  }
+
+  return {
+    setStack(next) {
+      stack = next;
+    },
+    getClient() {
+      starting ??= start().catch((error: unknown) => {
+        // Drop the cached promise so a later attempt retries instead of handing the
+        // same dead rejection to every caller forever.
+        starting = null;
+        throw error;
+      });
+
+      return starting;
+    },
+    hasSupport(chainId) {
+      return supportedGenesisHashes.has(chainId.toLowerCase());
+    },
+  };
+}
+
+const starter = createLightClientStarter();
 
 /** Build the light client, whatever the current mode. Memoized; failure is not fatal. */
 export async function ensureLightClient(): Promise<void> {
-  await getHandle();
+  await starter.getClient();
 }
 
 /**
@@ -141,11 +276,11 @@ export async function ensureLightClient(): Promise<void> {
  * `rpc`, where availability is never consulted until a mode switch asks for it.
  */
 export async function initLightClient(bundledStack: BundledStack): Promise<void> {
-  stack = bundledStack;
+  starter.setStack(bundledStack);
 
   if (!connectionService.mayUseLightClient(connectionRepository.getSettings())) return;
 
-  await getHandle();
+  await starter.getClient();
   startDatabaseSaveLoop();
 }
 
@@ -175,7 +310,10 @@ function startDatabaseSaveLoop(): VoidFunction {
   const interval = setInterval(() => {
     if (!active) return;
 
-    void saveConnectedDatabases();
+    void starter.getClient().then(
+      client => client.save(),
+      (error: unknown) => console.warn('[network] could not reach the light client to store its state', error),
+    );
   }, DATABASE_SAVE_INTERVAL_MS);
   saveLoop = interval;
 
@@ -186,171 +324,22 @@ function startDatabaseSaveLoop(): VoidFunction {
   };
 }
 
-async function saveConnectedDatabases(): Promise<void> {
-  const handle = await getHandle();
-
-  for (const genesisHash of connectedGenesisHashes) {
-    // RPC-mode chains reach `connect` too, but have no smoldot database behind them.
-    if (!supportedGenesisHashes.has(genesisHash)) continue;
-
-    try {
-      // `false` means the chain has finalized nothing yet — the sanctioned skip, not
-      // a failure.
-      await handle.saveDatabase(genesisHash);
-    } catch (error) {
-      // One chain's snapshot failing must not stop the others.
-      console.warn(`[network] could not store light-client state for ${genesisHash}`, error);
-    }
-  }
-}
-
 /** Whether the stack's descriptor lists a light spec for the chain. `false` until the light client is built. */
 export function hasLightClientSupport(chainId: GenesisHash): boolean {
-  return supportedGenesisHashes.has(chainId.toLowerCase());
+  return starter.hasSupport(chainId);
 }
-
-type LifecycleListener = (genesisHash: GenesisHash, lifecycle: ChainLifecycle | null) => void;
-
-type ChainLifecycleWatch = Pick<LifecycleWatch, 'next' | 'close'>;
-
-type LifecycleWatches = {
-  open(genesisHash: GenesisHash, watchLifecycle: () => ChainLifecycleWatch): void;
-  close(genesisHash: GenesisHash): void;
-  subscribe(listener: LifecycleListener): VoidFunction;
-};
-
-// One running watch per chain while any connection to it is open. `null` tells the
-// listeners the chain has no light-client state any more: its connections all closed,
-// or its watch ended or failed.
-export function createLifecycleWatches(): LifecycleWatches {
-  const openConnections = new Map<GenesisHash, number>();
-  const running = new Map<GenesisHash, ChainLifecycleWatch>();
-  const latest = new Map<GenesisHash, ChainLifecycle>();
-  const listeners = new Set<LifecycleListener>();
-
-  // A listener that throws must not end a watch, keep the other listeners from
-  // hearing, or reach the provider that opened the watch.
-  function tell(listener: LifecycleListener, genesisHash: GenesisHash, lifecycle: ChainLifecycle | null): void {
-    try {
-      listener(genesisHash, lifecycle);
-    } catch (error) {
-      console.error('[network] a light-client lifecycle listener threw', error);
-    }
-  }
-
-  function report(genesisHash: GenesisHash, lifecycle: ChainLifecycle | null): void {
-    if (lifecycle) {
-      latest.set(genesisHash, lifecycle);
-    } else {
-      latest.delete(genesisHash);
-    }
-
-    for (const listener of listeners) {
-      tell(listener, genesisHash, lifecycle);
-    }
-  }
-
-  function end(genesisHash: GenesisHash, watch: ChainLifecycleWatch): void {
-    const current = running.get(genesisHash);
-    // A watch opened after this one was closed owns the chain's state now.
-    if (current && current !== watch) return;
-
-    running.delete(genesisHash);
-    report(genesisHash, null);
-  }
-
-  async function follow(genesisHash: GenesisHash, watch: ChainLifecycleWatch): Promise<void> {
-    try {
-      for (;;) {
-        const lifecycle = await watch.next();
-        if (lifecycle === undefined || running.get(genesisHash) !== watch) break;
-
-        report(genesisHash, lifecycle);
-      }
-    } catch (error) {
-      console.warn(`[network] the light-client lifecycle watch of ${genesisHash} failed`, error);
-    }
-
-    end(genesisHash, watch);
-  }
-
-  function start(genesisHash: GenesisHash, watchLifecycle: () => ChainLifecycleWatch): void {
-    let watch: ChainLifecycleWatch;
-    try {
-      watch = watchLifecycle();
-    } catch (error) {
-      console.warn(`[network] could not watch the light-client lifecycle of ${genesisHash}`, error);
-      report(genesisHash, null);
-      return;
-    }
-
-    running.set(genesisHash, watch);
-    void follow(genesisHash, watch);
-  }
-
-  return {
-    open(genesisHash: GenesisHash, watchLifecycle: () => ChainLifecycleWatch): void {
-      openConnections.set(genesisHash, (openConnections.get(genesisHash) ?? 0) + 1);
-
-      if (!running.has(genesisHash)) start(genesisHash, watchLifecycle);
-    },
-    close(genesisHash: GenesisHash): void {
-      const count = openConnections.get(genesisHash);
-      if (count === undefined) return;
-
-      if (count > 1) {
-        openConnections.set(genesisHash, count - 1);
-        return;
-      }
-
-      openConnections.delete(genesisHash);
-      const watch = running.get(genesisHash);
-      // Forgotten before it ends, so an `open` in the meantime starts a fresh watch.
-      running.delete(genesisHash);
-      watch?.close();
-    },
-    subscribe(listener: LifecycleListener): VoidFunction {
-      listeners.add(listener);
-      for (const [genesisHash, lifecycle] of latest) {
-        tell(listener, genesisHash, lifecycle);
-      }
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-}
-
-const lifecycleWatches = createLifecycleWatches();
 
 /**
  * Listen to what the light client is doing on each chain the app holds a light-client
  * connection to. The latest state of every watched chain is replayed on subscribe;
  * `null` means the chain has no light-client state any more.
  */
-export function watchLightClientLifecycles(listener: LifecycleListener): VoidFunction {
-  return lifecycleWatches.subscribe(listener);
+export function watchLightClientLifecycles(listener: LightClientLifecycleListener): VoidFunction {
+  return lifecycleReplay.subscribe(listener);
 }
 
-// What the provider uses of the light client, so a spec can hand it a fake.
-type LightClientHandle = {
-  loadDatabase(genesisHash: string): Promise<boolean>;
-  connect(genesisHash: string): Promise<Pick<Connection, 'send' | 'nextResponse' | 'close'>>;
-  lifecycle(genesisHash: string): ChainLifecycleWatch;
-};
-
 type LightClientProviderDeps = {
-  getHandle: () => Promise<LightClientHandle>;
-  loadLightSpecs: () => Promise<void>;
-  lifecycleWatches: LifecycleWatches;
-};
-
-const lightClientProviderDeps: LightClientProviderDeps = {
-  getHandle,
-  // Read at call time: building the handle replaces the loader.
-  loadLightSpecs: () => loadLightSpecs(),
-  lifecycleWatches,
+  getClient: () => Promise<LightClientClient>;
 };
 
 /**
@@ -364,107 +353,74 @@ export function createLightClientProvider(
   chainId: GenesisHash,
   onStatusChanged: (status: ConnectionStatus) => void,
   onHalt: (error?: unknown) => void,
-  deps: LightClientProviderDeps = lightClientProviderDeps,
+  deps: LightClientProviderDeps = { getClient: () => starter.getClient() },
 ): JsonRpcProvider {
   return onMessage => {
-    // Held on an object so control-flow analysis does not narrow the flags across
-    // the `connect` await — `disconnect` can flip them at any point.
-    const state: {
-      connection: Pick<Connection, 'send' | 'nextResponse' | 'close'> | null;
-      closed: boolean;
-      watching: boolean;
-    } = { connection: null, closed: false, watching: false };
+    let connection: LightClientConnection | null = null;
+    let closed = false;
     const queued: string[] = [];
-
-    // The connection ends on the drain loop's end, a failure, or `disconnect`, and
-    // `disconnect` is followed by the drain loop's end: close the watch only once.
-    function stopWatching(): void {
-      if (!state.watching) return;
-
-      state.watching = false;
-      deps.lifecycleWatches.close(chainId);
-    }
 
     onStatusChanged('connecting');
 
-    void (async () => {
-      try {
-        const handle = await deps.getHandle();
+    void deps.getClient().then(
+      client => {
+        if (closed) return;
 
-        // The provider rejects `loadDatabase` and `connect` for a chain whose spec,
-        // or whose relay's spec, it has not received. A fetch that failed is retried
-        // here on the lane's next attempt.
-        await deps.loadLightSpecs();
+        connection = client.connect(chainId, {
+          onOpened() {
+            if (!closed) onStatusChanged('connected');
+          },
+          onResponse(raw) {
+            if (!closed) onMessage(JSON.parse(raw));
+          },
+          // The connection ended; the halt hands the retry to the pool, which
+          // rebuilds the lane on its backoff.
+          onEnded() {
+            if (closed) return;
 
-        // Seed the finalized state stored by a previous run, so this client resumes
-        // instead of syncing from the chain-spec checkpoint. Best-effort: a failure
-        // here costs a cold sync, and must not stop the connection.
-        await handle.loadDatabase(chainId).catch((error: unknown) => {
-          console.warn(`[network] could not restore light-client state for ${chainId}`, error);
+            onStatusChanged('disconnected');
+            onHalt();
+          },
+          // A refused connect (such as one past the 32-connection cap) lands here. Without the
+          // halt the lane would stay dead for good; `disconnect` closing the connection must not halt.
+          onFailed(message) {
+            if (closed) return;
+
+            console.error(`[network] light client failed for ${chainId}`, message);
+            onStatusChanged('disconnected');
+            onHalt(new Error(message));
+          },
         });
 
-        const connection = await handle.connect(chainId);
-        connectedGenesisHashes.add(chainId);
-
-        if (state.closed) {
-          connection.close();
-          return;
-        }
-
-        state.connection = connection;
-        onStatusChanged('connected');
-
-        state.watching = true;
-        deps.lifecycleWatches.open(chainId, () => handle.lifecycle(chainId));
-
-        for (const message of queued) {
-          connection.send(message);
+        for (const raw of queued) {
+          connection.send(raw);
         }
         queued.length = 0;
+      },
+      (error: unknown) => {
+        if (closed) return;
 
-        // Draining is not optional: frames queue until taken, and once the
-        // backlog hits the connection's budget further sends come back as
-        // JSON-RPC errors instead of being queued.
-        for (;;) {
-          const response = await connection.nextResponse();
-          if (response === undefined) break;
-
-          onMessage(JSON.parse(response));
-        }
-
-        // The connection ended; the halt hands the retry to the pool, which
-        // rebuilds the lane on its backoff.
-        if (!state.closed) {
-          onStatusChanged('disconnected');
-          onHalt();
-        }
-      } catch (error) {
         console.error(`[network] light client failed for ${chainId}`, error);
         onStatusChanged('disconnected');
-        // A refused connect (such as one past the 32-connection cap) lands here. Without the
-        // halt the lane would stay dead for good; `disconnect` closing the connection must not halt.
-        if (!state.closed) onHalt(error);
-      } finally {
-        stopWatching();
-      }
-    })();
+        onHalt(error);
+      },
+    );
 
     return {
       send(message) {
-        if (state.closed) return;
+        if (closed) return;
 
         const raw = JSON.stringify(message);
-        if (state.connection) {
-          state.connection.send(raw);
+        if (connection) {
+          connection.send(raw);
         } else {
           queued.push(raw);
         }
       },
       disconnect() {
-        state.closed = true;
-        state.connection?.close();
-        state.connection = null;
-        stopWatching();
+        closed = true;
+        connection?.close();
+        connection = null;
       },
     };
   };
