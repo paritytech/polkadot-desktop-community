@@ -40,6 +40,13 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
   // request in flight from none: a second request (Back, then Continue, while the first is
   // in flight) would strand the deeplink of the first.
   const loginRequested = useRef(false);
+  const startLogin = useCallback((failureLabel: string) => {
+    loginRequested.current = true;
+    void truapiRuntimeUseCase.requestLogin().catch((error: unknown) => {
+      loginRequested.current = false;
+      console.error(failureLabel, error);
+    });
+  }, []);
   useEffect(() => {
     if (authState?.tag !== 'Disconnected') {
       loginRequested.current = false;
@@ -48,26 +55,27 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
     }
     if (!active || loginRequested.current) return;
 
-    loginRequested.current = true;
-    void truapiRuntimeUseCase.requestLogin().catch((error: unknown) => {
-      loginRequested.current = false;
-      console.error('[truapi] login request failed', error);
-    });
-  }, [active, authState?.tag]);
+    startLogin('[truapi] login request failed');
+  }, [active, authState?.tag, startLogin]);
 
   const card = onboardingService.pairingCardState(connectionState, authState);
 
   const genericErrorReason = card.kind === 'error' && card.error === 'generic' ? card.reason : null;
+  const getT = useLooseRef(t);
   useEffect(() => {
     if (genericErrorReason === null) return;
 
-    toast.error({ title: t('feature.onboarding.errorTitle') });
-  }, [genericErrorReason, t]);
+    toast.error({ title: getT()('feature.onboarding.errorTitle') });
+  }, [genericErrorReason, getT]);
 
   const [lastPetalLit, setLastPetalLit] = useState(false);
   const playsFinale = sawPairing && authState?.tag === 'Connected';
   useEffect(() => {
-    if (authState?.tag !== 'Connected') return;
+    if (authState?.tag !== 'Connected') {
+      setLastPetalLit(false);
+
+      return;
+    }
 
     if (!sawPairing) {
       getOnConnected()();
@@ -94,11 +102,7 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
 
   // The core owns the device identity and mints fresh pairing material per attempt, so a
   // retry is just another login.
-  const retry = useCallback(() => {
-    void truapiRuntimeUseCase.requestLogin().catch((error: unknown) => {
-      console.error('[truapi] login retry failed', error);
-    });
-  }, []);
+  const retry = useCallback(() => startLogin('[truapi] login retry failed'), [startLogin]);
 
   return {
     bootReconnecting,

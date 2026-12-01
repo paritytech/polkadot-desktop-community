@@ -5,6 +5,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { toast } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
 import { chainConnectionStatusResource } from '@/domains/network';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
@@ -151,6 +152,25 @@ describe('usePairing', () => {
     expect(onConnected).toHaveBeenCalledTimes(1);
   });
 
+  it('restarts the finale at 5 petals on a second Connected', async () => {
+    const { result } = renderPairing(true);
+    await settle(result);
+    vi.useFakeTimers();
+
+    publish(pairing);
+    publish(connected);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current.finalePetals).toBe(6);
+
+    publish(disconnected);
+    expect(result.current.finalePetals).toBeNull();
+
+    publish(connected);
+    expect(result.current.finalePetals).toBe(5);
+  });
+
   it('clears the finale on unmount', async () => {
     const onConnected = vi.fn();
     const { result, unmount } = renderPairing(true, onConnected);
@@ -192,5 +212,51 @@ describe('usePairing', () => {
     act(() => result.current.retry());
 
     expect(truapiRuntimeUseCase.requestLogin).toHaveBeenCalledTimes(1);
+  });
+
+  describe('error toast', () => {
+    const noFreeSlots: AuthState = { tag: 'LoginFailed', value: { kind: 'NoFreeAllowanceSlots', reason: 'full' } };
+
+    it('toasts a generic failure once', async () => {
+      const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '');
+      const { result } = renderPairing(true);
+      await settle(result);
+
+      publish(loginFailed);
+
+      expect(toastError).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not toast again for the same failure re-published', async () => {
+      const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '');
+      const { result } = renderPairing(true);
+      await settle(result);
+
+      publish(loginFailed);
+      publish({ ...loginFailed });
+
+      expect(toastError).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not toast when no allowance slot is free', async () => {
+      const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '');
+      const { result } = renderPairing(true);
+      await settle(result);
+
+      publish(noFreeSlots);
+
+      expect(toastError).not.toHaveBeenCalled();
+    });
+
+    it('does not toast while the connection state is not pairing', async () => {
+      const toastError = vi.spyOn(toast, 'error').mockImplementation(() => '');
+      const { result } = renderPairing(true);
+      await settle(result);
+
+      publish({ tag: 'LoginFailed', value: { kind: 'Other', reason: 'Individuality: no account' } });
+
+      expect(result.current.card.kind).toBe('connection');
+      expect(toastError).not.toHaveBeenCalled();
+    });
   });
 });

@@ -64,6 +64,15 @@ describe('useOnboardingSteps', () => {
     expect(result.current.step).toBe('modalities');
   });
 
+  it('clears the pending step on unmount', () => {
+    const { result, unmount } = render(true);
+
+    act(() => result.current.next());
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('goes back', () => {
     const { result } = render(true);
 
