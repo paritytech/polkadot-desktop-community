@@ -12,7 +12,7 @@ import { NetworkPanel } from './NetworkPanel';
 
 export const NetworkButton: FC = () => {
   const { t } = useTranslation();
-  const { chains } = useChainHealth();
+  const { chains } = useChainHealth('nextStall');
   const [open, setOpen] = useState(false);
 
   useCloseOnWindowLeave(open, () => setOpen(false));

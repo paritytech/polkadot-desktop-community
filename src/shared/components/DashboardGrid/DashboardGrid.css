@@ -21,6 +21,14 @@
   left: 0;
 }
 
+/*
+ * The bundled stylesheet also eases `width` and `height`, so a window resize, which changes `rowHeight`, would resize
+ * every widget and its webview through intermediate sizes. Positions still ease.
+ */
+.react-grid-layout > .react-grid-item.cssTransforms {
+  transition-property: transform;
+}
+
 /* Electron <webview> captures pointer events; host may never receive mouseup and drag never completes. */
 .react-grid-layout:has(.react-grid-item.react-draggable-dragging) webview {
   pointer-events: none;

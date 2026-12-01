@@ -3,13 +3,13 @@ import 'react-resizable/css/styles.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { DashboardGrid } from '@/shared/components';
-import { useTransformer } from '@/shared/di';
+import { useLooseRef } from '@/shared/hooks';
 import { type DashboardCard, useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
 import { DEFAULT_MARGIN, DEFAULT_ROW_HEIGHT } from '../constants';
-import { dashboardCardContentTransformer } from '../di';
-import { type CardRenderProps } from '../types';
+import { type WidgetSize } from '../types';
 
 import { AddWidgetModalDb } from './AddWidgetModalDb';
+import { CardRenderer } from './CardRenderer';
 import { DashboardContextMenu } from './DashboardContextMenu';
 import { type DashboardPagerHandle, DashboardPager } from './DashboardPager';
 import { DashboardToolbar } from './DashboardToolbar';
@@ -187,15 +187,31 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
     });
   }, []);
 
+  const resizeCard = useCallback(
+    (card: DashboardCard, size: WidgetSize) => {
+      resizeWidget(card.i, size);
+    },
+    [resizeWidget],
+  );
+
+  const removeCard = useCallback(
+    (card: DashboardCard) => {
+      if (card.payload.kind === 'folder') {
+        removeFolder(card.i);
+      } else {
+        removeWidget(card.i);
+      }
+    },
+    [removeFolder, removeWidget],
+  );
+
+  // `handleAutolayout` changes with `activePageIndex`; passed directly it would change every memoized card's props.
+  const getAutolayout = useLooseRef(handleAutolayout);
+  const cleanupCards = useCallback(() => getAutolayout()(), [getAutolayout]);
+
   const renderLayoutItem = useCallback(
     (isActivePage: boolean) => (card: DashboardCard) => {
       const menuId = `card:${card.i}`;
-      // Folder cards remove themselves via `removeFolder` (which keeps the
-      // page open even when emptied), every other card kind uses the standard
-      // `removeWidget` path. The dashboard owns this distinction because the
-      // service layer separates them — the renderer doesn't need to know
-      // anything else about payload kinds.
-      const onRemove = card.payload.kind === 'folder' ? () => removeFolder(card.i) : () => removeWidget(card.i);
 
       return (
         <div key={card.i} className="h-full">
@@ -204,17 +220,15 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
             menuId={menuId}
             isMenuOpen={openMenuId === menuId}
             isActivePage={isActivePage}
-            width={card.w}
-            height={card.h}
             onMenuOpenChange={handleMenuOpenChange}
-            onResizeCard={size => isActivePage && resizeWidget(card.i, size)}
-            onRemoveCard={() => isActivePage && onRemove()}
-            onCleanupCards={handleAutolayout}
+            onResizeCard={resizeCard}
+            onRemoveCard={removeCard}
+            onCleanupCards={cleanupCards}
           />
         </div>
       );
     },
-    [removeWidget, resizeWidget, handleAutolayout, removeFolder, openMenuId, handleMenuOpenChange],
+    [openMenuId, handleMenuOpenChange, resizeCard, removeCard, cleanupCards],
   );
 
   const renderPage = useCallback(
@@ -336,11 +350,4 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
       </div>
     </DashboardContextMenu>
   );
-};
-
-// Dispatches a card to its registered content handler via the transformer.
-// Returns `null` when no handler matches (unknown payload.kind).
-const CardRenderer = (props: CardRenderProps) => {
-  const node = useTransformer(dashboardCardContentTransformer, props);
-  return node ?? null;
 };

@@ -75,6 +75,15 @@ export type ReadHookValue<D> = {
 
 type Snapshot<V> = { data: V | undefined; pending: boolean; error: unknown; fulfilled: boolean };
 
+function keepIfSame<V>(previous: Snapshot<V>, next: Snapshot<V>): Snapshot<V> {
+  return Object.is(previous.data, next.data) &&
+    previous.pending === next.pending &&
+    Object.is(previous.error, next.error) &&
+    previous.fulfilled === next.fulfilled
+    ? previous
+    : next;
+}
+
 const paramsKey = (params: unknown): string => {
   try {
     return JSON.stringify(params);
@@ -194,7 +203,7 @@ export function useRead<P>(
 
   useEffect(() => {
     if (params == null) {
-      setSnapshot({ data: defaultValue, pending: false, error: null, fulfilled: false });
+      setSnapshot(s => keepIfSame(s, { data: defaultValue, pending: false, error: null, fulfilled: false }));
       refreshRef.current = () => {};
       startedKeyRef.current = null;
       return;
@@ -205,10 +214,10 @@ export function useRead<P>(
     let dataSub: { unsubscribe: () => void } | null = null;
 
     const start = () => {
-      setSnapshot(s => ({ ...s, pending: true, error: null, fulfilled: false }));
+      setSnapshot(s => keepIfSame(s, { ...s, pending: true, error: null, fulfilled: false }));
       const src = getSource();
       const mapFn = getMap();
-      const onError = (error: unknown) => setSnapshot(s => ({ ...s, pending: false, error, fulfilled: false }));
+      const onError = (error: unknown) => setSnapshot(s => keepIfSame(s, { ...s, pending: false, error, fulfilled: false }));
 
       if (isResource(src)) {
         if (mapFn) {
@@ -221,21 +230,21 @@ export function useRead<P>(
               const value = mapFn(cache, params);
               if (value !== undefined) {
                 projected = true;
-                setSnapshot(s => ({ ...s, data: value, error: null }));
+                setSnapshot(s => keepIfSame(s, { ...s, data: value, error: null }));
               } else if (projected) {
                 projected = false;
-                setSnapshot(s => ({ ...s, fulfilled: false }));
+                setSnapshot(s => keepIfSame(s, { ...s, fulfilled: false }));
               }
             },
             error: onError,
           });
           triggerSub = src.read$(params).subscribe({
-            next: () => setSnapshot(s => ({ ...s, pending: false, fulfilled: true })),
+            next: () => setSnapshot(s => keepIfSame(s, { ...s, pending: false, fulfilled: true })),
             error: onError,
           });
         } else {
           triggerSub = src.read$(params).subscribe({
-            next: (data: unknown) => setSnapshot({ data, pending: false, error: null, fulfilled: true }),
+            next: (data: unknown) => setSnapshot(s => keepIfSame(s, { data, pending: false, error: null, fulfilled: true })),
             error: onError,
           });
         }
@@ -252,15 +261,18 @@ export function useRead<P>(
             // (mapped) value is defined, so a filtering `map` keeps the default
             // without leaving the read stuck pending.
             setSnapshot(s =>
-              data === undefined
-                ? { ...s, pending: false, error: null, fulfilled: true }
-                : { data, pending: false, error: null, fulfilled: true },
+              keepIfSame(
+                s,
+                data === undefined
+                  ? { ...s, pending: false, error: null, fulfilled: true }
+                  : { data, pending: false, error: null, fulfilled: true },
+              ),
             );
           },
           error: onError,
           // An Observable factory that completes without ever emitting must
           // still settle `pending`.
-          complete: () => setSnapshot(s => (s.error === null ? { ...s, pending: false, fulfilled: true } : s)),
+          complete: () => setSnapshot(s => (s.error === null ? keepIfSame(s, { ...s, pending: false, fulfilled: true }) : s)),
         });
       }
     };

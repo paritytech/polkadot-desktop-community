@@ -1,3 +1,3 @@
 export { productLoading } from './state/loading';
 export { onProductRefreshRequestedSideEffect } from './refresh';
-export { useProductRefreshing } from './hooks';
+export { useIsProductLoading, useProductRefreshing } from './hooks';

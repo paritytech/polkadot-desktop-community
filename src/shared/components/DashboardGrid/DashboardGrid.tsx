@@ -177,8 +177,8 @@ export const DashboardGrid = ({
   const { width, mounted, containerRef } = useContainerWidth({ measureBeforeMount: true });
 
   // Measure available height to scale row height when viewport is too short. Read once before the first paint, and the
-  // grid waits for it: a grid first laid out at the default row height would otherwise ease every widget from a
-  // stretched box into place through the bundled .react-grid-item transition, the height twin of measureBeforeMount.
+  // grid waits for it: a grid first laid out at the default row height would otherwise ease every widget's position
+  // into place through the bundled .react-grid-item transition, the height twin of measureBeforeMount.
   const outerRef = useRef<HTMLDivElement>(null);
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
 

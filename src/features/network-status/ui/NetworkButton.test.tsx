@@ -9,7 +9,6 @@ import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
 import { type Chain, type KnownChain, type NetworkMonitorModel, genesisHash, networkMonitorService } from '@/domains/network';
 import { networkMonitor } from '@/aggregates/network-monitor';
-import { TICK_MS } from '../constants';
 
 import { NetworkButton } from './NetworkButton';
 
@@ -42,9 +41,10 @@ function hold(model: NetworkMonitorModel, chain: Chain): NetworkMonitorModel {
   return networkMonitorService.recordChainActivity(model, { chain, consumers: 1, status: 'connected', following: true });
 }
 
-// A chain in use starts the trigger's clock (and the panel's), which must not tick outside `act`.
+// A chain in use arms the trigger's stall timeout, which must not fire outside `act`. Fake time advances with real
+// time because RTL's `findBy*` awaits a real `setTimeout`, which a frozen fake clock would never resolve.
 function fakeTheClock() {
-  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
 }
 
 function seedProducingRelay() {
@@ -104,19 +104,31 @@ describe('NetworkButton', () => {
   });
 
   it('marks a held chain that stops producing as an outage', async () => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true });
     seedProducingRelay();
     renderButton();
 
     const button = await screen.findByRole('button', { name: 'Network' });
     expect(readMarkKinds(button)[0]).toBe('healthy');
 
-    vi.setSystemTime(Date.now() + 600_000);
     act(() => {
-      vi.advanceTimersByTime(TICK_MS);
+      vi.advanceTimersByTime(600_000);
     });
 
     expect(readMarkKinds(button)[0]).toBe('outage');
+  });
+
+  it('clears its stall timeout when it unmounts', async () => {
+    fakeTheClock();
+    seedProducingRelay();
+    const before = vi.getTimerCount();
+    const { unmount } = renderButton();
+    await screen.findByRole('button', { name: 'Network' });
+    expect(vi.getTimerCount()).toBeGreaterThan(before);
+
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(before);
   });
 
   it('looks checked while its popover is open', async () => {

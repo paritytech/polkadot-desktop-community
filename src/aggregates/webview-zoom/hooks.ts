@@ -7,8 +7,8 @@ import { levelToPercent, webviewZoom } from './state/levels';
 
 /** Current zoom percentage for a product (100 when never zoomed). */
 export function useZoomPercent(productId: string): number {
-  const [levels] = useRxState(webviewZoom.levels$);
-  return levelToPercent(levels[productId] ?? 0);
+  const [level] = useRxState(webviewZoom.levels$, levels => levels[productId] ?? 0);
+  return levelToPercent(level);
 }
 
 /** Command bindings for the indicator buttons, pre-scoped to a product. */
@@ -41,8 +41,7 @@ function applyZoomLevel(webview: WebviewTag, level: number): void {
  * widget that owns the element is the sole caller. Mirrors useFindInPageExecutor.
  */
 export function useWebviewZoomExecutor(productId: string, webview: WebviewTag | null): void {
-  const [levels] = useRxState(webviewZoom.levels$);
-  const level = levels[productId] ?? 0;
+  const [level] = useRxState(webviewZoom.levels$, levels => levels[productId] ?? 0);
 
   // Apply immediately when the level changes so a Cmd +/- takes effect without
   // waiting for a reload (no-op before the guest attaches; the listeners below

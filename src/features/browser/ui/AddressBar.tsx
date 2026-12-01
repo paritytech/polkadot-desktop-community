@@ -2,13 +2,12 @@ import { useLocation, useParams } from '@tanstack/react-router';
 import { isString } from 'lodash-es';
 
 import { Slot, useTransformer } from '@/shared/di';
-import { useRxState } from '@/shared/rxstate';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
 import { useDisplayedProduct, useDotNsTld } from '@/domains/product';
 import { CHAT, isChatPathname } from '@/aggregates/browser-tabs';
-import { productLoading } from '@/aggregates/product-loading';
+import { useIsProductLoading } from '@/aggregates/product-loading';
 import { ProductIcon } from '@/widgets/ProductIcon';
 import {
   addressBarProductLeadingSlot,
@@ -47,8 +46,7 @@ export const AddressBar = ({ size = 'sm' }: AddressBarProps) => {
 
   const { prefix, name, rest } = browserService.splitDisplayAddress(fullProductPath);
 
-  const [loadingIdentifiers] = useRxState(productLoading.identifiers$);
-  const isLoading = resolvedProductId != null && loadingIdentifiers.has(resolvedProductId);
+  const isLoading = useIsProductLoading(resolvedProductId);
 
   // Metadata for `/product/:id` routes only — native subjects (e.g. chat) must not
   // resolve a legacy product row for their display id.

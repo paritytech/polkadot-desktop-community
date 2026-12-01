@@ -81,7 +81,7 @@ esac
 
 # Canonical leaf/container/root file kinds (docs/code/project-structure.md).
 case "$base" in
-    index.ts|types.ts|service.ts|resource.ts|hooks.ts|gateway.ts|repository.ts|schemas.ts|constants.ts|bootstrap.ts)
+    index.ts|types.ts|service.ts|resource.ts|hooks.ts|gateway.ts|repository.ts|schemas.ts|constants.ts|bootstrap.ts|worker.ts)
         exit 0 ;;
 esac
 
@@ -94,7 +94,7 @@ A domain module may ONLY contain these file kinds
 (docs/code/project-structure.md § File contracts):
 
   index · types · service · resource · hooks · gateway ·
-  repository · schemas · constants · bootstrap · README
+  repository · schemas · constants · bootstrap · worker · README
   (+ \$usecase/{group}.ts and {group}.hooks.ts for orchestration,
    + *.spec.ts / *.test.tsx co-located tests, + mocks/)
 

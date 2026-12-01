@@ -1,99 +1,24 @@
+import { type BundledStack } from '@parity/truapi-host';
 import { type ChainLifecycle } from '@parity/truapi-provider';
+import { type JsonRpcRequest } from '@polkadot-api/json-rpc-provider';
 import * as v from 'valibot';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { genesisHash } from '../chain/schemas';
 import { type GenesisHash } from '../chain/types';
 
-import { createLifecycleWatches, createLightClientProvider, createLightSpecLoader } from './lightClient';
+import {
+  connectLightClientWorker,
+  createLifecycleReplay,
+  createLightClientProvider,
+  createLightClientStarter,
+  startDatabaseSaveLoop,
+} from './lightClient';
+import { type LightClientWorkerEvent, type LightClientWorkerRequest } from './types';
 
-const A = { genesisHash: '0xaa', url: 'https://spec/a' };
-const B = { genesisHash: '0xbb', url: 'https://spec/b' };
-
-const bytesA = new Uint8Array([1]);
-const bytesB = new Uint8Array([2]);
-
-function bytesFor(url: string): Uint8Array {
-  return url === A.url ? bytesA : bytesB;
-}
-
-describe('createLightSpecLoader', () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('fetches each spec once when called concurrently', async () => {
-    const handle = { addLightSpec: vi.fn() };
-    const fetchLightSpec = vi.fn((url: string) => Promise.resolve(bytesFor(url)));
-    const ensure = createLightSpecLoader([A, B], handle, fetchLightSpec);
-
-    await Promise.all([ensure(), ensure()]);
-
-    expect(fetchLightSpec).toHaveBeenCalledTimes(2);
-    expect(fetchLightSpec).toHaveBeenCalledWith(A.url);
-    expect(fetchLightSpec).toHaveBeenCalledWith(B.url);
-    expect(handle.addLightSpec).toHaveBeenCalledTimes(2);
-    expect(handle.addLightSpec).toHaveBeenCalledWith('0xaa', bytesA);
-    expect(handle.addLightSpec).toHaveBeenCalledWith('0xbb', bytesB);
-  });
-
-  it('adds the specs that arrived when one fetch fails, and resolves', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const handle = { addLightSpec: vi.fn() };
-    const fetchLightSpec = vi.fn((url: string) =>
-      url === B.url ? Promise.reject(new Error('offline')) : Promise.resolve(bytesFor(url)),
-    );
-    const ensure = createLightSpecLoader([A, B], handle, fetchLightSpec);
-
-    await expect(ensure()).resolves.toBeUndefined();
-
-    expect(handle.addLightSpec).toHaveBeenCalledTimes(1);
-    expect(handle.addLightSpec).toHaveBeenCalledWith('0xaa', bytesA);
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn.mock.calls[0]?.[0]).toContain('0xbb');
-    expect(warn.mock.calls[0]?.[0]).toContain('https://spec/b');
-  });
-
-  it('fetches only the missing spec on the next call', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const handle = { addLightSpec: vi.fn() };
-    const fetchLightSpec = vi.fn((url: string) =>
-      url === B.url ? Promise.reject(new Error('offline')) : Promise.resolve(bytesFor(url)),
-    );
-    const ensure = createLightSpecLoader([A, B], handle, fetchLightSpec);
-
-    await ensure();
-    fetchLightSpec.mockClear();
-    handle.addLightSpec.mockClear();
-    fetchLightSpec.mockImplementation((url: string) => Promise.resolve(bytesFor(url)));
-
-    await ensure();
-
-    expect(fetchLightSpec).toHaveBeenCalledTimes(1);
-    expect(fetchLightSpec).toHaveBeenCalledWith(B.url);
-    expect(handle.addLightSpec).toHaveBeenCalledTimes(1);
-    expect(handle.addLightSpec).toHaveBeenCalledWith('0xbb', bytesB);
-  });
-
-  it('fetches again a spec the provider refused', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const handle = {
-      addLightSpec: vi.fn((genesisHash: string) => {
-        if (genesisHash === B.genesisHash) throw new Error('sha256 mismatch');
-      }),
-    };
-    const fetchLightSpec = vi.fn((url: string) => Promise.resolve(bytesFor(url)));
-    const ensure = createLightSpecLoader([A, B], handle, fetchLightSpec);
-
-    await ensure();
-    fetchLightSpec.mockClear();
-
-    await ensure();
-
-    expect(fetchLightSpec).toHaveBeenCalledTimes(1);
-    expect(fetchLightSpec).toHaveBeenCalledWith(B.url);
-  });
-});
+type LightClientWorker = Parameters<typeof connectLightClientWorker>[0];
+type LightClientClient = Awaited<ReturnType<typeof connectLightClientWorker>>;
+type LightClientConnectionEvents = Parameters<LightClientClient['connect']>[1];
 
 type Deferred<T> = {
   promise: Promise<T>;
@@ -112,336 +37,399 @@ function deferred<T>(): Deferred<T> {
   return { promise, resolve, reject };
 }
 
-function noop() {}
-
 const CHAIN = v.parse(genesisHash, '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3');
 const OTHER_CHAIN = v.parse(genesisHash, '0x8c27ddf678c2ae9bef0efebfc485a9309f3d735c6d3fbb8d947afc3ace0e80f4');
+
+const STACK: BundledStack = { pointer: 'polkadotapp://stack?key=0x01&url=https://stack', descriptor: new Uint8Array([7]) };
+
+const INIT = {
+  type: 'init',
+  pointer: STACK.pointer,
+  descriptor: STACK.descriptor,
+  logLevel: 'off',
+} satisfies LightClientWorkerRequest;
 
 function lifecycleAt(at: number): ChainLifecycle {
   return { phase: { kind: 'syncing', at, target: 100 }, peers: 3, health: { kind: 'ok' } };
 }
 
-// Each `next()` is a read the spec settles. Awaiting a read after settling it resumes
-// the spec only after the watch loop has handled it, since the loop awaited it first.
-function createFakeWatch() {
-  const reads: Deferred<ChainLifecycle | undefined>[] = [];
+function createFakeWorker() {
+  const listeners = new Map<string, ((event: MessageEvent<LightClientWorkerEvent>) => void)[]>();
+  const initPosted = deferred<void>();
 
-  const watch = {
-    next: vi.fn(() => {
-      const read = deferred<ChainLifecycle | undefined>();
-      reads.push(read);
-
-      return read.promise;
-    }),
-    close: vi.fn(),
-  };
-
-  function lastRead(): Deferred<ChainLifecycle | undefined> {
-    const read = reads.at(-1);
-    if (!read) throw new Error('the watch was never read');
-
-    return read;
+  function addEventListener(type: 'message', listener: (event: MessageEvent<LightClientWorkerEvent>) => void): void;
+  function addEventListener(type: 'error' | 'messageerror', listener: (event: Event) => void): void;
+  // The implementation takes the narrower listener: an `(event: Event) => void` one is not compatible with the
+  // first overload under strictFunctionTypes. An `error` therefore fires as a `MessageEvent` too.
+  function addEventListener(type: string, listener: (event: MessageEvent<LightClientWorkerEvent>) => void): void {
+    listeners.set(type, [...(listeners.get(type) ?? []), listener]);
   }
 
+  function dispatch(event: MessageEvent<LightClientWorkerEvent>): void {
+    for (const listener of listeners.get(event.type) ?? []) {
+      listener(event);
+    }
+  }
+
+  const worker = {
+    postMessage: vi.fn((request: LightClientWorkerRequest) => {
+      if (request.type === 'init') initPosted.resolve();
+    }),
+    addEventListener,
+    terminate: vi.fn(),
+  } satisfies LightClientWorker;
+
   return {
-    watch,
-    async emit(lifecycle: ChainLifecycle | undefined) {
-      const read = lastRead();
-      read.resolve(lifecycle);
-      await read.promise;
+    worker,
+    initPosted: initPosted.promise,
+    emit(event: LightClientWorkerEvent): void {
+      dispatch(new MessageEvent('message', { data: event }));
     },
-    async fail(error: unknown) {
-      const read = lastRead();
-      read.reject(error);
-      await read.promise.catch(noop);
+    fireError(): void {
+      dispatch(new MessageEvent('error'));
+    },
+    fireMessageError(): void {
+      dispatch(new MessageEvent('messageerror'));
+    },
+    // The ids `connect` assigned, in the order the connections were opened.
+    connectionIds(): number[] {
+      return worker.postMessage.mock.calls.flatMap(([request]) => (request.type === 'connect' ? [request.id] : []));
     },
   };
 }
 
-describe('createLifecycleWatches', () => {
+function createConnectionEvents() {
+  return {
+    onOpened: vi.fn(),
+    onResponse: vi.fn<(raw: string) => void>(),
+    onEnded: vi.fn(),
+    onFailed: vi.fn<(message: string) => void>(),
+  } satisfies LightClientConnectionEvents;
+}
+
+async function readyClient() {
+  const fake = createFakeWorker();
+  const onLifecycle = vi.fn();
+  const starting = connectLightClientWorker(fake.worker, INIT, onLifecycle);
+  fake.emit({ type: 'ready', genesisHashes: [CHAIN] });
+
+  return { fake, onLifecycle, client: await starting };
+}
+
+describe('connectLightClientWorker', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('starts one watch per chain however many connections open it', () => {
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const watchLifecycle = vi.fn(() => fake.watch);
+  it('posts init and resolves with the genesis hashes on ready', async () => {
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
 
-    watches.open(CHAIN, watchLifecycle);
-    watches.open(CHAIN, watchLifecycle);
+    expect(fake.worker.postMessage).toHaveBeenCalledWith(INIT);
 
-    expect(watchLifecycle).toHaveBeenCalledTimes(1);
+    fake.emit({ type: 'ready', genesisHashes: ['0xaa'] });
+    const client = await starting;
+
+    expect(client.genesisHashes.has('0xaa')).toBe(true);
   });
 
-  it('hands each state to every listener', async () => {
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const first = vi.fn();
-    const second = vi.fn();
-    watches.subscribe(first);
-    watches.subscribe(second);
+  it('rejects with the message and terminates the worker on initFailed', async () => {
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
 
-    watches.open(CHAIN, () => fake.watch);
-    await fake.emit(lifecycleAt(1));
-    await fake.emit(lifecycleAt(2));
+    fake.emit({ type: 'initFailed', message: 'no stack' });
 
-    for (const listener of [first, second]) {
-      expect(listener.mock.calls).toEqual([
-        [CHAIN, lifecycleAt(1)],
-        [CHAIN, lifecycleAt(2)],
-      ]);
-    }
+    await expect(starting).rejects.toThrow(/^\[network\] the light-client worker failed to start.*no stack/);
+    expect(fake.worker.terminate).toHaveBeenCalledTimes(1);
   });
 
-  it('replays the latest state of every watched chain to a later listener', async () => {
-    const watches = createLifecycleWatches();
-    const fakeA = createFakeWatch();
-    const fakeB = createFakeWatch();
-    watches.open(CHAIN, () => fakeA.watch);
-    watches.open(OTHER_CHAIN, () => fakeB.watch);
-    await fakeA.emit(lifecycleAt(1));
-    await fakeA.emit(lifecycleAt(2));
-    await fakeB.emit(lifecycleAt(7));
+  it('rejects and terminates the worker on an error before ready', async () => {
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
 
-    const listener = vi.fn();
-    watches.subscribe(listener);
+    fake.fireError();
 
-    expect(listener.mock.calls).toEqual([
-      [CHAIN, lifecycleAt(2)],
-      [OTHER_CHAIN, lifecycleAt(7)],
-    ]);
+    await expect(starting).rejects.toThrow(/^\[network\] the light-client worker failed to start/);
+    expect(fake.worker.terminate).toHaveBeenCalledTimes(1);
   });
 
-  it('closes the watch with the last connection and reports the chain gone when it ends', async () => {
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
-    watches.open(CHAIN, () => fake.watch);
-    watches.open(CHAIN, () => fake.watch);
-    await fake.emit(lifecycleAt(1));
+  it('rejects and terminates the worker on a messageerror before ready', async () => {
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
 
-    watches.close(CHAIN);
-    expect(fake.watch.close).toHaveBeenCalledTimes(0);
+    fake.fireMessageError();
 
-    watches.close(CHAIN);
-    expect(fake.watch.close).toHaveBeenCalledTimes(1);
+    await expect(starting).rejects.toThrow(/^\[network\] the light-client worker failed to start/);
+    expect(fake.worker.terminate).toHaveBeenCalledTimes(1);
+  });
 
-    await fake.emit(undefined);
-    expect(listener.mock.calls).toEqual([
+  it('logs an error and a messageerror after ready, and keeps the worker', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { fake } = await readyClient();
+
+    fake.fireError();
+    fake.fireMessageError();
+
+    expect(fake.worker.terminate).toHaveBeenCalledTimes(0);
+    expect(consoleError).toHaveBeenCalledTimes(2);
+  });
+
+  it('routes each event to the connection with its id', async () => {
+    const { fake, client } = await readyClient();
+    const first = createConnectionEvents();
+    const second = createConnectionEvents();
+
+    client.connect(CHAIN, first);
+    client.connect(OTHER_CHAIN, second);
+    const [firstId = -1, secondId = -1] = fake.connectionIds();
+
+    expect(firstId).not.toBe(secondId);
+
+    fake.emit({ type: 'opened', id: secondId });
+    fake.emit({ type: 'response', id: secondId, raw: '{"a":1}' });
+    fake.emit({ type: 'failed', id: secondId, message: 'connection cap' });
+
+    expect(second.onOpened).toHaveBeenCalledTimes(1);
+    expect(second.onResponse).toHaveBeenCalledWith('{"a":1}');
+    expect(second.onFailed).toHaveBeenCalledWith('connection cap');
+    expect(first.onOpened).toHaveBeenCalledTimes(0);
+    expect(first.onResponse).toHaveBeenCalledTimes(0);
+    expect(first.onFailed).toHaveBeenCalledTimes(0);
+
+    // `failed` ended the second connection, so nothing more reaches it.
+    fake.emit({ type: 'response', id: secondId, raw: '{"b":2}' });
+    expect(second.onResponse).toHaveBeenCalledTimes(1);
+
+    fake.emit({ type: 'ended', id: firstId });
+    fake.emit({ type: 'response', id: firstId, raw: '{"c":3}' });
+
+    expect(first.onEnded).toHaveBeenCalledTimes(1);
+    expect(first.onResponse).toHaveBeenCalledTimes(0);
+    expect(second.onEnded).toHaveBeenCalledTimes(0);
+  });
+
+  it('posts send and close for a connection, and drops its events after close', async () => {
+    const { fake, client } = await readyClient();
+    const events = createConnectionEvents();
+
+    const connection = client.connect(CHAIN, events);
+    const [id] = fake.connectionIds();
+
+    expect(fake.worker.postMessage).toHaveBeenLastCalledWith({ type: 'connect', id, genesisHash: CHAIN });
+
+    connection.send('{"a":1}');
+    expect(fake.worker.postMessage).toHaveBeenLastCalledWith({ type: 'send', id, raw: '{"a":1}' });
+
+    connection.close();
+    expect(fake.worker.postMessage).toHaveBeenLastCalledWith({ type: 'close', id });
+
+    fake.emit({ type: 'opened', id: id ?? -1 });
+    fake.emit({ type: 'response', id: id ?? -1, raw: '{"b":2}' });
+    fake.emit({ type: 'ended', id: id ?? -1 });
+
+    expect(events.onOpened).toHaveBeenCalledTimes(0);
+    expect(events.onResponse).toHaveBeenCalledTimes(0);
+    expect(events.onEnded).toHaveBeenCalledTimes(0);
+  });
+
+  it('hands each lifecycle event to the listener', async () => {
+    const { fake, onLifecycle } = await readyClient();
+
+    fake.emit({ type: 'lifecycle', genesisHash: CHAIN, lifecycle: lifecycleAt(1) });
+    fake.emit({ type: 'lifecycle', genesisHash: CHAIN, lifecycle: null });
+
+    expect(onLifecycle.mock.calls).toEqual([
       [CHAIN, lifecycleAt(1)],
       [CHAIN, null],
     ]);
-
-    const later = vi.fn();
-    watches.subscribe(later);
-    expect(later).toHaveBeenCalledTimes(0);
   });
 
-  it('reports the chain gone and warns when the watch cannot be opened', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const listener = vi.fn();
-    watches.subscribe(listener);
+  it("logs each log event through the console's level, before and after ready", async () => {
+    const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const fake = createFakeWorker();
+    const starting = connectLightClientWorker(fake.worker, INIT, vi.fn());
 
-    watches.open(CHAIN, () => {
-      throw new Error('nothing is connected');
-    });
+    fake.emit({ type: 'log', level: 'warn', values: ['x', 'Error: boom'] });
+    expect(consoleWarn).toHaveBeenCalledWith('x', 'Error: boom');
 
-    expect(listener.mock.calls).toEqual([[CHAIN, null]]);
-    expect(warn).toHaveBeenCalledTimes(1);
+    fake.emit({ type: 'ready', genesisHashes: [CHAIN] });
+    await starting;
+    fake.emit({ type: 'log', level: 'info', values: ['Database starting at #1'] });
+
+    expect(consoleInfo).toHaveBeenCalledWith('Database starting at #1');
+    expect(consoleWarn).toHaveBeenCalledTimes(1);
   });
 
-  it('reports the chain gone and warns when a read rejects', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
-    watches.open(CHAIN, () => fake.watch);
-    await fake.emit(lifecycleAt(1));
+  it('posts save', async () => {
+    const { fake, client } = await readyClient();
 
-    await fake.fail(new Error('provider gone'));
+    client.save();
 
-    expect(listener.mock.calls).toEqual([
-      [CHAIN, lifecycleAt(1)],
-      [CHAIN, null],
-    ]);
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps a reopened watch when the closed one ends after it', async () => {
-    const watches = createLifecycleWatches();
-    const oldFake = createFakeWatch();
-    const newFake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(listener);
-    watches.open(CHAIN, () => oldFake.watch);
-    await oldFake.emit(lifecycleAt(1));
-
-    watches.close(CHAIN);
-    watches.open(CHAIN, () => newFake.watch);
-    await newFake.emit(lifecycleAt(2));
-    await oldFake.emit(undefined);
-    await newFake.emit(lifecycleAt(3));
-
-    expect(listener.mock.calls).toEqual([
-      [CHAIN, lifecycleAt(1)],
-      [CHAIN, lifecycleAt(2)],
-      [CHAIN, lifecycleAt(3)],
-    ]);
-
-    const later = vi.fn();
-    watches.subscribe(later);
-    expect(later.mock.calls).toEqual([[CHAIN, lifecycleAt(3)]]);
-  });
-
-  it('starts a new watch on the next open after one ended while connections stayed open', async () => {
-    const watches = createLifecycleWatches();
-    const ended = createFakeWatch();
-    const next = createFakeWatch();
-    const watchLifecycle = vi.fn().mockReturnValueOnce(ended.watch).mockReturnValueOnce(next.watch);
-    watches.open(CHAIN, watchLifecycle);
-    await ended.emit(undefined);
-
-    watches.open(CHAIN, watchLifecycle);
-
-    expect(watchLifecycle).toHaveBeenCalledTimes(2);
-    expect(next.watch.next).toHaveBeenCalledTimes(1);
-  });
-
-  it('starts a new watch on the next open after one could not be opened', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const watchLifecycle = vi
-      .fn()
-      .mockImplementationOnce(() => {
-        throw new Error('nothing is connected');
-      })
-      .mockReturnValueOnce(fake.watch);
-    watches.open(CHAIN, watchLifecycle);
-
-    watches.open(CHAIN, watchLifecycle);
-
-    expect(watchLifecycle).toHaveBeenCalledTimes(2);
-    expect(fake.watch.next).toHaveBeenCalledTimes(1);
-  });
-
-  it('keeps the watch and the other listeners going when a listener throws', async () => {
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const listener = vi.fn();
-    watches.subscribe(() => {
-      throw new Error('observer bug');
-    });
-    watches.subscribe(listener);
-
-    watches.open(CHAIN, () => fake.watch);
-    await fake.emit(lifecycleAt(1));
-    await fake.emit(lifecycleAt(2));
-
-    expect(listener.mock.calls).toEqual([
-      [CHAIN, lifecycleAt(1)],
-      [CHAIN, lifecycleAt(2)],
-    ]);
-    expect(fake.watch.next).toHaveBeenCalledTimes(3);
-    expect(fake.watch.close).toHaveBeenCalledTimes(0);
-    expect(error).toHaveBeenCalledTimes(2);
-  });
-
-  it('lets nothing a listener throws escape open', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const watches = createLifecycleWatches();
-    const listener = vi.fn();
-    watches.subscribe(() => {
-      throw new Error('observer bug');
-    });
-    watches.subscribe(listener);
-
-    expect(() =>
-      watches.open(CHAIN, () => {
-        throw new Error('nothing is connected');
-      }),
-    ).not.toThrow();
-    expect(listener.mock.calls).toEqual([[CHAIN, null]]);
-  });
-
-  it('ignores a close for a chain with no open connection', () => {
-    const watches = createLifecycleWatches();
-    const fake = createFakeWatch();
-    const watchLifecycle = vi.fn(() => fake.watch);
-
-    watches.close(CHAIN);
-    watches.open(CHAIN, watchLifecycle);
-    expect(watchLifecycle).toHaveBeenCalledTimes(1);
-
-    watches.close(CHAIN);
-    expect(fake.watch.close).toHaveBeenCalledTimes(1);
+    expect(fake.worker.postMessage).toHaveBeenLastCalledWith({ type: 'save' });
   });
 });
 
-// `nextResponse()` hands out one read the spec settles; awaiting it after settling
-// resumes the spec only after the drain loop has handled it, since the loop awaited it first.
-function createFakeConnection() {
-  const read = deferred<string | undefined>();
-  const reading = deferred<void>();
-  const closed = deferred<void>();
+describe('createLifecycleReplay', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
-  const connection = {
-    send: vi.fn(),
-    nextResponse: vi.fn(() => {
-      reading.resolve();
+  it('replays the latest lifecycle of each chain to a new listener, and forgets a chain on null', () => {
+    const replay = createLifecycleReplay();
 
-      return read.promise;
-    }),
-    close: vi.fn(() => {
-      read.resolve(undefined);
-      closed.resolve();
-    }),
-  };
+    replay.report(CHAIN, lifecycleAt(1));
+    replay.report(OTHER_CHAIN, lifecycleAt(2));
+    replay.report(CHAIN, lifecycleAt(3));
+    replay.report(OTHER_CHAIN, null);
 
-  return {
-    connection,
-    reading: reading.promise,
-    closed: closed.promise,
-    async end() {
-      read.resolve(undefined);
-      await read.promise;
-    },
-    async fail(error: unknown) {
-      read.reject(error);
-      await read.promise.catch(noop);
-    },
-    settled(): Promise<unknown> {
-      return read.promise.catch(noop);
-    },
-  };
+    const listener = vi.fn();
+    replay.subscribe(listener);
+
+    expect(listener.mock.calls).toEqual([[CHAIN, lifecycleAt(3)]]);
+  });
+
+  it('keeps telling the other listeners when one throws', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const replay = createLifecycleReplay();
+    const listener = vi.fn();
+
+    replay.subscribe(() => {
+      throw new Error('listener broke');
+    });
+    replay.subscribe(listener);
+
+    expect(() => replay.report(CHAIN, lifecycleAt(1))).not.toThrow();
+    expect(listener).toHaveBeenCalledWith(CHAIN, lifecycleAt(1));
+    expect(consoleError).toHaveBeenCalledWith('[network] a light-client lifecycle listener threw', expect.any(Error));
+  });
+
+  it('stops telling a listener once it unsubscribes', () => {
+    const replay = createLifecycleReplay();
+    const listener = vi.fn();
+
+    const unsubscribe = replay.subscribe(listener);
+    unsubscribe();
+    replay.report(CHAIN, lifecycleAt(1));
+
+    expect(listener).toHaveBeenCalledTimes(0);
+  });
+});
+
+function createWorkerLoader() {
+  const workers: ReturnType<typeof createFakeWorker>[] = [];
+  const loadWorker = vi.fn(() => {
+    const fake = createFakeWorker();
+    workers.push(fake);
+
+    return Promise.resolve(fake.worker);
+  });
+
+  function worker(index: number): ReturnType<typeof createFakeWorker> {
+    const fake = workers[index];
+    if (!fake) throw new Error(`worker ${index} was never loaded`);
+
+    return fake;
+  }
+
+  return { loadWorker, worker };
 }
 
-function createProviderDeps(connect: () => Promise<ReturnType<typeof createFakeConnection>['connection']>) {
-  const lifecycleWatch = createFakeWatch().watch;
-  const handle = {
-    loadDatabase: vi.fn(() => Promise.resolve(true)),
-    connect: vi.fn(connect),
-    lifecycle: vi.fn(() => lifecycleWatch),
-  };
-  const lifecycleWatches = {
-    open: vi.fn<(chainId: GenesisHash, watchLifecycle: () => unknown) => void>(),
-    close: vi.fn(),
-    subscribe: vi.fn(),
-  };
+describe('createLightClientStarter', () => {
+  it('rejects without a stack and loads no worker', async () => {
+    const { loadWorker } = createWorkerLoader();
+    const starter = createLightClientStarter(loadWorker, vi.fn());
+
+    await expect(starter.getClient()).rejects.toThrow('[network] light client has no stack — initLightClient was not called');
+    expect(loadWorker).toHaveBeenCalledTimes(0);
+  });
+
+  it('shares one start between concurrent calls', async () => {
+    const { loadWorker, worker } = createWorkerLoader();
+    const starter = createLightClientStarter(loadWorker, vi.fn());
+    starter.setStack(STACK);
+
+    const first = starter.getClient();
+    const second = starter.getClient();
+    await worker(0).initPosted;
+    worker(0).emit({ type: 'ready', genesisHashes: [CHAIN] });
+
+    expect(await first).toBe(await second);
+    expect(loadWorker).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports no chain before ready, and the chains ready names after it', async () => {
+    const { loadWorker, worker } = createWorkerLoader();
+    const starter = createLightClientStarter(loadWorker, vi.fn());
+    starter.setStack(STACK);
+
+    const starting = starter.getClient();
+    await worker(0).initPosted;
+
+    expect(worker(0).worker.postMessage).toHaveBeenCalledWith({
+      type: 'init',
+      pointer: STACK.pointer,
+      descriptor: STACK.descriptor,
+      logLevel: expect.any(String),
+    });
+    expect(starter.hasSupport(CHAIN)).toBe(false);
+
+    worker(0).emit({ type: 'ready', genesisHashes: [CHAIN] });
+    await starting;
+
+    expect(starter.hasSupport(CHAIN)).toBe(true);
+    expect(starter.hasSupport(OTHER_CHAIN)).toBe(false);
+  });
+
+  it('drops a failed start, so the next call loads a fresh worker', async () => {
+    const { loadWorker, worker } = createWorkerLoader();
+    const starter = createLightClientStarter(loadWorker, vi.fn());
+    starter.setStack(STACK);
+
+    const failing = starter.getClient();
+    await worker(0).initPosted;
+    worker(0).fireError();
+
+    await expect(failing).rejects.toThrow(/^\[network\] the light-client worker failed to start/);
+    expect(starter.hasSupport(CHAIN)).toBe(false);
+
+    const retrying = starter.getClient();
+    await worker(1).initPosted;
+    worker(1).emit({ type: 'ready', genesisHashes: [CHAIN] });
+    await retrying;
+
+    expect(loadWorker).toHaveBeenCalledTimes(2);
+    expect(starter.hasSupport(CHAIN)).toBe(true);
+  });
+});
+
+function request(id: number) {
+  return { jsonrpc: '2.0', id, method: 'chain_getHeader' } satisfies JsonRpcRequest;
+}
+
+// `connect` keeps the events it is given, so a test plays the worker's side by calling them.
+function createFakeClient() {
+  const connection = { send: vi.fn<(raw: string) => void>(), close: vi.fn() };
+  const opened: LightClientConnectionEvents[] = [];
+
+  const client = {
+    genesisHashes: new Set<string>([CHAIN]),
+    connect: vi.fn((_genesisHash: GenesisHash, events: LightClientConnectionEvents) => {
+      opened.push(events);
+
+      return connection;
+    }),
+    save: vi.fn(),
+  } satisfies LightClientClient;
 
   return {
-    handle,
-    lifecycleWatches,
-    deps: {
-      getHandle: () => Promise.resolve(handle),
-      loadLightSpecs: () => Promise.resolve(),
-      lifecycleWatches,
+    client,
+    connection,
+    events(): LightClientConnectionEvents {
+      const events = opened[0];
+      if (!events) throw new Error('the client was never connected');
+
+      return events;
     },
   };
 }
@@ -451,98 +439,219 @@ describe('createLightClientProvider', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens a lifecycle watch on the chain once the connection is up', async () => {
-    const fake = createFakeConnection();
-    const { handle, lifecycleWatches, deps } = createProviderDeps(() => Promise.resolve(fake.connection));
+  it('reports connecting, then connected on opened, and delivers each response parsed', async () => {
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
     const onStatusChanged = vi.fn();
+    const onMessage = vi.fn();
 
-    createLightClientProvider(CHAIN, onStatusChanged, vi.fn(), deps)(vi.fn());
-    await fake.reading;
+    createLightClientProvider(CHAIN, onStatusChanged, vi.fn(), { getClient: () => client })(onMessage);
+    expect(onStatusChanged.mock.calls).toEqual([['connecting']]);
 
-    expect(onStatusChanged).toHaveBeenLastCalledWith('connected');
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(1);
-    expect(lifecycleWatches.open).toHaveBeenCalledWith(CHAIN, expect.any(Function));
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(0);
+    await client;
+    expect(fake.client.connect).toHaveBeenCalledWith(CHAIN, expect.any(Object));
 
-    lifecycleWatches.open.mock.calls[0]?.[1]();
-    expect(handle.lifecycle).toHaveBeenCalledWith(CHAIN);
+    fake.events().onOpened();
+    fake.events().onResponse('{"a":1}');
+
+    expect(onStatusChanged.mock.calls).toEqual([['connecting'], ['connected']]);
+    expect(onMessage).toHaveBeenCalledWith({ a: 1 });
   });
 
-  it('closes the watch once when disconnected and the drain loop then ends', async () => {
-    const fake = createFakeConnection();
-    const { lifecycleWatches, deps } = createProviderDeps(() => Promise.resolve(fake.connection));
+  it('sends each message stringified, in order, including those sent before the client resolved', async () => {
+    const fake = createFakeClient();
+    const starting = deferred<LightClientClient>();
+
+    const connection = createLightClientProvider(CHAIN, vi.fn(), vi.fn(), { getClient: () => starting.promise })(vi.fn());
+    connection.send(request(1));
+    connection.send(request(2));
+    starting.resolve(fake.client);
+    await starting.promise;
+    connection.send(request(3));
+
+    expect(fake.connection.send.mock.calls).toEqual([
+      [JSON.stringify(request(1))],
+      [JSON.stringify(request(2))],
+      [JSON.stringify(request(3))],
+    ]);
+  });
+
+  it('reports disconnected and halts when the connection ends', async () => {
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onStatusChanged = vi.fn();
     const onHalt = vi.fn();
 
-    const connection = createLightClientProvider(CHAIN, vi.fn(), onHalt, deps)(vi.fn());
-    await fake.reading;
-    connection.disconnect();
-    await fake.settled();
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(vi.fn());
+    await client;
+    fake.events().onOpened();
+    fake.events().onEnded();
 
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(1);
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(1);
-    expect(lifecycleWatches.close).toHaveBeenCalledWith(CHAIN);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith();
+  });
+
+  it('reports disconnected and halts with an Error carrying the message on failed, leaving the log to the worker', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onStatusChanged = vi.fn();
+    const onHalt = vi.fn();
+
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(vi.fn());
+    await client;
+    fake.events().onFailed('connection cap');
+
+    expect(consoleError).toHaveBeenCalledTimes(0);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(new Error('connection cap'));
+  });
+
+  it('logs, reports disconnected and halts when the client cannot start', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('no worker');
+    const onStatusChanged = vi.fn();
+    const halted = deferred<unknown>();
+
+    createLightClientProvider(CHAIN, onStatusChanged, halted.resolve, { getClient: () => Promise.reject(error) })(vi.fn());
+
+    expect(await halted.promise).toBe(error);
+    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, error);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+  });
+
+  it('never halts after disconnect, and closes the connection', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onStatusChanged = vi.fn();
+    const onHalt = vi.fn();
+
+    const connection = createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(vi.fn());
+    await client;
+    fake.events().onOpened();
+    connection.disconnect();
+    fake.events().onEnded();
+    fake.events().onFailed('closed');
+
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledTimes(0);
+    expect(onStatusChanged).not.toHaveBeenCalledWith('disconnected');
+    expect(consoleError).toHaveBeenCalledTimes(0);
+  });
+
+  it('never connects when disconnected before the client resolves', async () => {
+    const fake = createFakeClient();
+    const starting = deferred<LightClientClient>();
+    const onHalt = vi.fn();
+
+    const connection = createLightClientProvider(CHAIN, vi.fn(), onHalt, { getClient: () => starting.promise })(vi.fn());
+    connection.disconnect();
+    starting.resolve(fake.client);
+    await starting.promise;
+
+    expect(fake.client.connect).toHaveBeenCalledTimes(0);
     expect(onHalt).toHaveBeenCalledTimes(0);
   });
 
-  it('closes the watch once and halts when a read rejects', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const fake = createFakeConnection();
-    const { lifecycleWatches, deps } = createProviderDeps(() => Promise.resolve(fake.connection));
+  it('halts with the parse error and closes the connection when a frame is not JSON', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onStatusChanged = vi.fn();
     const onHalt = vi.fn();
-    const error = new Error('transport died');
+    const onMessage = vi.fn();
 
-    createLightClientProvider(CHAIN, vi.fn(), onHalt, deps)(vi.fn());
-    await fake.reading;
-    await fake.fail(error);
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(onMessage);
+    await client;
+    fake.events().onOpened();
+    fake.events().onResponse('not json');
+    fake.events().onResponse('{"a":1}');
+    fake.events().onEnded();
 
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(1);
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(1);
+    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, expect.any(SyntaxError));
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onStatusChanged.mock.calls).toEqual([['connecting'], ['connected'], ['disconnected']]);
+    expect(onHalt).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(expect.any(SyntaxError));
+    expect(onMessage).toHaveBeenCalledTimes(0);
+  });
+
+  it('halts with the error and closes the connection when reporting connected throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const error = new Error('status consumer broke');
+    const onStatusChanged = vi.fn((status: string) => {
+      if (status === 'connected') throw error;
+    });
+    const onHalt = vi.fn();
+
+    createLightClientProvider(CHAIN, onStatusChanged, onHalt, { getClient: () => client })(vi.fn());
+    await client;
+    fake.events().onOpened();
+
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(1);
     expect(onHalt).toHaveBeenCalledWith(error);
   });
 
-  it('closes the watch once when the drain loop ends on its own', async () => {
-    const fake = createFakeConnection();
-    const { lifecycleWatches, deps } = createProviderDeps(() => Promise.resolve(fake.connection));
+  it('halts with the error and closes the connection when onMessage throws', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fake = createFakeClient();
+    const client = Promise.resolve(fake.client);
+    const onHalt = vi.fn();
+    const error = new Error('consumer broke');
+
+    createLightClientProvider(CHAIN, vi.fn(), onHalt, { getClient: () => client })(() => {
+      throw error;
+    });
+    await client;
+    fake.events().onResponse('{"a":1}');
+
+    expect(fake.connection.close).toHaveBeenCalledTimes(1);
+    expect(onHalt).toHaveBeenCalledWith(error);
+  });
+
+  it('logs and reports disconnected, but never halts, when the client cannot start after disconnect', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('no worker');
+    const starting = deferred<LightClientClient>();
+    const onStatusChanged = vi.fn();
     const onHalt = vi.fn();
 
-    createLightClientProvider(CHAIN, vi.fn(), onHalt, deps)(vi.fn());
-    await fake.reading;
-    await fake.end();
-
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(1);
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(1);
-    expect(onHalt).toHaveBeenCalledTimes(1);
-  });
-
-  it('neither opens nor closes a watch when the connect rejects', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { lifecycleWatches, deps } = createProviderDeps(() => Promise.reject(new Error('connection cap')));
-    const halted = deferred<void>();
-
-    createLightClientProvider(CHAIN, vi.fn(), () => halted.resolve(), deps)(vi.fn());
-    await halted.promise;
-
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(0);
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(0);
-  });
-
-  it('neither opens nor closes a watch when disconnected before the connect resolves', async () => {
-    const fake = createFakeConnection();
-    const connectCalled = deferred<void>();
-    const connecting = deferred<typeof fake.connection>();
-    const { lifecycleWatches, deps } = createProviderDeps(() => {
-      connectCalled.resolve();
-
-      return connecting.promise;
-    });
-
-    const connection = createLightClientProvider(CHAIN, vi.fn(), vi.fn(), deps)(vi.fn());
-    await connectCalled.promise;
+    const connection = createLightClientProvider(CHAIN, onStatusChanged, onHalt, {
+      getClient: () => starting.promise,
+    })(vi.fn());
     connection.disconnect();
-    connecting.resolve(fake.connection);
-    await fake.closed;
+    starting.reject(error);
+    await starting.promise.catch(() => {});
 
-    expect(lifecycleWatches.open).toHaveBeenCalledTimes(0);
-    expect(lifecycleWatches.close).toHaveBeenCalledTimes(0);
+    expect(consoleError).toHaveBeenCalledWith(`[network] light client failed for ${CHAIN}`, error);
+    expect(onStatusChanged).toHaveBeenLastCalledWith('disconnected');
+    expect(onHalt).toHaveBeenCalledTimes(0);
+  });
+});
+
+describe('startDatabaseSaveLoop', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('warns and keeps ticking when the light client cannot be reached', async () => {
+    vi.useFakeTimers();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = new Error('no worker');
+    const getClient = vi.fn(() => Promise.reject(error));
+
+    const stop = startDatabaseSaveLoop(getClient);
+    await vi.advanceTimersByTimeAsync(5 * 60 * 1000);
+    stop();
+
+    expect(getClient).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith('[network] could not reach the light client to store its state', error);
   });
 });
