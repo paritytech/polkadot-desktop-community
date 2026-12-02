@@ -44,6 +44,7 @@ export const RequestedPermissionsSection = ({ productId }: Props) => {
   const answered = PERMISSION_METADATA.filter(meta => permissionIds.includes(meta.id));
   const webDomainsMeta = getPermissionMeta('ExternalRequest');
   const hasRows = answered.length > 0 || domains.length > 0 || contexts.length > 0;
+  const showEmpty = fulfilled && patternsFulfilled && accountAccessFulfilled && !hasRows;
 
   const changeStatus = (permissionId: PermissionId, status: PermissionStatus) => {
     const request = permissionsService.toAuthorizationRequest(permissionId);
@@ -69,11 +70,9 @@ export const RequestedPermissionsSection = ({ productId }: Props) => {
       title={t('feature.productSettings.requestedPermissions')}
       meta={hasRows ? t('feature.productSettings.askIsDefault') : undefined}
     >
-      {fulfilled && patternsFulfilled && accountAccessFulfilled && !hasRows ? (
-        <EmptyState icon={<ShieldIcon />} title={t('feature.productSettings.noPermissions')} />
-      ) : null}
-      {hasRows ? (
+      {hasRows || showEmpty ? (
         <List.Root>
+          {showEmpty ? <EmptyState icon={<ShieldIcon />} title={t('feature.productSettings.noPermissions')} /> : null}
           {answered.map(meta => {
             const label = t(meta.labelKey);
 
