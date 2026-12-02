@@ -63,3 +63,6 @@ export type GrantedPattern = { pattern: string; status: PermissionStatus };
 
 /** One product whose account context this product may access. */
 export type GrantedAccountAccess = { targetProductId: string; status: PermissionStatus };
+
+/** A permission a product holds at `granted`, with account access as one id. */
+export type GrantedPermissionId = PermissionId | 'AccountAccess';

@@ -6,6 +6,7 @@ import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
 import {
   type Product,
+  permissionsService,
   useDisplayedProduct,
   useOfflineCacheSize,
   useWatchGrantedAccountAccess,
@@ -14,7 +15,6 @@ import {
 } from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
-import { productSettingsService } from '../service';
 
 const VISIBLE_PERMISSION_ICONS = 4;
 
@@ -36,16 +36,14 @@ export const ProductListRow = ({ productId, product, onClick }: Props) => {
   const { data: accountAccess } = useWatchGrantedAccountAccess(productId);
   const cacheSize = useOfflineCacheSize(productId);
 
-  const allowed = productSettingsService
-    .allowedPermissionIds(entries, patterns, accountAccess)
-    .flatMap((id): AllowedPermission[] => {
-      if (id === 'AccountAccess') {
-        return [{ id, icon: <Link2Icon />, label: t('feature.productSettings.aliasPermission.label') }];
-      }
-      const meta = getPermissionMeta(id);
+  const allowed = permissionsService.grantedPermissionIds(entries, patterns, accountAccess).flatMap((id): AllowedPermission[] => {
+    if (id === 'AccountAccess') {
+      return [{ id, icon: <Link2Icon />, label: t('feature.productSettings.aliasPermission.label') }];
+    }
+    const meta = getPermissionMeta(id);
 
-      return meta ? [{ id, icon: meta.icon, label: t(meta.labelKey) }] : [];
-    });
+    return meta ? [{ id, icon: meta.icon, label: t(meta.labelKey) }] : [];
+  });
   const hidden = allowed.length - VISIBLE_PERMISSION_ICONS;
 
   const icons =

@@ -127,3 +127,61 @@ describe('core mapping', () => {
     expect(permissionsService.fromAuthorizationStatus('NotDetermined')).toBe('ask');
   });
 });
+
+describe('grantedPermissionIds', () => {
+  const { grantedPermissionIds } = permissionsService;
+
+  it('lists granted catalogue entries in order', () => {
+    expect(
+      grantedPermissionIds(
+        [
+          { permissionId: 'Camera', status: 'granted' },
+          { permissionId: 'Clipboard', status: 'granted' },
+        ],
+        [],
+        [],
+      ),
+    ).toEqual(['Camera', 'Clipboard']);
+  });
+
+  it('skips asked and denied entries', () => {
+    expect(
+      grantedPermissionIds(
+        [
+          { permissionId: 'Camera', status: 'ask' },
+          { permissionId: 'Clipboard', status: 'denied' },
+          { permissionId: 'Motion', status: 'granted' },
+        ],
+        [],
+        [],
+      ),
+    ).toEqual(['Motion']);
+  });
+
+  it('adds Web Domains when a domain is granted', () => {
+    expect(
+      grantedPermissionIds(
+        [{ permissionId: 'Camera', status: 'granted' }],
+        [
+          { pattern: 'a.example', status: 'denied' },
+          { pattern: 'b.example', status: 'granted' },
+        ],
+        [],
+      ),
+    ).toEqual(['Camera', 'ExternalRequest']);
+  });
+
+  it('adds account access when a context is granted', () => {
+    expect(grantedPermissionIds([], [], [{ targetProductId: 'other.dot', status: 'granted' }])).toEqual(['AccountAccess']);
+  });
+
+  it('returns nothing for an app with no granted permission', () => {
+    expect(
+      grantedPermissionIds(
+        [{ permissionId: 'Camera', status: 'ask' }],
+        [{ pattern: 'a.example', status: 'denied' }],
+        [{ targetProductId: 'other.dot', status: 'ask' }],
+      ),
+    ).toEqual([]);
+  });
+});

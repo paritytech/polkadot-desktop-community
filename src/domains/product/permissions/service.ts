@@ -6,7 +6,15 @@ import {
 } from '@parity/truapi-host';
 
 import { type PermissionId, PERMISSION_IDS } from './constants';
-import { type DevicePermissionType, type OsDevicePermissionStatus, type PermissionStatus } from './types';
+import {
+  type DevicePermissionType,
+  type GrantedAccountAccess,
+  type GrantedPattern,
+  type GrantedPermissionId,
+  type OsDevicePermissionStatus,
+  type PermissionStatus,
+  type ProductPermissionEntry,
+} from './types';
 
 const SETTINGS_ID_TO_DEVICE_NAME = {
   Microphone: 'Microphone',
@@ -193,6 +201,23 @@ function catalogueRequests(): PermissionAuthorizationRequest[] {
   });
 }
 
+function grantedPermissionIds(
+  entries: ProductPermissionEntry[],
+  patterns: GrantedPattern[],
+  accountAccess: GrantedAccountAccess[],
+): GrantedPermissionId[] {
+  const ids: GrantedPermissionId[] = entries.filter(entry => entry.status === 'granted').map(entry => entry.permissionId);
+
+  if (patterns.some(entry => entry.status === 'granted')) {
+    ids.push('ExternalRequest');
+  }
+  if (accountAccess.some(entry => entry.status === 'granted')) {
+    ids.push('AccountAccess');
+  }
+
+  return ids;
+}
+
 export const permissionsService = {
   toAuthorizationRequest,
   toAccountAccessRequest,
@@ -201,6 +226,7 @@ export const permissionsService = {
   fromAuthorizationStatus,
   toDevicePermissionStatus,
   catalogueRequests,
+  grantedPermissionIds,
   isStoredAsDevicePermission,
   getDevicePermissionName,
   getSettingsPermissionId,
