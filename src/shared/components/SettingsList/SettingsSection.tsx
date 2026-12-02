@@ -3,12 +3,9 @@ import { type PropsWithChildren, type ReactNode } from 'react';
 import { cnTw } from '@/shared/utils';
 import { SectionLabel } from '../SectionLabel/SectionLabel';
 
-type Props = PropsWithChildren<{
-  title?: ReactNode;
-  /** Shown at the end of the title row; needs `title`. */
-  meta?: ReactNode;
-  layout?: 'plain' | 'list';
-}>;
+type Props = PropsWithChildren<
+  { layout?: 'plain' | 'list' } & ({ title: ReactNode; meta?: ReactNode } | { title?: undefined; meta?: never })
+>;
 
 export const SettingsSection = ({ title, meta, layout = 'plain', children }: Props) => {
   return (
