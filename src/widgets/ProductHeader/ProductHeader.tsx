@@ -10,13 +10,13 @@ type Props = ProductHeaderViewModel & {
 };
 
 export const ProductHeader = ({ name, description, iconSrc, icon }: Props) => (
-  <div data-slot="product-header" className="flex min-w-0 gap-4">
+  <span data-slot="product-header" className="flex min-w-0 gap-4">
     <AppIcon size="44" src={iconSrc} alt={name}>
       {icon}
     </AppIcon>
-    <div className="flex min-w-0 flex-col justify-center">
+    <span className="flex min-w-0 flex-col justify-center">
       <span className="truncate text-base font-semibold text-fg-primary">{name}</span>
       {description && description !== name ? <span className="truncate text-sm text-fg-secondary">{description}</span> : null}
-    </div>
-  </div>
+    </span>
+  </span>
 );
