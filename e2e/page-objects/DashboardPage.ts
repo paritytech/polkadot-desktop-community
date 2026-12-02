@@ -118,10 +118,9 @@ export class DashboardPage {
   }
 
   /**
-   * A brand-new user is seeded a single default product widget
-   * (`ensureDefaultDashboard`), so the dashboard is
-   * not empty on first run. Remove every top-level widget via its card menu to
-   * reach the empty state.
+   * A brand-new user is seeded a single default product widget (`ensureDefaultDashboard`),
+   * so the dashboard is not empty on first run. Remove every top-level widget via its
+   * card menu to reach the empty state.
    */
   async removeAllWidgets() {
     // The card ••• menu trigger is opacity-0 until hover, but still hit-testable;
@@ -186,9 +185,18 @@ export class DashboardPage {
     return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
   }
 
-  /** True when the grid's content overflows its viewport vertically. */
-  async isGridVerticallyScrollable(): Promise<boolean> {
-    return this.grid.evaluate(el => el.scrollHeight > el.clientHeight);
+  /**
+   * Turn the mouse wheel down over the grid, as a user scrolls, and report whether the grid moved. Setting `scrollTop`
+   * from script would not prove it: a box with `overflow: hidden` accepts that too, while it ignores the wheel.
+   */
+  async scrollGridDownByWheel(): Promise<boolean> {
+    await this.grid.hover({ timeout: DEFAULT_TIMEOUT });
+    await this.page.mouse.wheel(0, 400);
+    return this.grid.evaluate(el => el.scrollTop > 0);
+  }
+
+  async expectToolbarInViewport() {
+    await expect(this.addWidgetButton).toBeInViewport({ timeout: DEFAULT_TIMEOUT });
   }
 
   async expectProductWidgetCount(count: number) {

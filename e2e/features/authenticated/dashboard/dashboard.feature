@@ -39,6 +39,7 @@ Feature: Dashboard
   Scenario: The dashboard scrolls vertically when its cards are taller than the window
     Given a four-page dashboard is seeded
     Then the dashboard grid scrolls vertically
+    And the dashboard toolbar is visible
 
   @allure.id:14711
   Scenario: TC-3.2.1 Open the Add Widget modal from the toolbar

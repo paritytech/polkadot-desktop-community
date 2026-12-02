@@ -283,5 +283,10 @@ Then("the second page's widget sits below the first page's widget", async ({ aut
 
 Then('the dashboard grid scrolls vertically', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  await expect.poll(() => dashboard.isGridVerticallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+  // Each poll turns the wheel again, so a wheel that lands before the seeded board has laid out is retried.
+  await expect.poll(() => dashboard.scrollGridDownByWheel(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+});
+
+Then('the dashboard toolbar is visible', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectToolbarInViewport();
 });
