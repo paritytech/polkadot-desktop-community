@@ -49,9 +49,9 @@ export type DashboardLayoutItemRow = {
 
 export type DashboardLayoutRow = {
   id: string;
+  // Written before the board; read only to stack legacy layouts.
   pages?: DashboardLayoutItemRow[][];
   items?: DashboardLayoutItemRow[];
-  activePageIndex?: number;
   updatedAt: number;
 };
 

@@ -323,7 +323,7 @@ import { seedProducts, seedAddressBarRecents, seedDashboardWidget, seedDashboard
 await seedProducts(page, [{ baseName: named('coinflipgame03') }, { baseName: named('x'), withWidget: false }]);
 await seedAddressBarRecents(page, [named('coinflipgame03')]); // address-bar + new-tab recents
 await seedDashboardWidget(page, named('x')); // single product-widget card on `main`
-await seedDashboardPages(page, [named('a'), named('b')]); // one card per page → ≥2 pages (pagination)
+await seedDashboardPages(page, [named('a'), named('b')]); // seeds a layout saved before the board, one card per page
 await seedRemoteUrlPermission(page, 'localhost:51221', 'https://example.com/'); // Open-External-URL grant
 ```
 

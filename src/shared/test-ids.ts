@@ -137,8 +137,6 @@ export const TEST_IDS = {
   // Dashboard Toolbar
   dashboardEditModeToggle: 'dashboard-edit-mode-toggle',
   dashboardAddWidgetButton: 'dashboard-add-widget-button',
-  dashboardPaginationTab: 'dashboard-pagination-tab',
-  dashboardPager: 'dashboard-pager',
 
   // Dashboard layout & cards
   dashboardGrid: 'dashboard-grid',
