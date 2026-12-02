@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useObservable } from 'react-rx';
 import { combineLatest, map, of } from 'rxjs';
 
-import { Avatar, EmptyState, ListItem, SectionLabel } from '@/shared/components';
+import { Avatar, EmptyState, List, SectionLabel } from '@/shared/components';
 import { LoaderCircleIcon, SearchXIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -142,20 +142,20 @@ const SessionResultRow = ({ session, name, query, onSelect }: SessionResultRowPr
   const { text: preview, icon: previewIcon } = useLastMessagePreview(session);
 
   return (
-    <ListItem
-      flush
-      icon={<Avatar label={name} size="32" />}
-      label={<span>{highlightMatch(name, query)}</span>}
-      description={
-        preview ? (
+    <List.Item onClick={onSelect}>
+      <List.Icon>
+        <Avatar label={name} size="32" />
+      </List.Icon>
+      <List.Label>{highlightMatch(name, query)}</List.Label>
+      {preview ? (
+        <List.Description>
           <span>
             <PreviewIcon kind={previewIcon} />
             {preview}
           </span>
-        ) : null
-      }
-      onClick={onSelect}
-    />
+        </List.Description>
+      ) : null}
+    </List.Item>
   );
 };
 
@@ -167,15 +167,13 @@ type ContactResultRowProps = {
 };
 
 const ContactResultRow = ({ username, query, disabled, onSelect }: ContactResultRowProps) => (
-  <ListItem
-    flush
-    icon={<Avatar label={username} size="32" />}
-    label={<span>{highlightMatch(username, query)}</span>}
-    chevron
-    disabled={disabled}
-    testId={TEST_IDS.contactResultItem}
-    onClick={onSelect}
-  />
+  <List.Item disabled={disabled} testId={TEST_IDS.contactResultItem} onClick={onSelect}>
+    <List.Icon>
+      <Avatar label={username} size="32" />
+    </List.Icon>
+    <List.Label>{highlightMatch(username, query)}</List.Label>
+    <List.Chevron />
+  </List.Item>
 );
 
 type MessageResultRowProps = {
@@ -189,13 +187,15 @@ const MessageResultRow = ({ hit, query, onSelect }: MessageResultRowProps) => {
   const name = chatService.formatPeerName(message.peer.name, message.sessionId);
 
   return (
-    <ListItem
-      flush
-      icon={<Avatar label={name} size="32" />}
-      label={name}
-      description={<span>{highlightMatch(text, query)}</span>}
-      meta={chatService.formatLastMessageDate(message.timestamp)}
-      onClick={onSelect}
-    />
+    <List.Item onClick={onSelect}>
+      <List.Icon>
+        <Avatar label={name} size="32" />
+      </List.Icon>
+      <List.Label>{name}</List.Label>
+      <List.Description>
+        <span>{highlightMatch(text, query)}</span>
+      </List.Description>
+      <List.Meta>{chatService.formatLastMessageDate(message.timestamp)}</List.Meta>
+    </List.Item>
   );
 };
