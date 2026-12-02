@@ -32,38 +32,28 @@ export type {
   DashboardCard,
   DashboardCardLayoutRules,
   DashboardCardPayload,
-  DashboardLayout,
   FolderCardPayload,
-  MainDashboardLayoutSnapshot,
   WidgetSizeHints,
   WidgetSizeIconVariant,
   WidgetSizeKey,
 } from './dashboard-layout/types';
 export {
-  ALLOWED_WIDGET_HEIGHTS,
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,
   DEFAULT_RESIZE_HANDLES,
   FAVORITES_FOLDER_ID,
   FAVORITES_GRID_COLS,
   FOLDER_DEFAULT_HEIGHT,
   FOLDER_MIN_HEIGHT,
-  MAX_GRID_ROWS,
   MAX_WIDGET_HEIGHT,
   MAX_WIDGET_WIDTH,
   WIDGET_VARIANT_GRID_SIZE,
 } from './dashboard-layout/constants';
 export { dashboardLayoutService } from './dashboard-layout/service';
-export {
-  useDashboardCards,
-  useDashboardLayouts,
-  useDashboardProductIds,
-  useFavoriteProductIds,
-  useSetMainActivePage,
-} from './dashboard-layout/hooks';
+export { useDashboardCards, useDashboardProductIds, useFavoriteProductIds } from './dashboard-layout/hooks';
 
 export { cardsUseCase } from './$usecase/cards';
 export { foldersUseCase } from './$usecase/folders';
 export { useAddCard, useArrangeCards, useCleanUpCards, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
 export { useAddToFavorites, useRemoveFolder, useRemoveItemFromFolder } from './$usecase/folders.hooks';
-export { dashboardBoardResource, mainDashboardLayoutResource } from './dashboard-layout/resource';
+export { dashboardBoardResource } from './dashboard-layout/resource';
 export { environmentResource } from './environment/resource';
