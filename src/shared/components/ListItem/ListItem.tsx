@@ -22,7 +22,7 @@ type Props = Content & {
   chevron?: boolean;
   action?: ReactNode;
   selected?: boolean;
-  /** A row that spans its list edge to edge, with no inset around it: square corners instead of the rounded hover. */
+  /** A row that sits edge to edge in its container, with no inset around it: square corners instead of the rounded hover, and a focus outline drawn 4 to 6 px in, so a container that clips with rounded corners (12 px) does not cut it. */
   flush?: boolean;
   title?: string;
   onClick?: VoidFunction;
@@ -94,8 +94,7 @@ export const ListItem = ({
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
           'relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-chrome-focus',
-          // A list well clips with a 12 px radius, which would cut an outline 2 px in.
-          flush ? 'focus-visible:-outline-offset-4' : 'rounded-xl focus-visible:-outline-offset-2',
+          flush ? 'focus-visible:-outline-offset-6' : 'rounded-xl focus-visible:-outline-offset-2',
           !disabled && 'hover:bg-chrome-fill',
           selected && 'bg-chrome-fill',
         )}
@@ -132,7 +131,7 @@ export const ListItem = ({
             style={{ appRegion: 'no-drag' }}
             className={cnTw(
               'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-chrome-focus',
-              flush ? 'focus-visible:after:-outline-offset-4' : 'after:rounded-xl focus-visible:after:-outline-offset-2',
+              flush ? 'focus-visible:after:-outline-offset-6' : 'after:rounded-xl focus-visible:after:-outline-offset-2',
             )}
             onClick={onClick}
           >
