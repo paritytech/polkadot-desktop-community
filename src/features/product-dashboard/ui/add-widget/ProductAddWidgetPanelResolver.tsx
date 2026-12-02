@@ -33,7 +33,7 @@ type ProductAddWidgetPanelResolverProps = {
 // through the uniform `addContent` transformer (size 1×1 → favourite, else widget).
 export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWidgetPanelResolverProps) => {
   const { listing, baseName } = payload;
-  const { dashboardPages, favoriteProductIds, onNavigateToDashboardPage } = context;
+  const { dashboardCards, favoriteProductIds, onViewDashboard } = context;
   const { addContent } = useAddDashboardContent();
 
   // Identity comes from the payload, which the catalog binding built under a
@@ -49,7 +49,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
   // Folder-aware: a product already living inside a user folder counts as
   // "on the dashboard" so the panel offers "Open" instead of "Add" — adding it
   // again would create a duplicate top-level widget alongside the folder entry.
-  const dashboardWidgetPlacement = dashboardLayoutService.findProductDashboardPlacement(dashboardPages, product.baseName);
+  const dashboardWidgetPlacement = dashboardLayoutService.findProductDashboardPlacement(dashboardCards, product.baseName);
 
   const handleSelectProduct = useCallback(
     (selected: Product, size: { w: number; h: number }) =>
@@ -67,7 +67,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
       favoriteProductIds={favoriteProductIds}
       dashboardWidgetPlacement={dashboardWidgetPlacement}
       onSelectProduct={handleSelectProduct}
-      onNavigateToDashboardPage={onNavigateToDashboardPage}
+      onViewDashboard={onViewDashboard}
     />
   );
 };

@@ -15,7 +15,7 @@ type NativeAddWidgetPanelResolverProps = {
 // `handleAddNativeCard`/`handleAddNativeToFavorites`) so the modal threads only the
 // content-agnostic `AddWidgetPanelContext` and never the per-kind add callbacks.
 export const NativeAddWidgetPanelResolver = ({ entry, context }: NativeAddWidgetPanelResolverProps) => {
-  const { dashboardPages, favoriteProductIds, onNavigateToDashboardPage } = context;
+  const { dashboardCards, favoriteProductIds, onViewDashboard } = context;
   const { addContent } = useAddDashboardContent();
 
   const handleAddNativeCard = useCallback(
@@ -31,10 +31,10 @@ export const NativeAddWidgetPanelResolver = ({ entry, context }: NativeAddWidget
   return (
     <AddWidgetModalNativePanel
       entry={entry}
-      dashboardPages={dashboardPages}
+      dashboardCards={dashboardCards}
       favorites={{ ids: favoriteProductIds, onAdd: handleAddNativeToFavorites }}
       onAddNativeCard={handleAddNativeCard}
-      onNavigateToDashboardPage={onNavigateToDashboardPage}
+      onViewDashboard={onViewDashboard}
     />
   );
 };

@@ -19,9 +19,9 @@ export type AddWidgetModalNativePanelFavorites = {
 
 export type AddWidgetModalNativePanelProps = {
   entry: AddableDashboardCard;
-  dashboardPages: DashboardCard[][];
+  dashboardCards: DashboardCard[][];
   onAddNativeCard: (entry: AddableDashboardCard, size: { w: number; h: number }) => Promise<{ ok: boolean; pageIndex?: number }>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onViewDashboard: (pageIndex: number) => void;
   // When set and `entry.supportsFavorites`, renders the 1×1 "Add to Favorites"
   // button. Both the Add Widget catalog modal and the AtD dialog pass this.
   favorites?: AddWidgetModalNativePanelFavorites;
@@ -29,9 +29,9 @@ export type AddWidgetModalNativePanelProps = {
 
 export const AddWidgetModalNativePanel = ({
   entry,
-  dashboardPages,
+  dashboardCards,
   onAddNativeCard,
-  onNavigateToDashboardPage,
+  onViewDashboard,
   favorites,
 }: AddWidgetModalNativePanelProps) => {
   const { t } = useTranslation();
@@ -41,8 +41,8 @@ export const AddWidgetModalNativePanel = ({
   // from the favourite/identity `gridId` for coexistence entries like chat).
   const widgetGridId = entry.widgetGridId ?? entry.gridId;
   const dashboardPlacement = useMemo(
-    () => dashboardLayoutService.findCardPlacementById(dashboardPages, widgetGridId),
-    [dashboardPages, widgetGridId],
+    () => dashboardLayoutService.findCardPlacementById(dashboardCards, widgetGridId),
+    [dashboardCards, widgetGridId],
   );
 
   const isWidgetAlreadyOnDashboard = dashboardPlacement !== null;
@@ -69,7 +69,7 @@ export const AddWidgetModalNativePanel = ({
     setSelectedVariants({ [targetCardId]: widgetCards[0]?.sizeVariants[0] ?? 'small' });
   }, [dashboardPlacement, widgetCards]);
 
-  const showSuccessToastWithView = useWidgetAddedToast(onNavigateToDashboardPage);
+  const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 
   const showFavorites = entry.supportsFavorites === true && favorites !== undefined;
   const isInFavorites = favorites?.ids.has(entry.gridId) ?? false;
@@ -91,7 +91,7 @@ export const AddWidgetModalNativePanel = ({
 
   const handleOpenWidget = () => {
     if (!dashboardPlacement) return;
-    onNavigateToDashboardPage(dashboardPlacement.pageIndex);
+    onViewDashboard(dashboardPlacement.pageIndex);
   };
 
   const handleAddWidget = async (cardId: string) => {

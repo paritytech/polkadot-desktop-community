@@ -23,11 +23,11 @@ import {
 import { type AddWidgetSidebarEntry } from './add-widget/types';
 
 type AddWidgetModalDbProps = {
-  dashboardPages: DashboardCard[][];
+  dashboardCards: DashboardCard[][];
   favoriteProductIds: ReadonlySet<string>;
   isOpen: boolean;
   onClose: () => void;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onViewDashboard: (pageIndex: number) => void;
 };
 
 const SidebarItemIcon = ({ entry }: { entry: AddWidgetSidebarEntry }) => {
@@ -80,11 +80,11 @@ const SelectedEntryPanel = ({ entry, context }: { entry: AddWidgetSidebarEntry; 
 };
 
 export const AddWidgetModalDb = ({
-  dashboardPages,
+  dashboardCards,
   favoriteProductIds,
   isOpen,
   onClose,
-  onNavigateToDashboardPage,
+  onViewDashboard,
 }: AddWidgetModalDbProps) => {
   const { t } = useTranslation();
   const titleId = useId();
@@ -152,8 +152,8 @@ export const AddWidgetModalDb = ({
   };
 
   const panelContext = useMemo<AddWidgetPanelContext>(
-    () => ({ dashboardPages, favoriteProductIds, onNavigateToDashboardPage }),
-    [dashboardPages, favoriteProductIds, onNavigateToDashboardPage],
+    () => ({ dashboardCards, favoriteProductIds, onViewDashboard }),
+    [dashboardCards, favoriteProductIds, onViewDashboard],
   );
 
   return (

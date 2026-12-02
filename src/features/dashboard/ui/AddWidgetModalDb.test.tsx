@@ -27,13 +27,7 @@ const nativeEntry: AddableDashboardCard = {
 
 const renderCatalog = () => {
   render(
-    <AddWidgetModalDb
-      isOpen
-      dashboardPages={[]}
-      favoriteProductIds={new Set()}
-      onClose={vi.fn()}
-      onNavigateToDashboardPage={vi.fn()}
-    />,
+    <AddWidgetModalDb isOpen dashboardCards={[]} favoriteProductIds={new Set()} onClose={vi.fn()} onViewDashboard={vi.fn()} />,
     { wrapper },
   );
 };

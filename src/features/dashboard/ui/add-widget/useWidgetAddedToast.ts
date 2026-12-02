@@ -6,7 +6,7 @@ import { useTranslation } from '@/shared/translation';
  * known dashboard page, the toast offers a "View" action that navigates there;
  * otherwise it falls back to a plain success toast.
  */
-export const useWidgetAddedToast = (onNavigateToDashboardPage: (pageIndex: number) => void) => {
+export const useWidgetAddedToast = (onViewDashboard: (pageIndex: number) => void) => {
   const { t } = useTranslation();
 
   return (title: string, pageIndex?: number) => {
@@ -19,7 +19,7 @@ export const useWidgetAddedToast = (onNavigateToDashboardPage: (pageIndex: numbe
       title,
       action: {
         label: t('feature.dashboard.addWidget.toast.viewAction'),
-        onClick: () => onNavigateToDashboardPage(pageIndex),
+        onClick: () => onViewDashboard(pageIndex),
       },
     });
   };

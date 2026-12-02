@@ -21,7 +21,7 @@ export type AddWidgetModalProductPanelProps = {
   /** Grid size and page of this product's widget on the dashboard, when present. */
   dashboardWidgetPlacement?: { w: number; h: number; pageIndex: number } | null;
   onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean; pageIndex?: number }>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onViewDashboard: (pageIndex: number) => void;
 };
 
 export const AddWidgetModalProductPanel = ({
@@ -29,7 +29,7 @@ export const AddWidgetModalProductPanel = ({
   favoriteProductIds,
   dashboardWidgetPlacement = null,
   onSelectProduct,
-  onNavigateToDashboardPage,
+  onViewDashboard,
 }: AddWidgetModalProductPanelProps) => {
   const { t } = useTranslation();
 
@@ -95,12 +95,12 @@ export const AddWidgetModalProductPanel = ({
     return favoriteProductIds.has(selectedProduct.baseName);
   }, [selectedProduct.baseName, favoriteProductIds]);
 
-  const showSuccessToastWithView = useWidgetAddedToast(onNavigateToDashboardPage);
+  const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 
   const handleOpenWidget = () => {
     if (!dashboardWidgetPlacement) return;
 
-    onNavigateToDashboardPage(dashboardWidgetPlacement.pageIndex);
+    onViewDashboard(dashboardWidgetPlacement.pageIndex);
   };
 
   // Prefer the product the panel already resolved through the 60s-cached chain

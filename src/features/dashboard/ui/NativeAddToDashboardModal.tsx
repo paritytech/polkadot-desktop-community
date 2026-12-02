@@ -33,7 +33,7 @@ export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddT
     [addContent],
   );
 
-  const handleNavigateToDashboardPage = useCallback(
+  const handleViewDashboard = useCallback(
     (pageIndex: number) => {
       onClose();
       navigate({ to: '/dashboard', search: { page: pageIndex } });
@@ -45,10 +45,10 @@ export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddT
     <AddToDashboardDialogShell isOpen={isOpen} onClose={onClose}>
       <AddWidgetModalNativePanel
         entry={entry}
-        dashboardPages={pages}
+        dashboardCards={pages}
         favorites={{ ids: favoriteProductIds, onAdd: handleAddNativeToFavorites }}
         onAddNativeCard={handleAddNativeCard}
-        onNavigateToDashboardPage={handleNavigateToDashboardPage}
+        onViewDashboard={handleViewDashboard}
       />
     </AddToDashboardDialogShell>
   );

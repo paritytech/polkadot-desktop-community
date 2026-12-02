@@ -52,7 +52,7 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
     return browseService.enrichProductWithListing(stored, listing);
   }, [product, products, publishedListings, tld, tldPending, tldError]);
 
-  const handleNavigateToDashboardPage = useCallback(
+  const handleViewDashboard = useCallback(
     (pageIndex: number) => {
       onClose();
       navigate({ to: '/dashboard', search: { page: pageIndex } });
@@ -67,7 +67,7 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
         favoriteProductIds={favoriteProductIds}
         dashboardWidgetPlacement={dashboardWidgetPlacement}
         onSelectProduct={handleSelectProduct}
-        onNavigateToDashboardPage={handleNavigateToDashboardPage}
+        onViewDashboard={handleViewDashboard}
       />
     </AddToDashboardDialogShell>
   );

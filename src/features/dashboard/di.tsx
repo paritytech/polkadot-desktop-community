@@ -80,9 +80,9 @@ export type AddWidgetContributedEntry = {
 // Context the Add-Widget modal threads into a resolved panel: the same callbacks
 // and dashboard state every panel needs, regardless of content kind.
 export type AddWidgetPanelContext = {
-  dashboardPages: DashboardCard[][];
+  dashboardCards: DashboardCard[][];
   favoriteProductIds: ReadonlySet<string>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onViewDashboard: (pageIndex: number) => void;
 };
 
 // Resolves the Add-Widget panel for the selected sidebar entry. Each content

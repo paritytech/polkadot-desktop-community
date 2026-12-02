@@ -87,11 +87,11 @@ export const Dashboard = () => {
 
   const addWidgetModal = (
     <AddWidgetModalDb
-      dashboardPages={[cards]}
+      dashboardCards={[cards]}
       favoriteProductIds={favoriteProductIds}
       isOpen={isAddModalOpen}
       onClose={closeAddModal}
-      onNavigateToDashboardPage={closeAddModal}
+      onViewDashboard={closeAddModal}
     />
   );
 
