@@ -83,6 +83,7 @@ describe('PermissionDetailPage', () => {
     expect(screen.getByText('1 app')).toBeTruthy();
   });
 
+  // happy-dom applies no CSS, so the case checks the wiring.
   it('spans the list well with each app row', async () => {
     seedTicketsProduct();
     aggregated$.next(MICROPHONE_HELD);
@@ -91,7 +92,6 @@ describe('PermissionDetailPage', () => {
 
     const row = await screen.findByTestId(TEST_IDS.permissionRow);
 
-    // happy-dom applies no CSS, so the case checks the wiring.
     expect(row).not.toHaveClass('rounded-xl');
   });
 

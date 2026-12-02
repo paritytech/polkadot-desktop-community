@@ -202,4 +202,22 @@ describe('ListItem', () => {
     expect(screen.getByTestId('row')).not.toHaveClass('rounded-xl');
     expect(screen.getByRole('button', { name: 'B' })).not.toHaveClass('after:rounded-xl');
   });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it("draws a flush row's focus outline clear of a rounded well", () => {
+    render(
+      <>
+        <ListItem label="A" flush onClick={vi.fn()} />
+        <ListItem label="B" flush action={<span>x</span>} onClick={vi.fn()} />
+      </>,
+    );
+
+    const button = screen.getByRole('button', { name: 'A' });
+    const mainButton = screen.getByRole('button', { name: 'B' });
+
+    expect(button).toHaveClass('focus-visible:-outline-offset-4');
+    expect(button).not.toHaveClass('focus-visible:-outline-offset-2');
+    expect(mainButton).toHaveClass('focus-visible:after:-outline-offset-4');
+    expect(mainButton).not.toHaveClass('focus-visible:after:-outline-offset-2');
+  });
 });

@@ -77,15 +77,16 @@ describe('PermissionListPage', () => {
     expect(row.querySelectorAll('[data-slot="app-icon"]')).toHaveLength(3);
   });
 
+  // happy-dom applies no CSS, so the case checks the wiring.
   it('spans the list well with each permission row', async () => {
     await renderPage();
 
     const row = await screen.findByRole('button', { name: /Microphone/ });
 
-    // happy-dom applies no CSS, so the case checks the wiring.
     expect(row).not.toHaveClass('rounded-xl');
   });
 
+  // happy-dom applies no CSS, so the case checks the wiring.
   it('shows the answering apps side by side, with no ring', async () => {
     mocks.aggregated = [
       {
@@ -104,12 +105,12 @@ describe('PermissionListPage', () => {
     const icons = row.querySelectorAll('[data-slot="app-icon"]');
     const stack = icons[0]?.closest('[aria-hidden]');
 
-    // happy-dom applies no CSS, so the case checks the wiring.
     expect(icons).toHaveLength(2);
     expect(stack).toHaveClass('gap-1');
     for (const icon of icons) {
       for (let el = icon.parentElement; el && el !== stack; el = el.parentElement) {
         expect(el.className).not.toMatch(/(^|\s)(ring-|-ms-)/);
+        expect(el).not.toHaveClass('rounded-md');
       }
     }
   });

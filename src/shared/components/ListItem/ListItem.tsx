@@ -93,8 +93,9 @@ export const ListItem = ({
         data-no-app-focus
         style={{ appRegion: 'no-drag' }}
         className={cnTw(
-          'relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',
-          !flush && 'rounded-xl',
+          'relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors focus-visible:outline-2 focus-visible:outline-chrome-focus',
+          // A list well clips with a 12 px radius, which would cut an outline 2 px in.
+          flush ? 'focus-visible:-outline-offset-4' : 'rounded-xl focus-visible:-outline-offset-2',
           !disabled && 'hover:bg-chrome-fill',
           selected && 'bg-chrome-fill',
         )}
@@ -130,8 +131,8 @@ export const ListItem = ({
             data-no-app-focus
             style={{ appRegion: 'no-drag' }}
             className={cnTw(
-              'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-chrome-focus',
-              !flush && 'after:rounded-xl',
+              'flex min-w-0 flex-1 text-start outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:outline-chrome-focus',
+              flush ? 'focus-visible:after:-outline-offset-4' : 'after:rounded-xl focus-visible:after:-outline-offset-2',
             )}
             onClick={onClick}
           >

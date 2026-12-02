@@ -122,6 +122,7 @@ describe('ProductListSettingsPage', () => {
     expect(await screen.findByText('Ticket App')).toBeTruthy();
   });
 
+  // happy-dom applies no CSS, so the case checks the wiring.
   it('spans the list well with each app row', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'committed', product: TICKETS }]));
 
@@ -129,7 +130,6 @@ describe('ProductListSettingsPage', () => {
 
     const row = (await screen.findByText('Ticket App')).closest('button');
 
-    // happy-dom applies no CSS, so the case checks the wiring.
     expect(row).not.toHaveClass('rounded-xl');
   });
 
