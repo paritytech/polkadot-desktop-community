@@ -5,12 +5,10 @@ import { type WidgetSize } from './types';
 
 // Re-export layout constants from domain
 export {
-  ALLOWED_WIDGET_HEIGHTS,
   DEFAULT_RESIZE_HANDLES,
   FAVORITES_FOLDER_ID,
   FOLDER_DEFAULT_HEIGHT,
   FOLDER_MIN_HEIGHT,
-  MAX_GRID_ROWS,
   MAX_WIDGET_HEIGHT,
   MAX_WIDGET_WIDTH,
 } from '@/domains/application';
