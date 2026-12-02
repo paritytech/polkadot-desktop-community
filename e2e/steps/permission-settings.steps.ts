@@ -6,8 +6,9 @@ import { PermissionSettingsPage } from '../page-objects/PermissionSettingsPage';
 const { When, Then } = createBdd(test);
 
 // These steps drive the Settings → Privacy app and permission pages, which answer
-// each permission inline: every row carries `TEST_IDS.permissionRow` and holds an
-// Ask/Allow/Deny group. They bind to the test-product-sdk `test` so the same
+// each permission inline: every row carries `TEST_IDS.permissionRow`; answered rows
+// hold an Ask/Allow/Deny group, the Web Domains and Alias parent rows hold a count
+// button that opens sub-rows with that group. They bind to the test-product-sdk `test` so the same
 // scenario can first grant a permission via host-playground (testProductPage) and
 // then assert on the settings pages (authenticatedApp.window). Generic settings
 // navigation ("the user opens settings", "the user opens the settings page") is

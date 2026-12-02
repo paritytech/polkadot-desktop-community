@@ -11,12 +11,14 @@ import { DEFAULT_TIMEOUT } from '../helpers/timeouts';
  * permission, so a test must first drive a product (host-playground) to grant
  * one before any of these pages list anything. See permission-settings.feature.
  *
- * Both pages answer each permission inline. Every answered row carries
- * `TEST_IDS.permissionRow` and holds a `group` of `Ask` / `Allow` / `Deny`
- * buttons whose pressed one (`aria-pressed="true"`) is the row's status: on the
- * app page one row per permission (Web Domains and Alias open a disclosure
- * with one row per domain or context), on the permission page one row per app.
- * A row is matched by its text: the permission label, or the product name.
+ * Both pages answer each permission inline. Every row carries
+ * `TEST_IDS.permissionRow`. An answered row holds a `group` of `Ask` / `Allow` /
+ * `Deny` buttons whose pressed one (`aria-pressed="true"`) is the row's status.
+ * The Web Domains and Alias parent rows are disclosure rows instead: they hold a
+ * count button that opens one sub-row per domain or context, and those sub-rows
+ * hold the Ask/Allow/Deny group. On the app page there is one row per
+ * permission, on the permission page one row per app. A row is matched by any
+ * text it shows, such as the permission label or the app's address.
  *
  * Rows on the apps list (`ProductListSettingsPage`) and the permission list
  * (`PermissionListPage`) render as `ListItem` buttons with no test-id; they are
@@ -56,6 +58,7 @@ export class PermissionSettingsPage {
   async setRowStatus(rowText: string, status: string) {
     await expect(this.statusButton(rowText, status)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
     await this.statusButton(rowText, status).click();
+    await this.expectRowStatus(rowText, status);
   }
 
   /** Assert the row's pressed status is the given one. */

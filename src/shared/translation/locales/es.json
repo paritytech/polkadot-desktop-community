@@ -669,7 +669,7 @@
       "requestedPermissions": "Permisos solicitados",
       "noPermissions": "No se han solicitado permisos",
       "askIsDefault": "Preguntar es la opción predeterminada",
-      "permissionAccess": "Acceso de {permission}",
+      "permissionAccess": "Acceso a {permission}",
       "toast": {
         "appReset": "{productName} se ha restablecido",
         "cacheCleared": "Caché de {productName} borrada"
@@ -812,7 +812,7 @@
         "noApps": "Ninguna app ha solicitado este permiso",
         "allowedFor": "Permitido para {modalities}",
         "appSubtitle": "{baseName} • {allowed}",
-        "accessFor": "Acceso de {permission} para {productName}"
+        "accessFor": "Acceso a {permission} para {productName}"
       },
       "permission": {
         "Clipboard": {
