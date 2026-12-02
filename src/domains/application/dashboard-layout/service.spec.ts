@@ -516,16 +516,4 @@ describe('board from a stored layout', () => {
     expect(dashboardLayoutService.findCardSize(cards, 'a')).toEqual({ w: 2, h: 8 });
     expect(dashboardLayoutService.findCardSize(cards, 'missing')).toBeNull();
   });
-
-  describe('findProductCardSize', () => {
-    it('returns the size of the product card', () => {
-      const cards = [favoritesFolder(['my-app']), card('my-app', { x: 1, y: 0, w: 2, h: 4 })];
-
-      expect(dashboardLayoutService.findProductCardSize(cards, 'my-app')).toEqual({ w: 2, h: 4 });
-    });
-
-    it('ignores the favourites folder', () => {
-      expect(dashboardLayoutService.findProductCardSize([favoritesFolder(['my-app'])], 'my-app')).toBeNull();
-    });
-  });
 });

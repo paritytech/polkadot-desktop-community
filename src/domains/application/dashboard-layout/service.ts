@@ -307,13 +307,6 @@ function findCardSize(cards: DashboardCard[], cardId: string): { w: number; h: n
   return found ? { w: found.w, h: found.h } : null;
 }
 
-// A product sits on the board as its own card. The favourites folder does not
-// count: a favourite can still be added as a card.
-function findProductCardSize(cards: DashboardCard[], productId: string): { w: number; h: number } | null {
-  const found = cards.find(card => card.i === productId && !isFolderCard(card));
-  return found ? { w: found.w, h: found.h } : null;
-}
-
 /**
  * The board a brand-new user starts with: a single product card.
  *
@@ -360,5 +353,4 @@ export const dashboardLayoutService = {
   defaultCards,
   hasCard,
   findCardSize,
-  findProductCardSize,
 };

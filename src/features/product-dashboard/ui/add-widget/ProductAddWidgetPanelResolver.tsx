@@ -46,7 +46,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
     return browseService.enrichProductWithListing(base, listing);
   }, [listing, previewProduct, resolvedProduct]);
 
-  const dashboardWidgetSize = dashboardLayoutService.findProductCardSize(dashboardCards, product.baseName);
+  const dashboardWidgetSize = dashboardLayoutService.findCardSize(dashboardCards, product.baseName);
 
   const handleSelectProduct = useCallback(
     (selected: Product, size: { w: number; h: number }) =>
