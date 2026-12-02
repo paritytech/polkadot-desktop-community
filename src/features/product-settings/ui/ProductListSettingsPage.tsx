@@ -1,26 +1,22 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
-import { Input, ListItem, SettingsList, SettingsSection } from '@/shared/components';
+import { Button, EmptyState, Input, SettingsList, SettingsSection } from '@/shared/components';
+import { SearchIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
-import {
-  type Icon,
-  isLocalhostUrl,
-  productService,
-  useDisplayedProduct,
-  useDotNsTld,
-  useInteractedProducts,
-} from '@/domains/product';
-import { ProductIcon } from '@/widgets/ProductIcon';
+import { productService, useDotNsTld, useInteractedProducts } from '@/domains/product';
+
+import { ProductListRow, ProductListRowSkeleton } from './ProductListRow';
 
 export const ProductListSettingsPage = () => {
   const { t } = useTranslation();
   const { data: tld } = useDotNsTld();
   const navigate = useNavigate();
-  const { data: interacted } = useInteractedProducts();
+  const { data: interacted, fulfilled } = useInteractedProducts();
   const [query, setQuery] = useState('');
 
-  const normalizedQuery = query.trim().toLowerCase();
+  const trimmedQuery = query.trim();
+  const normalizedQuery = trimmedQuery.toLowerCase();
 
   // Permission-only entries resolve their display name lazily inside each row,
   // so the list-level filter can only match their baseName (.dot address);
@@ -39,76 +35,71 @@ export const ProductListSettingsPage = () => {
     navigate({ to: '/settings/privacy/apps/$productId', params: { productId } });
   };
 
+  const renderList = () => {
+    if (!fulfilled) {
+      return (
+        <div aria-busy="true">
+          <SettingsSection layout="list">
+            <ProductListRowSkeleton />
+            <ProductListRowSkeleton />
+            <ProductListRowSkeleton />
+          </SettingsSection>
+        </div>
+      );
+    }
+
+    if (filtered.length > 0) {
+      return (
+        <SettingsSection layout="list">
+          {filtered.map(entry => {
+            const productId = entry.kind === 'committed' ? entry.product.baseName : entry.productId;
+
+            return (
+              <ProductListRow
+                key={productId}
+                productId={productId}
+                product={entry.kind === 'committed' ? entry.product : null}
+                onClick={() => openProduct(productId)}
+              />
+            );
+          })}
+        </SettingsSection>
+      );
+    }
+
+    if (trimmedQuery) {
+      return (
+        <SettingsSection layout="list">
+          <EmptyState
+            icon={<SearchIcon />}
+            title={t('feature.productSettings.noMatch', { query: trimmedQuery })}
+            action={
+              <Button variant="ghost" size="sm" onClick={() => setQuery('')}>
+                {t('feature.productSettings.clearSearch')}
+              </Button>
+            }
+          />
+        </SettingsSection>
+      );
+    }
+
+    return null;
+  };
+
   return (
     <SettingsList title={t('feature.productSettings.title')} description={t('feature.productSettings.subtitle')}>
       <div className="flex flex-col gap-6">
         <Input
           type="search"
           value={query}
+          leading={<SearchIcon />}
           placeholder={t('feature.productSettings.searchPlaceholder', { tld })}
           aria-label={t('feature.productSettings.searchAriaLabel', { tld })}
           onChange={event => setQuery(event.target.value)}
         />
 
-        {filtered.length > 0 ? (
-          <SettingsSection layout="list">
-            {filtered.map(entry =>
-              entry.kind === 'committed' ? (
-                <ProductRow
-                  key={entry.product.baseName}
-                  icon={entry.product.icon}
-                  label={entry.product.displayName}
-                  description={entry.product.baseName}
-                  onClick={() => openProduct(entry.product.baseName)}
-                />
-              ) : (
-                <PermissionOnlyProductRow
-                  key={entry.productId}
-                  productId={entry.productId}
-                  onClick={() => openProduct(entry.productId)}
-                />
-              ),
-            )}
-          </SettingsSection>
-        ) : null}
+        {renderList()}
       </div>
     </SettingsList>
-  );
-};
-
-const ProductRow = ({
-  icon,
-  label,
-  description,
-  onClick,
-}: {
-  icon: Nullable<Icon>;
-  label: string;
-  description: string;
-  onClick: VoidFunction;
-}) => (
-  <ListItem
-    icon={<ProductIcon icon={icon} className="size-full rounded-xl object-cover" />}
-    label={label}
-    description={description}
-    chevron
-    onClick={onClick}
-  />
-);
-
-// A product with stored permissions but no committed row — resolved from chain
-// lazily per row; falls back to the baseName while pending or unresolvable.
-// localhost identifiers are never on chain — skip the resolution entirely
-// (same guard as `Webview`).
-const PermissionOnlyProductRow = ({ productId, onClick }: { productId: string; onClick: VoidFunction }) => {
-  const { data: product } = useDisplayedProduct(isLocalhostUrl(productId) ? null : productId);
-
-  return (
-    <ProductRow
-      icon={product?.icon ?? null}
-      label={product?.displayName ?? productId}
-      description={productId}
-      onClick={onClick}
-    />
   );
 };
