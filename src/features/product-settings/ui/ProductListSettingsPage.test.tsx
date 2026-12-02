@@ -76,6 +76,14 @@ describe('ProductListSettingsPage', () => {
     expect(screen.getAllByText('browsed.dot').length).toBeGreaterThan(0);
   });
 
+  it("shows a permission-only row's address once", async () => {
+    watchInteractedProducts.mockReturnValue(of([{ kind: 'permissionOnly', productId: 'browsed.dot' }]));
+
+    await renderPage();
+
+    expect((await screen.findAllByText('browsed.dot')).length).toBe(1);
+  });
+
   it('does not chain-resolve localhost permission-only entries', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'permissionOnly', productId: 'localhost:5173' }]));
 

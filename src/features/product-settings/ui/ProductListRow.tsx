@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { ListItem } from '@/shared/components';
+import { AppIcon, List } from '@/shared/components';
 import { Link2Icon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
@@ -14,7 +14,7 @@ import {
   useWatchProductPermissions,
 } from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
-import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
+import { useProductHeaderProps } from '@/widgets/ProductHeader';
 
 const VISIBLE_PERMISSION_ICONS = 4;
 
@@ -65,33 +65,37 @@ export const ProductListRow = ({ productId, product, onClick }: Props) => {
     ) : null;
 
   return (
-    <ListItem
-      body={<ProductHeader {...header} iconSize="40" />}
-      meta={
-        icons || cacheSize > 0 ? (
+    <List.Item onClick={onClick}>
+      <List.Icon>
+        <AppIcon size="40" src={header.iconSrc} alt={header.name} />
+      </List.Icon>
+      <List.Label>{header.name}</List.Label>
+      {header.description && header.description !== header.name ? (
+        <List.Description>{header.description}</List.Description>
+      ) : null}
+      {icons || cacheSize > 0 ? (
+        <List.Meta>
           <span className="flex items-center gap-3">
             {icons}
             {cacheSize > 0 ? <span className="tabular-nums">{formatBytes(cacheSize)}</span> : null}
           </span>
-        ) : undefined
-      }
-      chevron
-      flush
-      onClick={onClick}
-    />
+        </List.Meta>
+      ) : null}
+      <List.Chevron />
+    </List.Item>
   );
 };
 
 export const ProductListRowSkeleton = () => (
-  <ListItem
-    body={
-      <span className="flex items-center gap-4">
-        <span className="size-10 animate-pulse rounded-lg bg-chrome-fill" />
-        <span className="flex flex-col gap-1">
-          <span className="h-3 w-40 animate-pulse rounded bg-chrome-fill" />
-          <span className="h-2 w-24 animate-pulse rounded bg-chrome-fill" />
-        </span>
-      </span>
-    }
-  />
+  <List.Item>
+    <List.Icon>
+      <span className="block size-10 animate-pulse rounded-lg bg-chrome-fill" />
+    </List.Icon>
+    <List.Label>
+      <span className="block h-3 w-40 animate-pulse rounded bg-chrome-fill" />
+    </List.Label>
+    <List.Description>
+      <span className="block h-2 w-24 animate-pulse rounded bg-chrome-fill" />
+    </List.Description>
+  </List.Item>
 );

@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState } from 'react';
 
-import { Button, EmptyState, Input, SettingsList, SettingsSection } from '@/shared/components';
+import { Button, EmptyState, Input, List, SettingsList, SettingsSection } from '@/shared/components';
 import { SearchIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { productService, useDotNsTld, useInteractedProducts } from '@/domains/product';
@@ -40,9 +40,11 @@ export const ProductListSettingsPage = () => {
       return (
         <div aria-busy="true">
           <SettingsSection layout="list">
-            <ProductListRowSkeleton />
-            <ProductListRowSkeleton />
-            <ProductListRowSkeleton />
+            <List.Root>
+              <ProductListRowSkeleton />
+              <ProductListRowSkeleton />
+              <ProductListRowSkeleton />
+            </List.Root>
           </SettingsSection>
         </div>
       );
@@ -51,18 +53,20 @@ export const ProductListSettingsPage = () => {
     if (filtered.length > 0) {
       return (
         <SettingsSection layout="list">
-          {filtered.map(entry => {
-            const productId = entry.kind === 'committed' ? entry.product.baseName : entry.productId;
+          <List.Root>
+            {filtered.map(entry => {
+              const productId = entry.kind === 'committed' ? entry.product.baseName : entry.productId;
 
-            return (
-              <ProductListRow
-                key={productId}
-                productId={productId}
-                product={entry.kind === 'committed' ? entry.product : null}
-                onClick={() => openProduct(productId)}
-              />
-            );
-          })}
+              return (
+                <ProductListRow
+                  key={productId}
+                  productId={productId}
+                  product={entry.kind === 'committed' ? entry.product : null}
+                  onClick={() => openProduct(productId)}
+                />
+              );
+            })}
+          </List.Root>
         </SettingsSection>
       );
     }
@@ -70,15 +74,17 @@ export const ProductListSettingsPage = () => {
     if (trimmedQuery) {
       return (
         <SettingsSection layout="list">
-          <EmptyState
-            icon={<SearchIcon />}
-            title={t('feature.productSettings.noMatch', { query: trimmedQuery })}
-            action={
-              <Button variant="ghost" size="sm" onClick={() => setQuery('')}>
-                {t('feature.productSettings.clearSearch')}
-              </Button>
-            }
-          />
+          <List.Root>
+            <EmptyState
+              icon={<SearchIcon />}
+              title={t('feature.productSettings.noMatch', { query: trimmedQuery })}
+              action={
+                <Button variant="ghost" size="sm" onClick={() => setQuery('')}>
+                  {t('feature.productSettings.clearSearch')}
+                </Button>
+              }
+            />
+          </List.Root>
         </SettingsSection>
       );
     }
