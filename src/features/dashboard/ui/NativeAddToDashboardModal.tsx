@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
-import { useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
+import { useDashboardCards, useFavoriteProductIds } from '@/domains/application';
 import { type AddableDashboardCard } from '../di';
 import { useAddDashboardContent } from '../hooks/useAddDashboardContent';
 
@@ -19,7 +19,7 @@ type NativeAddToDashboardModalProps = {
 // uniform add dispatch (shared with the catalog modal in `Dashboard`).
 export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddToDashboardModalProps) => {
   const navigate = useNavigate();
-  const { pages } = useDashboardLayouts();
+  const { data: cards } = useDashboardCards();
   const { data: favoriteProductIds } = useFavoriteProductIds();
   const { addContent } = useAddDashboardContent();
 
@@ -42,7 +42,7 @@ export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddT
     <AddToDashboardDialogShell isOpen={isOpen} onClose={onClose}>
       <AddWidgetModalNativePanel
         entry={entry}
-        dashboardCards={pages}
+        dashboardCards={cards}
         favorites={{ ids: favoriteProductIds, onAdd: handleAddNativeToFavorites }}
         onAddNativeCard={handleAddNativeCard}
         onViewDashboard={handleViewDashboard}

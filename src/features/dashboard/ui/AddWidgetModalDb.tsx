@@ -23,7 +23,7 @@ import {
 import { type AddWidgetSidebarEntry } from './add-widget/types';
 
 type AddWidgetModalDbProps = {
-  dashboardCards: DashboardCard[][];
+  dashboardCards: DashboardCard[];
   favoriteProductIds: ReadonlySet<string>;
   isOpen: boolean;
   onClose: () => void;

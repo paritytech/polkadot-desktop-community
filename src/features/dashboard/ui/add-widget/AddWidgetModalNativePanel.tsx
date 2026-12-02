@@ -19,7 +19,7 @@ export type AddWidgetModalNativePanelFavorites = {
 
 export type AddWidgetModalNativePanelProps = {
   entry: AddableDashboardCard;
-  dashboardCards: DashboardCard[][];
+  dashboardCards: DashboardCard[];
   onAddNativeCard: (entry: AddableDashboardCard, size: { w: number; h: number }) => Promise<{ ok: boolean }>;
   onViewDashboard: VoidFunction;
   // When set and `entry.supportsFavorites`, renders the 1×1 "Add to Favorites"
@@ -41,7 +41,7 @@ export const AddWidgetModalNativePanel = ({
   // from the favourite/identity `gridId` for coexistence entries like chat).
   const widgetGridId = entry.widgetGridId ?? entry.gridId;
   const dashboardPlacement = useMemo(
-    () => dashboardLayoutService.findCardSize(dashboardCards.flat(), widgetGridId),
+    () => dashboardLayoutService.findCardSize(dashboardCards, widgetGridId),
     [dashboardCards, widgetGridId],
   );
 

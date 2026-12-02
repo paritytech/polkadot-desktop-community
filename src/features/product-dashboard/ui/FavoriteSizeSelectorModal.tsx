@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 
-import { dashboardLayoutService, useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
+import { dashboardLayoutService, useDashboardCards, useFavoriteProductIds } from '@/domains/application';
 import { browseService, useDotNsTld, usePublishedWidgetListings } from '@/domains/product';
 import { type Product, usePersistedProducts } from '@/domains/product';
 import { AddToDashboardDialogShell, useAddDashboardContent } from '@/features/dashboard';
@@ -17,7 +17,7 @@ type FavoriteSizeSelectorModalProps = {
 export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: FavoriteSizeSelectorModalProps) => {
   const navigate = useNavigate();
   const { data: products = [] } = usePersistedProducts();
-  const { pages } = useDashboardLayouts();
+  const { data: cards } = useDashboardCards();
   const { data: favoriteProductIds } = useFavoriteProductIds();
   const { data: publishedListings } = usePublishedWidgetListings(isOpen);
   const { addContent } = useAddDashboardContent();
@@ -33,11 +33,9 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
     [addContent],
   );
 
-  // Top-level placement by id (content-agnostic) — preserves the prior
-  // `findWidgetPlacement` semantics: a product's top-level card is its widget.
   const dashboardWidgetPlacement = useMemo(
-    () => dashboardLayoutService.findCardPlacementById(pages, product.baseName),
-    [pages, product.baseName],
+    () => dashboardLayoutService.findCardSize(cards, product.baseName),
+    [cards, product.baseName],
   );
 
   const displayProduct = useMemo((): Product => {

@@ -46,10 +46,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
     return browseService.enrichProductWithListing(base, listing);
   }, [listing, previewProduct, resolvedProduct]);
 
-  // Folder-aware: a product already living inside a user folder counts as
-  // "on the dashboard" so the panel offers "Open" instead of "Add" — adding it
-  // again would create a duplicate top-level widget alongside the folder entry.
-  const dashboardWidgetPlacement = dashboardLayoutService.findProductDashboardPlacement(dashboardCards, product.baseName);
+  const dashboardWidgetPlacement = dashboardLayoutService.findProductCardSize(dashboardCards, product.baseName);
 
   const handleSelectProduct = useCallback(
     (selected: Product, size: { w: number; h: number }) =>
