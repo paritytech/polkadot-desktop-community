@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAVORITES_FOLDER_ID } from './constants';
+import { FAVORITES_FOLDER_ID, MAX_WIDGET_HEIGHT, MAX_WIDGET_WIDTH } from './constants';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard } from './types';
 
@@ -423,5 +423,207 @@ describe('placedProductIds', () => {
 
   it('returns nothing for an empty dashboard', () => {
     expect(dashboardLayoutService.placedProductIds([])).toEqual([]);
+  });
+});
+
+describe('board geometry', () => {
+  const card = (id: string, rect: { x: number; y: number; w?: number; h?: number }): DashboardCard => ({
+    ...widget(id),
+    ...rect,
+  });
+
+  const byId = (cards: DashboardCard[], id: string): DashboardCard => {
+    const found = cards.find(item => item.i === id);
+    if (!found) throw new Error(`no card ${id}`);
+    return found;
+  };
+
+  describe('packCards', () => {
+    it('moves every card up until it touches another', () => {
+      const next = dashboardLayoutService.packCards([card('a', { x: 0, y: 4, h: 4 }), card('b', { x: 1, y: 2, h: 2 })]);
+
+      expect(byId(next, 'a').y).toBe(0);
+      expect(byId(next, 'b').y).toBe(0);
+      expect(next.map(item => item.i)).toEqual(['a', 'b']);
+    });
+
+    it('returns the same array for a packed board', () => {
+      const cards = [card('a', { x: 0, y: 0 }), card('b', { x: 0, y: 4 })];
+
+      expect(dashboardLayoutService.packCards(cards)).toBe(cards);
+    });
+
+    it('keeps the payload', () => {
+      const next = dashboardLayoutService.packCards([card('a', { x: 0, y: 4 })]);
+
+      expect(byId(next, 'a').payload).toEqual({ kind: 'product:widget', productId: 'a' });
+    });
+  });
+
+  it('never mutates its input', () => {
+    const cards = [card('a', { x: 0, y: 0, h: 4 }), card('b', { x: 0, y: 4, h: 4 })];
+    const before = structuredClone(cards);
+
+    dashboardLayoutService.resizeCard(cards, 'a', { w: 1, h: 8 });
+
+    expect(cards).toEqual(before);
+  });
+
+  describe('placeCard', () => {
+    it('takes the first free spot in reading order', () => {
+      const cards = [card('a', { x: 0, y: 0, h: 8 }), card('b', { x: 1, y: 0, h: 4 })];
+
+      const next = dashboardLayoutService.placeCard(cards, card('c', { x: 0, y: 0, h: 4 }));
+
+      expect(byId(next, 'c')).toMatchObject({ x: 2, y: 0 });
+    });
+
+    it('starts a new row below a full one', () => {
+      const cards = [0, 1, 2, 3].map(x => card(`c${x}`, { x, y: 0, h: 4 }));
+
+      const next = dashboardLayoutService.placeCard(cards, card('new', { x: 0, y: 0, h: 4 }));
+
+      expect(byId(next, 'new')).toMatchObject({ x: 0, y: 4 });
+    });
+
+    it('has no row limit', () => {
+      const cards = Array.from({ length: 20 }, (_, index) =>
+        card(`c${index}`, { x: index % 4, y: Math.floor(index / 4) * 4, h: 4 }),
+      );
+
+      const next = dashboardLayoutService.placeCard(cards, card('new', { x: 0, y: 0, h: 4 }));
+
+      expect(next).toHaveLength(21);
+      expect(byId(next, 'new')).toMatchObject({ x: 0, y: 20 });
+    });
+  });
+
+  describe('resizeCard', () => {
+    it('pushes the card below down when a card grows', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 4 }), card('b', { x: 0, y: 4, h: 4 })], 'a', {
+        w: 1,
+        h: 8,
+      });
+
+      expect(byId(next!, 'a').h).toBe(8);
+      expect(byId(next!, 'b').y).toBe(8);
+    });
+
+    it('pulls the card below up when a card shrinks', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 8 }), card('b', { x: 0, y: 8, h: 4 })], 'a', {
+        w: 1,
+        h: 4,
+      });
+
+      expect(byId(next!, 'b').y).toBe(4);
+    });
+
+    it('pushes a neighbour down when a card widens over it', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 4 }), card('c', { x: 1, y: 0, h: 4 })], 'a', {
+        w: 2,
+        h: 4,
+      });
+
+      expect(byId(next!, 'a').w).toBe(2);
+      expect(byId(next!, 'c').y).toBe(4);
+    });
+
+    it('keeps a widened card inside the grid', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 3, y: 0, w: 1, h: 4 })], 'a', { w: 2, h: 4 });
+
+      expect(byId(next!, 'a').x).toBe(2);
+    });
+
+    it('clamps the height to the widget maximum', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 4 })], 'a', {
+        w: 1,
+        h: MAX_WIDGET_HEIGHT + 4,
+      });
+
+      expect(byId(next!, 'a').h).toBe(MAX_WIDGET_HEIGHT);
+    });
+
+    it('returns the same array when the size does not change', () => {
+      const cards = [card('a', { x: 0, y: 0, h: 4 })];
+
+      expect(dashboardLayoutService.resizeCard(cards, 'a', { w: 1, h: 4 })).toBe(cards);
+    });
+
+    it('returns null for an unknown card', () => {
+      expect(dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0 })], 'missing', { w: 1, h: 4 })).toBeNull();
+    });
+
+    it('lowers minH to the new height and widens maxW to the new width', () => {
+      const next = dashboardLayoutService.resizeCard([{ ...card('a', { x: 0, y: 0, h: 8 }), minH: 8, maxW: 1 }], 'a', {
+        w: 1,
+        h: 4,
+      });
+
+      expect(byId(next!, 'a')).toMatchObject({ h: 4, minH: 4, maxW: 1 });
+
+      const widened = dashboardLayoutService.resizeCard([card('b', { x: 0, y: 0, h: 4 })], 'b', { w: 2, h: 2 });
+
+      expect(byId(widened!, 'b')).toMatchObject({ w: 2, h: 2, minH: 2, maxW: MAX_WIDGET_WIDTH });
+    });
+
+    it('does not store the card as fixed', () => {
+      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 4 }), card('b', { x: 0, y: 4, h: 4 })], 'a', {
+        w: 1,
+        h: 8,
+      });
+
+      expect(next!.some(item => 'static' in item)).toBe(false);
+    });
+  });
+
+  describe('removeCard', () => {
+    it('removes the card and packs the board', () => {
+      const next = dashboardLayoutService.removeCard([card('a', { x: 0, y: 0, h: 4 }), card('b', { x: 0, y: 4, h: 4 })], 'a');
+
+      expect(next!.map(item => item.i)).toEqual(['b']);
+      expect(byId(next!, 'b').y).toBe(0);
+    });
+
+    it('returns null for an unknown card', () => {
+      expect(dashboardLayoutService.removeCard([card('a', { x: 0, y: 0 })], 'missing')).toBeNull();
+    });
+  });
+
+  describe('arrangeCards', () => {
+    it('applies the positions and packs the board', () => {
+      const cards = [{ ...card('a', { x: 0, y: 0, h: 4 }), minH: 4 }, card('b', { x: 1, y: 0, h: 4 })];
+
+      const next = dashboardLayoutService.arrangeCards(cards, [
+        { i: 'a', x: 2, y: 4 },
+        { i: 'b', x: 1, y: 0 },
+      ]);
+
+      expect(byId(next, 'a')).toMatchObject({ x: 2, y: 0, minH: 4 });
+      expect(byId(next, 'a').payload).toEqual({ kind: 'product:widget', productId: 'a' });
+    });
+
+    it('returns the same array when the positions match the board', () => {
+      const cards = [card('a', { x: 0, y: 0 }), card('b', { x: 1, y: 0 })];
+
+      const next = dashboardLayoutService.arrangeCards(cards, [
+        { i: 'a', x: 0, y: 0 },
+        { i: 'b', x: 1, y: 0 },
+      ]);
+
+      expect(next).toBe(cards);
+    });
+  });
+
+  describe('cleanUpCards', () => {
+    it('fills the gaps in reading order', () => {
+      const next = dashboardLayoutService.cleanUpCards([
+        card('a', { x: 0, y: 0, h: 8 }),
+        card('b', { x: 1, y: 0, h: 8 }),
+        card('c', { x: 2, y: 0, h: 2 }),
+        card('d', { x: 2, y: 2, h: 2 }),
+      ]);
+
+      expect(byId(next, 'd')).toMatchObject({ x: 3, y: 0 });
+    });
   });
 });

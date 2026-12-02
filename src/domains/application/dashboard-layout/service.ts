@@ -1,3 +1,5 @@
+import { verticalCompactor } from 'react-grid-layout/core';
+
 import { DASHBOARD_GRID_SNAP_Y_STEP, GRID_COLS } from '@/shared/components';
 
 import {
@@ -796,6 +798,92 @@ function autoLayout(pages: DashboardCard[][]): DashboardCard[][] {
   );
 }
 
+function hasSamePositions(cards: DashboardCard[], other: DashboardCard[]): boolean {
+  return cards.length === other.length && cards.every((card, index) => card.x === other[index]?.x && card.y === other[index]?.y);
+}
+
+// Packs with the compactor the grid renders with, so a stored board never differs
+// from what the grid shows. `compact` writes `y` on the items it pushes down, so it
+// only ever receives copies.
+function packCards(cards: DashboardCard[]): DashboardCard[] {
+  const packed = verticalCompactor.compact(
+    cards.map(card => ({ ...card })),
+    GRID_COLS,
+  );
+  const positions = new Map(packed.map(item => [item.i, item]));
+  const next = cards.map(card => {
+    const position = positions.get(card.i);
+    if (!position || (position.x === card.x && position.y === card.y)) return card;
+    return { ...card, x: position.x, y: position.y };
+  });
+  return hasSamePositions(next, cards) ? cards : next;
+}
+
+function firstFreeSpot(cards: readonly DashboardCard[], w: number, h: number): { x: number; y: number } {
+  const bottom = cards.reduce((edge, card) => Math.max(edge, card.y + card.h), 0);
+  for (let y = 0; y < bottom; y++) {
+    for (let x = 0; x <= GRID_COLS - w; x++) {
+      if (!cards.some(card => gridRectsOverlap(x, y, w, h, card))) return { x, y };
+    }
+  }
+  return { x: 0, y: bottom };
+}
+
+function placeCard(cards: DashboardCard[], card: DashboardCard): DashboardCard[] {
+  return packCards([...cards, { ...card, ...firstFreeSpot(cards, card.w, card.h) }]);
+}
+
+function resizeCard(cards: DashboardCard[], cardId: string, size: { w: number; h: number }): DashboardCard[] | null {
+  const current = cards.find(card => card.i === cardId);
+  if (!current) return null;
+
+  const minW = current.minW ?? 1;
+  const maxW = Math.min(current.maxW ?? MAX_WIDGET_WIDTH, MAX_WIDGET_WIDTH);
+  const w = Math.max(minW, Math.min(size.w, maxW));
+  const maxH = Math.min(current.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT);
+  const h = Math.max(1, Math.min(size.h, maxH));
+
+  if (current.w === w && current.h === h) return cards;
+
+  const resized: DashboardCard = {
+    ...current,
+    x: Math.max(0, Math.min(current.x, GRID_COLS - w)),
+    w,
+    h,
+    minH: h <= 1 ? 1 : Math.min(current.minH ?? h, h),
+    maxW: Math.max(current.maxW ?? MAX_WIDGET_WIDTH, w),
+  };
+
+  // Fixed first, the resized card pushes its neighbours aside instead of being
+  // pushed itself; the free pass then lets it rise into any space it left above.
+  const pushed = packCards(cards.map(card => (card.i === cardId ? { ...resized, static: true } : card)));
+  return packCards(pushed.map(card => (card.i === cardId ? resized : card)));
+}
+
+function removeCard(cards: DashboardCard[], cardId: string): DashboardCard[] | null {
+  if (!cards.some(card => card.i === cardId)) return null;
+  return packCards(cards.filter(card => card.i !== cardId));
+}
+
+function arrangeCards(cards: DashboardCard[], positions: readonly { i: string; x: number; y: number }[]): DashboardCard[] {
+  const positionById = new Map(positions.map(position => [position.i, position]));
+  const arranged = cards.map(card => {
+    const position = positionById.get(card.i);
+    if (!position || (position.x === card.x && position.y === card.y)) return card;
+    return { ...card, x: position.x, y: position.y };
+  });
+  const packed = packCards(arranged);
+  return hasSamePositions(packed, cards) ? cards : packed;
+}
+
+function cleanUpCards(cards: DashboardCard[]): DashboardCard[] {
+  const placed: DashboardCard[] = [];
+  for (const card of [...cards].sort((a, b) => a.y - b.y || a.x - b.x)) {
+    placed.push({ ...card, ...firstFreeSpot(placed, card.w, card.h) });
+  }
+  return packCards(placed);
+}
+
 /**
  * The dashboard a brand-new user starts with — a single product widget.
  *
@@ -857,4 +945,10 @@ export const dashboardLayoutService = {
   processLayoutChange,
   moveItemToAdjacentPage,
   autoLayout,
+  packCards,
+  placeCard,
+  resizeCard,
+  removeCard,
+  arrangeCards,
+  cleanUpCards,
 };
