@@ -4,5 +4,5 @@
 // body region with the same opacity pulse so the loading treatment stays
 // consistent. See docs/_plans/dashboard-widget-pulse-loading-design.md.
 export const WidgetLoadingScreen = () => {
-  return <div className="animate-widget-pulse h-full w-full bg-bg-surface-container" />;
+  return <div className="animate-widget-pulse h-full w-full bg-chrome-surface" />;
 };

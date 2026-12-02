@@ -82,7 +82,7 @@ export const NewTab = () => {
 
   return (
     <div className="bg-main relative h-full w-full overflow-auto p-2" data-testid={TEST_IDS.newTabPage}>
-      <div className="mx-auto flex min-h-full w-full flex-col items-center rounded-surface bg-bg-surface-container pt-42 pb-16">
+      <div className="mx-auto flex min-h-full w-full flex-col items-center rounded-surface bg-chrome-surface pt-42 pb-16">
         <div className="flex w-full max-w-161 flex-col items-center gap-10 px-4">
           <div className="flex w-full flex-col items-center gap-6">
             <div className="flex w-full flex-col items-center gap-8">
@@ -144,7 +144,7 @@ const AppCard = ({ product, onOpen }: AppCardProps) => {
       type="button"
       data-testid={TEST_IDS.newTabPinnedCard}
       className={cnTw(
-        'flex w-full flex-col items-start overflow-hidden rounded-xl border border-stroke-primary bg-bg-surface-container select-none',
+        'flex w-full flex-col items-start overflow-hidden rounded-xl border border-stroke-primary bg-chrome-surface select-none',
         'transition-colors hover:bg-fg-primary/5',
       )}
       onClick={() => onOpen(product)}
@@ -174,7 +174,7 @@ const RecentCard = ({ product, onOpen }: RecentCardProps) => {
       type="button"
       data-testid={TEST_IDS.newTabRecentCard}
       className={cnTw(
-        'flex w-full items-center gap-2 overflow-hidden rounded-lg border border-stroke-primary bg-bg-surface-container p-3 select-none',
+        'flex w-full items-center gap-2 overflow-hidden rounded-lg border border-stroke-primary bg-chrome-surface p-3 select-none',
         'text-start transition-colors hover:bg-fg-primary/5',
       )}
       onClick={() => onOpen(product.baseName)}
@@ -224,7 +224,7 @@ const ClearedToast = ({ secondsLeft, onUndo, onDismiss }: ClearedToastProps) => 
     <div
       data-testid={TEST_IDS.newTabRecentToast}
       className={cnTw(
-        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-surface bg-bg-surface-container p-3 shadow-chrome-pop',
+        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-surface bg-chrome-surface p-3 shadow-chrome-pop',
         'duration-200 animate-in fade-in slide-in-from-top-2',
       )}
     >

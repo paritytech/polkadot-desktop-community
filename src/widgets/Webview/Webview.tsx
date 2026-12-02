@@ -555,7 +555,7 @@ export const Webview = memo(
 
     return (
       <div className="h-full w-full overflow-hidden select-none">
-        <div className="relative flex h-full w-full flex-col overflow-hidden bg-bg-surface-nested">
+        <div className="relative flex h-full w-full flex-col overflow-hidden bg-chrome-surface-nested">
           {/* The guest takes its channel on its own `dom-ready`, so it mounts only once its core
               provider is open — which waits for the stored session. A guest loaded first (a
               cached archive beats the restore) runs with no wire, and its calls go nowhere. */}

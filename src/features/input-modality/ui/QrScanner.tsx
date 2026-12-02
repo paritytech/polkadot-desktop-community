@@ -167,7 +167,7 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
     // Opaque, not translucent: the string underneath has to be read exactly, and
     // a blurred camera frame showing through the character it is being compared
     // against is the wrong place to be clever.
-    <div className="chrome-rim flex w-full flex-col gap-3 rounded-surface bg-bg-surface-container p-5 shadow-chrome-pop">
+    <div className="chrome-rim flex w-full flex-col gap-3 rounded-surface bg-chrome-surface p-5 shadow-chrome-pop">
       <span className="text-xs text-fg-secondary">{t('feature.inputModality.scanPrompt')}</span>
       <span className="font-mono text-sm break-all text-fg-primary">{decoded}</span>
       <span className="text-sm text-fg-secondary">

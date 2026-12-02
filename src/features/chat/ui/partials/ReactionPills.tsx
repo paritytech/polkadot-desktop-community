@@ -31,11 +31,11 @@ export const ReactionPills = ({ reactions, isMe, onToggleReaction }: ReactionPil
                   isMe
                     ? cnTw(
                         'border-stroke-primary-inverted hover:bg-bg-selection-container-hover-inverted',
-                        reaction.reactedByMe ? 'bg-bg-action-secondary-inverted' : 'bg-bg-surface-container-inverted',
+                        reaction.reactedByMe ? 'bg-bg-action-secondary-inverted' : 'bg-chrome-surface-inverted',
                       )
                     : cnTw(
                         'border-stroke-secondary hover:bg-bg-selection-container-hover',
-                        reaction.reactedByMe ? 'bg-bg-action-secondary' : 'bg-bg-surface-container',
+                        reaction.reactedByMe ? 'bg-bg-action-secondary' : 'bg-chrome-surface',
                       ),
                 )}
                 onClick={() => onToggleReaction(reaction.emoji)}

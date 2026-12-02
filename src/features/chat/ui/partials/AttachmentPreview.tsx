@@ -30,7 +30,7 @@ export const AttachmentPreview = ({ attachments, onRemove }: Props) => {
           {attachment.previewUrl ? (
             <img src={attachment.previewUrl} alt={attachment.file.name} className="size-16 rounded-lg object-cover" />
           ) : (
-            <div className="flex size-16 flex-col items-center justify-center gap-1 rounded-xl bg-bg-surface-nested">
+            <div className="flex size-16 flex-col items-center justify-center gap-1 rounded-xl bg-chrome-surface-nested">
               <FileTextIcon className="size-5 text-fg-tertiary" />
               <span className="max-w-14 truncate text-2xs font-medium text-fg-tertiary">
                 {formatFileSize(attachment.file.size)}
@@ -42,7 +42,7 @@ export const AttachmentPreview = ({ attachments, onRemove }: Props) => {
               type="button"
               aria-label={t('feature.inputModality.removeAttachment')}
               data-no-app-focus
-              className="flex size-control-sm pressable items-center justify-center rounded-full bg-bg-surface-container-inverted pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
+              className="flex size-control-sm pressable items-center justify-center rounded-full bg-chrome-surface-inverted pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
               onClick={() => onRemove(attachment.id)}
             >
               <XIcon className="size-3 text-fg-primary-inverted" />

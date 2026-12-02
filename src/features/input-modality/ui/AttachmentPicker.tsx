@@ -23,7 +23,7 @@ export const AttachmentPicker = ({ attachment, recipients, onPick }: Props) => {
   const { t } = useTranslation();
 
   return (
-    <div data-testid={TEST_IDS.inputModalityPicker} className="flex flex-col gap-1 rounded-2xl bg-bg-surface-nested p-2">
+    <div data-testid={TEST_IDS.inputModalityPicker} className="flex flex-col gap-1 rounded-2xl bg-chrome-surface-nested p-2">
       <span className="px-1 text-xs text-fg-secondary">
         {t('feature.inputModality.pickerPrompt', { fileName: attachment.routed.data.fileName })}
       </span>

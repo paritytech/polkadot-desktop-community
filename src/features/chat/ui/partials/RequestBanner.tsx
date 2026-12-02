@@ -41,7 +41,7 @@ export const RequestBanner = ({ name, placement, disabled, acceptTestId, onAccep
 
   return (
     <div className="shrink-0 px-4 py-3">
-      <div className="flex items-center gap-3 rounded-full border border-stroke-primary bg-bg-surface-container px-4 py-3">
+      <div className="flex items-center gap-3 rounded-full border border-stroke-primary bg-chrome-surface px-4 py-3">
         {content}
       </div>
     </div>

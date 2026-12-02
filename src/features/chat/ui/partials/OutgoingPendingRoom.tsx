@@ -54,7 +54,7 @@ export const OutgoingPendingRoom = ({ request, onCancel }: Props) => {
             </div>
             {request.welcomeMessage && (
               <div className="flex w-full flex-col items-end">
-                <div className="max-w-130 rounded-2xl bg-bg-surface-container-inverted px-3 pt-2 pb-3">
+                <div className="max-w-130 rounded-2xl bg-chrome-surface-inverted px-3 pt-2 pb-3">
                   <p className="text-base text-fg-primary-inverted">{request.welcomeMessage}</p>
                 </div>
               </div>

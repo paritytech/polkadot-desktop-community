@@ -16,7 +16,7 @@ const SidebarItem = ({ icon, to, children }: SidebarLinkProps) => {
         <div
           className={cnTw(
             'flex h-control items-center rounded-md px-3 transition-colors',
-            isActive ? 'bg-bg-surface-nested text-fg-primary' : 'text-fg-primary hover:bg-bg-surface-nested',
+            isActive ? 'bg-chrome-surface-nested text-fg-primary' : 'text-fg-primary hover:bg-chrome-surface-nested',
           )}
         >
           <span className="flex min-w-0 flex-1 pressable-content items-center gap-2 pressable-row">

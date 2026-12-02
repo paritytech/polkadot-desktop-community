@@ -33,7 +33,7 @@ export const AttachmentChip = ({ attachment, onRemove, removeLabel }: Props) => 
       data-testid={TEST_IDS.inputModalityAttachment}
       data-kind={attachment.routed.category}
       title={mimeType}
-      className="flex max-w-full items-center gap-2 rounded-2xl bg-bg-surface-nested py-1 pr-1 pl-2"
+      className="flex max-w-full items-center gap-2 rounded-2xl bg-chrome-surface-nested py-1 pr-1 pl-2"
     >
       {showPreview ? (
         <img src={attachment.previewUrl} alt="" className="size-6 shrink-0 rounded object-cover" />

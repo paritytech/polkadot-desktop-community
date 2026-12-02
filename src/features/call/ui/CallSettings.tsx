@@ -68,7 +68,7 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
   return (
     // A click anywhere outside a row (backdrop, card chrome) dismisses an open popover.
     <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-6" onClick={() => setOpenKind(null)}>
-      <div className="chrome-rim flex w-full max-w-sm flex-col gap-4 rounded-surface bg-bg-surface-container p-6 shadow-chrome-pop">
+      <div className="chrome-rim flex w-full max-w-sm flex-col gap-4 rounded-surface bg-chrome-surface p-6 shadow-chrome-pop">
         <SurfaceHeader.Root>
           <SurfaceHeader.Title>{labels.title}</SurfaceHeader.Title>
           <SurfaceHeader.Trailing>
@@ -88,7 +88,7 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
                   aria-label={row.label}
                   aria-haspopup="menu"
                   aria-expanded={openKind === row.kind}
-                  className="group flex w-full items-center gap-4 rounded-xl bg-bg-surface-nested px-3 py-2 text-start"
+                  className="group flex w-full items-center gap-4 rounded-xl bg-chrome-surface-nested px-3 py-2 text-start"
                   onClick={() => setOpenKind(current => (current === row.kind ? null : row.kind))}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -129,7 +129,7 @@ type DevicePopoverProps = {
 const DevicePopover = ({ options, selectedId, onPick }: DevicePopoverProps) => (
   <div
     role="menu"
-    className="chrome-rim absolute end-0 top-full z-50 mt-1 flex max-w-full min-w-[13rem] flex-col rounded-surface bg-bg-surface-container p-1 shadow-chrome-pop"
+    className="chrome-rim absolute end-0 top-full z-50 mt-1 flex max-w-full min-w-[13rem] flex-col rounded-surface bg-chrome-surface p-1 shadow-chrome-pop"
   >
     {options.map(option => {
       const selected = option.id === selectedId;
@@ -140,7 +140,7 @@ const DevicePopover = ({ options, selectedId, onPick }: DevicePopoverProps) => (
           role="menuitemradio"
           aria-checked={selected}
           aria-label={option.label}
-          className="flex h-control items-center gap-2 rounded-xl px-2 text-start text-sm text-fg-primary hover:bg-bg-surface-nested"
+          className="flex h-control items-center gap-2 rounded-xl px-2 text-start text-sm text-fg-primary hover:bg-chrome-surface-nested"
           onClick={() => onPick(option.id)}
         >
           <Radio selected={selected} />

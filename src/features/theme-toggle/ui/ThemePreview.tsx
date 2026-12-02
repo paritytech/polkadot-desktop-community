@@ -32,7 +32,7 @@ export const ThemePreview = () => {
     <div
       aria-hidden
       data-testid={TEST_IDS.themePreview}
-      className="chrome-rim flex flex-col gap-1 overflow-hidden rounded-2xl bg-bg-surface-container p-4 select-none"
+      className="chrome-rim flex flex-col gap-1 overflow-hidden rounded-2xl bg-chrome-surface p-4 select-none"
     >
       <PreviewBubble direction="outgoing" time="2:33">
         {t('feature.themeToggle.preview.outgoingFirst')}

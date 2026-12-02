@@ -41,7 +41,7 @@ export const CallMessageBubble = ({ message, content, state, isMe, isSeen = fals
           <div
             className={cnTw(
               'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full',
-              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-bg-surface-container',
+              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
             )}
           >
             <CallIcon className={cnTw('size-5', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')} />

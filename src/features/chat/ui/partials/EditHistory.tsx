@@ -47,7 +47,7 @@ const VersionLabel = ({ children }: { children: string }) => (
 );
 
 const VersionBubble = ({ text }: { text: string }) => (
-  <div className="w-fit max-w-full self-center rounded-2xl bg-bg-surface-container-inverted px-3 pt-2 pb-3 text-base whitespace-pre-line text-fg-primary-inverted">
+  <div className="w-fit max-w-full self-center rounded-2xl bg-chrome-surface-inverted px-3 pt-2 pb-3 text-base whitespace-pre-line text-fg-primary-inverted">
     {text}
   </div>
 );

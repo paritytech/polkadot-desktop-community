@@ -30,7 +30,7 @@ export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
       data-testid={TEST_IDS.chatMediaPlaceholder}
       className={cnTw(
         'relative flex w-60 max-w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl px-6 py-8 text-center',
-        isDarkCard ? 'bg-bg-surface-nested-inverted' : 'bg-bg-surface-container',
+        isDarkCard ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
       )}
     >
       {blurhash ? (
@@ -45,7 +45,7 @@ export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
           'relative flex size-12 items-center justify-center rounded-xl',
           // Chip tone is inverted vs the card so the icon never blends in
           // (no white-on-white / black-on-black).
-          isDarkCard ? 'bg-bg-surface-container' : 'bg-bg-surface-container-inverted',
+          isDarkCard ? 'bg-chrome-surface' : 'bg-chrome-surface-inverted',
         )}
       >
         <ImageIcon className={cnTw('size-6', isDarkCard ? 'text-fg-tertiary' : 'text-fg-tertiary-inverted')} />

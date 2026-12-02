@@ -25,7 +25,7 @@ export const ThemePicker = () => {
           >
             <span
               className={cnTw(
-                'flex h-22 w-full items-center justify-center rounded-2xl bg-bg-surface-nested transition-all',
+                'flex h-22 w-full items-center justify-center rounded-2xl bg-chrome-surface-nested transition-all',
                 'group-focus-visible:ring-2 group-focus-visible:ring-focus-ring/50',
                 selected
                   ? 'ring-1 ring-stroke-tertiary ring-offset-2 ring-offset-bg-surface-main'

@@ -31,7 +31,7 @@ export const AddWidgetFavoritesButton = ({ isInFavorites, onAdd }: { isInFavorit
 
 export const WidgetCardPreview = ({ variant }: { variant: WidgetSizeIconVariant }) => {
   return (
-    <div className="flex h-full w-full rounded-sm bg-bg-surface-nested p-2">
+    <div className="flex h-full w-full rounded-sm bg-chrome-surface-nested p-2">
       <svg viewBox="0 0 232 142" className="h-full w-full" aria-hidden focusable="false">
         <rect x="0" y="0" width="232" height="142" rx="4" fill="var(--bg-surface-container)" />
 
@@ -81,8 +81,8 @@ export const AddWidgetModalCard = ({
   const description = copy?.description ?? t(card.descriptionKey);
 
   return (
-    <article className="flex items-stretch overflow-hidden rounded-lg border border-stroke-primary bg-bg-surface-container">
-      <div className="flex h-39.5 w-62 shrink-0 bg-bg-surface-nested">
+    <article className="flex items-stretch overflow-hidden rounded-lg border border-stroke-primary bg-chrome-surface">
+      <div className="flex h-39.5 w-62 shrink-0 bg-chrome-surface-nested">
         <WidgetCardPreview variant={selectedVariant} />
       </div>
 
