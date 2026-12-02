@@ -1,152 +1,45 @@
 import 'react-resizable/css/styles.css';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { DashboardGrid } from '@/shared/components';
-import { useLooseRef } from '@/shared/hooks';
-import { type DashboardCard, useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
+import {
+  type DashboardCard,
+  MAX_WIDGET_HEIGHT,
+  useArrangeCards,
+  useCleanUpCards,
+  useDashboardCards,
+  useFavoriteProductIds,
+  useRemoveCard,
+  useResizeCard,
+} from '@/domains/application';
 import { DEFAULT_MARGIN, DEFAULT_ROW_HEIGHT } from '../constants';
 import { type WidgetSize } from '../types';
 
 import { AddWidgetModalDb } from './AddWidgetModalDb';
 import { CardRenderer } from './CardRenderer';
 import { DashboardContextMenu } from './DashboardContextMenu';
-import { type DashboardPagerHandle, DashboardPager } from './DashboardPager';
 import { DashboardToolbar } from './DashboardToolbar';
 import { EmptyDashboardView } from './EmptyDashboardView';
 
 import { PageLoadingState } from '@/PageLoadingState';
 
-type DashboardProps = {
-  initialPageIndex?: number;
-  onInitialPageIndexApplied?: () => void;
-};
-
-export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: DashboardProps = {}) => {
-  const pagerRef = useRef<DashboardPagerHandle>(null);
-  const dragStartVisiblePageRef = useRef(0);
-  const provisionalScrollQueuedRef = useRef(false);
-
+export const Dashboard = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [provisionalTrailingPage, setProvisionalTrailingPage] = useState(false);
-  const [visiblePageIndex, setVisiblePageIndex] = useState(0);
 
-  const {
-    pages,
-    activePageIndex,
-    setActivePageIndex,
-    isLoading,
-    handleLayoutChange,
-    handleAutolayout,
-    removeWidget,
-    resizeWidget,
-    removeFolder,
-    moveItemToPrevPage,
-    moveItemToNextPage,
-    moveItemByPageDelta,
-  } = useDashboardLayouts();
-
-  const isEmptyDashboard = useMemo(() => {
-    return pages.every(page => page.length === 0);
-  }, [pages]);
-
+  const { data: cards, fulfilled, error } = useDashboardCards();
   const { data: favoriteProductIds } = useFavoriteProductIds();
-
-  const itemTypeMapsPerPage = useMemo(() => {
-    return pages.map(page => {
-      const map = new Map<string, 'widget' | 'folder'>();
-      for (const card of page) {
-        map.set(card.i, card.payload.kind === 'folder' ? 'folder' : 'widget');
-      }
-      return map;
-    });
-  }, [pages]);
-
-  const effectivePageCount = pages.length + (provisionalTrailingPage ? 1 : 0);
+  const { removeCard } = useRemoveCard();
+  const { resizeCard } = useResizeCard();
+  const { arrangeCards } = useArrangeCards();
+  const { cleanUpCards } = useCleanUpCards();
 
   useEffect(() => {
-    setVisiblePageIndex(activePageIndex);
-  }, [activePageIndex]);
-
-  const handleVisiblePageIndexChange = useCallback((index: number) => {
-    setVisiblePageIndex(index);
-  }, []);
-
-  useEffect(() => {
-    if (!provisionalTrailingPage || !provisionalScrollQueuedRef.current) return;
-    provisionalScrollQueuedRef.current = false;
-    pagerRef.current?.scrollToPage(pages.length, 'smooth');
-  }, [provisionalTrailingPage, pages.length]);
-
-  const handleCrossPageDragSessionStart = useCallback(() => {
-    dragStartVisiblePageRef.current = pagerRef.current?.getVisiblePageIndex() ?? activePageIndex;
-  }, [activePageIndex]);
-
-  const handleCrossPageDragSessionEnd = useCallback(() => {
-    setProvisionalTrailingPage(false);
-  }, []);
-
-  // After removing the provisional "next space" slide, scroll index can point past the last real page.
-  useEffect(() => {
-    if (provisionalTrailingPage) return;
-    const pager = pagerRef.current;
-    if (!pager) return;
-    const visible = pager.getVisiblePageIndex();
-    const maxIndex = Math.max(0, pages.length - 1);
-    if (visible > maxIndex) {
-      setActivePageIndex(maxIndex);
+    if (error) {
+      console.error('Failed to read the dashboard board', error);
     }
-  }, [provisionalTrailingPage, pages.length, setActivePageIndex]);
-
-  const handleDwellNavigate = useCallback(
-    (direction: -1 | 1) => {
-      if (direction === 1) {
-        if (activePageIndex < pages.length - 1) {
-          pagerRef.current?.scrollToPage(activePageIndex + 1, 'smooth');
-          return;
-        }
-        if (activePageIndex === pages.length - 1) {
-          provisionalScrollQueuedRef.current = true;
-          setProvisionalTrailingPage(true);
-          return;
-        }
-        return;
-      }
-      if (provisionalTrailingPage && activePageIndex === pages.length) {
-        setProvisionalTrailingPage(false);
-        pagerRef.current?.scrollToPage(pages.length - 1, 'smooth');
-        return;
-      }
-      if (activePageIndex > 0) {
-        pagerRef.current?.scrollToPage(activePageIndex - 1, 'smooth');
-      }
-    },
-    [activePageIndex, pages.length, provisionalTrailingPage],
-  );
-
-  const canDwellNavigate = useCallback(
-    (direction: -1 | 1) => {
-      const maxIndex = effectivePageCount - 1;
-      if (direction === -1) {
-        return activePageIndex > 0;
-      }
-      return activePageIndex < maxIndex;
-    },
-    [activePageIndex, effectivePageCount],
-  );
-
-  const resolveScrollCrossPageDrop = useCallback(
-    (itemId: string, dropRow?: number) => {
-      const visible = pagerRef.current?.getVisiblePageIndex() ?? activePageIndex;
-      const delta = visible - dragStartVisiblePageRef.current;
-      if (delta === 0) return false;
-      setProvisionalTrailingPage(false);
-      moveItemByPageDelta(itemId, delta, dropRow);
-      return true;
-    },
-    [activePageIndex, moveItemByPageDelta],
-  );
+  }, [error]);
 
   const openAddModal = useCallback(() => {
     setIsAddModalOpen(true);
@@ -155,23 +48,6 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
   const closeAddModal = useCallback(() => {
     setIsAddModalOpen(false);
   }, []);
-
-  const handleNavigateToDashboardPage = useCallback(
-    (pageIndex: number) => {
-      setActivePageIndex(pageIndex);
-      closeAddModal();
-    },
-    [closeAddModal, setActivePageIndex],
-  );
-
-  useEffect(() => {
-    if (initialPageIndex === undefined) return;
-    if (isLoading) return;
-
-    const maxIndex = Math.max(0, pages.length - 1);
-    setActivePageIndex(Math.min(initialPageIndex, maxIndex));
-    onInitialPageIndexApplied?.();
-  }, [initialPageIndex, isLoading, onInitialPageIndexApplied, pages.length, setActivePageIndex]);
 
   const handleMenuOpenChange = useCallback((menuId: string, open: boolean) => {
     setOpenMenuId(prevOpenMenuId => {
@@ -187,166 +63,89 @@ export const Dashboard = ({ initialPageIndex, onInitialPageIndexApplied }: Dashb
     });
   }, []);
 
-  const resizeCard = useCallback(
+  const handleResizeCard = useCallback(
     (card: DashboardCard, size: WidgetSize) => {
-      resizeWidget(card.i, size);
+      resizeCard(card.i, size);
     },
-    [resizeWidget],
+    [resizeCard],
   );
 
-  const removeCard = useCallback(
+  const handleRemoveCard = useCallback(
     (card: DashboardCard) => {
-      if (card.payload.kind === 'folder') {
-        removeFolder(card.i);
-      } else {
-        removeWidget(card.i);
-      }
+      removeCard(card.i);
     },
-    [removeFolder, removeWidget],
+    [removeCard],
   );
 
-  // `handleAutolayout` changes with `activePageIndex`; passed directly it would change every memoized card's props.
-  const getAutolayout = useLooseRef(handleAutolayout);
-  const cleanupCards = useCallback(() => getAutolayout()(), [getAutolayout]);
+  const handleCleanUpCards = useCallback(() => {
+    cleanUpCards();
+  }, [cleanUpCards]);
 
-  const renderLayoutItem = useCallback(
-    (isActivePage: boolean) => (card: DashboardCard) => {
-      const menuId = `card:${card.i}`;
-
-      return (
-        <div key={card.i} className="h-full">
-          <CardRenderer
-            card={card}
-            menuId={menuId}
-            isMenuOpen={openMenuId === menuId}
-            isActivePage={isActivePage}
-            onMenuOpenChange={handleMenuOpenChange}
-            onResizeCard={resizeCard}
-            onRemoveCard={removeCard}
-            onCleanupCards={cleanupCards}
-          />
-        </div>
-      );
-    },
-    [openMenuId, handleMenuOpenChange, resizeCard, removeCard, cleanupCards],
-  );
-
-  const renderPage = useCallback(
-    (pageIndex: number) => {
-      const pageLayout = pageIndex < pages.length ? (pages[pageIndex] ?? []) : [];
-      const itemTypeMap = itemTypeMapsPerPage[pageIndex] ?? new Map<string, 'widget' | 'folder'>();
-      const isActivePage = pageIndex === activePageIndex;
-
-      return (
-        <DashboardGrid
-          layout={pageLayout}
-          rowHeight={DEFAULT_ROW_HEIGHT}
-          margin={DEFAULT_MARGIN}
-          getItemType={id => itemTypeMap.get(id)}
-          canMoveToAdjacentPage={direction => (direction === -1 ? pageIndex > 0 : true)}
-          crossPageEdgeDwell={
-            isActivePage
-              ? {
-                  canDwellNavigate,
-                  onDwellNavigate: handleDwellNavigate,
-                  onDragSessionStart: handleCrossPageDragSessionStart,
-                  onDragSessionEnd: handleCrossPageDragSessionEnd,
-                }
-              : undefined
-          }
-          onResolveScrollCrossPageDrop={isActivePage ? resolveScrollCrossPageDrop : undefined}
-          onMoveToAdjacentPage={(itemId, direction, dropRow) => {
-            if (!isActivePage) return;
-            if (direction === -1) {
-              moveItemToPrevPage(itemId, dropRow);
-              return;
-            }
-            moveItemToNextPage(itemId, dropRow);
-          }}
-          onLayoutChange={newLayout => {
-            if (!isActivePage) return;
-            handleLayoutChange(newLayout);
-          }}
-        >
-          {pageLayout.map(renderLayoutItem(isActivePage))}
-        </DashboardGrid>
-      );
-    },
-    [
-      pages,
-      itemTypeMapsPerPage,
-      activePageIndex,
-      handleLayoutChange,
-      renderLayoutItem,
-      moveItemToPrevPage,
-      moveItemToNextPage,
-      canDwellNavigate,
-      handleDwellNavigate,
-      handleCrossPageDragSessionStart,
-      handleCrossPageDragSessionEnd,
-      resolveScrollCrossPageDrop,
-    ],
-  );
-
-  if (isLoading) {
+  if (!fulfilled && !error) {
     return <PageLoadingState />;
   }
 
-  if (isEmptyDashboard) {
+  const addWidgetModal = (
+    <AddWidgetModalDb
+      dashboardPages={[cards]}
+      favoriteProductIds={favoriteProductIds}
+      isOpen={isAddModalOpen}
+      onClose={closeAddModal}
+      onNavigateToDashboardPage={closeAddModal}
+    />
+  );
+
+  if (error || cards.length === 0) {
     return (
-      <DashboardContextMenu showCleanup={false} onAddWidget={() => openAddModal()} onCleanup={handleAutolayout}>
+      <DashboardContextMenu showCleanup={false} onAddWidget={openAddModal} onCleanup={handleCleanUpCards}>
         <div className="flex h-full min-h-0 flex-col">
           <div className="min-h-0 flex-1">
-            <EmptyDashboardView onAddWidget={() => openAddModal()} />
+            <EmptyDashboardView onAddWidget={openAddModal} />
           </div>
 
-          <DashboardToolbar
-            pageCount={pages.length}
-            activePageIndex={activePageIndex}
-            onSelectPage={setActivePageIndex}
-            onAddWidget={() => openAddModal()}
-          />
+          <DashboardToolbar onAddWidget={openAddModal} />
 
-          <AddWidgetModalDb
-            dashboardPages={pages}
-            favoriteProductIds={favoriteProductIds}
-            isOpen={isAddModalOpen}
-            onClose={closeAddModal}
-            onNavigateToDashboardPage={handleNavigateToDashboardPage}
-          />
+          {addWidgetModal}
         </div>
       </DashboardContextMenu>
     );
   }
 
   return (
-    <DashboardContextMenu showCleanup onAddWidget={() => openAddModal()} onCleanup={handleAutolayout}>
+    <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={handleCleanUpCards}>
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
-          <DashboardPager
-            ref={pagerRef}
-            pageCount={effectivePageCount}
-            activePageIndex={activePageIndex}
-            renderPage={renderPage}
-            onActivePageIndexChange={setActivePageIndex}
-            onVisiblePageIndexChange={handleVisiblePageIndexChange}
-          />
+          <DashboardGrid
+            layout={cards}
+            rowHeight={DEFAULT_ROW_HEIGHT}
+            margin={DEFAULT_MARGIN}
+            fitRows={MAX_WIDGET_HEIGHT}
+            onLayoutChange={arrangeCards}
+          >
+            {cards.map(card => {
+              const menuId = `card:${card.i}`;
+
+              return (
+                <div key={card.i} className="h-full">
+                  <CardRenderer
+                    card={card}
+                    menuId={menuId}
+                    isMenuOpen={openMenuId === menuId}
+                    isActivePage
+                    onMenuOpenChange={handleMenuOpenChange}
+                    onResizeCard={handleResizeCard}
+                    onRemoveCard={handleRemoveCard}
+                    onCleanupCards={handleCleanUpCards}
+                  />
+                </div>
+              );
+            })}
+          </DashboardGrid>
         </div>
 
-        <DashboardToolbar
-          pageCount={pages.length}
-          activePageIndex={visiblePageIndex}
-          onSelectPage={setActivePageIndex}
-          onAddWidget={() => openAddModal()}
-        />
+        <DashboardToolbar onAddWidget={openAddModal} />
 
-        <AddWidgetModalDb
-          dashboardPages={pages}
-          favoriteProductIds={favoriteProductIds}
-          isOpen={isAddModalOpen}
-          onClose={closeAddModal}
-          onNavigateToDashboardPage={handleNavigateToDashboardPage}
-        />
+        {addWidgetModal}
       </div>
     </DashboardContextMenu>
   );

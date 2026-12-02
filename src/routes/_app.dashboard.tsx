@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { useCallback } from 'react';
 
 import { Dashboard } from '@/features/dashboard';
 
@@ -21,16 +20,7 @@ const parseDashboardSearch = (search: Record<string, unknown>): DashboardSearch 
   return { page: parsed };
 };
 
-const DashboardRoute = () => {
-  const { page } = Route.useSearch();
-  const navigate = Route.useNavigate();
-
-  const handleInitialPageIndexApplied = useCallback(() => {
-    navigate({ search: {}, replace: true });
-  }, [navigate]);
-
-  return <Dashboard initialPageIndex={page} onInitialPageIndexApplied={handleInitialPageIndexApplied} />;
-};
+const DashboardRoute = () => <Dashboard />;
 
 export const Route = createFileRoute('/_app/dashboard')({
   validateSearch: parseDashboardSearch,
