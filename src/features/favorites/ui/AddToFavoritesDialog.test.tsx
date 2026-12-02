@@ -38,7 +38,7 @@ const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mo
 // stays open, and the live subscription pushes that through without a rerender.
 const layout$ = new BehaviorSubject<DashboardCard[]>([]);
 
-const snapshotWith = (ids: string[]): DashboardCard[] => [
+const boardWith = (ids: string[]): DashboardCard[] => [
   { i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } },
 ];
 
@@ -56,7 +56,7 @@ describe('AddToFavoritesDialog', () => {
     addToFavorites.mockClear();
     removeItemFromFolder.mockClear();
     catalog.mockClear();
-    layout$.next(snapshotWith(['staking.dot']));
+    layout$.next(boardWith(['staking.dot']));
     dashboardBoardResource.instead(() => layout$);
     publishedAppListingsResource.instead(catalog);
   });
@@ -82,7 +82,7 @@ describe('AddToFavoritesDialog', () => {
 
   it('shows the action the toggle performs, not the current membership state', async () => {
     // Nothing favorite at open, so both products are listed and stay listed.
-    layout$.next(snapshotWith([]));
+    layout$.next(boardWith([]));
     renderDialog();
     await screen.findByText('coinflip');
 
@@ -94,7 +94,7 @@ describe('AddToFavoritesDialog', () => {
     await waitFor(() => expect(glyphOf(0)).toBe(star));
 
     // Becomes a favorite while the dialog is open -> the button now removes -> crossed star.
-    await act(async () => layout$.next(snapshotWith(['coinflip.dot'])));
+    await act(async () => layout$.next(boardWith(['coinflip.dot'])));
 
     await waitFor(() => expect(glyphOf(0)).toBe(starOff));
   });

@@ -4,7 +4,7 @@ Source: test plan 900, "Regression", on the project's Allure TestOps instance (`
 **270 cases, 14 modules.** This reference + the `e2e/features` suite are the source of truth for
 automation status (the former `regression-automation-plan.md` has been removed).
 
-Automation status as of 2026-09-16 — **188 of 270 linked** to automation via `@allure.id`:
+Automation status as of 2026-12-03 — **188 of 270 linked** to automation via `@allure.id`:
 
 - **`+` (172)** — linked and active (each verified green at least twice locally).
 - **`s` (16)** — linked but `@skip`: body/page-objects/testids are ready, held by an external blocker
@@ -56,7 +56,7 @@ on result upload.
 14707 | + | TC-3.1.3 Home button returns to dashboard page 1
 14708 | - | TC-3.1.4 Pagination dots switch dashboard pages — pages removed: the dashboard is one board
 14709 | + | TC-3.1.5 Dashboard scrolls/paginates on small window width
-14710 | - | TC-3.1.6 Cross-page widget drag creates a provisional trailing page
+14710 | - | TC-3.1.6 Cross-page widget drag creates a provisional trailing page — pages removed: the dashboard is one board
 14711 | + | TC-3.2.1 Open Add Widget modal from toolbar
 14712 | + | TC-3.2.2 Add Widget modal lists only widget-capable products not already in a folder
 14713 | + | TC-3.2.3 Search filters the Add Widget product list

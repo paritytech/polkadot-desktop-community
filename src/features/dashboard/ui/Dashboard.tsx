@@ -77,10 +77,6 @@ export const Dashboard = () => {
     [removeCard],
   );
 
-  const handleCleanUpCards = useCallback(() => {
-    cleanUpCards();
-  }, [cleanUpCards]);
-
   if (!fulfilled && !error) {
     return <PageLoadingState />;
   }
@@ -97,7 +93,7 @@ export const Dashboard = () => {
 
   if (error || cards.length === 0) {
     return (
-      <DashboardContextMenu showCleanup={false} onAddWidget={openAddModal} onCleanup={handleCleanUpCards}>
+      <DashboardContextMenu showCleanup={false} onAddWidget={openAddModal} onCleanup={cleanUpCards}>
         <div className="flex h-full min-h-0 flex-col">
           <div className="min-h-0 flex-1">
             <EmptyDashboardView onAddWidget={openAddModal} />
@@ -112,7 +108,7 @@ export const Dashboard = () => {
   }
 
   return (
-    <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={handleCleanUpCards}>
+    <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={cleanUpCards}>
       <div className="flex h-full min-h-0 flex-col">
         <div className="flex min-h-0 flex-1 flex-col">
           <DashboardGrid
@@ -134,7 +130,7 @@ export const Dashboard = () => {
                     onMenuOpenChange={handleMenuOpenChange}
                     onResizeCard={handleResizeCard}
                     onRemoveCard={handleRemoveCard}
-                    onCleanupCards={handleCleanUpCards}
+                    onCleanupCards={cleanUpCards}
                   />
                 </div>
               );

@@ -46,7 +46,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
     return browseService.enrichProductWithListing(base, listing);
   }, [listing, previewProduct, resolvedProduct]);
 
-  const dashboardWidgetPlacement = dashboardLayoutService.findProductCardSize(dashboardCards, product.baseName);
+  const dashboardWidgetSize = dashboardLayoutService.findProductCardSize(dashboardCards, product.baseName);
 
   const handleSelectProduct = useCallback(
     (selected: Product, size: { w: number; h: number }) =>
@@ -62,7 +62,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
     <AddWidgetModalProductPanel
       selectedProduct={product}
       favoriteProductIds={favoriteProductIds}
-      dashboardWidgetPlacement={dashboardWidgetPlacement}
+      dashboardWidgetSize={dashboardWidgetSize}
       onSelectProduct={handleSelectProduct}
       onViewDashboard={onViewDashboard}
     />

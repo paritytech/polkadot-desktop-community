@@ -11,7 +11,7 @@ import { AddWidgetModalNativePanel } from './add-widget/AddWidgetModalNativePane
 type NativeAddToDashboardModalProps = {
   entry: AddableDashboardCard;
   isOpen: boolean;
-  onClose: () => void;
+  onClose: VoidFunction;
 };
 
 // AtD dialog branch for a native addable entry (e.g. chat) that has no chain

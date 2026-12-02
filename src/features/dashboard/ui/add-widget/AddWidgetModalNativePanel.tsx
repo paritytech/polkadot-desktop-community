@@ -40,12 +40,12 @@ export const AddWidgetModalNativePanel = ({
   // Detect the placed WIDGET card by its own grid id (`widgetGridId`, distinct
   // from the favourite/identity `gridId` for coexistence entries like chat).
   const widgetGridId = entry.widgetGridId ?? entry.gridId;
-  const dashboardPlacement = useMemo(
+  const dashboardCardSize = useMemo(
     () => dashboardLayoutService.findCardSize(dashboardCards, widgetGridId),
     [dashboardCards, widgetGridId],
   );
 
-  const isWidgetAlreadyOnDashboard = dashboardPlacement !== null;
+  const isWidgetAlreadyOnDashboard = dashboardCardSize !== null;
 
   // Render exactly the card the entry declares — keyed by its grid id — instead
   // of branching on hardcoded native kinds. A new addable feature works without
@@ -59,15 +59,15 @@ export const AddWidgetModalNativePanel = ({
     const targetCardId = widgetCards[0]?.id;
     if (!targetCardId) return;
 
-    if (dashboardPlacement) {
+    if (dashboardCardSize) {
       setSelectedVariants({
-        [targetCardId]: dashboardLayoutService.getVariantFromGridSize(dashboardPlacement.w, dashboardPlacement.h),
+        [targetCardId]: dashboardLayoutService.getVariantFromGridSize(dashboardCardSize.w, dashboardCardSize.h),
       });
       return;
     }
 
     setSelectedVariants({ [targetCardId]: widgetCards[0]?.sizeVariants[0] ?? 'small' });
-  }, [dashboardPlacement, widgetCards]);
+  }, [dashboardCardSize, widgetCards]);
 
   const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 

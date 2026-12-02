@@ -57,7 +57,7 @@ describe('CardRenderer', () => {
     expect(received).toHaveLength(1);
   });
 
-  it('binds resize and remove to its card ', () => {
+  it('binds resize and remove to its card', () => {
     const received = recordHandler();
     const props = makeProps();
 

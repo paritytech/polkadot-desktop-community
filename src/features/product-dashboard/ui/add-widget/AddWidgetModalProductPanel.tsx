@@ -19,7 +19,7 @@ export type AddWidgetModalProductPanelProps = {
   selectedProduct: Product;
   favoriteProductIds: ReadonlySet<string>;
   /** Grid size of this product's widget on the board, when present. */
-  dashboardWidgetPlacement?: { w: number; h: number } | null;
+  dashboardWidgetSize?: { w: number; h: number } | null;
   onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean }>;
   onViewDashboard: VoidFunction;
 };
@@ -27,7 +27,7 @@ export type AddWidgetModalProductPanelProps = {
 export const AddWidgetModalProductPanel = ({
   selectedProduct,
   favoriteProductIds,
-  dashboardWidgetPlacement = null,
+  dashboardWidgetSize = null,
   onSelectProduct,
   onViewDashboard,
 }: AddWidgetModalProductPanelProps) => {
@@ -35,7 +35,7 @@ export const AddWidgetModalProductPanel = ({
 
   const [selectedVariants, setSelectedVariants] = useState<Record<string, WidgetSizeIconVariant>>({});
 
-  const isWidgetAlreadyOnDashboard = dashboardWidgetPlacement !== null;
+  const isWidgetAlreadyOnDashboard = dashboardWidgetSize !== null;
 
   // `hasSupportedSizes: false` → manifest declares no supported sizes; the card
   // still renders but its size picker + Add button become an info block (and the
@@ -78,18 +78,17 @@ export const AddWidgetModalProductPanel = ({
 
     // Already on the dashboard → preselect (highlight) the current size; otherwise
     // default to the first supported size.
-    if (dashboardWidgetPlacement) {
-      const placementVariant = dashboardLayoutService.getVariantFromGridSize(
-        dashboardWidgetPlacement.w,
-        dashboardWidgetPlacement.h,
-      );
-      const selected = card.sizeVariants.includes(placementVariant) ? placementVariant : (card.sizeVariants[0] ?? 'small');
+    if (dashboardWidgetSize) {
+      const dashboardSizeVariant = dashboardLayoutService.getVariantFromGridSize(dashboardWidgetSize.w, dashboardWidgetSize.h);
+      const selected = card.sizeVariants.includes(dashboardSizeVariant)
+        ? dashboardSizeVariant
+        : (card.sizeVariants[0] ?? 'small');
       setSelectedVariants({ [card.id]: selected });
       return;
     }
 
     setSelectedVariants({ [card.id]: card.sizeVariants[0] ?? 'small' });
-  }, [widgetCard, dashboardWidgetPlacement]);
+  }, [widgetCard, dashboardWidgetSize]);
 
   const isProductInFavorites = useMemo(() => {
     return favoriteProductIds.has(selectedProduct.baseName);

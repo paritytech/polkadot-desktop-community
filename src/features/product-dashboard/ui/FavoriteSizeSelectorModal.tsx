@@ -11,7 +11,7 @@ import { AddWidgetModalProductPanel } from './add-widget/AddWidgetModalProductPa
 type FavoriteSizeSelectorModalProps = {
   product: Product;
   isOpen: boolean;
-  onClose: () => void;
+  onClose: VoidFunction;
 };
 
 export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: FavoriteSizeSelectorModalProps) => {
@@ -33,7 +33,7 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
     [addContent],
   );
 
-  const dashboardWidgetPlacement = useMemo(
+  const dashboardWidgetSize = useMemo(
     () => dashboardLayoutService.findCardSize(cards, product.baseName),
     [cards, product.baseName],
   );
@@ -60,7 +60,7 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
       <AddWidgetModalProductPanel
         selectedProduct={displayProduct}
         favoriteProductIds={favoriteProductIds}
-        dashboardWidgetPlacement={dashboardWidgetPlacement}
+        dashboardWidgetSize={dashboardWidgetSize}
         onSelectProduct={handleSelectProduct}
         onViewDashboard={handleViewDashboard}
       />

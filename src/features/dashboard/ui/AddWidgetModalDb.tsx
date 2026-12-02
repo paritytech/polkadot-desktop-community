@@ -26,7 +26,7 @@ type AddWidgetModalDbProps = {
   dashboardCards: DashboardCard[];
   favoriteProductIds: ReadonlySet<string>;
   isOpen: boolean;
-  onClose: () => void;
+  onClose: VoidFunction;
   onViewDashboard: VoidFunction;
 };
 
