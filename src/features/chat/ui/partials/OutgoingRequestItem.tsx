@@ -1,4 +1,4 @@
-import { Avatar, ListItem } from '@/shared/components';
+import { Avatar, List } from '@/shared/components';
 import { TimerIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { type P2PChatRequest } from '@/domains/chat';
@@ -15,20 +15,22 @@ export const OutgoingRequestItem = ({ request, selected, onClick }: OutgoingRequ
   const time = chatService.formatChatListTime(request.timestamp);
 
   return (
-    <ListItem
-      flush
-      icon={<Avatar label={name} size="32" />}
-      label={name}
-      description={request.welcomeMessage ? <span>{request.welcomeMessage}</span> : null}
-      meta={
+    <List.Item selected={selected} testId={TEST_IDS.chatOutgoingRequestItem} onClick={onClick}>
+      <List.Icon>
+        <Avatar label={name} size="32" />
+      </List.Icon>
+      <List.Label>{name}</List.Label>
+      {request.welcomeMessage ? (
+        <List.Description>
+          <span>{request.welcomeMessage}</span>
+        </List.Description>
+      ) : null}
+      <List.Meta>
         <span className="flex items-center gap-1">
           <TimerIcon className="size-3" />
           {time}
         </span>
-      }
-      selected={selected}
-      testId={TEST_IDS.chatOutgoingRequestItem}
-      onClick={onClick}
-    />
+      </List.Meta>
+    </List.Item>
   );
 };
