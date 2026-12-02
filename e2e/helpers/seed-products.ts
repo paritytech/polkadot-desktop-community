@@ -218,15 +218,16 @@ export async function seedRemoteUrlPermission(page: Page, productId: string, pat
   await page.evaluate(({ id, url }) => window.__grantRemoteUrlPermission?.(id, url), { id: productId, url: pattern });
 }
 
-/** Seed the main dashboard layout with a single product-widget card. */
+/** Seed the main board with a single product-widget card. */
 export async function seedDashboardWidget(page: Page, productId: string): Promise<void> {
   await waitForRenderer(page);
-  await idbPut(page, 'dashboardLayouts', [
-    { id: 'main', pages: [[buildWidgetCard(productId)]], activePageIndex: 0, updatedAt: Date.now() },
-  ]);
+  await idbPut(page, 'dashboardLayouts', [{ id: 'main', items: [buildWidgetCard(productId)], updatedAt: Date.now() }]);
 }
 
-/** Seed the main dashboard layout with one product-widget card per page (≥2 pages → pagination). */
+/**
+ * Seed a layout saved before the board: the legacy `pages` row, one product-widget card per page. The app reads it as
+ * one board, each page stacked below the previous one.
+ */
 export async function seedDashboardPages(page: Page, productIdsPerPage: string[]): Promise<void> {
   await waitForRenderer(page);
   const pages = productIdsPerPage.map(productId => [buildWidgetCard(productId)]);

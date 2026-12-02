@@ -250,28 +250,38 @@ Then('the product widget shows the not-found state', async ({ authenticatedApp }
   await new DashboardPage(authenticatedApp.window).expectWidgetNotFound();
 });
 
-// --- 3.1.4 Pagination (seeded multi-page layout) -----------------------------
+// --- Board (seeded layout saved before the board) ----------------------------
 
-// Two pages, each holding one widget card, so the toolbar renders two page dots.
+// One product widget card per page, the products seeded with no widget
+// executable so no card waits on a webview.
+async function seedPagedDashboard(page: Page, pageCount: number) {
+  const productIds = Array.from({ length: pageCount }, (_, index) => `page-${index + 1}-widget-xyz.dot`);
+  await seedProducts(
+    page,
+    productIds.map(baseName => ({ baseName, withWidget: false })),
+  );
+  await seedDashboardPages(page, productIds);
+  await reloadAuthenticatedDashboard(page);
+}
+
 Given('a two-page dashboard is seeded', async ({ authenticatedApp }) => {
-  const pageOne = 'page-one-widget-xyz.dot';
-  const pageTwo = 'page-two-widget-xyz.dot';
-  await seedProducts(authenticatedApp.window, [
-    { baseName: pageOne, withWidget: false },
-    { baseName: pageTwo, withWidget: false },
-  ]);
-  await seedDashboardPages(authenticatedApp.window, [pageOne, pageTwo]);
-  await reloadAuthenticatedDashboard(authenticatedApp.window);
+  await seedPagedDashboard(authenticatedApp.window, 2);
 });
 
-Then('the dashboard shows {int} page indicator dots', async ({ authenticatedApp }, count: number) => {
-  await new DashboardPage(authenticatedApp.window).expectPaginationTabCount(count);
+Given('a four-page dashboard is seeded', async ({ authenticatedApp }) => {
+  await seedPagedDashboard(authenticatedApp.window, 4);
 });
 
-When('the user selects dashboard page {int}', async ({ authenticatedApp }, page: number) => {
-  await new DashboardPage(authenticatedApp.window).selectPage(page - 1);
+Then('the dashboard shows {int} product widgets', async ({ authenticatedApp }, count: number) => {
+  await new DashboardPage(authenticatedApp.window).expectProductWidgetCount(count);
 });
 
-Then('dashboard page {int} is active', async ({ authenticatedApp }, page: number) => {
-  await new DashboardPage(authenticatedApp.window).expectPageActive(page - 1);
+Then("the second page's widget sits below the first page's widget", async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  await expect.poll(() => dashboard.isProductWidgetBelow(1, 0), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+});
+
+Then('the dashboard grid scrolls vertically', async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  await expect.poll(() => dashboard.isGridVerticallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });

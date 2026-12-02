@@ -119,7 +119,7 @@ export class DashboardPage {
 
   /**
    * A brand-new user is seeded a single default product widget
-   * (`ensureDefaultDashboard` → `DEFAULT_DASHBOARD_PAGES`), so the dashboard is
+   * (`ensureDefaultDashboard`), so the dashboard is
    * not empty on first run. Remove every top-level widget via its card menu to
    * reach the empty state.
    */
@@ -186,6 +186,23 @@ export class DashboardPage {
     return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
   }
 
+  /** True when the grid's content overflows its viewport vertically. */
+  async isGridVerticallyScrollable(): Promise<boolean> {
+    return this.grid.evaluate(el => el.scrollHeight > el.clientHeight);
+  }
+
+  async expectProductWidgetCount(count: number) {
+    await expect(this.productWidgets).toHaveCount(count, { timeout: LONG_TIMEOUT });
+  }
+
+  /** True when the nth (0-based) product widget starts at or below the bottom of the `aboveIndex`th one. */
+  async isProductWidgetBelow(index: number, aboveIndex: number): Promise<boolean> {
+    const lower = await this.productWidgets.nth(index).boundingBox();
+    const upper = await this.productWidgets.nth(aboveIndex).boundingBox();
+    if (!lower || !upper) return false;
+    return lower.y >= upper.y + upper.height;
+  }
+
   /** The "Domain not found" body a product widget renders when its executable can't resolve. */
   get productWidgetNotFound() {
     return this.page.getByTestId(TEST_IDS.productWidgetNotFound);
@@ -193,25 +210,5 @@ export class DashboardPage {
 
   async expectWidgetNotFound() {
     await expect(this.productWidgetNotFound.first()).toBeVisible({ timeout: LONG_TIMEOUT });
-  }
-
-  // --- Dashboard pagination (page indicator dots) ---
-
-  get paginationTabs() {
-    return this.page.getByTestId(TEST_IDS.dashboardPaginationTab);
-  }
-
-  async expectPaginationTabCount(count: number) {
-    await expect(this.paginationTabs).toHaveCount(count, { timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Click the nth (0-based) page indicator dot. */
-  async selectPage(index: number) {
-    await this.paginationTabs.nth(index).click({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Assert the nth page indicator dot is the active one (aria-selected=true). */
-  async expectPageActive(index: number) {
-    await expect(this.paginationTabs.nth(index)).toHaveAttribute('aria-selected', 'true', { timeout: DEFAULT_TIMEOUT });
   }
 }

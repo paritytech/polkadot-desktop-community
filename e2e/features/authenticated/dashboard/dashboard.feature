@@ -20,22 +20,25 @@ Feature: Dashboard
     When the user returns to the dashboard via the home button
     Then the dashboard is shown
 
-  # A two-page dashboard layout is seeded directly (each page one widget card),
-  # so the toolbar renders two page-indicator dots and selecting the second dot
-  # activates page two. Seeding sidesteps the manual "fill a page with 8+ heavy
-  # widgets / cross-page drag" path that left this case manual before.
-  @allure.id:14708
-  Scenario: TC-3.1.4 Pagination dots switch dashboard pages
+  # Extra coverage with no TestOps case: case 14708 described page dots the board
+  # no longer has. A layout saved before the board (two pages, one widget card
+  # each) is seeded directly and opens as one board, the second page stacked
+  # below the first.
+  Scenario: A saved paged dashboard opens as one board
     Given a two-page dashboard is seeded
-    Then the dashboard shows 2 page indicator dots
-    And dashboard page 1 is active
-    When the user selects dashboard page 2
-    Then dashboard page 2 is active
+    Then the dashboard shows 2 product widgets
+    And the second page's widget sits below the first page's widget
 
   @allure.id:14709
   Scenario: TC-3.1.5 Dashboard scrolls horizontally on a small window width
     When the user shrinks the window
     Then the dashboard grid scrolls horizontally
+
+  # Extra coverage with no TestOps case. Four stacked pages of one 4-row widget
+  # each make a board twice the rows the visible height holds.
+  Scenario: The dashboard scrolls vertically when its cards are taller than the window
+    Given a four-page dashboard is seeded
+    Then the dashboard grid scrolls vertically
 
   @allure.id:14711
   Scenario: TC-3.2.1 Open the Add Widget modal from the toolbar
