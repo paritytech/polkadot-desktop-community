@@ -6,7 +6,10 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
   variant?: 'secondary' | 'primary' | 'danger' | 'ghost';
   size?: 'md' | 'sm';
   horizontalSize?: 'normal' | 'condensed' | 'fill';
-  /** A glyph that leads the label. The button sizes it and narrows its start padding to balance it. */
+  /**
+   * A glyph that leads the label. The button sizes it and narrows its start padding to balance it, except at
+   * `horizontalSize="condensed"`, whose padding is already as tight as its top inset.
+   */
   icon?: ReactElement;
 };
 
