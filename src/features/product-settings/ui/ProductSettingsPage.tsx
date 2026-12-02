@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import { SettingsList } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { useTranslation } from '@/shared/translation';
@@ -29,14 +31,10 @@ export const ProductSettingsPage = ({ productId, onBack }: Props) => {
         <Slot id={productSettingsSectionsSlot} props={{ productId }} />
 
         {/* Keyed by the app, so its disclosures and dialogs start closed when the route moves to another app. */}
-        <RequestedPermissionsSection key={productId} productId={productId} />
-        <ProductDataSection
-          key={productId}
-          productId={productId}
-          productName={headerProps.name}
-          product={product}
-          onForgotten={onBack}
-        />
+        <Fragment key={productId}>
+          <RequestedPermissionsSection productId={productId} />
+          <ProductDataSection productId={productId} productName={headerProps.name} product={product} onForgotten={onBack} />
+        </Fragment>
       </div>
     </SettingsList>
   );
