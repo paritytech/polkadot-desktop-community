@@ -24,6 +24,7 @@ import { offlineCacheUseCase } from './offlineCache';
 vi.spyOn(productDb, 'delete');
 vi.spyOn(productDb, 'getByBaseName');
 vi.spyOn(coreStorageRepository, 'productIdsWithSlots');
+vi.spyOn(coreStorageRepository, 'clearProductSlots');
 vi.spyOn(productLocalStorageRepository, 'listKeys');
 vi.spyOn(declinedUpdatesRepository, 'deleteByBaseName');
 vi.spyOn(offlineCacheUseCase, 'evictArchives');
@@ -41,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(offlineCacheUseCase.evictArchives).mockResolvedValue();
   vi.mocked(coreStorageRepository.productIdsWithSlots).mockResolvedValue([]);
+  vi.mocked(coreStorageRepository.clearProductSlots).mockResolvedValue();
   vi.mocked(productLocalStorageRepository.listKeys).mockResolvedValue([]);
   vi.mocked(declinedUpdatesRepository.deleteByBaseName).mockResolvedValue(undefined);
   vi.mocked(isElectron).mockReturnValue(true);
@@ -59,6 +61,25 @@ afterEach(() => {
 });
 
 describe('purgeProduct', () => {
+  it('sweeps the core slots of every id the product was filed under, and its label', async () => {
+    vi.mocked(productDb.delete).mockReturnValue(okResult());
+    vi.mocked(coreStorageRepository.productIdsWithSlots).mockResolvedValue(['app.dot', 'other.dot']);
+
+    await lifecycleUseCase.purgeProduct('app.dot');
+
+    expect(coreStorageRepository.clearProductSlots).toHaveBeenCalledWith(['app.dot'], ['app']);
+  });
+
+  it('still deletes the product when the slot sweep fails', async () => {
+    vi.mocked(productDb.delete).mockReturnValue(okResult());
+    vi.mocked(coreStorageRepository.clearProductSlots).mockRejectedValue(new Error('boom'));
+
+    const result = await lifecycleUseCase.purgeProduct('app.dot');
+
+    expect(result).toBe(true);
+    expect(productDb.delete).toHaveBeenCalledWith('app.dot');
+  });
+
   it('still clears the sandbox partition when the DB delete fails (best-effort reset)', async () => {
     vi.mocked(productDb.delete).mockReturnValue(errResult());
     vi.mocked(isElectron).mockReturnValue(true);
