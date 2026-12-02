@@ -113,7 +113,7 @@ const ListDisclosure = ({ details, testId, children }: ListDisclosureProps) => {
         <div
           id={panelId}
           data-slot="list-panel"
-          className="flex flex-col ps-(--list-text-start) pe-3 pb-3 *:px-0 *:[--list-text-start:0] *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:-end-3 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+          className="flex flex-col ps-(--list-text-start) pe-3 *:px-0 *:[--list-text-start:0] *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:-end-3 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
         >
           {details}
         </div>

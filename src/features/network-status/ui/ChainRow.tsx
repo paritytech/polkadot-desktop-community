@@ -71,7 +71,7 @@ export const ChainRow: FC<Props> = ({ chain, health }) => {
     <List.Disclosure
       testId={TEST_IDS.networkChainRow}
       details={
-        <div data-testid={TEST_IDS.networkChainRowDetail} className="flex flex-col gap-2">
+        <div data-testid={TEST_IDS.networkChainRowDetail} className="flex flex-col gap-2 py-1">
           <p className="flex items-baseline justify-between gap-2 text-xs whitespace-nowrap text-chrome-muted tabular-nums">
             <span>
               {t('feature.networkStatus.lastBlocks', { count: HISTORY_SLOTS })}
