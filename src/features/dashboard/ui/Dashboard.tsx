@@ -131,7 +131,6 @@ export const Dashboard = () => {
                     card={card}
                     menuId={menuId}
                     isMenuOpen={openMenuId === menuId}
-                    isActivePage
                     onMenuOpenChange={handleMenuOpenChange}
                     onResizeCard={handleResizeCard}
                     onRemoveCard={handleRemoveCard}

@@ -14,7 +14,6 @@ export type CardRenderProps = {
   card: DashboardCard;
   menuId: string;
   isMenuOpen: boolean;
-  isActivePage: boolean;
   width: number;
   height: number;
   onMenuOpenChange: (menuId: string, open: boolean) => void;
