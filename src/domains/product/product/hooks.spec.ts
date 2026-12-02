@@ -137,4 +137,16 @@ describe('useDisplayedProduct', () => {
     expect(renders).toBe(baseline);
     expect(result.current.product.data).toBe(data);
   });
+
+  it('never sends a localhost id to chain resolution', async () => {
+    productsResource.instead(() => of([]));
+    const resolve = vi.fn(async () => product('localhost:5173'));
+    chainResolveResource.instead(resolve);
+
+    const { result } = renderHook(() => useDisplayedProduct('localhost:5173'));
+    await waitFor(() => expect(result.current.pending).toBe(false));
+
+    expect(resolve).not.toHaveBeenCalled();
+    expect(result.current.data).toBeNull();
+  });
 });

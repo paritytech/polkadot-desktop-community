@@ -1,7 +1,7 @@
 import { ListItem } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { type PermissionStatus, isLocalhostUrl, useDisplayedProduct } from '@/domains/product';
+import { type PermissionStatus, useDisplayedProduct } from '@/domains/product';
 import { PermissionStatusControl } from '@/widgets/Permission';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
 
@@ -15,8 +15,7 @@ type Props = {
 
 export const PermissionAppRow = ({ productId, permissionLabel, status, onStatusChange, onOpen }: Props) => {
   const { t } = useTranslation();
-  // localhost identifiers are never on chain, so their resolution is skipped.
-  const { data: product } = useDisplayedProduct(isLocalhostUrl(productId) ? null : productId);
+  const { data: product } = useDisplayedProduct(productId);
   const header = useProductHeaderProps({ product, fallbackName: productId });
 
   return (

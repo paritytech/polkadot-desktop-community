@@ -6,7 +6,6 @@ import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
 import {
   type Product,
-  isLocalhostUrl,
   useDisplayedProduct,
   useOfflineCacheSize,
   useWatchGrantedAccountAccess,
@@ -29,8 +28,8 @@ type AllowedPermission = { id: string; icon: ReactNode; label: string };
 
 export const ProductListRow = ({ productId, product, onClick }: Props) => {
   const { t } = useTranslation();
-  // A committed product is already resolved; localhost identifiers are never on chain, so their resolution is skipped.
-  const { data: displayed } = useDisplayedProduct(product || isLocalhostUrl(productId) ? null : productId);
+  // A committed product is already resolved.
+  const { data: displayed } = useDisplayedProduct(product ? null : productId);
   const header = useProductHeaderProps({ product: product ?? displayed, fallbackName: productId });
   const { data: entries } = useWatchProductPermissions(productId);
   const { data: patterns } = useWatchGrantedPatterns(productId);

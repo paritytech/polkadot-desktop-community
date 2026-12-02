@@ -135,7 +135,7 @@ export const Webview = memo(
     // The archive's on-chain location is product-specific (`app.<base>` for a
     // manifest product, the bare base for a legacy product), so resolve the product
     // and hand it to the archive resource, which reads the executable's identifier off it.
-    const { data: product, pending: productPending, error: productError } = useDisplayedProduct(localhost ? null : identifier);
+    const { data: product, pending: productPending, error: productError } = useDisplayedProduct(identifier);
     const {
       data: content,
       pending: archivePending,

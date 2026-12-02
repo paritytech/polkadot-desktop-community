@@ -4,6 +4,7 @@ import { dependentRead, useRead } from '@/shared/hooks';
 import { nonNullable } from '@/shared/utils';
 import { useActiveEnvironment } from '@/domains/application';
 import { useDotNsTld } from '../dotns/hooks';
+import { isLocalhostUrl } from '../dotns/service';
 
 import { chainResolveCacheKey, chainResolveResource, productsResource } from './resource';
 import { type Product } from './types';
@@ -105,7 +106,9 @@ export function useDisplayedProduct(productId: Nullable<string>): { data: Produc
   // Resolve from chain only for identifiers with no committed row — committed
   // products are served from the live DB above and never enter the chain cache,
   // so the two reads can't duplicate or diverge.
-  const chainIdentifier = persistedPending || nonNullable(persisted) ? null : productId;
+  // A localhost id is never on chain.
+  const chainIdentifier =
+    persistedPending || nonNullable(persisted) || (nonNullable(productId) && isLocalhostUrl(productId)) ? null : productId;
   const chain = useChainResolvedProduct(chainIdentifier);
   // Committing a product drops its chain entry a render before the live DB row arrives.
   // The product stays in `data` meanwhile, but no read stands behind it, so the gap

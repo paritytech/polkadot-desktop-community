@@ -3,7 +3,7 @@ import { Fragment } from 'react';
 import { SettingsList } from '@/shared/components';
 import { Slot } from '@/shared/di';
 import { useTranslation } from '@/shared/translation';
-import { isLocalhostUrl, useDisplayedProduct } from '@/domains/product';
+import { useDisplayedProduct } from '@/domains/product';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
 import { productSettingsSectionsSlot } from '../di';
 
@@ -17,7 +17,7 @@ type Props = {
 
 export const ProductSettingsPage = ({ productId, onBack }: Props) => {
   const { t } = useTranslation();
-  const { data: product } = useDisplayedProduct(isLocalhostUrl(productId) ? null : productId);
+  const { data: product } = useDisplayedProduct(productId);
   const headerProps = useProductHeaderProps({ product, fallbackName: productId });
 
   return (

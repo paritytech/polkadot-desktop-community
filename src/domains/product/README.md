@@ -94,10 +94,10 @@ Two public read hooks plus the imperative use case; pick by whether the caller i
   call. `useIsProductInstalled` and `useIsPinned` are derived from the same resource.
 - **`useDisplayedProduct(productId)`** — persisted `??` chain. **The default** for any screen showing a product by id (tabs,
   address bar, dialogs, settings, webview). Renders the committed row when present and falls back to a live chain resolve only for
-  an identifier with no row. The chain fallback is the internal `useChainResolvedProduct` over `chainResolveResource` — there is
+  an identifier with no row, and never for a localhost identifier, which is never on chain. The chain fallback is the internal `useChainResolvedProduct` over `chainResolveResource` — there is
   no public chain-only hook; callers go through `useDisplayedProduct`.
 - **`resolveProductUseCase.resolveProduct(identifier)`** — non-React, imperative, on demand. Same "prefer committed, else chain"
-  rule as `useDisplayedProduct`, for code paths outside the render tree.
+  rule as `useDisplayedProduct`, but not its localhost skip, for code paths outside the render tree.
 
 Rule of thumb: committed surface → persisted; any "show a product by id" view → displayed; non-React one-shot → `resolveProduct`.
 

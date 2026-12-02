@@ -1,5 +1,5 @@
 import { AppIcon } from '@/shared/components';
-import { isLocalhostUrl, useDisplayedProduct } from '@/domains/product';
+import { useDisplayedProduct } from '@/domains/product';
 import { useProductHeaderProps } from '@/widgets/ProductHeader';
 
 export const PermissionAppsStack = ({ productIds }: { productIds: string[] }) => (
@@ -12,9 +12,8 @@ export const PermissionAppsStack = ({ productIds }: { productIds: string[] }) =>
   </span>
 );
 
-// localhost identifiers are never on chain, so their resolution is skipped.
 const PermissionAppIcon = ({ productId }: { productId: string }) => {
-  const { data: product } = useDisplayedProduct(isLocalhostUrl(productId) ? null : productId);
+  const { data: product } = useDisplayedProduct(productId);
   const { iconSrc, name } = useProductHeaderProps({ product, fallbackName: productId });
 
   return <AppIcon size="24" src={iconSrc} alt={name} />;
