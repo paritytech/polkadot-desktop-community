@@ -216,25 +216,18 @@ function ensurePages(pages: DashboardCard[][] | null): DashboardCard[][] {
   return pages && hasPages(pages) ? pages : [[]];
 }
 
-function findFavoritesFolder(pages: DashboardCard[][]): { pageIndex: number; item: DashboardCard } | null {
-  for (let pageIndex = 0; pageIndex < pages.length; pageIndex++) {
-    const page = pages[pageIndex] ?? [];
-    const item = page.find(entry => isFolderCard(entry) && entry.i === FAVORITES_FOLDER_ID);
-    if (item) return { pageIndex, item };
-  }
-  return null;
+function findFavoritesFolder(cards: DashboardCard[]): DashboardCard | null {
+  return cards.find(card => isFolderCard(card) && card.i === FAVORITES_FOLDER_ID) ?? null;
 }
 
 // Base names of the products currently living in the Favorites folder. The
 // folder's `items` are the single source of truth for "is this a favorite",
 // so reads across the app derive membership from here rather than tracking it
 // separately.
-function favoriteProductIds(pages: DashboardCard[][]): Set<string> {
-  const found = findFavoritesFolder(pages);
-  if (!found) return new Set();
-  const folder = asFolder(found.item);
-  if (!folder) return new Set();
-  return new Set(folder.items);
+function favoriteProductIds(cards: DashboardCard[]): Set<string> {
+  const found = findFavoritesFolder(cards);
+  const folder = found ? asFolder(found) : null;
+  return new Set(folder?.items);
 }
 
 // Every product the user placed on the dashboard, folder contents included. A
@@ -243,17 +236,15 @@ function favoriteProductIds(pages: DashboardCard[][]): Set<string> {
 // native card's `i` is a surface id, and emitting it would put a non-product
 // identifier on the wire. Folder `items` is a bare string list that mixes both,
 // so callers still have to intersect the result with the products they know.
-function placedProductIds(pages: DashboardCard[][]): string[] {
+function placedProductIds(cards: DashboardCard[]): string[] {
   const ids = new Set<string>();
-  for (const page of pages) {
-    for (const item of page) {
-      if (isFolderCard(item)) {
-        for (const productId of item.payload.items) ids.add(productId);
-        continue;
-      }
-      if (item.payload.kind !== 'product:widget') continue;
-      ids.add(item.i);
+  for (const item of cards) {
+    if (isFolderCard(item)) {
+      for (const productId of item.payload.items) ids.add(productId);
+      continue;
     }
+    if (item.payload.kind !== 'product:widget') continue;
+    ids.add(item.i);
   }
 
   return [...ids];

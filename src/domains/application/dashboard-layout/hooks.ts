@@ -19,7 +19,7 @@ export const useFavoriteProductIds = () => {
   return useRead(mainDashboardLayoutResource, {
     params: {},
     defaultValue: EMPTY_FAVORITES,
-    map: snapshot => dashboardLayoutService.favoriteProductIds(snapshot?.pages ?? []),
+    map: snapshot => dashboardLayoutService.favoriteProductIds((snapshot?.pages ?? []).flat()),
   });
 };
 
@@ -33,7 +33,7 @@ export const useDashboardProductIds = () => {
   return useRead(mainDashboardLayoutResource, {
     params: {},
     defaultValue: EMPTY_PRODUCT_IDS,
-    map: snapshot => dashboardLayoutService.placedProductIds(snapshot?.pages ?? []),
+    map: snapshot => dashboardLayoutService.placedProductIds((snapshot?.pages ?? []).flat()),
   });
 };
 

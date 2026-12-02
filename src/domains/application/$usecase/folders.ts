@@ -81,7 +81,7 @@ async function isIconInFavorites(iconId: string): Promise<boolean> {
   const main = await dashboardLayoutDb.getMain();
   if (main.isErr()) return false;
   const pages = dashboardLayoutService.ensurePages(main.value?.pages ?? null);
-  return dashboardLayoutService.favoriteProductIds(pages).has(iconId);
+  return dashboardLayoutService.favoriteProductIds(pages.flat()).has(iconId);
 }
 
 async function removeItemFromFolder(itemId: string): Promise<boolean> {

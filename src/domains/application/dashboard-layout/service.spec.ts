@@ -398,31 +398,59 @@ describe('dashboardLayoutService.processLayoutChange', () => {
 });
 
 describe('placedProductIds', () => {
-  it('collects widgets and folder items across every page', () => {
-    const pages = [[widget('wallet'), favoritesFolder(['notes', 'gallery'])], [widget('governance')]];
+  it('collects widgets and folder items across the board', () => {
+    const cards = [widget('wallet'), favoritesFolder(['notes', 'gallery']), widget('governance')];
 
-    expect(dashboardLayoutService.placedProductIds(pages)).toEqual(['wallet', 'notes', 'gallery', 'governance']);
+    expect(dashboardLayoutService.placedProductIds(cards)).toEqual(['wallet', 'notes', 'gallery', 'governance']);
   });
 
   it('skips a placed card that is not a product', () => {
     // `native:chat` and friends are real placed cards whose `i` is not a product
     // identifier. Emitting one would put a non-product id on the wire.
-    expect(dashboardLayoutService.placedProductIds([[nativeCard('chat'), widget('wallet')]])).toEqual(['wallet']);
+    expect(dashboardLayoutService.placedProductIds([nativeCard('chat'), widget('wallet')])).toEqual(['wallet']);
   });
 
   it('still emits a favourited native id, which the caller must filter', () => {
     // A folder's `items` is a bare string list mixing product base names with
     // native grid ids, so this layer cannot tell them apart. `useInputContext`
     // intersects with the installed products; this pins that boundary.
-    expect(dashboardLayoutService.placedProductIds([[favoritesFolder(['chat', 'wallet'])]])).toEqual(['chat', 'wallet']);
+    expect(dashboardLayoutService.placedProductIds([favoritesFolder(['chat', 'wallet'])])).toEqual(['chat', 'wallet']);
   });
 
   it('deduplicates a product that is both placed and favorited', () => {
-    expect(dashboardLayoutService.placedProductIds([[widget('wallet'), favoritesFolder(['wallet'])]])).toEqual(['wallet']);
+    expect(dashboardLayoutService.placedProductIds([widget('wallet'), favoritesFolder(['wallet'])])).toEqual(['wallet']);
   });
 
   it('returns nothing for an empty dashboard', () => {
     expect(dashboardLayoutService.placedProductIds([])).toEqual([]);
+  });
+});
+
+describe('favoriteProductIds', () => {
+  it('reads the items of the favourites folder', () => {
+    const cards = [widget('wallet'), favoritesFolder(['notes', 'gallery'])];
+
+    expect(dashboardLayoutService.favoriteProductIds(cards)).toEqual(new Set(['notes', 'gallery']));
+  });
+
+  it('is empty when the board has no favourites folder', () => {
+    expect(dashboardLayoutService.favoriteProductIds([widget('wallet')])).toEqual(new Set());
+  });
+
+  it('ignores a user folder', () => {
+    expect(dashboardLayoutService.favoriteProductIds([userFolder('work', ['notes'])])).toEqual(new Set());
+  });
+});
+
+describe('findFavoritesFolder', () => {
+  it('returns the favourites card', () => {
+    const favourites = favoritesFolder(['notes']);
+
+    expect(dashboardLayoutService.findFavoritesFolder([widget('wallet'), favourites])).toBe(favourites);
+  });
+
+  it('returns null when the board has none', () => {
+    expect(dashboardLayoutService.findFavoritesFolder([widget('wallet'), userFolder('work', [])])).toBeNull();
   });
 });
 
