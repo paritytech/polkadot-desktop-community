@@ -668,6 +668,8 @@
       "forgetApp": "نسيان التطبيق",
       "requestedPermissions": "الأذونات المطلوبة",
       "noPermissions": "لم يتم طلب أي أذونات",
+      "askIsDefault": "السؤال هو الإعداد الافتراضي",
+      "permissionAccess": "وصول {permission}",
       "toast": {
         "appReset": "تمت إعادة تعيين {productName}",
         "cacheCleared": "تم مسح ذاكرة التخزين المؤقت لـ {productName}"
@@ -681,22 +683,25 @@
         "description": "سيؤدي ذلك إلى مسح جميع بيانات الموقع وإعادة تعيين أذونات {productName}. تبقى علامة التبويب مفتوحة؛ وسيُعاد تحميل كل شيء من جديد في المرة القادمة."
       },
       "webDomains": {
-        "dialogTitle": "إدارة الوصول إلى نطاقات الويب لـ {productName}"
-      },
-      "appPermission": {
-        "title": "وصول {productName} إلى {permission}",
-        "description": "تتحكّم هذه الإعدادات في وصول تطبيق {productName} وأوضاعه المختلفة إلى {permission}",
-        "resetToDefault": "إعادة التعيين إلى الافتراضي",
-        "noDomainsRequested": "لم يتم طلب أي نطاقات بعد"
+        "count": "{count, plural, zero {# نطاق} one {نطاق واحد} two {نطاقان} few {# نطاقات} many {# نطاقًا} other {# نطاق}}",
+        "access": "الوصول إلى {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "أدر وصول alias بين التطبيقات لهذا التطبيق",
-        "contextsLabel": "سياقات alias",
-        "contextsDescription": "أدر الوصول لكل سياق alias",
-        "noContextsRequested": "لم يتم طلب أي سياقات alias بعد",
-        "dialogTitle": "إدارة الوصول إلى سياق alias لتطبيق {productName}"
-      }
+        "contextCount": "{count, plural, zero {# سياق} one {سياق واحد} two {سياقان} few {# سياقات} many {# سياقًا} other {# سياق}}",
+        "access": "الوصول لـ {product}"
+      },
+      "data": {
+        "title": "البيانات على هذا الجهاز",
+        "cacheLabel": "ذاكرة التخزين المؤقت",
+        "cacheDescription": "الملفات المؤقتة والمحتوى المخزَّن محليًا",
+        "forgetDescription": "يمسح جميع بيانات الموقع ويعيد ضبط الأذونات"
+      },
+      "noMatch": "لا توجد تطبيقات تطابق «{query}»",
+      "clearSearch": "مسح البحث",
+      "allowedPermissions": "المسموح: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "الإجراءات على السلسلة",
         "service": "الوصول إلى الخدمات"
       },
-      "status": {
-        "ask": "السؤال دائمًا (افتراضي)",
-        "granted": "مسموح",
-        "denied": "مرفوض"
+      "statusAction": {
+        "ask": "اسأل",
+        "granted": "اسمح",
+        "denied": "ارفض"
       },
       "detail": {
         "rulesTitle": "القواعد والضمانات",
         "appsLabel": "التطبيقات",
         "noApps": "لم يطلب أي تطبيق هذا الإذن",
         "allowedFor": "مسموح لـ {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "وصول {permission} لـ {productName}"
       },
       "permission": {
         "Clipboard": {

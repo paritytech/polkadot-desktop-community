@@ -668,6 +668,8 @@
       "forgetApp": "忘记该应用",
       "requestedPermissions": "已请求的权限",
       "noPermissions": "未请求任何权限",
+      "askIsDefault": "默认为询问",
+      "permissionAccess": "{permission}访问权限",
       "toast": {
         "appReset": "{productName} 已重置",
         "cacheCleared": "{productName} 的缓存已清除"
@@ -681,22 +683,25 @@
         "description": "这将清除所有站点数据并重置 {productName} 的权限。标签页仍会保持打开；下次打开时所有内容都会重新加载。"
       },
       "webDomains": {
-        "dialogTitle": "管理 {productName} 的网页域名访问权限"
-      },
-      "appPermission": {
-        "title": "{productName} 的{permission}访问权限",
-        "description": "这些设置用于控制 {productName} 应用及其各个模式的{permission}访问权限",
-        "resetToDefault": "恢复默认",
-        "noDomainsRequested": "尚未请求任何域名"
+        "count": "{count, plural, other {# 个域名}}",
+        "access": "访问 {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "管理该应用的跨应用 alias 访问权限",
-        "contextsLabel": "Alias 上下文",
-        "contextsDescription": "按 alias 上下文管理访问权限",
-        "noContextsRequested": "尚未请求任何 alias 上下文",
-        "dialogTitle": "管理 {productName} 应用的 alias 上下文访问权限"
-      }
+        "contextCount": "{count, plural, other {# 个上下文}}",
+        "access": "{product} 的访问权限"
+      },
+      "data": {
+        "title": "此设备上的数据",
+        "cacheLabel": "缓存",
+        "cacheDescription": "临时文件和本地存储的内容",
+        "forgetDescription": "清除所有网站数据并重置权限"
+      },
+      "noMatch": "没有与“{query}”匹配的应用",
+      "clearSearch": "清除搜索",
+      "allowedPermissions": "已允许：{permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "链上操作",
         "service": "服务访问"
       },
-      "status": {
-        "ask": "每次询问（默认）",
-        "granted": "已允许",
-        "denied": "已拒绝"
+      "statusAction": {
+        "ask": "询问",
+        "granted": "允许",
+        "denied": "拒绝"
       },
       "detail": {
         "rulesTitle": "规则与防护",
         "appsLabel": "应用",
         "noApps": "尚无应用请求此权限",
         "allowedFor": "已允许用于 {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{productName} 的{permission}访问权限"
       },
       "permission": {
         "Clipboard": {

@@ -668,6 +668,8 @@
       "forgetApp": "Dimentica l'app",
       "requestedPermissions": "Autorizzazioni richieste",
       "noPermissions": "Nessuna autorizzazione richiesta",
+      "askIsDefault": "Chiedi è l’impostazione predefinita",
+      "permissionAccess": "Accesso {permission}",
       "toast": {
         "appReset": "{productName} è stata reimpostata",
         "cacheCleared": "Cache di {productName} svuotata"
@@ -681,22 +683,25 @@
         "description": "Questo cancellerà tutti i dati del sito e reimposterà le autorizzazioni per {productName}. La scheda resta aperta; alla prossima apertura verrà ricaricato tutto da zero."
       },
       "webDomains": {
-        "dialogTitle": "Gestisci l'accesso ai domini web per {productName}"
-      },
-      "appPermission": {
-        "title": "Accesso a {permission} per {productName}",
-        "description": "Queste impostazioni controllano l'accesso a {permission} per l'app {productName} e le sue singole modalità",
-        "resetToDefault": "Ripristina i valori predefiniti",
-        "noDomainsRequested": "Nessun dominio ancora richiesto"
+        "count": "{count, plural, one {# dominio} other {# domini}}",
+        "access": "Accesso a {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "Gestisci l'accesso all'alias tra le app per questa app",
-        "contextsLabel": "Contesti alias",
-        "contextsDescription": "Gestisci l'accesso per ogni contesto alias",
-        "noContextsRequested": "Nessun contesto alias ancora richiesto",
-        "dialogTitle": "Gestisci l'accesso ai contesti alias per l'app {productName}"
-      }
+        "contextCount": "{count, plural, one {# contesto} other {# contesti}}",
+        "access": "Accesso per {product}"
+      },
+      "data": {
+        "title": "Dati su questo dispositivo",
+        "cacheLabel": "Cache",
+        "cacheDescription": "File temporanei e contenuti salvati in locale",
+        "forgetDescription": "Elimina tutti i dati del sito e reimposta le autorizzazioni"
+      },
+      "noMatch": "Nessuna app corrisponde a «{query}»",
+      "clearSearch": "Cancella ricerca",
+      "allowedPermissions": "Consentito: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Azioni on-chain",
         "service": "Accesso ai servizi"
       },
-      "status": {
-        "ask": "Chiedi (predefinito)",
-        "granted": "Consentito",
-        "denied": "Negato"
+      "statusAction": {
+        "ask": "Chiedi",
+        "granted": "Consenti",
+        "denied": "Nega"
       },
       "detail": {
         "rulesTitle": "Regole e tutele",
         "appsLabel": "App",
         "noApps": "Nessuna app ha richiesto questa autorizzazione",
         "allowedFor": "Consentito per {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "Accesso {permission} per {productName}"
       },
       "permission": {
         "Clipboard": {

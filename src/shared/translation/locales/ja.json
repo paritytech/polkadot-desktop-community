@@ -668,6 +668,8 @@
       "forgetApp": "アプリを削除",
       "requestedPermissions": "リクエストされた権限",
       "noPermissions": "リクエストされた権限はありません",
+      "askIsDefault": "既定では確認します",
+      "permissionAccess": "{permission} アクセス",
       "toast": {
         "appReset": "{productName} をリセットしました",
         "cacheCleared": "{productName} のキャッシュを消去しました"
@@ -681,22 +683,25 @@
         "description": "{productName} のサイトデータがすべて消去され、権限がリセットされます。タブは開いたままで、次回開いたときにすべて新しく読み込まれます。"
       },
       "webDomains": {
-        "dialogTitle": "{productName} のウェブドメインへのアクセスを管理"
-      },
-      "appPermission": {
-        "title": "{productName} の{permission}アクセス",
-        "description": "これらの設定は、{productName} アプリと各モードの{permission}アクセスを制御します",
-        "resetToDefault": "デフォルトに戻す",
-        "noDomainsRequested": "リクエストされたドメインはまだありません"
+        "count": "{count, plural, other {# 個のドメイン}}",
+        "access": "{domain} へのアクセス"
       },
       "aliasPermission": {
         "label": "エイリアス",
         "description": "このアプリのアプリ間エイリアスアクセスを管理します",
-        "contextsLabel": "エイリアスのコンテキスト",
-        "contextsDescription": "コンテキストごとにアクセスを管理します",
-        "noContextsRequested": "リクエストされたエイリアスコンテキストはまだありません",
-        "dialogTitle": "{productName} アプリのエイリアスコンテキストへのアクセスを管理"
-      }
+        "contextCount": "{count, plural, other {# 個のコンテキスト}}",
+        "access": "{product} のアクセス"
+      },
+      "data": {
+        "title": "このデバイス上のデータ",
+        "cacheLabel": "キャッシュ",
+        "cacheDescription": "一時ファイルとローカルに保存されたコンテンツ",
+        "forgetDescription": "サイトのデータをすべて消去し、権限をリセットします"
+      },
+      "noMatch": "「{query}」に一致するアプリはありません",
+      "clearSearch": "検索をクリア",
+      "allowedPermissions": "許可済み: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "オンチェーンの操作",
         "service": "サービスへのアクセス"
       },
-      "status": {
-        "ask": "確認する（デフォルト）",
-        "granted": "許可済み",
-        "denied": "拒否済み"
+      "statusAction": {
+        "ask": "確認",
+        "granted": "許可",
+        "denied": "拒否"
       },
       "detail": {
         "rulesTitle": "ルールと保護",
         "appsLabel": "アプリ",
         "noApps": "この権限をリクエストしたアプリはありません",
         "allowedFor": "{modalities} に許可済み",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{productName} の {permission} アクセス"
       },
       "permission": {
         "Clipboard": {

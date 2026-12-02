@@ -668,6 +668,8 @@
       "forgetApp": "Забыть приложение",
       "requestedPermissions": "Запрошенные разрешения",
       "noPermissions": "Разрешения не запрашивались",
+      "askIsDefault": "По умолчанию — спрашивать",
+      "permissionAccess": "Доступ {permission}",
       "toast": {
         "appReset": "{productName} сброшено",
         "cacheCleared": "Кэш {productName} очищен"
@@ -681,22 +683,25 @@
         "description": "Это удалит все данные сайта и сбросит разрешения для {productName}. Вкладка останется открытой; при следующем открытии всё загрузится заново."
       },
       "webDomains": {
-        "dialogTitle": "Управление доступом к веб-доменам для {productName}"
-      },
-      "appPermission": {
-        "title": "Доступ «{permission}» для {productName}",
-        "description": "Эти настройки управляют доступом «{permission}» для приложения {productName} и его отдельных режимов",
-        "resetToDefault": "Сбросить по умолчанию",
-        "noDomainsRequested": "Домены пока не запрашивались"
+        "count": "{count, plural, one {# домен} few {# домена} many {# доменов} other {# домена}}",
+        "access": "Доступ к {domain}"
       },
       "aliasPermission": {
         "label": "Псевдоним",
         "description": "Управление межприложенческим доступом к псевдониму для этого приложения",
-        "contextsLabel": "Контексты псевдонима",
-        "contextsDescription": "Управление доступом для каждого контекста",
-        "noContextsRequested": "Контексты псевдонима пока не запрашивались",
-        "dialogTitle": "Управление доступом к контекстам псевдонима для приложения {productName}"
-      }
+        "contextCount": "{count, plural, one {# контекст} few {# контекста} many {# контекстов} other {# контекста}}",
+        "access": "Доступ для {product}"
+      },
+      "data": {
+        "title": "Данные на этом устройстве",
+        "cacheLabel": "Кэш",
+        "cacheDescription": "Временные файлы и локально сохранённое содержимое",
+        "forgetDescription": "Удаляет все данные сайта и сбрасывает разрешения"
+      },
+      "noMatch": "Нет приложений по запросу «{query}»",
+      "clearSearch": "Очистить поиск",
+      "allowedPermissions": "Разрешено: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Действия в сети",
         "service": "Доступ к сервисам"
       },
-      "status": {
-        "ask": "Спрашивать (по умолчанию)",
-        "granted": "Разрешено",
-        "denied": "Запрещено"
+      "statusAction": {
+        "ask": "Спросить",
+        "granted": "Разрешить",
+        "denied": "Запретить"
       },
       "detail": {
         "rulesTitle": "Правила и ограничения",
         "appsLabel": "Приложения",
         "noApps": "Ни одно приложение не запрашивало это разрешение",
         "allowedFor": "Разрешено для {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "Доступ {permission} для {productName}"
       },
       "permission": {
         "Clipboard": {

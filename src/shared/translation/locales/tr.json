@@ -668,6 +668,8 @@
       "forgetApp": "Uygulamayı unut",
       "requestedPermissions": "İstenen izinler",
       "noPermissions": "İstenen izin yok",
+      "askIsDefault": "Varsayılan olarak sorulur",
+      "permissionAccess": "{permission} erişimi",
       "toast": {
         "appReset": "{productName} sıfırlandı",
         "cacheCleared": "{productName} önbelleği temizlendi"
@@ -681,22 +683,25 @@
         "description": "Bu işlem {productName} için tüm site verilerini siler ve izinleri sıfırlar. Sekme açık kalır; bir sonraki açışında her şey yeniden yüklenir."
       },
       "webDomains": {
-        "dialogTitle": "{productName} için web alan adı erişimini yönet"
-      },
-      "appPermission": {
-        "title": "{productName} {permission} erişimi",
-        "description": "Bu ayarlar, {productName} uygulaması ve tek tek modları için {permission} erişimini denetler",
-        "resetToDefault": "Varsayılana sıfırla",
-        "noDomainsRequested": "Henüz alan adı istenmedi"
+        "count": "{count, plural, one {# alan adı} other {# alan adı}}",
+        "access": "{domain} erişimi"
       },
       "aliasPermission": {
         "label": "Takma ad",
         "description": "Bu uygulama için uygulamalar arası takma ad erişimini yönet",
-        "contextsLabel": "Takma ad bağlamları",
-        "contextsDescription": "Erişimi bağlam bazında yönet",
-        "noContextsRequested": "Henüz takma ad bağlamı istenmedi",
-        "dialogTitle": "{productName} uygulaması için takma ad bağlamı erişimini yönet"
-      }
+        "contextCount": "{count, plural, one {# bağlam} other {# bağlam}}",
+        "access": "{product} için erişim"
+      },
+      "data": {
+        "title": "Bu cihazdaki veriler",
+        "cacheLabel": "Önbellek",
+        "cacheDescription": "Geçici dosyalar ve yerel olarak saklanan içerik",
+        "forgetDescription": "Tüm site verilerini siler ve izinleri sıfırlar"
+      },
+      "noMatch": "“{query}” ile eşleşen uygulama yok",
+      "clearSearch": "Aramayı temizle",
+      "allowedPermissions": "İzin verilenler: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Zincir üstü işlemler",
         "service": "Hizmetlere erişim"
       },
-      "status": {
-        "ask": "Sor (varsayılan)",
-        "granted": "İzin verildi",
-        "denied": "Reddedildi"
+      "statusAction": {
+        "ask": "Sor",
+        "granted": "İzin ver",
+        "denied": "Reddet"
       },
       "detail": {
         "rulesTitle": "Kurallar ve güvenceler",
         "appsLabel": "Uygulamalar",
         "noApps": "Bu izni isteyen uygulama yok",
         "allowedFor": "{modalities} için izin verildi",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{productName} için {permission} erişimi"
       },
       "permission": {
         "Clipboard": {

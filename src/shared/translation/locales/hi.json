@@ -668,6 +668,8 @@
       "forgetApp": "ऐप भुला दें",
       "requestedPermissions": "अनुरोधित अनुमतियाँ",
       "noPermissions": "कोई अनुमति नहीं माँगी गई",
+      "askIsDefault": "पूछना डिफ़ॉल्ट है",
+      "permissionAccess": "{permission} एक्सेस",
       "toast": {
         "appReset": "{productName} रीसेट कर दिया गया",
         "cacheCleared": "{productName} का कैश साफ़ कर दिया गया"
@@ -681,22 +683,25 @@
         "description": "इससे साइट का सारा डेटा मिट जाएगा और {productName} की अनुमतियाँ रीसेट हो जाएँगी। टैब खुला रहेगा; अगली बार खोलने पर सब कुछ नए सिरे से लोड होगा।"
       },
       "webDomains": {
-        "dialogTitle": "{productName} के लिए वेब डोमेन पहुँच प्रबंधित करें"
-      },
-      "appPermission": {
-        "title": "{productName} की {permission} पहुँच",
-        "description": "ये सेटिंग्स {productName} ऐप और उसके अलग-अलग मोड की {permission} पहुँच को नियंत्रित करती हैं",
-        "resetToDefault": "डिफ़ॉल्ट पर रीसेट करें",
-        "noDomainsRequested": "अभी तक कोई डोमेन नहीं माँगा गया"
+        "count": "{count, plural, one {# डोमेन} other {# डोमेन}}",
+        "access": "{domain} का एक्सेस"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "इस ऐप के लिए क्रॉस-ऐप alias पहुँच प्रबंधित करें",
-        "contextsLabel": "Alias संदर्भ",
-        "contextsDescription": "प्रति alias संदर्भ पहुँच प्रबंधित करें",
-        "noContextsRequested": "अभी तक कोई alias संदर्भ नहीं माँगा गया",
-        "dialogTitle": "{productName} ऐप के लिए alias संदर्भ पहुँच प्रबंधित करें"
-      }
+        "contextCount": "{count, plural, one {# संदर्भ} other {# संदर्भ}}",
+        "access": "{product} के लिए एक्सेस"
+      },
+      "data": {
+        "title": "इस डिवाइस पर डेटा",
+        "cacheLabel": "कैश",
+        "cacheDescription": "अस्थायी फ़ाइलें और स्थानीय रूप से सहेजी गई सामग्री",
+        "forgetDescription": "साइट का सारा डेटा हटाता है और अनुमतियाँ रीसेट करता है"
+      },
+      "noMatch": "“{query}” से कोई ऐप मेल नहीं खाता",
+      "clearSearch": "खोज साफ़ करें",
+      "allowedPermissions": "अनुमत: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "ऑन-चेन क्रियाएँ",
         "service": "सेवाओं तक पहुँच"
       },
-      "status": {
-        "ask": "हर बार पूछें (डिफ़ॉल्ट)",
-        "granted": "अनुमति है",
-        "denied": "अस्वीकृत"
+      "statusAction": {
+        "ask": "पूछें",
+        "granted": "अनुमति दें",
+        "denied": "अस्वीकार करें"
       },
       "detail": {
         "rulesTitle": "नियम और सुरक्षा उपाय",
         "appsLabel": "ऐप्स",
         "noApps": "किसी ऐप ने यह अनुमति नहीं माँगी है",
         "allowedFor": "{modalities} के लिए अनुमति है",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{productName} के लिए {permission} एक्सेस"
       },
       "permission": {
         "Clipboard": {

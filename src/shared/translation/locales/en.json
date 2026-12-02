@@ -700,23 +700,12 @@
         "description": "This will clear all site data and reset permissions for {productName}. The tab stays open; everything will reload fresh next time you open it."
       },
       "webDomains": {
-        "dialogTitle": "Manage Web Domains Access for {productName}",
         "count": "{count, plural, one {# domain} other {# domains}}",
         "access": "Access to {domain}"
-      },
-      "appPermission": {
-        "title": "{productName} {permission} Access",
-        "description": "These settings control {permission} access for {productName} app and its individual modes",
-        "resetToDefault": "Reset to Default",
-        "noDomainsRequested": "No domains requested yet"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "Manage cross-app alias access for this app",
-        "contextsLabel": "Alias contexts",
-        "contextsDescription": "Manage access per alias context",
-        "noContextsRequested": "No alias contexts requested yet",
-        "dialogTitle": "Manage Alias Context Access for {productName} App",
         "contextCount": "{count, plural, one {# context} other {# contexts}}",
         "access": "Access for {product}"
       },
@@ -828,11 +817,6 @@
         "device": "Device & System Access",
         "onchain": "On-Chain Actions",
         "service": "Access to Services"
-      },
-      "status": {
-        "ask": "Ask (Default)",
-        "granted": "Allowed",
-        "denied": "Denied"
       },
       "statusAction": {
         "ask": "Ask",

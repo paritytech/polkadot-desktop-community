@@ -668,6 +668,8 @@
       "forgetApp": "App vergessen",
       "requestedPermissions": "Angeforderte Berechtigungen",
       "noPermissions": "Keine Berechtigungen angefordert",
+      "askIsDefault": "Fragen ist die Standardeinstellung",
+      "permissionAccess": "{permission}-Zugriff",
       "toast": {
         "appReset": "{productName} wurde zurückgesetzt",
         "cacheCleared": "Cache von {productName} geleert"
@@ -681,22 +683,25 @@
         "description": "Dadurch werden alle Website-Daten gelöscht und die Berechtigungen für {productName} zurückgesetzt. Der Tab bleibt geöffnet; beim nächsten Öffnen wird alles neu geladen."
       },
       "webDomains": {
-        "dialogTitle": "Zugriff auf Web-Domains für {productName} verwalten"
-      },
-      "appPermission": {
-        "title": "{permission}-Zugriff für {productName}",
-        "description": "Diese Einstellungen steuern den {permission}-Zugriff für die App {productName} und ihre einzelnen Modi",
-        "resetToDefault": "Auf Standard zurücksetzen",
-        "noDomainsRequested": "Noch keine Domains angefordert"
+        "count": "{count, plural, one {# Domain} other {# Domains}}",
+        "access": "Zugriff auf {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "App-übergreifenden Alias-Zugriff für diese App verwalten",
-        "contextsLabel": "Alias-Kontexte",
-        "contextsDescription": "Zugriff pro Alias-Kontext verwalten",
-        "noContextsRequested": "Noch keine Alias-Kontexte angefordert",
-        "dialogTitle": "Zugriff auf Alias-Kontexte für die App {productName} verwalten"
-      }
+        "contextCount": "{count, plural, one {# Kontext} other {# Kontexte}}",
+        "access": "Zugriff für {product}"
+      },
+      "data": {
+        "title": "Daten auf diesem Gerät",
+        "cacheLabel": "Cache",
+        "cacheDescription": "Temporäre Dateien und lokal gespeicherte Inhalte",
+        "forgetDescription": "Löscht alle Website-Daten und setzt die Berechtigungen zurück"
+      },
+      "noMatch": "Keine Apps passen zu „{query}“",
+      "clearSearch": "Suche löschen",
+      "allowedPermissions": "Zugelassen: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "On-Chain-Aktionen",
         "service": "Zugriff auf Dienste"
       },
-      "status": {
-        "ask": "Fragen (Standard)",
-        "granted": "Zugelassen",
-        "denied": "Abgelehnt"
+      "statusAction": {
+        "ask": "Fragen",
+        "granted": "Erlauben",
+        "denied": "Ablehnen"
       },
       "detail": {
         "rulesTitle": "Regeln & Schutzmaßnahmen",
         "appsLabel": "Apps",
         "noApps": "Keine App hat diese Berechtigung angefordert",
         "allowedFor": "Zugelassen für {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{permission}-Zugriff für {productName}"
       },
       "permission": {
         "Clipboard": {
