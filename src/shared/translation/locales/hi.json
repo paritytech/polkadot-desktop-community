@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "डैशबोर्ड",
       "toolbar": {
-        "ariaLabel": "डैशबोर्ड क्रियाएँ",
-        "pagesLabel": "डैशबोर्ड पेज",
-        "switchToPage": "पेज {number} पर जाएँ"
+        "ariaLabel": "डैशबोर्ड क्रियाएँ"
       },
       "menu": {
         "addToFavorites": "पसंदीदा में जोड़ें",

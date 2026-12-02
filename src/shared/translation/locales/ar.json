@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "لوحة التحكم",
       "toolbar": {
-        "ariaLabel": "إجراءات لوحة التحكم",
-        "pagesLabel": "صفحات لوحة التحكم",
-        "switchToPage": "الانتقال إلى الصفحة {number}"
+        "ariaLabel": "إجراءات لوحة التحكم"
       },
       "menu": {
         "addToFavorites": "إضافة إلى المفضلة",

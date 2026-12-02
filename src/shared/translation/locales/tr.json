@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "Pano",
       "toolbar": {
-        "ariaLabel": "Pano işlemleri",
-        "pagesLabel": "Pano sayfaları",
-        "switchToPage": "{number}. sayfaya geç"
+        "ariaLabel": "Pano işlemleri"
       },
       "menu": {
         "addToFavorites": "Favorilere ekle",

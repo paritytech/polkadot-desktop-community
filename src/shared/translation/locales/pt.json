@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "Painel",
       "toolbar": {
-        "ariaLabel": "Ações do painel",
-        "pagesLabel": "Páginas do painel",
-        "switchToPage": "Mudar para a página {number}"
+        "ariaLabel": "Ações do painel"
       },
       "menu": {
         "addToFavorites": "Adicionar aos Favoritos",

@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "Tableau de bord",
       "toolbar": {
-        "ariaLabel": "Actions du tableau de bord",
-        "pagesLabel": "Pages du tableau de bord",
-        "switchToPage": "Passer à la page {number}"
+        "ariaLabel": "Actions du tableau de bord"
       },
       "menu": {
         "addToFavorites": "Ajouter aux favoris",

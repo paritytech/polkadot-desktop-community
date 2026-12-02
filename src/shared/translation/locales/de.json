@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Dashboard-Aktionen",
-        "pagesLabel": "Dashboard-Seiten",
-        "switchToPage": "Zu Seite {number} wechseln"
+        "ariaLabel": "Dashboard-Aktionen"
       },
       "menu": {
         "addToFavorites": "Zu Favoriten hinzufügen",

@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "仪表板",
       "toolbar": {
-        "ariaLabel": "仪表板操作",
-        "pagesLabel": "仪表板页面",
-        "switchToPage": "切换到第 {number} 页"
+        "ariaLabel": "仪表板操作"
       },
       "menu": {
         "addToFavorites": "添加到收藏",

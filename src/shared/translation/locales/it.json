@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Azioni della dashboard",
-        "pagesLabel": "Pagine della dashboard",
-        "switchToPage": "Passa alla pagina {number}"
+        "ariaLabel": "Azioni della dashboard"
       },
       "menu": {
         "addToFavorites": "Aggiungi ai preferiti",

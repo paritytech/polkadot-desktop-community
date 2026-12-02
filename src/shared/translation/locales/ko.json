@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "대시보드",
       "toolbar": {
-        "ariaLabel": "대시보드 작업",
-        "pagesLabel": "대시보드 페이지",
-        "switchToPage": "{number} 페이지로 전환"
+        "ariaLabel": "대시보드 작업"
       },
       "menu": {
         "addToFavorites": "즐겨찾기에 추가",

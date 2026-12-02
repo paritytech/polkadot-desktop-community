@@ -483,9 +483,7 @@
     "dashboard": {
       "title": "ダッシュボード",
       "toolbar": {
-        "ariaLabel": "ダッシュボードの操作",
-        "pagesLabel": "ダッシュボードのページ",
-        "switchToPage": "ページ {number} に切り替え"
+        "ariaLabel": "ダッシュボードの操作"
       },
       "menu": {
         "addToFavorites": "お気に入りに追加",

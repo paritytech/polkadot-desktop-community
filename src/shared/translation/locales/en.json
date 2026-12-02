@@ -500,9 +500,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Dashboard actions",
-        "pagesLabel": "Dashboard pages",
-        "switchToPage": "Switch to page {number}"
+        "ariaLabel": "Dashboard actions"
       },
       "menu": {
         "addToFavorites": "Add to Favorites",
