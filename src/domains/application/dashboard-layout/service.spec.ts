@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAVORITES_FOLDER_ID, MAX_WIDGET_HEIGHT, MAX_WIDGET_WIDTH } from './constants';
+import { FAVORITES_FOLDER_ID, FOLDER_MIN_HEIGHT, MAX_WIDGET_HEIGHT, MAX_WIDGET_WIDTH } from './constants';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard } from './types';
 
@@ -624,6 +624,137 @@ describe('board geometry', () => {
       ]);
 
       expect(byId(next, 'd')).toMatchObject({ x: 3, y: 0 });
+    });
+  });
+});
+
+describe('board from a stored layout', () => {
+  const card = (id: string, rect: { x: number; y: number; w?: number; h?: number }): DashboardCard => ({
+    ...widget(id),
+    ...rect,
+  });
+
+  const byId = (cards: DashboardCard[], id: string): DashboardCard => {
+    const found = cards.find(item => item.i === id);
+    if (!found) throw new Error(`no card ${id}`);
+    return found;
+  };
+
+  describe('boardFromStored', () => {
+    it('stacks legacy pages, each below the pages before it', () => {
+      const board = dashboardLayoutService.boardFromStored({
+        legacyPages: [[card('p1', { x: 0, y: 0, w: 2, h: 4 })], [card('p2', { x: 0, y: 0, w: 2, h: 4 })]],
+      });
+
+      expect(byId(board, 'p1').y).toBe(0);
+      expect(byId(board, 'p2').y).toBe(4);
+    });
+
+    it('gives an empty legacy page no height', () => {
+      const board = dashboardLayoutService.boardFromStored({ legacyPages: [[], [card('p2', { x: 0, y: 0, w: 2, h: 4 })]] });
+
+      expect(byId(board, 'p2').y).toBe(0);
+    });
+
+    it('measures a legacy page by its tallest card', () => {
+      const board = dashboardLayoutService.boardFromStored({
+        legacyPages: [
+          [card('x', { x: 0, y: 0, w: 1, h: 2 }), card('y', { x: 1, y: 0, w: 1, h: 8 })],
+          [card('z', { x: 1, y: 0, w: 1, h: 4 })],
+        ],
+      });
+
+      expect(byId(board, 'z').y).toBe(8);
+    });
+
+    it('merges every folder into the favourites folder', () => {
+      const board = dashboardLayoutService.boardFromStored({
+        cards: [
+          { ...userFolder('a', ['x', 'y']), h: 1 },
+          { ...userFolder('b', ['y', 'z']), x: 1 },
+        ],
+      });
+
+      const folders = board.filter(item => dashboardLayoutService.isFolderCard(item));
+      expect(folders).toHaveLength(1);
+      expect(folders[0]).toMatchObject({ i: FAVORITES_FOLDER_ID, h: FOLDER_MIN_HEIGHT, minH: FOLDER_MIN_HEIGHT, maxW: 1 });
+      expect(dashboardLayoutService.asFolder(folders[0]!)?.items).toEqual(['x', 'y', 'z']);
+    });
+
+    it('clamps a card into the grid', () => {
+      const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 3, y: 0, w: 5 })] });
+
+      expect(byId(board, 'a')).toMatchObject({ w: MAX_WIDGET_WIDTH, x: 2 });
+    });
+
+    it('packs the board', () => {
+      const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 0, y: 40 })] });
+
+      expect(byId(board, 'a').y).toBe(0);
+    });
+  });
+
+  it('starts a new user with one product card', () => {
+    const cards = dashboardLayoutService.defaultCards('browse.dot');
+
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toMatchObject({
+      i: 'browse.dot',
+      x: 1,
+      y: 0,
+      w: 2,
+      h: 4,
+      payload: { kind: 'product:widget', productId: 'browse.dot' },
+    });
+  });
+
+  it('hasCard finds a card by id regardless of kind', () => {
+    const cards = [favoritesFolder(['coinflip']), nativeCard('chat')];
+
+    expect(dashboardLayoutService.hasCard(cards, 'chat')).toBe(true);
+    expect(dashboardLayoutService.hasCard(cards, FAVORITES_FOLDER_ID)).toBe(true);
+    expect(dashboardLayoutService.hasCard(cards, 'coinflip')).toBe(false);
+  });
+
+  it('findCardSize returns the size of a card by id', () => {
+    const cards = [card('a', { x: 0, y: 0, w: 2, h: 8 })];
+
+    expect(dashboardLayoutService.findCardSize(cards, 'a')).toEqual({ w: 2, h: 8 });
+    expect(dashboardLayoutService.findCardSize(cards, 'missing')).toBeNull();
+  });
+
+  describe('findProductCardSize', () => {
+    it('prefers the top-level card over a folder holding the product', () => {
+      const cards = [{ ...userFolder('folder-1', ['my-app']), h: 8 }, card('my-app', { x: 1, y: 0, w: 2, h: 4 })];
+
+      expect(dashboardLayoutService.findProductCardSize(cards, 'my-app')).toEqual({ w: 2, h: 4 });
+    });
+
+    it('returns the size of a user folder holding the product', () => {
+      const cards = [{ ...userFolder('folder-1', ['my-app']), h: 8 }];
+
+      expect(dashboardLayoutService.findProductCardSize(cards, 'my-app')).toEqual({ w: 1, h: 8 });
+    });
+
+    it('ignores the favourites folder', () => {
+      expect(dashboardLayoutService.findProductCardSize([favoritesFolder(['my-app'])], 'my-app')).toBeNull();
+    });
+  });
+
+  describe('stripLegacyTopLevelCard', () => {
+    it('drops a same-id content card but keeps a folder with that id', () => {
+      const cards = [userFolder('my-app', ['x']), widget('my-app'), widget('other')];
+
+      const next = dashboardLayoutService.stripLegacyTopLevelCard(cards, 'my-app');
+
+      expect(next.map(item => item.i)).toEqual(['my-app', 'other']);
+      expect(dashboardLayoutService.isFolderCard(next[0]!)).toBe(true);
+    });
+
+    it('returns the same array when no card matches', () => {
+      const cards = [widget('other')];
+
+      expect(dashboardLayoutService.stripLegacyTopLevelCard(cards, 'my-app')).toBe(cards);
     });
   });
 });

@@ -76,6 +76,9 @@ export type DashboardCard = {
   payload: DashboardCardPayload;
 };
 
+// The main row as the repository reads it: the board's cards, or the pages of a row saved before the board.
+export type StoredMainLayout = { cards: DashboardCard[] } | { legacyPages: DashboardCard[][] };
+
 export type DashboardLayout = {
   id: string;
   pages: DashboardCard[][];

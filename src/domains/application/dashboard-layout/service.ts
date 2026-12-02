@@ -21,6 +21,7 @@ import {
   type DashboardCardLayoutRules,
   type DashboardCardPayload,
   type FolderCardPayload,
+  type StoredMainLayout,
   type WidgetSizeHints,
   type WidgetSizeIconVariant,
 } from './types';
@@ -884,6 +885,102 @@ function cleanUpCards(cards: DashboardCard[]): DashboardCard[] {
   return packCards(placed);
 }
 
+function stackLegacyPages(pages: DashboardCard[][]): DashboardCard[] {
+  const cards: DashboardCard[] = [];
+  let offset = 0;
+  for (const page of pages) {
+    cards.push(...page.map(card => ({ ...card, y: card.y + offset })));
+    offset += page.reduce((bottom, card) => Math.max(bottom, card.y + card.h), 0);
+  }
+  return cards;
+}
+
+// The board holds one folder, the favourites: the first folder takes every
+// folder's items and the others are dropped.
+function mergeFolders(cards: DashboardCard[]): DashboardCard[] {
+  const items = [...new Set(cards.flatMap(card => asFolder(card)?.items ?? []))];
+  let kept = false;
+  return cards.flatMap(card => {
+    const folder = asFolder(card);
+    if (!folder) return [card];
+    if (kept) return [];
+    kept = true;
+    return [
+      {
+        ...card,
+        i: FAVORITES_FOLDER_ID,
+        h: Math.max(card.h, FOLDER_MIN_HEIGHT),
+        minH: FOLDER_MIN_HEIGHT,
+        maxW: 1,
+        payload: { ...folder, items },
+      },
+    ];
+  });
+}
+
+function clampBoardCard(card: DashboardCard): DashboardCard {
+  const w = Math.max(card.minW ?? 1, Math.min(card.w, card.maxW ?? MAX_WIDGET_WIDTH, MAX_WIDGET_WIDTH));
+  const h = Math.max(card.minH ?? 1, Math.min(card.h, card.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT));
+  const x = Math.max(0, Math.min(card.x, GRID_COLS - w));
+  const y = Math.max(0, card.y);
+  if (card.x === x && card.y === y && card.w === w && card.h === h) return card;
+  return { ...card, x, y, w, h };
+}
+
+function boardFromStored(stored: StoredMainLayout): DashboardCard[] {
+  const cards = 'cards' in stored ? stored.cards : stackLegacyPages(stored.legacyPages);
+  return packCards(mergeFolders(cards).map(clampBoardCard));
+}
+
+function hasCard(cards: DashboardCard[], cardId: string): boolean {
+  return cards.some(card => card.i === cardId);
+}
+
+function findCardSize(cards: DashboardCard[], cardId: string): { w: number; h: number } | null {
+  const found = cards.find(card => card.i === cardId);
+  return found ? { w: found.w, h: found.h } : null;
+}
+
+// A product sits on the board as its own card or inside a user folder. The
+// favourites folder does not count: a favourite can still be added as a card.
+function findProductCardSize(cards: DashboardCard[], productId: string): { w: number; h: number } | null {
+  const found =
+    cards.find(card => card.i === productId && !isFolderCard(card)) ??
+    cards.find(card => card.i !== FAVORITES_FOLDER_ID && asFolder(card)?.items.includes(productId));
+  return found ? { w: found.w, h: found.h } : null;
+}
+
+// A folder with the card's id is a separate placement and stays.
+function stripLegacyTopLevelCard(cards: DashboardCard[], cardId: string): DashboardCard[] {
+  const next = cards.filter(card => card.i !== cardId || isFolderCard(card));
+  return next.length === cards.length ? cards : next;
+}
+
+/**
+ * The board a brand-new user starts with: a single product card.
+ *
+ * Takes the product id rather than baking one in: the card key and its payload
+ * ARE the product's identity, so they must carry the network's TLD, which this
+ * domain cannot reach.
+ */
+function defaultCards(productId: string): DashboardCard[] {
+  return [
+    {
+      i: productId,
+      x: 1,
+      y: 0,
+      w: 2,
+      h: 4,
+      minW: 1,
+      maxW: MAX_WIDGET_WIDTH,
+      minH: 4,
+      maxH: MAX_WIDGET_HEIGHT,
+      resizeHandles: [...DEFAULT_RESIZE_HANDLES],
+      payload: { kind: 'product:widget', productId },
+    },
+  ];
+}
+
 /**
  * The dashboard a brand-new user starts with — a single product widget.
  *
@@ -951,4 +1048,10 @@ export const dashboardLayoutService = {
   removeCard,
   arrangeCards,
   cleanUpCards,
+  boardFromStored,
+  defaultCards,
+  hasCard,
+  findCardSize,
+  findProductCardSize,
+  stripLegacyTopLevelCard,
 };
