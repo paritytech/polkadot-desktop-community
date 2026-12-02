@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 
 import { GlobeIcon } from '@/shared/icons';
-import { ListItem } from '../ListItem/ListItem';
+import { List } from '../List/List';
 
 import { SettingsSection } from './SettingsSection';
 
@@ -25,14 +25,26 @@ export const Plain: Story = {
   args: { title: 'Appearance', layout: 'plain', children: <p className="text-sm text-chrome-text">Section content</p> },
 };
 
-export const List: Story = {
+export const ListLayout: Story = {
   args: {
     layout: 'list',
     children: (
-      <>
-        <ListItem icon={<GlobeIcon />} label="Polkadot" chevron flush onClick={() => {}} />
-        <ListItem icon={<GlobeIcon />} label="Kusama" chevron flush onClick={() => {}} />
-      </>
+      <List.Root>
+        <List.Item onClick={() => {}}>
+          <List.Icon>
+            <GlobeIcon />
+          </List.Icon>
+          <List.Label>Polkadot</List.Label>
+          <List.Chevron />
+        </List.Item>
+        <List.Item onClick={() => {}}>
+          <List.Icon>
+            <GlobeIcon />
+          </List.Icon>
+          <List.Label>Kusama</List.Label>
+          <List.Chevron />
+        </List.Item>
+      </List.Root>
     ),
   },
 };

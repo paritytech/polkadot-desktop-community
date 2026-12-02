@@ -18,17 +18,16 @@ describe('SettingsSection', () => {
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.
-  it('gives a list well no padding and clips its rows', () => {
+  it('leaves the well of a list to its List.Root', () => {
     render(
       <SettingsSection layout="list" title="Apps">
         <span>row</span>
       </SettingsSection>,
     );
 
-    const well = screen.getByText('row').parentElement;
-    expect(well).toHaveClass('overflow-hidden');
-    expect(well).not.toHaveClass('p-1');
-    expect(well).not.toHaveClass('p-3');
+    const parent = screen.getByText('row').parentElement;
+    expect(parent).not.toHaveClass('bg-chrome-well');
+    expect(parent?.tagName).toBe('SECTION');
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.

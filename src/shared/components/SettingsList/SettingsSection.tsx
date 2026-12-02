@@ -1,6 +1,5 @@
 import { type PropsWithChildren, type ReactNode } from 'react';
 
-import { cnTw } from '@/shared/utils';
 import { SectionLabel } from '../SectionLabel/SectionLabel';
 
 type Props = PropsWithChildren<
@@ -16,15 +15,7 @@ export const SettingsSection = ({ title, meta, layout = 'plain', children }: Pro
           {meta ? <span className="px-1 text-xs text-chrome-muted">{meta}</span> : null}
         </div>
       ) : null}
-      <div
-        className={cnTw(
-          'rounded-xl bg-chrome-well shadow-chrome-inset',
-          layout === 'plain' && 'p-3',
-          layout === 'list' && 'overflow-hidden',
-        )}
-      >
-        {children}
-      </div>
+      {layout === 'list' ? children : <div className="rounded-xl bg-chrome-well p-3 shadow-chrome-inset">{children}</div>}
     </section>
   );
 };
