@@ -125,35 +125,33 @@ describe('Button', () => {
     expect(slot).toHaveClass('[&>svg]:size-4');
   });
 
-  it('narrows the start padding beside an icon', () => {
+  it('narrows the start padding when an icon is inside', () => {
     render(
       <>
         <Button icon={<svg />}>Medium</Button>
-        <Button icon={<svg />} size="sm">
+        <Button size="sm">
+          <svg />
           Small
         </Button>
         <Button icon={<svg />} horizontalSize="fill">
           Fill
         </Button>
-        <Button size="sm">Plain</Button>
       </>,
     );
 
-    const medium = screen.getByRole('button', { name: 'Medium' });
-    expect(medium).toHaveClass('ps-3', 'pe-4');
-    expect(medium).not.toHaveClass('px-4');
+    expect(screen.getByRole('button', { name: 'Medium' })).toHaveClass('px-4', 'has-[svg]:ps-3');
+    expect(screen.getByRole('button', { name: 'Small' })).toHaveClass('px-3', 'has-[svg]:ps-2');
+    expect(screen.getByRole('button', { name: 'Fill' })).toHaveClass('w-full', 'px-4', 'has-[svg]:ps-3');
+  });
 
-    const small = screen.getByRole('button', { name: 'Small' });
-    expect(small).toHaveClass('ps-2', 'pe-3');
-    expect(small).not.toHaveClass('px-3');
+  it('narrows a ghost button further beside an icon', () => {
+    render(
+      <Button variant="ghost" icon={<svg />}>
+        Back
+      </Button>,
+    );
 
-    const fill = screen.getByRole('button', { name: 'Fill' });
-    expect(fill).toHaveClass('w-full', 'ps-3', 'pe-4');
-    expect(fill).not.toHaveClass('px-4');
-
-    const plain = screen.getByRole('button', { name: 'Plain' });
-    expect(plain).toHaveClass('px-3');
-    expect(plain).not.toHaveClass('ps-2');
+    expect(screen.getByRole('button', { name: 'Back' })).toHaveClass('px-4', 'has-[svg]:ps-2');
   });
 
   it('keeps the condensed padding beside an icon', () => {
@@ -170,23 +168,11 @@ describe('Button', () => {
 
     const medium = screen.getByRole('button', { name: 'Medium' });
     expect(medium).toHaveClass('px-1.5');
-    expect(medium).not.toHaveClass('ps-3');
+    expect(medium.className).not.toMatch(/ps-/);
 
     const small = screen.getByRole('button', { name: 'Small' });
     expect(small).toHaveClass('px-1');
-    expect(small).not.toHaveClass('ps-2');
-  });
-
-  it('pads an svg child like a label', () => {
-    render(
-      <Button aria-label="Loading">
-        <svg />
-      </Button>,
-    );
-
-    const button = screen.getByRole('button', { name: 'Loading' });
-    expect(button).toHaveClass('px-4');
-    expect(button.className).not.toMatch(/(^|[\s:])ps-/);
+    expect(small.className).not.toMatch(/ps-/);
   });
 
   it('carries the ghost checked classes while expanded', () => {

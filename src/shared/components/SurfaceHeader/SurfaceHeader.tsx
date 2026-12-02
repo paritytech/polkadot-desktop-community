@@ -69,7 +69,7 @@ const SurfaceHeaderBackButton = ({ onClick, label }: SurfaceHeaderBackButtonProp
 
   return (
     // Pull each button back by its own start inset, so the chevron sits on the column edge.
-    <span className={cnTw('col-start-1 row-span-full me-2 flex', label ? '-ms-3' : '-ms-2')}>
+    <span className="col-start-1 row-span-full -ms-2 me-2 flex">
       {label ? (
         <Button variant="ghost" icon={<ChevronLeftIcon className="rtl:-scale-x-100" />} onClick={onClick}>
           {label}

@@ -7,8 +7,9 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
   size?: 'md' | 'sm';
   horizontalSize?: 'normal' | 'condensed' | 'fill';
   /**
-   * A glyph that leads the label. The button sizes it and narrows its start padding to balance it, except at
-   * `horizontalSize="condensed"`, whose padding is already as tight as its top inset.
+   * A glyph that leads the label, sized by the button. Any icon inside the button, this one or a child's, narrows its
+   * start padding to balance it, except at `horizontalSize="condensed"`, whose padding is already as tight as its top
+   * inset.
    */
   icon?: ReactElement;
 };
@@ -30,11 +31,11 @@ export const Button = ({
       type={type ?? 'button'}
       disabled={disabled}
       className={cnTw(
-        "inline-flex pressable cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex pressable cursor-pointer items-center justify-center gap-1 rounded-full font-medium whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'md' && 'h-control text-sm',
         size === 'sm' && 'h-control-sm text-xs',
-        horizontalSize !== 'condensed' && size === 'md' && (icon ? 'ps-3 pe-4' : 'px-4'),
-        horizontalSize !== 'condensed' && size === 'sm' && (icon ? 'ps-2 pe-3' : 'px-3'),
+        horizontalSize !== 'condensed' && size === 'md' && (variant === 'ghost' ? 'px-4 has-[svg]:ps-2' : 'px-4 has-[svg]:ps-3'),
+        horizontalSize !== 'condensed' && size === 'sm' && 'px-3 has-[svg]:ps-2',
         horizontalSize === 'condensed' && size === 'md' && 'px-1.5',
         horizontalSize === 'condensed' && size === 'sm' && 'px-1',
         horizontalSize === 'fill' && 'w-full',
