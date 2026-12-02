@@ -668,6 +668,8 @@
       "forgetApp": "Esquecer app",
       "requestedPermissions": "Permissões solicitadas",
       "noPermissions": "Nenhuma permissão solicitada",
+      "askIsDefault": "Perguntar é o padrão",
+      "permissionAccess": "Acesso a {permission}",
       "toast": {
         "appReset": "{productName} foi redefinido",
         "cacheCleared": "Cache de {productName} limpo"
@@ -681,22 +683,25 @@
         "description": "Isso apagará todos os dados do site e redefinirá as permissões de {productName}. A aba continua aberta; tudo será recarregado do zero na próxima vez que você abri-la."
       },
       "webDomains": {
-        "dialogTitle": "Gerenciar o acesso a domínios web de {productName}"
-      },
-      "appPermission": {
-        "title": "Acesso a {permission} de {productName}",
-        "description": "Estas configurações controlam o acesso a {permission} do app {productName} e de seus modos individuais",
-        "resetToDefault": "Restaurar padrão",
-        "noDomainsRequested": "Nenhum domínio solicitado ainda"
+        "count": "{count, plural, one {# domínio} other {# domínios}}",
+        "access": "Acesso a {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "Gerencie o acesso ao alias entre apps para este app",
-        "contextsLabel": "Contextos de alias",
-        "contextsDescription": "Gerencie o acesso por contexto de alias",
-        "noContextsRequested": "Nenhum contexto de alias solicitado ainda",
-        "dialogTitle": "Gerenciar o acesso ao contexto de alias do app {productName}"
-      }
+        "contextCount": "{count, plural, one {# contexto} other {# contextos}}",
+        "access": "Acesso para {product}"
+      },
+      "data": {
+        "title": "Dados neste dispositivo",
+        "cacheLabel": "Cache",
+        "cacheDescription": "Arquivos temporários e conteúdo armazenado localmente",
+        "forgetDescription": "Apaga todos os dados do site e redefine as permissões"
+      },
+      "noMatch": "Nenhum app corresponde a “{query}”",
+      "clearSearch": "Limpar pesquisa",
+      "allowedPermissions": "Permitido: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Ações on-chain",
         "service": "Acesso a serviços"
       },
-      "status": {
-        "ask": "Perguntar (padrão)",
-        "granted": "Permitido",
-        "denied": "Negado"
+      "statusAction": {
+        "ask": "Perguntar",
+        "granted": "Permitir",
+        "denied": "Negar"
       },
       "detail": {
         "rulesTitle": "Regras e salvaguardas",
         "appsLabel": "Apps",
         "noApps": "Nenhum app solicitou esta permissão",
         "allowedFor": "Permitido para {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "Acesso a {permission} para {productName}"
       },
       "permission": {
         "Clipboard": {

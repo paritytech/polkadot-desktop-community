@@ -96,7 +96,7 @@ export const UpdateStatusModal = memo(
                   {t('feature.updateCheck.downloadingPercent', { percent: Math.round(downloadProgress) })}
                 </p>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg-surface-nested">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-chrome-surface-nested">
                 <div
                   className="h-full rounded-full bg-fg-primary transition-all duration-300"
                   style={{ width: `${downloadProgress}%` }}

@@ -16,8 +16,8 @@ const ChatBubbleRoot = ({ direction, tail = false, testId, onContextMenu, childr
     className={cnTw(
       'group/chat-bubble flex max-w-130 flex-col rounded-2xl',
       direction === 'outgoing'
-        ? cnTw('bg-bg-surface-container-inverted text-fg-primary-inverted', tail && 'rounded-ee-sm')
-        : cnTw('bg-bg-surface-nested text-fg-primary', tail && 'rounded-es-sm'),
+        ? cnTw('bg-chrome-surface-inverted text-fg-primary-inverted', tail && 'rounded-ee-sm')
+        : cnTw('bg-chrome-surface-nested text-fg-primary', tail && 'rounded-es-sm'),
     )}
     onContextMenu={onContextMenu}
   >

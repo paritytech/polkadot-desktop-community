@@ -18,7 +18,7 @@ export {
 export { layoutInteractionSession } from './DashboardGrid/layoutInteractionSession';
 export { ElectronSplashScreen } from './ElectronSplashScreen/ElectronSplashScreen';
 export { FallbackScreen } from './FallbackScreen/FallbackScreen';
-export { ListItem } from './ListItem/ListItem';
+export { List } from './List/List';
 export {
   MessageScroller,
   useMessageScroller,
@@ -48,7 +48,6 @@ export { QrCode } from './QrCode/QrCode';
 export { Input } from './Input/Input';
 export { Label } from './Label/Label';
 export { Switch } from './Switch/Switch';
-export { RadioGroup } from './RadioGroup/RadioGroup';
 export { AlertDialog } from './AlertDialog/AlertDialog';
 export { ContextMenu } from './ContextMenu/ContextMenu';
 export { Dialog } from './Dialog/Dialog';

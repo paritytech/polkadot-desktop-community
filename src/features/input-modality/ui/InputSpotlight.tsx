@@ -355,7 +355,7 @@ const InputSpotlightSurface = () => {
         // interpolates; `max-w-fit` would be intrinsic, and the transition would
         // simply not run.
         className={cnTw(
-          'animate-spotlight-card-in chrome-rim flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-surface bg-bg-surface-container shadow-chrome-pop transition-[max-width] duration-300 ease-out',
+          'animate-spotlight-card-in chrome-rim flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-surface bg-chrome-surface shadow-chrome-pop transition-[max-width] duration-300 ease-out',
           scanning ? 'max-w-106' : 'max-w-2xl',
         )}
         onPointerDown={event => event.stopPropagation()}

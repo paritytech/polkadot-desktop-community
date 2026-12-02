@@ -107,16 +107,14 @@ RequestHint.displayName = 'RequestHint';
 
 /** The bordered card a request's summary sits in. */
 export const RequestSummaryCard = memo(({ children }: PropsWithChildren) => (
-  <div className="flex flex-col gap-2 rounded-lg border border-stroke-secondary bg-bg-surface-container p-3 shadow-sm">
-    {children}
-  </div>
+  <div className="flex flex-col gap-2 rounded-lg border border-stroke-secondary bg-chrome-surface p-3 shadow-sm">{children}</div>
 ));
 
 RequestSummaryCard.displayName = 'RequestSummaryCard';
 
 /** The muted block that holds bytes: call data, a message, a transcript. */
 export const RequestCodeBlock = memo(({ children }: PropsWithChildren) => (
-  <div className="min-h-9 rounded-lg border border-stroke-primary bg-bg-surface-nested p-3">{children}</div>
+  <div className="min-h-9 rounded-lg border border-stroke-primary bg-chrome-surface-nested p-3">{children}</div>
 ));
 
 RequestCodeBlock.displayName = 'RequestCodeBlock';

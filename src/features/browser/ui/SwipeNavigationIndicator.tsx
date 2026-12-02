@@ -34,7 +34,7 @@ export const SwipeNavigationIndicator = ({ indicator }: Props) => {
       )}
       style={{
         opacity: Math.min(progress * 2, 1),
-        backgroundColor: `color-mix(in oklab, var(--bg-action-primary) ${Math.round(progress * 100)}%, var(--bg-surface-nested))`,
+        backgroundColor: `color-mix(in oklab, var(--bg-action-primary) ${Math.round(progress * 100)}%, var(--chrome-surface-nested))`,
         transform: `translate(${edge === 'left' ? travel : -travel}px, -50%) scale(${scale})`,
       }}
     >

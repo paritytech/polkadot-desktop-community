@@ -4,18 +4,26 @@ import { TEST_IDS } from '@/shared/test-ids';
 import { DEFAULT_TIMEOUT } from '../helpers/timeouts';
 
 /**
- * The per-app and per-permission settings entity pages under
+ * The per-app and per-permission settings pages under
  * /settings/privacy/{apps,permissions}.
  *
  * These pages are populated only by products that have *requested* a
  * permission, so a test must first drive a product (host-playground) to grant
  * one before any of these pages list anything. See permission-settings.feature.
  *
+ * Both pages answer each permission inline. Every row carries
+ * `TEST_IDS.permissionRow`. An answered row holds a `group` of `Ask` / `Allow` /
+ * `Deny` buttons whose pressed one (`aria-pressed="true"`) is the row's status.
+ * The Web Domains and Alias parent rows are disclosure rows instead: they open
+ * one sub-row per domain or context through the row itself, a button whose name
+ * ends in the count, and those sub-rows hold the Ask/Allow/Deny group. On the
+ * app page there is one row per permission, on the permission page one row per
+ * app. A row is matched by any text it shows, such as the permission label or
+ * the app's address.
+ *
  * Rows on the apps list (`ProductListSettingsPage`) and the permission list
- * (`PermissionListPage`) render as `ListItem` buttons with no test-id;
- * they are matched by their visible product/permission text (the click bubbles
- * to the button). The modality status rows and the reset button on the
- * per-app entity page do carry test-ids.
+ * (`PermissionListPage`) render as `List.Item` buttons with no test-id; they
+ * are matched by their visible product/permission text.
  */
 export class PermissionSettingsPage {
   constructor(private readonly page: Page) {}
@@ -37,68 +45,45 @@ export class PermissionSettingsPage {
     await row.click();
   }
 
+  // --- Permission rows (app page and permission page) -----------------------
+
+  private permissionRow(rowText: string) {
+    return this.page.getByTestId(TEST_IDS.permissionRow).filter({ hasText: rowText }).first();
+  }
+
+  private statusButton(rowText: string, status: string) {
+    return this.permissionRow(rowText).getByRole('button', { name: status, exact: true });
+  }
+
+  /** Answer a row with the given status (`Ask`, `Allow` or `Deny`). */
+  async setRowStatus(rowText: string, status: string) {
+    await expect(this.statusButton(rowText, status)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await this.statusButton(rowText, status).click();
+    await this.expectRowStatus(rowText, status);
+  }
+
+  /** Assert the row's pressed status is the given one. */
+  async expectRowStatus(rowText: string, status: string) {
+    await expect(this.statusButton(rowText, status)).toHaveAttribute('aria-pressed', 'true', { timeout: DEFAULT_TIMEOUT });
+  }
+
   // --- Per-app settings page (/settings/privacy/apps/<id>) -------------------
 
-  /** Assert the "Requested permissions" list contains a row for the permission. */
+  /** Assert the "Requested permissions" section has a row for the permission. */
   async expectRequestedPermission(label: string) {
-    await expect(this.page.getByText('Requested permissions', { exact: true })).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-    await expect(this.permissionEntryButton(label)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await expect(this.permissionRow(label)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
   }
 
-  private permissionEntryButton(label: string) {
-    return this.page.getByRole('button').filter({ has: this.page.getByText(label, { exact: true }) });
-  }
-
-  /** Open the per-permission entity page for a requested permission of this app. */
-  async openPermissionEntity(label: string) {
-    await this.permissionEntryButton(label).first().click();
-    await expect(this.resetButton).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  // --- Per-app permission entity page ---------------------------------------
-
-  // One row per permission. A stored decision no longer carries a surface, so the
-  // per-modality rows this used to pick the first of are gone.
-  private get permissionRow() {
-    return this.page.getByTestId(TEST_IDS.permissionRow).first();
-  }
-
-  private get resetButton() {
-    return this.page.getByTestId(TEST_IDS.permissionResetButton);
-  }
-
-  /** Change the permission's status via its dropdown. */
-  async setStatus(status: string) {
-    await this.permissionRow.getByRole('button').first().click();
-    await this.page.getByRole('menuitem', { name: status, exact: true }).click();
-    await this.expectStatus(status);
-  }
-
-  /** Assert the permission's dropdown shows the given status. */
-  async expectStatus(status: string) {
-    await expect(this.permissionRow.getByRole('button').first()).toContainText(status, { timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Reset the permission to its default (Ask) status via the entity-page button. */
-  async resetToDefault() {
-    await expect(this.resetButton).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-    await this.resetButton.click();
-  }
-
-  // --- Alias contexts (per-app "Alias" permission entity page) ---------------
-
-  /** Open the "Alias contexts" management dialog from the alias entity page. */
+  /** Open the Alias row's disclosure, which lists one row per granted context. */
   async openAliasContexts() {
-    const contextsRow = this.page.getByRole('button').filter({ has: this.page.getByText('Alias contexts', { exact: true }) });
-    await expect(contextsRow.first()).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-    await contextsRow.first().click();
+    const disclosure = this.permissionRow('Alias').getByRole('button', { name: /contexts?$/ });
+    await expect(disclosure).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await disclosure.click();
   }
 
-  /** Assert the alias-contexts dialog opened and lists at least one granted context. */
-  async expectAliasContextsDialog() {
-    const dialog = this.page.getByRole('dialog').filter({ hasText: 'Manage Alias Context Access' });
-    await expect(dialog).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-    await expect(dialog.getByRole('button', { name: 'Allowed', exact: true }).first()).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+  /** Assert the opened Alias disclosure lists at least one context. */
+  async expectAliasContextListed() {
+    await expect(this.page.getByRole('group', { name: /^Access for / }).first()).toBeVisible({ timeout: DEFAULT_TIMEOUT });
   }
 
   // --- Permission list (/settings/privacy/permissions) ----------------------
@@ -118,18 +103,8 @@ export class PermissionSettingsPage {
 
   // --- Permission detail page (apps using the permission) -------------------
 
-  private appDetailButton(query: string) {
-    return this.page.getByRole('button').filter({ has: this.page.getByText(query, { exact: false }) });
-  }
-
   /** Assert an app is listed under the permission's "Apps" section. */
   async expectAppListed(query: string) {
-    await expect(this.appDetailButton(query).first()).toBeVisible({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Open the per-app permission entity page from the permission detail list. */
-  async openAppFromDetail(query: string) {
-    await this.appDetailButton(query).first().click();
-    await expect(this.resetButton).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await expect(this.permissionRow(query)).toBeVisible({ timeout: DEFAULT_TIMEOUT });
   }
 }

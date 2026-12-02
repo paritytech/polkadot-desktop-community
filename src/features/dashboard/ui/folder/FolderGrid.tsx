@@ -112,7 +112,7 @@ const FolderViewMoreTile = ({ label, onClick }: { label: string; onClick: VoidFu
     type="button"
     data-testid={TEST_IDS.dashboardFavoritesViewMore}
     aria-label={label}
-    className="chrome-rim flex h-full w-full pressable cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-surface bg-bg-surface-container p-2 focus-visible:ring-4 focus-visible:ring-stroke-tertiary/35 focus-visible:ring-offset-0 focus-visible:outline-none"
+    className="chrome-rim flex h-full w-full pressable cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden rounded-surface bg-chrome-surface p-2 focus-visible:ring-4 focus-visible:ring-stroke-tertiary/35 focus-visible:ring-offset-0 focus-visible:outline-none"
     onClick={onClick}
   >
     <ArrowUpRightIcon className="size-7 shrink-0 text-fg-primary" />

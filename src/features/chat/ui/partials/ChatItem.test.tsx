@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { type PropsWithChildren } from 'react';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { type ChatSession } from '@/domains/chat';
 
 import { ChatItem } from './ChatItem';
 
-function makeSession(): ChatSession {
+function makeSession(overrides: Partial<ChatSession> = {}): ChatSession {
   return {
     sessionId: 's1',
     roomId: 'room-1',
@@ -24,6 +24,7 @@ function makeSession(): ChatSession {
     sendMessage: async () => {},
     markAsRead: async () => {},
     deleteSession: async () => {},
+    ...overrides,
   } as unknown as ChatSession;
 }
 
@@ -34,6 +35,20 @@ const rightClickRow = () => {
 };
 
 describe('ChatItem', () => {
+  it('draws no meta for a chat with no message and nothing unread', () => {
+    const { container } = render(<ChatItem session={makeSession()} onClick={vi.fn()} />, { wrapper });
+
+    expect(container.querySelector('[data-slot="list-meta"]')).toBeNull();
+  });
+
+  it('shows the unread count in the meta', () => {
+    const { container } = render(<ChatItem session={makeSession({ unreadCount: of(2) })} onClick={vi.fn()} />, { wrapper });
+
+    const metas = container.querySelectorAll('[data-slot="list-meta"]');
+    expect(metas).toHaveLength(1);
+    expect(metas[0]).toHaveTextContent('2');
+  });
+
   it('opens no menu without context actions', () => {
     render(<ChatItem session={makeSession()} onClick={vi.fn()} />, { wrapper });
     rightClickRow();
@@ -71,7 +86,7 @@ describe('ChatItem', () => {
       { wrapper },
     );
 
-    fireEvent.click(screen.getByTestId(TEST_IDS.chatRoomItem));
+    fireEvent.click(within(screen.getByTestId(TEST_IDS.chatRoomItem)).getByRole('button'));
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });

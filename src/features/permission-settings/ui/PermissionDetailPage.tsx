@@ -1,11 +1,18 @@
 import { useNavigate } from '@tanstack/react-router';
-import { cloneElement, useMemo } from 'react';
 
-import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
+import { EmptyState, List, SettingsList, SettingsSection, SurfaceHeader } from '@/shared/components';
+import { useRetainedKeys } from '@/shared/hooks';
+import { CheckIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
-import { type AppPermissionEntry, useDisplayedProduct, useWatchAggregatedPermissions } from '@/domains/product';
+import {
+  type PermissionStatus,
+  permissionsService,
+  useSetPermissionStatus,
+  useWatchAggregatedPermissions,
+} from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
-import { ProductIcon } from '@/widgets/ProductIcon';
+
+import { PermissionAppRow } from './PermissionAppRow';
 
 type Props = {
   permissionId: string;
@@ -16,78 +23,76 @@ export const PermissionDetailPage = ({ permissionId, onBack }: Props) => {
   const { t } = useTranslation();
   const meta = getPermissionMeta(permissionId);
   const navigate = useNavigate();
+  const setPermissionStatus = useSetPermissionStatus();
 
   const { data: aggregated, fulfilled } = useWatchAggregatedPermissions();
-  // A single-entry lookup over the same rollup; there is no per-permission read,
-  // because the rollup's cost is one batched core call per product either way.
-  const current = useMemo(
-    () => (permissionId ? (aggregated.find(entry => entry.id === permissionId) ?? null) : null),
-    [aggregated, permissionId],
+  // The rollup has no entry for a permission no app answered, so a missing entry is "no apps" too.
+  const apps = aggregated.find(entry => entry.id === permissionId)?.apps ?? [];
+  // An app reset to Ask leaves the rollup; its row stays, with Ask pressed, until the page shows another permission.
+  const productIds = useRetainedKeys(
+    apps.map(app => app.productId),
+    permissionId,
   );
 
   if (!meta) {
     return null;
   }
 
+  const label = t(meta.labelKey);
+
+  const changeStatus = (productId: string, status: PermissionStatus) => {
+    const request = permissionsService.toAuthorizationRequest(meta.id);
+    if (!request) return;
+
+    setPermissionStatus.run({ productId, request, status });
+  };
+
+  const openApp = (productId: string) => {
+    navigate({ to: '/settings/privacy/apps/$productId', params: { productId } });
+  };
+
   return (
-    <SettingsList title={t(meta.labelKey)} onBack={onBack}>
+    <SettingsList back={{ label: t('feature.permissionSettings.heading'), onClick: onBack }}>
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4">
-          {cloneElement(meta.icon, { className: 'size-10 text-chrome-muted' })}
+        <SurfaceHeader.Root>
+          <SurfaceHeader.Icon>{meta.icon}</SurfaceHeader.Icon>
+          <SurfaceHeader.Title>{label}</SurfaceHeader.Title>
+          <SurfaceHeader.Description>{t(meta.descriptionKey)}</SurfaceHeader.Description>
+        </SurfaceHeader.Root>
 
-          <p className="text-sm text-chrome-muted">{t(meta.descriptionKey)}</p>
+        <SettingsSection title={t('feature.permissionSettings.detail.rulesTitle')}>
+          <ul className="flex flex-col gap-2">
+            {meta.ruleKeys.map(key => (
+              <li key={key} className="flex items-start gap-2 text-sm text-chrome-text">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-chrome-muted" />
+                {t(key)}
+              </li>
+            ))}
+          </ul>
+        </SettingsSection>
 
-          <RulesCard ruleKeys={meta.ruleKeys} />
-        </div>
-
-        <SettingsSection layout="list" title={t('feature.permissionSettings.detail.appsLabel')}>
-          {/* The rollup has no entry for a permission no product holds, so a missing entry is "no apps" too. */}
-          {fulfilled && !current?.apps.length && (
-            <div className="px-3 py-4 text-center text-xs text-chrome-muted">{t('feature.permissionSettings.detail.noApps')}</div>
-          )}
-          {current?.apps.map(app => (
-            <AppPermissionRow
-              key={app.productId}
-              app={app}
-              onNavigate={() =>
-                navigate({
-                  to: '/settings/privacy/permissions/$permissionId/$productId',
-                  params: { permissionId, productId: app.productId },
-                })
-              }
-            />
-          ))}
+        <SettingsSection
+          layout="list"
+          title={t('feature.permissionSettings.detail.appsLabel')}
+          meta={productIds.length > 0 ? t('feature.permissionSettings.appCount', { count: productIds.length }) : undefined}
+        >
+          <List.Root>
+            {fulfilled && productIds.length === 0 ? (
+              <EmptyState icon={meta.icon} title={t('feature.permissionSettings.detail.noApps')} />
+            ) : null}
+            {productIds.map(productId => (
+              <PermissionAppRow
+                key={productId}
+                productId={productId}
+                permissionLabel={label}
+                status={apps.find(app => app.productId === productId)?.status ?? 'ask'}
+                onStatusChange={status => changeStatus(productId, status)}
+                onOpen={() => openApp(productId)}
+              />
+            ))}
+          </List.Root>
         </SettingsSection>
       </div>
     </SettingsList>
-  );
-};
-
-const RulesCard = ({ ruleKeys }: { ruleKeys: string[] }) => {
-  const { t } = useTranslation();
-  return (
-    <SettingsSection title={t('feature.permissionSettings.detail.rulesTitle')}>
-      <ol className="flex list-decimal flex-col ps-5">
-        {ruleKeys.map(key => (
-          <li key={key} className="text-sm text-chrome-text">
-            {t(key)}
-          </li>
-        ))}
-      </ol>
-    </SettingsSection>
-  );
-};
-
-const AppPermissionRow = ({ app, onNavigate }: { app: AppPermissionEntry; onNavigate: VoidFunction }) => {
-  const { data: product } = useDisplayedProduct(app.productId);
-
-  return (
-    <ListItem
-      icon={<ProductIcon icon={product?.icon} className="size-full object-cover" />}
-      label={product?.displayName ?? app.productId}
-      description={product?.baseName ?? app.productId}
-      chevron
-      onClick={onNavigate}
-    />
   );
 };

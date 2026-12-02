@@ -45,7 +45,8 @@ These are file-role rules _within_ a package — ESLint's boundaries plugin work
 
 - **minor** — `immer`'s `produce` used for a flat object (nested updates only).
 - **major** — An icon imported from `lucide-react` or from an icon file instead of `@/shared/icons`, outside `src/shared/icons/index.ts` (`style.md` § Icons). No lint rule checks it; the owner kept it a review rule.
-- **major** — A UI icon inside a filled box (an `AppIcon` tile or a `bg-*` square around a glyph) where it is not an app's or a product's identity, or a glyph sized or coloured by hand inside a slot that sets both (`SurfaceHeader.Icon`, `ListItem`, `MenuRow`) (`style.md` § Icons).
+- **major** — A UI icon inside a filled box (an `AppIcon` tile or a `bg-*` square around a glyph) where it is not an app's or a product's identity, or a glyph sized or coloured by hand inside a slot that sets both (`SurfaceHeader.Icon`, `List.Icon`, `MenuRow`) (`style.md` § Icons).
+- **major** — An icon passed to `Button` as a child instead of through its `icon` prop, or a size class on the glyph given to `icon`, which the slot sizes (`style.md` § Icons).
 - **minor** — A producer with discrete states exposing several narrow boolean callbacks (`onIdle` + `onError` + …) instead of one `onXChange(status)` over a typed union (`style.md` § JS patterns). One callback keeps a single source of truth and surfaces every state the producer owns.
 
 ---

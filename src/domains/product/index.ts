@@ -103,7 +103,13 @@ export {
   useWatchGrantedPatterns,
   useWatchProductPermissions,
 } from './$usecase/permissions.hooks';
-export type { GrantedAccountAccess, GrantedPattern, PermissionsAdapter, ProductPermissionEntry } from './permissions/types';
+export type {
+  GrantedAccountAccess,
+  GrantedPattern,
+  GrantedPermissionId,
+  PermissionsAdapter,
+  ProductPermissionEntry,
+} from './permissions/types';
 export { publishedAppListingsResource, publishedWidgetListingsResource } from './browse/resource';
 export { dotNsTldResource } from './dotns/resource';
 export { executableCacheResource } from './product/executable-cache/resource';

@@ -3,7 +3,7 @@
 import 'fake-indexeddb/auto';
 
 import { RouterProvider, createMemoryHistory, createRootRoute, createRouter } from '@tanstack/react-router';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -35,7 +35,7 @@ async function renderQuickChat(served: ProductChatRoom) {
   await router.load();
 
   render(<RouterProvider router={router} />);
-  fireEvent.click(await screen.findByTestId(TEST_IDS.chatRoomItem));
+  fireEvent.click(within(await screen.findByTestId(TEST_IDS.chatRoomItem)).getByRole('button'));
 }
 
 afterEach(() => {

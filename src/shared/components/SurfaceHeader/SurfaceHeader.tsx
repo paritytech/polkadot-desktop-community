@@ -3,6 +3,7 @@ import { type ComponentProps, type PropsWithChildren } from 'react';
 import { ChevronLeftIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
+import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
 
 type SurfaceHeaderRootProps = PropsWithChildren<
@@ -42,7 +43,7 @@ const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, width, children }: 
     data-inset={inset}
     style={width ? { '--surface-header-width': width } : undefined}
     className={cnTw(
-      'group/surface-header grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center text-start text-chrome-text has-[[data-slot=surface-header-description]]:grid-rows-[auto_auto] has-[[data-slot=surface-header-description]]:gap-y-1',
+      'group/surface-header grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center text-start text-chrome-text has-[[data-slot=surface-header-description]]:grid-rows-[auto_auto]',
       // The padding percentage resolves against the containing block, which is the bar's own width only because the bar is `w-full`, and that is what centres the capped content.
       inset === 'bar' &&
         'min-h-12 w-full py-2 ps-[calc(var(--surface-header-inset)+--spacing(4))] pe-[calc(var(--surface-header-inset)+--spacing(2))] [--surface-header-inset:max(0rem,(100%-var(--surface-header-width,100%))/2)]',
@@ -57,16 +58,27 @@ const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, width, children }: 
 
 type SurfaceHeaderBackButtonProps = {
   onClick: VoidFunction;
+  /**
+   * The page the button returns to, shown beside the chevron.
+   */
+  label?: string;
 };
 
-const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
+const SurfaceHeaderBackButton = ({ onClick, label }: SurfaceHeaderBackButtonProps) => {
   const { t } = useTranslation();
 
   return (
+    // Pull each button back by its own start inset, so the chevron sits on the column edge.
     <span className="col-start-1 row-span-full -ms-2 me-2 flex">
-      <IconButton label={t('common.action.back')} onClick={onClick}>
-        <ChevronLeftIcon className="rtl:-scale-x-100" />
-      </IconButton>
+      {label ? (
+        <Button variant="ghost" icon={<ChevronLeftIcon className="rtl:-scale-x-100" />} onClick={onClick}>
+          {label}
+        </Button>
+      ) : (
+        <IconButton label={t('common.action.back')} onClick={onClick}>
+          <ChevronLeftIcon className="rtl:-scale-x-100" />
+        </IconButton>
+      )}
     </span>
   );
 };

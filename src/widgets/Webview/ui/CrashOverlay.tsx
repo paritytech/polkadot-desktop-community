@@ -25,8 +25,7 @@ export const CrashOverlay = ({ crash, onReload }: Props) => {
       </div>
 
       <div className="flex flex-col items-center gap-4 self-stretch" style={{ appRegion: 'no-drag' }}>
-        <Button data-testid="crash-overlay-reload" onClick={onReload}>
-          <RefreshCwIcon className="h-4 w-4" />
+        <Button data-testid="crash-overlay-reload" icon={<RefreshCwIcon />} onClick={onReload}>
           {t('widget.webview.crash.reload')}
         </Button>
       </div>

@@ -106,7 +106,7 @@ const Content = memo(
     return (
       <div
         className={cnTw(
-          'flex flex-col overflow-hidden bg-bg-surface-container',
+          'flex flex-col overflow-hidden bg-chrome-surface',
           visible ? 'relative h-full w-full' : 'invisible absolute inset-0',
         )}
         aria-hidden={!visible}

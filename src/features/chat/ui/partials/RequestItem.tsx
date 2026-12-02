@@ -1,4 +1,4 @@
-import { Avatar, IconButton, ListItem } from '@/shared/components';
+import { Avatar, IconButton, List } from '@/shared/components';
 import { XIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -20,19 +20,23 @@ export const RequestItem = ({ request, selected, hideByDefault, onSelect, onDecl
   const preview = isHidden || !request.welcomeMessage ? t('feature.chat.request.messageHidden') : request.welcomeMessage;
 
   return (
-    <ListItem
-      flush
-      icon={<Avatar label={name} size="32" />}
-      label={name}
-      description={<span>{preview}</span>}
+    <List.Item
+      selected={selected}
+      testId={TEST_IDS.chatRequestItem}
       action={
         <IconButton size="sm" label={t('feature.chat.request.decline')} onClick={onDecline}>
           <XIcon />
         </IconButton>
       }
-      selected={selected}
-      testId={TEST_IDS.chatRequestItem}
       onClick={onSelect}
-    />
+    >
+      <List.Icon>
+        <Avatar label={name} size="32" />
+      </List.Icon>
+      <List.Label>{name}</List.Label>
+      <List.Description>
+        <span>{preview}</span>
+      </List.Description>
+    </List.Item>
   );
 };

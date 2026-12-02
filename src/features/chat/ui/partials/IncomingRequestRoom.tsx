@@ -63,7 +63,7 @@ export const IncomingRequestRoom = (props: IncomingRequestRoomProps) => {
               <>
                 <DateSeparator text={chatService.formatRequestTime(request.timestamp)} />
                 <div className="flex w-full flex-col items-start">
-                  <div className="flex max-w-130 items-end gap-2 rounded-2xl bg-bg-surface-nested px-3 pt-2 pb-3">
+                  <div className="flex max-w-130 items-end gap-2 rounded-2xl bg-chrome-surface-nested px-3 pt-2 pb-3">
                     <p className="text-base text-fg-primary">
                       {isHidden ? t('feature.chat.request.messageHiddenFull') : request.welcomeMessage}
                     </p>

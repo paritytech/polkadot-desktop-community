@@ -35,7 +35,7 @@ export const CandidateCard = ({ group, index, onSelect }: Props) => (
     // Concentric with the spotlight: the panel insets these by 8px, so an 8px
     // radius here (the surface's 16px less the inset) keeps the curves parallel
     // instead of running the inner corner wider than the outer one.
-    className="animate-spotlight-row-in flex flex-col overflow-hidden rounded-lg bg-bg-surface-nested/60"
+    className="animate-spotlight-row-in flex flex-col overflow-hidden rounded-lg bg-chrome-surface-nested/60"
   >
     <div className="px-4 pt-3 pb-1.5">
       <ProductIdentity productId={group.productId} />
@@ -143,7 +143,7 @@ const CandidateChunk = ({ candidate, first, last, onSelect }: ChunkProps) => {
                   src={media.url}
                   alt={media.alt ?? ''}
                   loading="lazy"
-                  className="size-16 shrink-0 rounded-xl bg-bg-surface-nested object-cover text-xs text-fg-secondary"
+                  className="size-16 shrink-0 rounded-xl bg-chrome-surface-nested object-cover text-xs text-fg-secondary"
                 />
               ))}
             </span>

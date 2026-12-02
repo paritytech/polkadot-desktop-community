@@ -50,10 +50,13 @@ export const HorizontalSizes: Story = {
 
 export const WithLeadingIcon: Story = {
   render: args => (
-    <Button {...args}>
-      <PlusIcon />
-      Add
-    </Button>
+    <div className="flex items-center gap-4">
+      {sizes.map(size => (
+        <Button key={size} {...args} size={size} icon={<PlusIcon />}>
+          Add
+        </Button>
+      ))}
+    </div>
   ),
 };
 

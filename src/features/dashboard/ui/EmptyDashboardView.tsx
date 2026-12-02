@@ -31,10 +31,10 @@ export const EmptyDashboardView = ({ onAddWidget }: EmptyDashboardViewProps) => 
           size="sm"
           aria-label={addWidgetLabel}
           data-testid={TEST_IDS.dashboardEmptyStateAddWidget}
+          icon={<Grid2x2PlusIcon className="-scale-y-100" />}
           onClick={onAddWidget}
         >
-          <Grid2x2PlusIcon className="shrink-0 -scale-y-100" />
-          <span>{addWidgetLabel}</span>
+          {addWidgetLabel}
         </Button>
       </section>
     </div>

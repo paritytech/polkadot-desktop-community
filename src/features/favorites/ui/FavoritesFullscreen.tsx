@@ -82,10 +82,7 @@ export const FavoritesFullscreen = () => {
   );
 
   return (
-    <div
-      data-testid={TEST_IDS.favoritesFullscreen}
-      className="flex h-full w-full flex-col overflow-hidden bg-bg-surface-container p-2"
-    >
+    <div data-testid={TEST_IDS.favoritesFullscreen} className="flex h-full w-full flex-col overflow-hidden bg-chrome-surface p-2">
       <div className="px-2">
         <SurfaceHeader.Root>
           <SurfaceHeader.Icon>

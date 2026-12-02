@@ -668,6 +668,8 @@
       "forgetApp": "앱 삭제",
       "requestedPermissions": "요청된 권한",
       "noPermissions": "요청된 권한이 없습니다",
+      "askIsDefault": "기본값은 묻기입니다",
+      "permissionAccess": "{permission} 접근",
       "toast": {
         "appReset": "{productName}이(가) 초기화되었습니다",
         "cacheCleared": "{productName} 캐시를 지웠습니다"
@@ -681,22 +683,25 @@
         "description": "{productName}의 모든 사이트 데이터가 지워지고 권한이 초기화됩니다. 탭은 열린 상태로 유지되며, 다음에 열 때 모두 새로 불러옵니다."
       },
       "webDomains": {
-        "dialogTitle": "{productName}의 웹 도메인 접근 관리"
-      },
-      "appPermission": {
-        "title": "{productName}의 {permission} 접근",
-        "description": "이 설정은 {productName} 앱과 각 모드의 {permission} 접근을 제어합니다",
-        "resetToDefault": "기본값으로 초기화",
-        "noDomainsRequested": "아직 요청된 도메인이 없습니다"
+        "count": "{count, plural, other {도메인 #개}}",
+        "access": "{domain} 접근"
       },
       "aliasPermission": {
         "label": "별칭",
         "description": "이 앱의 앱 간 별칭 접근을 관리합니다",
-        "contextsLabel": "별칭 컨텍스트",
-        "contextsDescription": "컨텍스트별로 접근을 관리합니다",
-        "noContextsRequested": "아직 요청된 별칭 컨텍스트가 없습니다",
-        "dialogTitle": "{productName} 앱의 별칭 컨텍스트 접근 관리"
-      }
+        "contextCount": "{count, plural, other {컨텍스트 #개}}",
+        "access": "{product}의 접근"
+      },
+      "data": {
+        "title": "이 기기의 데이터",
+        "cacheLabel": "캐시",
+        "cacheDescription": "임시 파일 및 로컬에 저장된 콘텐츠",
+        "forgetDescription": "모든 사이트 데이터를 지우고 권한을 초기화합니다"
+      },
+      "noMatch": "“{query}”와(과) 일치하는 앱이 없습니다",
+      "clearSearch": "검색어 지우기",
+      "allowedPermissions": "허용됨: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "온체인 작업",
         "service": "서비스 접근"
       },
-      "status": {
-        "ask": "확인 (기본값)",
-        "granted": "허용됨",
-        "denied": "거부됨"
+      "statusAction": {
+        "ask": "묻기",
+        "granted": "허용",
+        "denied": "거부"
       },
       "detail": {
         "rulesTitle": "규칙 및 보호 장치",
         "appsLabel": "앱",
         "noApps": "이 권한을 요청한 앱이 없습니다",
         "allowedFor": "{modalities}에 허용됨",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{productName}의 {permission} 접근"
       },
       "permission": {
         "Clipboard": {

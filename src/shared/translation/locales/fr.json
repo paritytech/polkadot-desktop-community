@@ -668,6 +668,8 @@
       "forgetApp": "Oublier l'app",
       "requestedPermissions": "Autorisations demandées",
       "noPermissions": "Aucune autorisation demandée",
+      "askIsDefault": "Demander est le réglage par défaut",
+      "permissionAccess": "Accès {permission}",
       "toast": {
         "appReset": "{productName} a été réinitialisé",
         "cacheCleared": "Cache de {productName} vidé"
@@ -681,22 +683,25 @@
         "description": "Cela effacera toutes les données du site et réinitialisera les autorisations de {productName}. L'onglet reste ouvert ; tout sera rechargé à neuf à la prochaine ouverture."
       },
       "webDomains": {
-        "dialogTitle": "Gérer l'accès aux domaines web pour {productName}"
-      },
-      "appPermission": {
-        "title": "Accès {permission} de {productName}",
-        "description": "Ces paramètres contrôlent l'accès {permission} de l'app {productName} et de ses différents modes",
-        "resetToDefault": "Rétablir les valeurs par défaut",
-        "noDomainsRequested": "Aucun domaine demandé pour l'instant"
+        "count": "{count, plural, one {# domaine} other {# domaines}}",
+        "access": "Accès à {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "Gérez l'accès à l'alias inter-apps pour cette app",
-        "contextsLabel": "Contextes d'alias",
-        "contextsDescription": "Gérez l'accès par contexte d'alias",
-        "noContextsRequested": "Aucun contexte d'alias demandé pour l'instant",
-        "dialogTitle": "Gérer l'accès au contexte d'alias pour l'app {productName}"
-      }
+        "contextCount": "{count, plural, one {# contexte} other {# contextes}}",
+        "access": "Accès pour {product}"
+      },
+      "data": {
+        "title": "Données sur cet appareil",
+        "cacheLabel": "Cache",
+        "cacheDescription": "Fichiers temporaires et contenu stocké localement",
+        "forgetDescription": "Efface toutes les données du site et réinitialise les autorisations"
+      },
+      "noMatch": "Aucune app ne correspond à « {query} »",
+      "clearSearch": "Effacer la recherche",
+      "allowedPermissions": "Autorisé : {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Actions on-chain",
         "service": "Accès aux services"
       },
-      "status": {
-        "ask": "Demander (par défaut)",
-        "granted": "Autorisé",
-        "denied": "Refusé"
+      "statusAction": {
+        "ask": "Demander",
+        "granted": "Autoriser",
+        "denied": "Refuser"
       },
       "detail": {
         "rulesTitle": "Règles et garde-fous",
         "appsLabel": "Apps",
         "noApps": "Aucune app n'a demandé cette autorisation",
         "allowedFor": "Autorisé pour {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "Accès {permission} pour {productName}"
       },
       "permission": {
         "Clipboard": {

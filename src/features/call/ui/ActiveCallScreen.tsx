@@ -49,7 +49,7 @@ type ActiveCallScreenProps = {
 
 // Small pill shown near the controls when a participant's mic is muted.
 const MicOffPill = ({ label }: { label: string }) => (
-  <div className="flex items-center gap-2 rounded-full bg-bg-surface-nested px-3 py-1.5">
+  <div className="flex items-center gap-2 rounded-full bg-chrome-surface-nested px-3 py-1.5">
     <MicOffIcon className="size-4 shrink-0 text-fg-primary" />
     <span className="text-sm text-fg-primary">{label}</span>
   </div>
@@ -366,7 +366,7 @@ export const ActiveCallScreen = ({
           the request; the peer then sees its own consent modal below. */}
       {showSwitchDialog && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface-container p-6 shadow-lg">
+          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-chrome-surface p-6 shadow-lg">
             <SurfaceHeader.Root>
               <SurfaceHeader.Title>{switchTitle}</SurfaceHeader.Title>
               <SurfaceHeader.Description>{switchBody}</SurfaceHeader.Description>
@@ -395,7 +395,7 @@ export const ActiveCallScreen = ({
           and continues the same call in video; cancelling keeps it audio. */}
       {pendingUpgrade === 'incoming' && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-bg-surface-container p-6 shadow-lg">
+          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-chrome-surface p-6 shadow-lg">
             <SurfaceHeader.Root>
               <SurfaceHeader.Title>{upgradeRequestTitle}</SurfaceHeader.Title>
             </SurfaceHeader.Root>

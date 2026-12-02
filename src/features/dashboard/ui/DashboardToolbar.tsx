@@ -55,10 +55,10 @@ export const DashboardToolbar = ({ pageCount, activePageIndex, onSelectPage, onA
         size="sm"
         aria-label={addWidgetLabel}
         data-testid={TEST_IDS.dashboardAddWidgetButton}
+        icon={<Grid2x2PlusIcon className="-scale-y-100" />}
         onClick={onAddWidget}
       >
-        <Grid2x2PlusIcon className="shrink-0 -scale-y-100" />
-        <span>{addWidgetLabel}</span>
+        {addWidgetLabel}
       </Button>
     </div>
   );

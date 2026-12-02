@@ -161,7 +161,7 @@ export const AddWidgetModalProductPanel = ({
   };
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg-surface-container">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-chrome-surface">
       <ProductDialogHeader product={selectedProduct} icon={undefined} />
 
       <div className="flex shrink-0 justify-start pt-8 pb-4">

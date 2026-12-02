@@ -24,11 +24,11 @@ export type PermissionStatus = 'ask' | 'granted' | 'denied';
 // aggregation.
 export type AppPermissionEntry = {
   productId: string;
-  // Roll-up across modalities: 'granted' if any granted, else 'denied' if any denied, else 'ask'.
-  status: PermissionStatus;
+  status: Exclude<PermissionStatus, 'ask'>;
 };
 
-// A permission rolled up across every product that has touched it.
+// A permission rolled up across every product that answered it. The core clears a slot
+// set to `NotDetermined`, so a held permission is an answered one.
 export type AggregatedPermission = {
   id: string;
   grantedCount: number;
@@ -57,8 +57,11 @@ export type PermissionsAdapter = {
 /** One catalogue row of a product's settings page. */
 export type ProductPermissionEntry = { permissionId: PermissionId; status: PermissionStatus };
 
-/** One granted (or denied) remote domain, as the web-domains dialog renders it. */
+/** One granted (or denied) remote domain of a product. */
 export type GrantedPattern = { pattern: string; status: PermissionStatus };
 
 /** One product whose account context this product may access. */
 export type GrantedAccountAccess = { targetProductId: string; status: PermissionStatus };
+
+/** A permission a product holds at `granted`, with account access as one id. */
+export type GrantedPermissionId = PermissionId | 'AccountAccess';

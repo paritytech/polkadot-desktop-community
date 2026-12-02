@@ -1,7 +1,6 @@
 import { Button, SegmentedControl } from '@/shared/components';
 import { StarIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
-import { cnTw } from '@/shared/utils';
 import { type WidgetSizeIconVariant } from '@/domains/application';
 import { WIDGET_SIZE_CONFIG } from '../../constants';
 
@@ -17,21 +16,22 @@ export const AddWidgetFavoritesButton = ({ isInFavorites, onAdd }: { isInFavorit
     : t('feature.dashboard.addWidget.addToFavorites');
 
   return (
-    <Button type="button" size="sm" disabled={isInFavorites} aria-label={label} onClick={onAdd}>
-      <span className="inline-flex items-center gap-1 text-xs font-normal">
-        <StarIcon
-          className={cnTw('size-4 shrink-0', isInFavorites ? 'fill-current text-fg-secondary' : 'text-fg-primary')}
-          strokeWidth={1.75}
-        />
-        {label}
-      </span>
+    <Button
+      type="button"
+      size="sm"
+      disabled={isInFavorites}
+      aria-label={label}
+      icon={<StarIcon className={isInFavorites ? 'fill-current text-fg-secondary' : 'text-fg-primary'} strokeWidth={1.75} />}
+      onClick={onAdd}
+    >
+      {label}
     </Button>
   );
 };
 
 export const WidgetCardPreview = ({ variant }: { variant: WidgetSizeIconVariant }) => {
   return (
-    <div className="flex h-full w-full rounded-sm bg-bg-surface-nested p-2">
+    <div className="flex h-full w-full rounded-sm bg-chrome-surface-nested p-2">
       <svg viewBox="0 0 232 142" className="h-full w-full" aria-hidden focusable="false">
         <rect x="0" y="0" width="232" height="142" rx="4" fill="var(--bg-surface-container)" />
 
@@ -81,8 +81,8 @@ export const AddWidgetModalCard = ({
   const description = copy?.description ?? t(card.descriptionKey);
 
   return (
-    <article className="flex items-stretch overflow-hidden rounded-lg border border-stroke-primary bg-bg-surface-container">
-      <div className="flex h-39.5 w-62 shrink-0 bg-bg-surface-nested">
+    <article className="flex items-stretch overflow-hidden rounded-lg border border-stroke-primary bg-chrome-surface">
+      <div className="flex h-39.5 w-62 shrink-0 bg-chrome-surface-nested">
         <WidgetCardPreview variant={selectedVariant} />
       </div>
 

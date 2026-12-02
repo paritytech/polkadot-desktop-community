@@ -203,7 +203,9 @@ const SegmentedControlRoot = ({
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       >
-        <div ref={setRail} className="relative flex min-w-0 flex-1 gap-0.5 overflow-hidden">
+        {/* The rail clips so a consumer can scroll it; -m-1 p-1 moves its clip edge into the track's padding, which
+            leaves room for the indicator's raised shadow. */}
+        <div ref={setRail} className="relative -m-1 flex min-w-0 flex-1 gap-0.5 overflow-hidden p-1">
           <span
             aria-hidden
             data-segment-indicator

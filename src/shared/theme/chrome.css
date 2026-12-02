@@ -7,41 +7,43 @@
  * exit animation under reduced motion because Radix unmounts a closing layer on animationend.
  */
 :root {
-  --chrome-top: #ffffff;
-  --chrome-bottom: #fafafb;
-  --chrome-text: #0b0c0f;
-  --chrome-text-muted: #393b42;
-  --chrome-text-faint: #acaeb4;
-  --chrome-well: rgba(0, 0, 0, 0.05);
-  --chrome-well-strong: rgba(0, 0, 0, 0.06);
-  --chrome-fill: rgba(0, 0, 0, 0.05);
-  --chrome-fill-strong: #ffffff;
-  --chrome-line: rgba(0, 0, 0, 0.08);
-  --chrome-ring: rgba(0, 0, 0, 0.14);
-  --chrome-focus: #2f6fe4;
-  --chrome-ok: #15803d;
-  --chrome-warn: #b45f06;
-  --chrome-idle: #8b8e96;
-  --chrome-action-dim: #d6d8dc;
-  --chrome-warn-text: #a15c07;
-  --chrome-err-text: #a11b1b;
+  --chrome-top: oklch(100% 0 0);
+  --chrome-bottom: oklch(98.54% 0.0013 286.38);
+  --chrome-text: oklch(15.46% 0.0066 270.96);
+  --chrome-text-muted: oklch(35.31% 0.0124 273.05);
+  --chrome-text-faint: oklch(75.1% 0.0088 271.3);
+  --chrome-well: oklch(0% 0 0 / 0.05);
+  --chrome-well-strong: oklch(0% 0 0 / 0.06);
+  --chrome-fill: oklch(0% 0 0 / 0.05);
+  --chrome-fill-strong: color-mix(in oklab, var(--chrome-top) 50%, oklch(100% 0 0));
+  --chrome-line: oklch(0% 0 0 / 0.08);
+  --chrome-ring: oklch(0% 0 0 / 0.14);
+  --chrome-rim-line: oklch(0% 0 0 / 0.06);
+  --chrome-inset-line: oklch(0% 0 0 / 0.03);
+  --chrome-focus: oklch(56.74% 0.1899 261.22);
+  --chrome-ok: oklch(52.73% 0.1371 150.07);
+  --chrome-warn: oklch(57.45% 0.138 56.39);
+  --chrome-idle: oklch(64.68% 0.0124 269.48);
+  --chrome-action-dim: oklch(88.18% 0.0059 264.53);
+  --chrome-warn-text: oklch(54.27% 0.1228 61.75);
+  --chrome-err-text: oklch(45.9% 0.169 27.11);
   --chrome-glass: linear-gradient(180deg, var(--chrome-top) 0%, var(--chrome-bottom) 100%);
-  --chrome-shadow-raised: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.14);
-  --chrome-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 0 0 1px rgba(0, 0, 0, 0.03);
+  --chrome-shadow-raised: inset 0 0 0 1px var(--chrome-rim-line), 0 1px 3px oklch(0% 0 0 / 0.14);
+  --chrome-shadow-inset: inset 0 1px 2px oklch(0% 0 0 / 0.06), inset 0 0 0 1px var(--chrome-inset-line);
   --chrome-shadow-pill: inset 0 0 0 1px var(--chrome-ring), var(--chrome-shadow-inset);
   --chrome-shadow-edge: inset 0 -1px 0 var(--chrome-line);
   --chrome-shadow-track: var(--chrome-shadow-inset), inset 0 0 0 1px var(--chrome-line);
   --chrome-shadow-field-focus: inset 0 0 0 1px var(--chrome-ring-strong), var(--chrome-shadow-inset);
-  --chrome-ring-strong: rgba(0, 0, 0, 0.48);
-  --chrome-danger-fill: #c81e1e;
-  --chrome-danger-fill-strong: #b91c1c;
-  --chrome-danger-ring: #b91c1c;
-  --chrome-danger-text: #ffffff;
-  --chrome-switch-track: rgba(0, 0, 0, 0.12);
-  --chrome-knob: #ffffff;
-  --chrome-primary-top: #2c2e34;
-  --chrome-primary-bottom: #0b0c0f;
-  --chrome-on-primary: #f4f4f5;
+  --chrome-ring-strong: oklch(0% 0 0 / 0.48);
+  --chrome-danger-fill: oklch(53.49% 0.2026 27.61);
+  --chrome-danger-fill-strong: oklch(50.54% 0.1905 27.52);
+  --chrome-danger-ring: oklch(50.54% 0.1905 27.52);
+  --chrome-danger-text: oklch(100% 0 0);
+  --chrome-switch-track: oklch(0% 0 0 / 0.12);
+  --chrome-knob: color-mix(in oklab, var(--chrome-top) 50%, oklch(100% 0 0));
+  --chrome-primary-top: oklch(30.16% 0.0112 271.03);
+  --chrome-primary-bottom: oklch(15.46% 0.0066 270.96);
+  --chrome-on-primary: oklch(96.74% 0.0013 286.38);
   --chrome-primary: linear-gradient(180deg, var(--chrome-primary-top) 0%, var(--chrome-primary-bottom) 100%);
   --chrome-primary-hover: linear-gradient(180deg, var(--chrome-primary-top) 0%, var(--chrome-primary-top) 100%);
   --chrome-avatar: linear-gradient(
@@ -49,139 +51,226 @@
     oklch(from var(--chrome-top) calc(l - 0.03) calc(c * 2) h) 0%,
     oklch(from var(--chrome-bottom) calc(l - 0.12) calc(c * 2) h) 100%
   );
-  --chrome-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 3px rgba(0, 0, 0, 0.2);
-  --chrome-shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --chrome-shadow-primary: inset 0 1px 0 oklch(100% 0 0 / 0.16), 0 1px 3px oklch(0% 0 0 / 0.2);
+  --chrome-shadow-knob: 0 1px 2px oklch(0% 0 0 / 0.25);
   --chrome-shadow-ring: inset 0 0 0 1px var(--chrome-ring);
   --chrome-shadow-line: inset 0 0 0 1px var(--chrome-line);
-  --chrome-shadow-selected: inset 0 0 0 2px var(--chrome-ring-strong);
   --chrome-shadow-danger: inset 0 0 0 1px var(--chrome-danger-ring);
   --chrome-surface: color-mix(in srgb, color-mix(in srgb, var(--chrome-top) 75%, var(--chrome-bottom)) 90%, transparent);
-  --chrome-scrim: rgba(0, 0, 0, 0.32);
-  --chrome-danger-ink: #a11b1b;
-  --chrome-err: #c81e1e;
-  --chrome-info: #2f6fe4;
-  --chrome-shadow-rim: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
-  --chrome-shadow-pop: 0 24px 48px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.08);
+  /* --chrome-surface with the ink pair in place of the paper pair: a surface drawn in the text colour. */
+  --chrome-surface-inverted: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--chrome-text) 75%, var(--chrome-text-muted)) 90%,
+    transparent
+  );
+  --chrome-scrim: oklch(0% 0 0 / 0.32);
+  --chrome-danger-ink: oklch(45.9% 0.169 27.11);
+  --chrome-err: oklch(53.49% 0.2026 27.61);
+  --chrome-info: oklch(56.74% 0.1899 261.22);
+  --chrome-shadow-rim: inset 0 0 0 1px var(--chrome-rim-line);
+  --chrome-shadow-pop: 0 24px 48px oklch(0% 0 0 / 0.16), 0 2px 8px oklch(0% 0 0 / 0.08);
 }
 
 :root.dark {
-  --chrome-top: #2c2e34;
-  --chrome-bottom: #121317;
-  --chrome-text: #f4f4f5;
-  --chrome-text-muted: #d4d5db;
-  --chrome-text-faint: #80838a;
-  --chrome-well: rgba(0, 0, 0, 0.3);
-  --chrome-well-strong: rgba(0, 0, 0, 0.48);
-  --chrome-fill: rgba(255, 255, 255, 0.07);
-  --chrome-fill-strong: rgba(255, 255, 255, 0.12);
-  --chrome-line: rgba(255, 255, 255, 0.08);
-  --chrome-ring: rgba(255, 255, 255, 0.16);
-  --chrome-focus: #78a9ff;
-  --chrome-ok: #6bc880;
-  --chrome-warn: #e69f42;
-  --chrome-idle: #aaacb4;
-  --chrome-action-dim: #5f6269;
-  --chrome-warn-text: #ffd9ae;
-  --chrome-err-text: #ffd5d1;
-  --chrome-shadow-raised:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 1px 3px rgba(0, 0, 0, 0.3);
-  --chrome-shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --chrome-shadow-edge: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 var(--chrome-line);
-  --chrome-ring-strong: rgba(255, 255, 255, 0.48);
-  --chrome-danger-fill: rgba(250, 139, 133, 0.16);
-  --chrome-danger-fill-strong: rgba(250, 139, 133, 0.22);
-  --chrome-danger-ring: rgba(250, 139, 133, 0.45);
-  --chrome-danger-text: #ffdad7;
-  --chrome-switch-track: rgba(255, 255, 255, 0.12);
+  --chrome-top: oklch(30.16% 0.0112 271.03);
+  --chrome-bottom: oklch(18.74% 0.0083 274.45);
+  --chrome-text: oklch(96.74% 0.0013 286.38);
+  --chrome-text-muted: oklch(87.4% 0.0083 278.62);
+  --chrome-text-faint: oklch(60.97% 0.0111 267.31);
+  --chrome-well: oklch(0% 0 0 / 0.3);
+  --chrome-well-strong: oklch(0% 0 0 / 0.48);
+  --chrome-fill: oklch(100% 0 0 / 0.07);
+  --chrome-fill-strong: oklch(100% 0 0 / 0.12);
+  --chrome-line: oklch(100% 0 0 / 0.08);
+  --chrome-ring: oklch(100% 0 0 / 0.16);
+  --chrome-rim-line: oklch(100% 0 0 / 0.09);
+  --chrome-inset-line: oklch(100% 0 0 / 0.06);
+  --chrome-focus: oklch(73.65% 0.136 261.08);
+  --chrome-ok: oklch(75.69% 0.1364 149.5);
+  --chrome-warn: oklch(75.56% 0.1358 70.09);
+  --chrome-idle: oklch(74.53% 0.0116 274.84);
+  --chrome-action-dim: oklch(49.59% 0.0117 267.27);
+  --chrome-warn-text: oklch(90.7% 0.0702 70.22);
+  --chrome-err-text: oklch(90.76% 0.0476 24.46);
+  --chrome-shadow-raised: inset 0 1px 0 oklch(100% 0 0 / 0.12), inset 0 0 0 1px var(--chrome-ring), 0 1px 3px oklch(0% 0 0 / 0.3);
+  --chrome-shadow-inset: inset 0 1px 2px oklch(0% 0 0 / 0.35), inset 0 0 0 1px var(--chrome-inset-line);
+  --chrome-shadow-edge: inset 0 1px 0 oklch(100% 0 0 / 0.12), inset 0 -1px 0 var(--chrome-line);
+  --chrome-ring-strong: oklch(100% 0 0 / 0.48);
+  --chrome-danger-fill: oklch(75.56% 0.1357 24.04 / 0.16);
+  --chrome-danger-fill-strong: oklch(75.56% 0.1357 24.04 / 0.22);
+  --chrome-danger-ring: oklch(75.56% 0.1357 24.04 / 0.45);
+  --chrome-danger-text: oklch(91.85% 0.0416 23.42);
+  --chrome-switch-track: oklch(100% 0 0 / 0.12);
   --chrome-knob: var(--chrome-text);
-  --chrome-primary-top: #f4f4f5;
-  --chrome-primary-bottom: #d4d5db;
+  --chrome-primary-top: oklch(96.74% 0.0013 286.38);
+  --chrome-primary-bottom: oklch(87.4% 0.0083 278.62);
   --chrome-avatar: linear-gradient(
     160deg,
     color-mix(in srgb, var(--chrome-text) 22%, var(--chrome-top)) 0%,
     var(--chrome-top) 100%
   );
-  --chrome-on-primary: #0b0c0f;
-  --chrome-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.35);
-  --chrome-shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --chrome-scrim: rgba(0, 0, 0, 0.48);
-  --chrome-danger-ink: #ffcfca;
-  --chrome-err: #fa8b85;
-  --chrome-info: #7eafff;
-  --chrome-shadow-rim: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.09);
-  --chrome-shadow-pop: 0 24px 48px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --chrome-on-primary: oklch(15.46% 0.0066 270.96);
+  --chrome-shadow-primary: inset 0 1px 0 oklch(100% 0 0 / 0.9), 0 1px 3px oklch(0% 0 0 / 0.35);
+  --chrome-shadow-knob: 0 1px 2px oklch(0% 0 0 / 0.35);
+  --chrome-scrim: oklch(0% 0 0 / 0.48);
+  --chrome-danger-ink: oklch(89.47% 0.055 25.16);
+  --chrome-err: oklch(75.56% 0.1357 24.04);
+  --chrome-info: oklch(75.22% 0.1275 259.86);
+  --chrome-shadow-rim: inset 0 1px 0 oklch(100% 0 0 / 0.1), inset 0 0 0 1px var(--chrome-rim-line);
+  --chrome-shadow-pop: 0 24px 48px oklch(0% 0 0 / 0.32), 0 2px 8px oklch(0% 0 0 / 0.2);
 }
 
+/*
+ * A coloured palette sets its own fills, hairlines and --chrome-surface-nested: black or white alpha, or the near-black
+ * text mixed in, greys the tinted paper. Each value composited over the panel has the same APCA Lc against --chrome-text
+ * as the neutral one, at 1.1 times the paper's OKLCH chroma and in its hue; an ink that cannot reach that colour at the
+ * neutral alpha takes the lowest alpha that keeps it in sRGB.
+ */
 :root[data-theme='tokyo'] {
-  --chrome-top: #fff5f6;
-  --chrome-bottom: #fff0f1;
-  --chrome-text: #0b070e;
-  --chrome-text-muted: #373040;
-  --chrome-text-faint: #a59eac;
-  --chrome-primary-top: #2b2533;
-  --chrome-primary-bottom: #0b070e;
-  --chrome-on-primary: #f7f5f8;
+  --chrome-idle: oklch(61.84% 0.0215 308.12);
+  --chrome-action-dim: oklch(86% 0.0215 308.12);
+  --chrome-well: oklch(35.43% 0.1231 21.96 / 0.06);
+  --chrome-well-strong: oklch(32.08% 0.1099 21.63 / 0.07);
+  --chrome-fill: oklch(35.43% 0.1231 21.96 / 0.06);
+  --chrome-line: oklch(27.49% 0.0916 20.7 / 0.09);
+  --chrome-ring: oklch(20.86% 0.0662 19.42 / 0.15);
+  --chrome-ring-strong: oklch(12.14% 0.0411 12.82 / 0.49);
+  --chrome-switch-track: oklch(22.32% 0.0724 20.61 / 0.13);
+  --chrome-rim-line: oklch(32.08% 0.1099 21.63 / 0.07);
+  --chrome-inset-line: oklch(42.14% 0.1716 26.65 / 0.035);
+  --chrome-surface-nested: oklch(95% 0.0174 13.1);
+  --chrome-top: oklch(97.82% 0.0108 10.33);
+  --chrome-bottom: oklch(96.72% 0.0163 12.78);
+  --chrome-text: oklch(13.83% 0.0172 311);
+  --chrome-text-muted: oklch(32.33% 0.0294 304.71);
+  --chrome-text-faint: oklch(71.34% 0.05 12.78);
+  --chrome-primary-top: oklch(27.72% 0.0267 304.24);
+  --chrome-primary-bottom: oklch(13.83% 0.0172 311);
+  --chrome-on-primary: oklch(97.25% 0.0045 314.8);
 }
 
 :root.dark[data-theme='tokyo'] {
-  --chrome-top: #2b2533;
-  --chrome-bottom: #120d16;
-  --chrome-text: #f7f5f8;
-  --chrome-text-muted: #e2dee5;
-  --chrome-text-faint: #847c8e;
-  --chrome-primary-top: #f7f5f8;
-  --chrome-primary-bottom: #e2dee5;
-  --chrome-on-primary: #0b070e;
+  --chrome-idle: oklch(74.21% 0.0285 305.58);
+  --chrome-action-dim: oklch(49.05% 0.0285 305.58);
+  --chrome-well: oklch(10.81% 0.0548 309.66 / 0.35);
+  --chrome-well-strong: oklch(10.21% 0.051 312.37 / 0.55);
+  --chrome-fill: oklch(85.26% 0.0726 305.78 / 0.09);
+  --chrome-fill-strong: oklch(88.67% 0.0558 305.01 / 0.145);
+  --chrome-line: oklch(86.83% 0.0677 305.29 / 0.1);
+  --chrome-ring: oklch(91.19% 0.05 306.04 / 0.185);
+  --chrome-ring-strong: oklch(93.99% 0.0337 304.55 / 0.53);
+  --chrome-switch-track: oklch(88.67% 0.0558 305.01 / 0.145);
+  --chrome-rim-line: oklch(87.9% 0.0646 305.25 / 0.11);
+  --chrome-inset-line: oklch(86.84% 0.0793 305.46 / 0.075);
+  --chrome-surface-nested: oklch(29.39% 0.028 302.97);
+  --chrome-top: oklch(27.72% 0.0267 304.24);
+  --chrome-bottom: oklch(17% 0.0199 309.58);
+  --chrome-text: oklch(97.25% 0.0045 314.8);
+  --chrome-text-muted: oklch(90.58% 0.0103 311.17);
+  --chrome-text-faint: oklch(60.33% 0.07 305.58);
+  --chrome-primary-top: oklch(97.25% 0.0045 314.8);
+  --chrome-primary-bottom: oklch(90.58% 0.0103 311.17);
+  --chrome-on-primary: oklch(13.83% 0.0172 311);
 }
 
 :root[data-theme='lisbon'] {
-  --chrome-top: #fffbf5;
-  --chrome-bottom: #fff7eb;
-  --chrome-text: #0e0907;
-  --chrome-text-muted: #3c362f;
-  --chrome-text-faint: #aba69f;
-  --chrome-primary-top: #302a24;
-  --chrome-primary-bottom: #0e0907;
-  --chrome-on-primary: #f7f7f6;
+  --chrome-idle: oklch(63.42% 0.0115 76.57);
+  --chrome-action-dim: oklch(87.21% 0.0115 76.57);
+  --chrome-well: oklch(50.18% 0.1025 70.67 / 0.08);
+  --chrome-well-strong: oklch(46.17% 0.0939 70.72 / 0.09);
+  --chrome-fill: oklch(50.18% 0.1025 70.67 / 0.08);
+  --chrome-line: oklch(40.4% 0.0819 71.09 / 0.11);
+  --chrome-ring: oklch(30.49% 0.0615 71.49 / 0.17);
+  --chrome-ring-strong: oklch(18.17% 0.0374 82.46 / 0.515);
+  --chrome-switch-track: oklch(33.02% 0.0664 72.35 / 0.15);
+  --chrome-rim-line: oklch(46.17% 0.0939 70.72 / 0.09);
+  --chrome-inset-line: oklch(58.38% 0.1294 66.02 / 0.055);
+  --chrome-surface-nested: oklch(96.17% 0.0198 77.32);
+  --chrome-top: oklch(98.95% 0.009 78.28);
+  --chrome-bottom: oklch(97.91% 0.018 78.24);
+  --chrome-text: oklch(14.57% 0.0102 45.74);
+  --chrome-text-muted: oklch(33.68% 0.0146 71.57);
+  --chrome-text-faint: oklch(72.79% 0.04 76.57);
+  --chrome-primary-top: oklch(28.95% 0.0138 67.23);
+  --chrome-primary-bottom: oklch(14.57% 0.0102 45.74);
+  --chrome-on-primary: oklch(97.59% 0.0013 106.42);
 }
 
 :root.dark[data-theme='lisbon'] {
-  --chrome-top: #302a24;
-  --chrome-bottom: #16110e;
-  --chrome-text: #f7f7f6;
-  --chrome-text-muted: #e5e1de;
-  --chrome-text-faint: #88827a;
-  --chrome-primary-top: #f7f7f6;
-  --chrome-primary-bottom: #e5e1de;
-  --chrome-on-primary: #0e0907;
+  --chrome-idle: oklch(74.29% 0.0139 75.3);
+  --chrome-action-dim: oklch(49.26% 0.0139 75.3);
+  --chrome-well: oklch(13.74% 0.0287 77.39 / 0.4);
+  --chrome-well-strong: oklch(13.02% 0.0271 78.11 / 0.615);
+  --chrome-fill: oklch(91.83% 0.0403 63.66 / 0.08);
+  --chrome-fill-strong: oklch(95.07% 0.0307 64.3 / 0.13);
+  --chrome-line: oklch(92.62% 0.0368 63.38 / 0.09);
+  --chrome-ring: oklch(94.36% 0.0273 63.95 / 0.175);
+  --chrome-ring-strong: oklch(96.78% 0.0186 62.46 / 0.505);
+  --chrome-switch-track: oklch(95.07% 0.0307 64.3 / 0.13);
+  --chrome-rim-line: oklch(93.44% 0.0359 64.67 / 0.1);
+  --chrome-inset-line: oklch(90.44% 0.0439 63.88 / 0.07);
+  --chrome-surface-nested: oklch(30.27% 0.0147 62.84);
+  --chrome-top: oklch(28.95% 0.0138 67.23);
+  --chrome-bottom: oklch(18.28% 0.0103 52.8);
+  --chrome-text: oklch(97.59% 0.0013 106.42);
+  --chrome-text-muted: oklch(91.2% 0.006 59.65);
+  --chrome-text-faint: oklch(61.02% 0.045 75.3);
+  --chrome-primary-top: oklch(97.59% 0.0013 106.42);
+  --chrome-primary-bottom: oklch(91.2% 0.006 59.65);
+  --chrome-on-primary: oklch(14.57% 0.0102 45.74);
 }
 
 :root[data-theme='malta'] {
-  --chrome-top: #f5fffa;
-  --chrome-bottom: #eafef4;
-  --chrome-text: #090d0b;
-  --chrome-text-muted: #363e3b;
-  --chrome-text-faint: #a3aba7;
-  --chrome-primary-top: #2a322f;
-  --chrome-primary-bottom: #090d0b;
-  --chrome-on-primary: #f6f8f7;
+  --chrome-idle: oklch(63.75% 0.0107 164.76);
+  --chrome-action-dim: oklch(87.43% 0.0107 164.76);
+  --chrome-well: oklch(53.44% 0.1287 154.75 / 0.085);
+  --chrome-well-strong: oklch(49.26% 0.1179 154.96 / 0.095);
+  --chrome-fill: oklch(53.44% 0.1287 154.75 / 0.085);
+  --chrome-line: oklch(43.41% 0.1041 154.74 / 0.115);
+  --chrome-ring: oklch(32.75% 0.0775 155.84 / 0.175);
+  --chrome-ring-strong: oklch(19.7% 0.042 161.07 / 0.525);
+  --chrome-switch-track: oklch(35.39% 0.0848 155.09 / 0.155);
+  --chrome-rim-line: oklch(49.26% 0.1179 154.96 / 0.095);
+  --chrome-inset-line: oklch(62.44% 0.1612 152.73 / 0.06);
+  --chrome-surface-nested: oklch(96% 0.0273 164.38);
+  --chrome-top: oklch(99.12% 0.0124 164.81);
+  --chrome-bottom: oklch(97.96% 0.0247 164.47);
+  --chrome-text: oklch(15.37% 0.0078 163.92);
+  --chrome-text-muted: oklch(35.54% 0.0118 171.08);
+  --chrome-text-faint: oklch(72.98% 0.04 164.76);
+  --chrome-primary-top: oklch(30.84% 0.0122 170.89);
+  --chrome-primary-bottom: oklch(15.37% 0.0078 163.92);
+  --chrome-on-primary: oklch(97.73% 0.0025 165.08);
 }
 
 :root.dark[data-theme='malta'] {
-  --chrome-top: #2a322f;
-  --chrome-bottom: #111614;
-  --chrome-text: #f6f8f7;
-  --chrome-text-muted: #e0e5e2;
-  --chrome-text-faint: #828c86;
-  --chrome-primary-top: #f6f8f7;
-  --chrome-primary-bottom: #e0e5e2;
-  --chrome-on-primary: #090d0b;
+  --chrome-idle: oklch(74.53% 0.0146 159.69);
+  --chrome-action-dim: oklch(49.71% 0.0146 159.69);
+  --chrome-well: oklch(12.94% 0.024 176.94 / 0.38);
+  --chrome-well-strong: oklch(12.48% 0.0235 174.96 / 0.59);
+  --chrome-fill: oklch(94.98% 0.0369 170.91 / 0.075);
+  --chrome-fill-strong: oklch(97.02% 0.0292 169.74 / 0.125);
+  --chrome-line: oklch(95.72% 0.035 169.54 / 0.085);
+  --chrome-ring: oklch(97.65% 0.0243 170.99 / 0.165);
+  --chrome-ring-strong: oklch(98.5% 0.0167 168.52 / 0.49);
+  --chrome-switch-track: oklch(97.02% 0.0292 169.74 / 0.125);
+  --chrome-rim-line: oklch(96.11% 0.0335 170.78 / 0.095);
+  --chrome-inset-line: oklch(94.36% 0.0418 169.93 / 0.065);
+  --chrome-surface-nested: oklch(31.15% 0.0134 173.27);
+  --chrome-top: oklch(30.84% 0.0122 170.89);
+  --chrome-bottom: oklch(19.41% 0.0087 169.28);
+  --chrome-text: oklch(97.73% 0.0025 165.08);
+  --chrome-text-muted: oklch(91.72% 0.0067 160.07);
+  --chrome-text-faint: oklch(62.61% 0.045 159.69);
+  --chrome-primary-top: oklch(97.73% 0.0025 165.08);
+  --chrome-primary-bottom: oklch(91.72% 0.0067 160.07);
+  --chrome-on-primary: oklch(15.37% 0.0078 163.92);
 }
 
 :root {
   --bg-surface-main: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-bottom));
   --bg-surface-container: var(--chrome-top);
-  --bg-surface-nested: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-top));
+  --chrome-surface-nested: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-top));
   --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-top));
   --bg-selection-container-active: color-mix(in srgb, var(--chrome-text) 8%, var(--chrome-top));
   --bg-action-secondary: color-mix(in srgb, var(--chrome-text) 10%, var(--chrome-top));
@@ -195,7 +284,6 @@
   --fg-primary: var(--chrome-text);
   --fg-secondary: var(--chrome-text-muted);
   --fg-tertiary: color-mix(in srgb, var(--chrome-text) 62%, var(--chrome-top));
-  --bg-surface-container-inverted: var(--chrome-text);
   --bg-surface-nested-inverted: color-mix(in srgb, var(--chrome-top) 14%, var(--chrome-text));
   --bg-selection-container-hover-inverted: color-mix(in srgb, var(--chrome-top) 10%, var(--chrome-text));
   --bg-action-secondary-inverted: color-mix(in srgb, var(--chrome-top) 20%, var(--chrome-text));
@@ -207,25 +295,25 @@
   --bg-action-primary: var(--chrome-primary-bottom);
   --bg-action-primary-hover: var(--chrome-primary-top);
   --bg-action-primary-inverted: var(--chrome-top);
-  --fg-static-white: #ffffff;
+  --fg-static-white: oklch(100% 0 0);
   --fg-error: var(--chrome-err);
   --fg-success: var(--chrome-ok);
-  --fg-warning: #a15c07;
+  --fg-warning: oklch(54.27% 0.1228 61.75);
   --fg-link: color-mix(in srgb, var(--chrome-info) 85%, var(--chrome-text));
   --fg-link-hover: color-mix(in srgb, var(--chrome-info) 70%, var(--chrome-text));
   --bg-accent: var(--chrome-info);
-  --bg-status-error: #c81e1e;
-  --bg-status-error-hover: #b91c1c;
+  --bg-status-error: oklch(53.49% 0.2026 27.61);
+  --bg-status-error-hover: oklch(50.54% 0.1905 27.52);
   --bg-status-warning: color-mix(in srgb, var(--fg-warning) 24%, transparent);
   --stroke-success: var(--chrome-ok);
   --focus-ring: var(--chrome-focus);
-  --shadow-soft: rgba(0, 0, 0, 0.12);
+  --shadow-soft: oklch(0% 0 0 / 0.12);
 }
 
 :root.dark {
   --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 95%, var(--chrome-top));
   --bg-surface-container: color-mix(in srgb, var(--chrome-text) 7%, var(--bg-surface-main));
-  --bg-surface-nested: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
+  --chrome-surface-nested: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
   --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 10%, var(--bg-surface-main));
   --bg-selection-container-active: color-mix(in srgb, var(--chrome-text) 15%, var(--bg-surface-main));
   --bg-action-secondary: color-mix(in srgb, var(--chrome-text) 18%, var(--bg-surface-main));
@@ -244,10 +332,10 @@
   --stroke-primary-inverted: color-mix(in srgb, var(--bg-surface-main) 22%, var(--chrome-text));
   --fg-error: color-mix(in srgb, var(--chrome-err) 70%, var(--chrome-text));
   --fg-success: color-mix(in srgb, var(--chrome-ok) 70%, var(--chrome-text));
-  --fg-warning: color-mix(in srgb, #e69f42 70%, var(--chrome-text));
+  --fg-warning: color-mix(in srgb, oklch(75.56% 0.1358 70.09) 70%, var(--chrome-text));
   --fg-link: color-mix(in srgb, var(--chrome-info) 70%, var(--chrome-text));
   --fg-link-hover: color-mix(in srgb, var(--chrome-info) 55%, var(--chrome-text));
-  --shadow-soft: rgba(0, 0, 0, 0.4);
+  --shadow-soft: oklch(0% 0 0 / 0.4);
 }
 
 @theme inline {
@@ -277,6 +365,7 @@
   --color-chrome-knob: var(--chrome-knob);
   --color-chrome-on-primary: var(--chrome-on-primary);
   --color-chrome-surface: var(--chrome-surface);
+  --color-chrome-surface-inverted: var(--chrome-surface-inverted);
   --color-chrome-scrim: var(--chrome-scrim);
   --color-chrome-danger-ink: var(--chrome-danger-ink);
   --color-chrome-err: var(--chrome-err);
@@ -295,8 +384,7 @@
   --color-fg-link-hover: var(--fg-link-hover);
   --color-bg-surface-main: var(--bg-surface-main);
   --color-bg-surface-container: var(--bg-surface-container);
-  --color-bg-surface-nested: var(--bg-surface-nested);
-  --color-bg-surface-container-inverted: var(--bg-surface-container-inverted);
+  --color-chrome-surface-nested: var(--chrome-surface-nested);
   --color-bg-surface-nested-inverted: var(--bg-surface-nested-inverted);
   --color-bg-selection-container-hover: var(--bg-selection-container-hover);
   --color-bg-selection-container-active: var(--bg-selection-container-active);
@@ -330,7 +418,6 @@
   --shadow-chrome-knob: var(--chrome-shadow-knob);
   --shadow-chrome-ring: var(--chrome-shadow-ring);
   --shadow-chrome-line: var(--chrome-shadow-line);
-  --shadow-chrome-selected: var(--chrome-shadow-selected);
   --shadow-chrome-danger: var(--chrome-shadow-danger);
   --shadow-chrome-pop: var(--chrome-shadow-pop);
 }

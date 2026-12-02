@@ -18,7 +18,7 @@ export const COLOR_TOKEN_CSS: Record<ColorToken, string> = {
   FgTertiary: 'var(--fg-tertiary)',
   BgSurfaceMain: 'var(--bg-surface-main)',
   BgSurfaceContainer: 'var(--bg-surface-container)',
-  BgSurfaceNested: 'var(--bg-surface-nested)',
+  BgSurfaceNested: 'var(--chrome-surface-nested)',
   FgError: 'var(--fg-error)',
   FgSuccess: 'var(--fg-success)',
   FgWarning: 'var(--fg-warning)',

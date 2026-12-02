@@ -1,4 +1,4 @@
-import { RadioGroup, SettingsList } from '@/shared/components';
+import { List, SettingsList } from '@/shared/components';
 import { SUPPORTED_LOCALES, saveLocale, useLocalePreference, useTranslation } from '@/shared/translation';
 
 export const LanguageSettings = () => {
@@ -14,11 +14,14 @@ export const LanguageSettings = () => {
 
   return (
     <SettingsList title={t('feature.languageSettings.title')}>
-      <RadioGroup.Root label={t('feature.languageSettings.title')} value={locale} onValueChange={handleChange}>
+      <List.RadioGroup label={t('feature.languageSettings.title')} value={locale} onValueChange={handleChange}>
         {SUPPORTED_LOCALES.map(({ id, nativeName }) => (
-          <RadioGroup.Item key={id} value={id} title={t(`feature.languageSettings.locale.${id}`)} description={nativeName} />
+          <List.RadioItem key={id} value={id}>
+            <List.Label>{t(`feature.languageSettings.locale.${id}`)}</List.Label>
+            <List.Description>{nativeName}</List.Description>
+          </List.RadioItem>
         ))}
-      </RadioGroup.Root>
+      </List.RadioGroup>
     </SettingsList>
   );
 };

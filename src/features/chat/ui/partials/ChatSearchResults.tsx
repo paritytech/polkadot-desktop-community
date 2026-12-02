@@ -1,4 +1,4 @@
-import { Avatar, EmptyState, ListItem } from '@/shared/components';
+import { Avatar, EmptyState, List } from '@/shared/components';
 import { SearchXIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { type ChatMessage, chatMessageService } from '@/domains/chat';
@@ -27,16 +27,16 @@ export const ChatSearchResults = ({ query, results, activeMessageId, peerName, c
         const name = (message.status.direction === 'outgoing' ? currentUserName : peerName) || t('common.status.unknownUser');
         const text = chatMessageService.getSearchableText(message.content);
         return (
-          <ListItem
-            flush
-            key={message.messageId}
-            icon={<Avatar label={name} size="32" />}
-            label={name}
-            description={<span>{highlightMatch(text, query)}</span>}
-            meta={chatService.formatLastMessageDate(message.timestamp)}
-            selected={activeMessageId === message.messageId}
-            onClick={() => onSelect(message)}
-          />
+          <List.Item key={message.messageId} selected={activeMessageId === message.messageId} onClick={() => onSelect(message)}>
+            <List.Icon>
+              <Avatar label={name} size="32" />
+            </List.Icon>
+            <List.Label>{name}</List.Label>
+            <List.Description>
+              <span>{highlightMatch(text, query)}</span>
+            </List.Description>
+            <List.Meta>{chatService.formatLastMessageDate(message.timestamp)}</List.Meta>
+          </List.Item>
         );
       })}
     </div>

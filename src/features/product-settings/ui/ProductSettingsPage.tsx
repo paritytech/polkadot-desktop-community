@@ -1,26 +1,14 @@
-import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useState } from 'react';
+import { Fragment } from 'react';
 
-import { Button, Dialog, ListItem, SettingsList, SettingsSection, SurfaceHeader, toast } from '@/shared/components';
+import { SettingsList } from '@/shared/components';
 import { Slot } from '@/shared/di';
-import { Link2Icon, PaintbrushIcon, TrashIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
-import { formatBytes } from '@/shared/utils';
-import {
-  type GrantedAccountAccess,
-  type ProductPermissionEntry,
-  permissionsService,
-  productService,
-  useDisplayedProduct,
-  useOfflineCacheSize,
-  useWatchGrantedAccountAccess,
-  useWatchProductPermissions,
-} from '@/domains/product';
-import { onProductRefreshRequestedSideEffect } from '@/aggregates/product-loading';
-import { productManagementUseCase, useForgetProduct } from '@/aggregates/product-management';
-import { STATUS_LABEL_KEYS, getPermissionMeta } from '@/widgets/Permission';
-import { ProductIcon } from '@/widgets/ProductIcon';
+import { useDisplayedProduct } from '@/domains/product';
+import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
 import { productSettingsSectionsSlot } from '../di';
+
+import { ProductDataSection } from './ProductDataSection';
+import { RequestedPermissionsSection } from './RequestedPermissionsSection';
 
 type Props = {
   productId: string;
@@ -29,195 +17,25 @@ type Props = {
 
 export const ProductSettingsPage = ({ productId, onBack }: Props) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { data: product } = useDisplayedProduct(productId);
-  const { forgetProduct } = useForgetProduct();
-  const { data: permissionEntries } = useWatchProductPermissions(productId);
-  const { data: accountAccess } = useWatchGrantedAccountAccess(productId);
-  const cacheSize = useOfflineCacheSize(productId);
-  const [forgetDialogOpen, setForgetDialogOpen] = useState(false);
-  const [clearCacheDialogOpen, setClearCacheDialogOpen] = useState(false);
-
-  const productName = product?.displayName ?? productId;
-
-  // Forget operates on the raw route id, not the resolved product — a
-  // permission-only entry may be unresolvable (offline, expired name,
-  // localhost) yet its stored permission rows must still be purgeable.
-  const handleForget = () => {
-    forgetProduct(productId);
-    setForgetDialogOpen(false);
-    toast.success({ title: t('feature.productSettings.toast.appReset', { productName }) });
-    onBack();
-  };
-
-  const handleClearCache = async () => {
-    await productManagementUseCase.clearProductData(productId);
-
-    for (const id of productService.refreshTargetIdentifiers(productId, product)) {
-      void onProductRefreshRequestedSideEffect.apply({ identifier: id });
-    }
-
-    setClearCacheDialogOpen(false);
-    toast.success({ title: t('feature.productSettings.toast.cacheCleared', { productName }) });
-  };
-
-  const requestedPermissions = buildRequestedPermissions(permissionEntries, accountAccess, t);
+  const headerProps = useProductHeaderProps({ product, fallbackName: productId });
 
   return (
-    <>
-      <SettingsList title={productName} onBack={onBack}>
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl text-chrome-muted [&>svg]:size-8">
-              <ProductIcon icon={product?.icon} className="size-full object-cover" />
-            </div>
-
-            {product?.description ? <p className="text-sm text-chrome-muted">{product.description}</p> : null}
-
-            <div className="flex items-center gap-2">
-              <Button size="sm" onClick={() => setClearCacheDialogOpen(true)}>
-                <PaintbrushIcon className="size-4" />
-                {t('feature.productSettings.clearCache')}
-              </Button>
-              <Button size="sm" onClick={() => setForgetDialogOpen(true)}>
-                <TrashIcon className="size-4" />
-                {t('feature.productSettings.forgetApp')}
-              </Button>
-              {cacheSize > 0 ? <span className="text-xs text-chrome-muted">{formatBytes(cacheSize)}</span> : null}
-            </div>
-          </div>
-
-          <Slot id={productSettingsSectionsSlot} props={{ productId }} />
-
-          <SettingsSection layout="list" title={t('feature.productSettings.requestedPermissions')}>
-            {requestedPermissions.length === 0 && (
-              <div className="px-3 py-4 text-center text-xs text-chrome-muted">{t('feature.productSettings.noPermissions')}</div>
-            )}
-            {requestedPermissions.map(({ id, label, icon: permIcon, statusText }) => (
-              <ListItem
-                key={id}
-                icon={permIcon}
-                label={label}
-                description={statusText}
-                chevron
-                onClick={() =>
-                  navigate({
-                    to: '/settings/privacy/apps/$productId/$permissionId',
-                    params: { productId, permissionId: id },
-                  })
-                }
-              />
-            ))}
-          </SettingsSection>
+    <SettingsList back={{ label: t('feature.productSettings.title'), onClick: onBack }}>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3 px-1">
+          <ProductHeader {...headerProps} />
+          {product?.description ? <p className="max-w-prose text-base text-chrome-text">{product.description}</p> : null}
         </div>
-      </SettingsList>
 
-      <ConfirmDialog
-        confirmLabel={t('feature.productSettings.clearCache')}
-        confirmVariant="primary"
-        description={t('feature.productSettings.clearCacheDialog.description')}
-        open={clearCacheDialogOpen}
-        title={t('feature.productSettings.clearCacheDialog.title', { productName })}
-        cancelLabel={t('common.action.cancel')}
-        onConfirm={handleClearCache}
-        onOpenChange={setClearCacheDialogOpen}
-      />
+        <Slot id={productSettingsSectionsSlot} props={{ productId }} />
 
-      <ConfirmDialog
-        confirmLabel={t('feature.productSettings.forgetApp')}
-        confirmVariant="danger"
-        description={t('feature.productSettings.forgetDialog.description', { productName })}
-        open={forgetDialogOpen}
-        title={t('feature.productSettings.forgetDialog.title', { productName })}
-        cancelLabel={t('common.action.cancel')}
-        onConfirm={handleForget}
-        onOpenChange={setForgetDialogOpen}
-      />
-    </>
+        {/* Keyed by the app, so its disclosures and dialogs start closed when the route moves to another app. */}
+        <Fragment key={productId}>
+          <RequestedPermissionsSection productId={productId} />
+          <ProductDataSection productId={productId} productName={headerProps.name} product={product} onForgotten={onBack} />
+        </Fragment>
+      </div>
+    </SettingsList>
   );
 };
-
-const ConfirmDialog = ({
-  open,
-  onOpenChange,
-  title,
-  description,
-  confirmLabel,
-  confirmVariant,
-  cancelLabel,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  confirmLabel: string;
-  confirmVariant: 'primary' | 'danger';
-  cancelLabel: string;
-  onConfirm: VoidFunction;
-}) => (
-  <Dialog.Root open={open} onOpenChange={onOpenChange}>
-    <Dialog.Content>
-      <SurfaceHeader.Root>
-        <Dialog.Title>{title}</Dialog.Title>
-        <Dialog.Description>{description}</Dialog.Description>
-      </SurfaceHeader.Root>
-      <Dialog.Footer>
-        <div className="flex w-full gap-2">
-          <div className="flex-1">
-            <Dialog.Close asChild>
-              <Button horizontalSize="fill">{cancelLabel}</Button>
-            </Dialog.Close>
-          </div>
-          <div className="flex-1">
-            <Button variant={confirmVariant} horizontalSize="fill" onClick={onConfirm}>
-              {confirmLabel}
-            </Button>
-          </div>
-        </div>
-      </Dialog.Footer>
-    </Dialog.Content>
-  </Dialog.Root>
-);
-
-type RequestedPermission = {
-  id: string;
-  label: string;
-  icon: ReactNode;
-  statusText: string;
-};
-
-function buildRequestedPermissions(
-  permissionEntries: ProductPermissionEntry[],
-  accountAccess: GrantedAccountAccess[],
-  t: (id: string, values?: Record<string, string | number>) => string,
-): RequestedPermission[] {
-  // Only rows the user has actually answered: a slot exists exactly when a decision
-  // does, so an untouched permission is not a "requested" one.
-  const result: RequestedPermission[] = permissionEntries.flatMap(entry => {
-    if (entry.status === 'ask') return [];
-    const meta = getPermissionMeta(entry.permissionId);
-    if (!meta) return [];
-
-    return [
-      {
-        id: meta.id,
-        label: t(meta.labelKey),
-        icon: meta.icon,
-        statusText: t(STATUS_LABEL_KEYS[entry.status]),
-      },
-    ];
-  });
-
-  if (accountAccess.length > 0) {
-    const aliasStatus = permissionsService.rollupPermissionStatus(accountAccess.map(entry => entry.status));
-    result.push({
-      id: 'Alias',
-      label: t('feature.productSettings.aliasPermission.label'),
-      icon: <Link2Icon />,
-      statusText: t(STATUS_LABEL_KEYS[aliasStatus]),
-    });
-  }
-
-  return result;
-}

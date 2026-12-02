@@ -6,7 +6,15 @@ import {
 } from '@parity/truapi-host';
 
 import { type PermissionId, PERMISSION_IDS } from './constants';
-import { type DevicePermissionType, type OsDevicePermissionStatus, type PermissionStatus } from './types';
+import {
+  type DevicePermissionType,
+  type GrantedAccountAccess,
+  type GrantedPattern,
+  type GrantedPermissionId,
+  type OsDevicePermissionStatus,
+  type PermissionStatus,
+  type ProductPermissionEntry,
+} from './types';
 
 const SETTINGS_ID_TO_DEVICE_NAME = {
   Microphone: 'Microphone',
@@ -53,12 +61,6 @@ const OS_GATED_DEVICE_PERMISSIONS: readonly string[] = ['Camera', 'Microphone'];
 // The bridge only resolves Camera/Microphone on macOS; everything else is granted as decided.
 function isOsGatedDevicePermission(permission: string): permission is 'Camera' | 'Microphone' {
   return OS_GATED_DEVICE_PERMISSIONS.includes(permission);
-}
-
-function rollupPermissionStatus(statuses: PermissionStatus[]): PermissionStatus {
-  if (statuses.includes('granted')) return 'granted';
-  if (statuses.includes('denied')) return 'denied';
-  return 'ask';
 }
 
 /**
@@ -199,6 +201,23 @@ function catalogueRequests(): PermissionAuthorizationRequest[] {
   });
 }
 
+function grantedPermissionIds(
+  entries: ProductPermissionEntry[],
+  patterns: GrantedPattern[],
+  accountAccess: GrantedAccountAccess[],
+): GrantedPermissionId[] {
+  const ids: GrantedPermissionId[] = entries.filter(entry => entry.status === 'granted').map(entry => entry.permissionId);
+
+  if (patterns.some(entry => entry.status === 'granted')) {
+    ids.push('ExternalRequest');
+  }
+  if (accountAccess.some(entry => entry.status === 'granted')) {
+    ids.push('AccountAccess');
+  }
+
+  return ids;
+}
+
 export const permissionsService = {
   toAuthorizationRequest,
   toAccountAccessRequest,
@@ -207,10 +226,10 @@ export const permissionsService = {
   fromAuthorizationStatus,
   toDevicePermissionStatus,
   catalogueRequests,
+  grantedPermissionIds,
   isStoredAsDevicePermission,
   getDevicePermissionName,
   getSettingsPermissionId,
   isPermissionId,
   isOsGatedDevicePermission,
-  rollupPermissionStatus,
 };

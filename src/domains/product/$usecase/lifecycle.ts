@@ -33,11 +33,17 @@ async function listCoreProductIds(productId: string): Promise<string[]> {
   return [...new Set([productId, ...owners])];
 }
 
-// Product-internal teardown: drop the row and cached archives, then clear the
-// sandbox. The product's core state (grants, keys, storage) is the core's to clear,
-// and dashboard detachment is cross-domain: the product-management aggregate owns
-// both and calls this after them.
+// Product-internal teardown: drop the row, the core's stored slots and cached
+// archives, then clear the sandbox. Asking the core to clear the product
+// (`clearProductState`) and dashboard detachment are cross-domain: the
+// product-management aggregate owns both and calls this after them.
+//
+// The slot sweep is the host's job per the core's `CoreStorage` contract: the core
+// only drops slots it holds in memory, so a product it never opened this run keeps
+// its permission, auto-signing and subtree slots, and stays listed as interacted.
 async function purgeProduct(productId: string): Promise<boolean> {
+  const slotOwnerIds = await listCoreProductIds(productId);
+
   // Read the row's executables BEFORE deleting so we can pass each executable's
   // contenthash to invalidateExecutableArchive for precise cache eviction.
   const existingResult = await productDb.getByBaseName(productId);
@@ -57,6 +63,10 @@ async function purgeProduct(productId: string): Promise<boolean> {
 
   const [deleteResult] = await Promise.all([
     productDb.delete(productId),
+    // Best-effort like the declined-updates wipe below: a failed sweep must not abort the rest of the reset.
+    coreStorageRepository.clearProductSlots(slotOwnerIds, [dotNsService.labelOf(productId)]).catch(error => {
+      console.warn('clearProductSlots failed for', productId, error);
+    }),
     offlineCacheUseCase.evictArchives(productId),
     // Best-effort: a failing declined-updates wipe must not abort the rest of
     // the reset, otherwise declined rows would leak past a forget.

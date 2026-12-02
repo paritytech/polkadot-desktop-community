@@ -31,13 +31,11 @@ export const RouteErrorFallback = ({ error, info, reset }: ErrorComponentProps) 
         )}
       </div>
       <div className="flex flex-col items-center gap-4 self-stretch" style={{ appRegion: 'no-drag' }}>
-        <Button onClick={reset}>
-          <RefreshCwIcon className="h-4 w-4" />
+        <Button icon={<RefreshCwIcon />} onClick={reset}>
           {t('common.action.retry')}
         </Button>
         {isElectron() && (
-          <Button variant="ghost" onClick={handleDownloadLogs}>
-            <DownloadIcon className="h-4 w-4" />
+          <Button variant="ghost" icon={<DownloadIcon />} onClick={handleDownloadLogs}>
             {t('common.action.downloadLogs')}
           </Button>
         )}

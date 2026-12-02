@@ -668,6 +668,8 @@
       "forgetApp": "Olvidar app",
       "requestedPermissions": "Permisos solicitados",
       "noPermissions": "No se han solicitado permisos",
+      "askIsDefault": "Preguntar es la opción predeterminada",
+      "permissionAccess": "Acceso a {permission}",
       "toast": {
         "appReset": "{productName} se ha restablecido",
         "cacheCleared": "Caché de {productName} borrada"
@@ -681,22 +683,25 @@
         "description": "Esto borrará todos los datos del sitio y restablecerá los permisos de {productName}. La pestaña seguirá abierta; todo se recargará de cero la próxima vez que la abras."
       },
       "webDomains": {
-        "dialogTitle": "Gestionar el acceso a dominios web de {productName}"
-      },
-      "appPermission": {
-        "title": "Acceso a {permission} de {productName}",
-        "description": "Estos ajustes controlan el acceso a {permission} de la app {productName} y de sus modos individuales",
-        "resetToDefault": "Restablecer valores predeterminados",
-        "noDomainsRequested": "Todavía no se han solicitado dominios"
+        "count": "{count, plural, one {# dominio} other {# dominios}}",
+        "access": "Acceso a {domain}"
       },
       "aliasPermission": {
         "label": "Alias",
         "description": "Gestiona el acceso al alias entre apps para esta app",
-        "contextsLabel": "Contextos de alias",
-        "contextsDescription": "Gestiona el acceso por contexto de alias",
-        "noContextsRequested": "Todavía no se han solicitado contextos de alias",
-        "dialogTitle": "Gestionar el acceso al contexto de alias de la app {productName}"
-      }
+        "contextCount": "{count, plural, one {# contexto} other {# contextos}}",
+        "access": "Acceso para {product}"
+      },
+      "data": {
+        "title": "Datos en este dispositivo",
+        "cacheLabel": "Caché",
+        "cacheDescription": "Archivos temporales y contenido almacenado localmente",
+        "forgetDescription": "Borra todos los datos del sitio y restablece los permisos"
+      },
+      "noMatch": "Ninguna app coincide con «{query}»",
+      "clearSearch": "Borrar búsqueda",
+      "allowedPermissions": "Permitido: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -796,17 +801,18 @@
         "onchain": "Acciones en la cadena",
         "service": "Acceso a servicios"
       },
-      "status": {
-        "ask": "Preguntar (predeterminado)",
-        "granted": "Permitido",
-        "denied": "Denegado"
+      "statusAction": {
+        "ask": "Preguntar",
+        "granted": "Permitir",
+        "denied": "Denegar"
       },
       "detail": {
         "rulesTitle": "Reglas y salvaguardas",
         "appsLabel": "Apps",
         "noApps": "Ninguna app ha solicitado este permiso",
         "allowedFor": "Permitido para {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "Acceso a {permission} para {productName}"
       },
       "permission": {
         "Clipboard": {

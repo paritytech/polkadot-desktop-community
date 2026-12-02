@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
 
@@ -39,5 +39,12 @@ describe('SettingsList', () => {
 
     expect(scroller).toHaveClass('scroll-below-header-16');
     expect(scroller).not.toHaveClass('scroll-below-header-12');
+  });
+
+  it('renders only the labelled back button in a nested page header', () => {
+    renderSettingsList(<SettingsList back={{ label: 'Apps', onClick: vi.fn() }}>body</SettingsList>);
+
+    expect(screen.getByRole('button', { name: 'Apps' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
   });
 });

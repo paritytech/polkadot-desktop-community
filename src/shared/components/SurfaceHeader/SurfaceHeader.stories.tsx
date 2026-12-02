@@ -46,7 +46,7 @@ const smallIcon = (
 
 export const Combinations: Story = {
   render: () => (
-    <div className="flex w-96 flex-col gap-6 bg-bg-surface-container p-4">
+    <div className="flex w-96 flex-col gap-6 bg-chrome-surface p-4">
       <Example caption='inset="none": title'>
         <SurfaceHeader.Root>
           <SurfaceHeader.Title>Title</SurfaceHeader.Title>

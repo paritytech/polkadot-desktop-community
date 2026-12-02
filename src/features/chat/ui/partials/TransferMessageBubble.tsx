@@ -38,7 +38,7 @@ export const TransferMessageBubble = ({ message, content, isMe, isSeen = false, 
           <div
             className={cnTw(
               'flex w-full flex-col items-center justify-center rounded-xl p-4',
-              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-bg-surface-container',
+              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
             )}
           >
             <p

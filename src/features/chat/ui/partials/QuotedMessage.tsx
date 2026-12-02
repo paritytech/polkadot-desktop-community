@@ -26,7 +26,7 @@ export const QuotedMessage = ({ title, text, media, tone = 'default', frame = 'b
         // Concentric with the host, 4px inside it: a bubble (16px) or the composer field (8px).
         frame === 'bubble' && 'rounded-xl',
         frame === 'composer' && 'rounded-sm',
-        tone === 'default' && 'border-stroke-tertiary bg-bg-surface-container text-fg-primary',
+        tone === 'default' && 'border-stroke-tertiary bg-chrome-surface text-fg-primary',
         tone === 'inverted' && 'border-fg-secondary-inverted bg-bg-surface-nested-inverted text-fg-primary-inverted',
       )}
     >

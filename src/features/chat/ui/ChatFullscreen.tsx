@@ -500,7 +500,7 @@ const RequestsListView = ({ requests, selected, hideByDefault, onBack, onSelect,
         <SurfaceHeader.Title>{t('feature.chat.request.entryTitle')}</SurfaceHeader.Title>
       </SurfaceHeader.Root>
       <div className="px-2 pt-2 pb-1">
-        <div className="rounded-lg bg-bg-surface-nested px-4 py-3 text-center text-xs text-fg-secondary">
+        <div className="rounded-lg bg-chrome-surface-nested px-4 py-3 text-center text-xs text-fg-secondary">
           {t('feature.chat.request.listHint')}
         </div>
       </div>

@@ -22,7 +22,7 @@ export const ChatSearchBar = ({ query, inputRef, resultCount, resultIndex, onQue
   const canNavigate = hasQuery && hasResults;
 
   return (
-    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-stroke-primary bg-bg-surface-container px-2">
+    <div className="flex h-12 shrink-0 items-center gap-2 border-b border-stroke-primary bg-chrome-surface px-2">
       <Input
         ref={inputRef}
         leading={<SearchIcon />}

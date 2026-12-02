@@ -164,4 +164,31 @@ describe('SurfaceHeader', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the destination on a labelled back button', async () => {
+    const onClick = vi.fn();
+    renderSurfaceHeader(
+      <SurfaceHeader.Root>
+        <SurfaceHeader.BackButton label="Permissions" onClick={onClick} />
+      </SurfaceHeader.Root>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Permissions' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('pulls either back button back by its start inset', () => {
+    renderSurfaceHeader(
+      <SurfaceHeader.Root>
+        <SurfaceHeader.BackButton label="Apps" onClick={() => {}} />
+        <SurfaceHeader.BackButton onClick={() => {}} />
+      </SurfaceHeader.Root>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Apps' }).parentElement).toHaveClass('-ms-2');
+    expect(screen.getByRole('button', { name: 'Back' }).parentElement).toHaveClass('-ms-2');
+  });
 });

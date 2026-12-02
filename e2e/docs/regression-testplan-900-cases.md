@@ -147,13 +147,13 @@ on result upload.
 14798 | + | TC-6.2.3 Deny external origin shows blocked toast
 14799 | - | TC-6.2.4 Queued remote permission prompts are shown one at a time
 14800 | + | TC-6.3.1 View an app's requested permissions
-14801 | + | TC-6.3.2 Change an app's permission status via the per-app entity page
-14802 | + | TC-6.3.3 Reset an app permission to default
+14801 | + | TC-6.3.2 Change an app's permission status on the app page
+14802 | + | TC-6.3.3 Reset an app permission to Ask
 14803 | - | TC-6.3.4 Manage External Request (web domains) per app
 14804 | - | TC-6.3.5 Bulk-change ExternalRequest status applies to all patterns
 14805 | + | TC-6.4.1 View permissions list grouped by category
 14806 | + | TC-6.4.2 Permission detail lists apps using it
-14807 | + | TC-6.4.3 Change a permission's status per app from the permission detail page
+14807 | + | TC-6.4.3 Change a permission's status per app from the permission page
 14808 | - | TC-6.4.4 Clipboard permission denied → allowed transition takes effect
 14809 | + | TC-6.5.1 Approve alias access with Allow Always
 14810 | + | TC-6.5.2 Deny and Allow Once for alias access

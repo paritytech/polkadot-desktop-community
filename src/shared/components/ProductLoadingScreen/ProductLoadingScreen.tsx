@@ -22,7 +22,7 @@ type Props = {
 
 export const ProductLoadingScreen = ({ identifier, message, spinnerAnimated = true }: Props) => {
   return (
-    <div className="flex h-full w-full items-center justify-center bg-bg-surface-nested p-4 text-fg-primary duration-500 animate-in fade-in">
+    <div className="flex h-full w-full items-center justify-center bg-chrome-surface-nested p-4 text-fg-primary duration-500 animate-in fade-in">
       <div className="flex w-full max-w-85.5 flex-col items-center gap-10">
         <Spinner size={120} animated={spinnerAnimated} />
         {message ?? <ProductLoadingPhrase identifier={identifier} />}
