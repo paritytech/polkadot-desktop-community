@@ -768,21 +768,4 @@ describe('board from a stored layout', () => {
       expect(dashboardLayoutService.findProductCardSize([favoritesFolder(['my-app'])], 'my-app')).toBeNull();
     });
   });
-
-  describe('stripLegacyTopLevelCard', () => {
-    it('drops a same-id content card but keeps a folder with that id', () => {
-      const cards = [userFolder('my-app', ['x']), widget('my-app'), widget('other')];
-
-      const next = dashboardLayoutService.stripLegacyTopLevelCard(cards, 'my-app');
-
-      expect(next.map(item => item.i)).toEqual(['my-app', 'other']);
-      expect(dashboardLayoutService.isFolderCard(next[0]!)).toBe(true);
-    });
-
-    it('returns the same array when no card matches', () => {
-      const cards = [widget('other')];
-
-      expect(dashboardLayoutService.stripLegacyTopLevelCard(cards, 'my-app')).toBe(cards);
-    });
-  });
 });

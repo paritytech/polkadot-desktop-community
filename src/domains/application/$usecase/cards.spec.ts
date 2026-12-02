@@ -131,13 +131,13 @@ describe('addCardToLayout', () => {
     expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
   });
 
-  it('keeps the favourites folder holding the same product', async () => {
+  it('rejects the id of a folder without saving', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['app.dot'])]));
 
-    const result = await cardsUseCase.addCardToLayout(widgetCard('app.dot'));
+    const result = await cardsUseCase.addCardToLayout({ ...widgetCard('app.dot'), i: FAVORITES_FOLDER_ID });
 
-    expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([favouritesFolder(['app.dot']), { ...widgetCard('app.dot'), x: 1 }]);
+    expect(result).toEqual({ ok: false });
+    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
   });
 });
 

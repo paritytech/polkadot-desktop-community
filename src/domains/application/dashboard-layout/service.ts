@@ -941,12 +941,6 @@ function findProductCardSize(cards: DashboardCard[], productId: string): { w: nu
   return found ? { w: found.w, h: found.h } : null;
 }
 
-// A folder with the card's id is a separate placement and stays.
-function stripLegacyTopLevelCard(cards: DashboardCard[], cardId: string): DashboardCard[] {
-  const next = cards.filter(card => card.i !== cardId || isFolderCard(card));
-  return next.length === cards.length ? cards : next;
-}
-
 /**
  * The board a brand-new user starts with: a single product card.
  *
@@ -1044,5 +1038,4 @@ export const dashboardLayoutService = {
   hasCard,
   findCardSize,
   findProductCardSize,
-  stripLegacyTopLevelCard,
 };

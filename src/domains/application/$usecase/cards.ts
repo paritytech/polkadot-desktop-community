@@ -14,9 +14,9 @@ async function seedDefaultMainLayout(productId: string): Promise<boolean> {
   return saveResult.isOk();
 }
 
-// Places a single top-level card: reject a duplicate of this id → sweep a legacy
-// same-id card (a folder of the same id survives) → place → persist. The card's
-// content payload is opaque, so this path is identical for every kind. The
+// Places a single top-level card: read the board → reject the add when any card,
+// a folder included, already holds this id → place → save. The card's content
+// payload is opaque, so this path is identical for every kind. The
 // favourites-folder add path (folders.ts) mutates folder items instead.
 async function addCardToLayout(card: DashboardCard): Promise<{ ok: boolean }> {
   const board = await readMainBoard();
@@ -25,8 +25,7 @@ async function addCardToLayout(card: DashboardCard): Promise<{ ok: boolean }> {
 
   if (dashboardLayoutService.hasCard(cards, card.i)) return { ok: false };
 
-  const stripped = dashboardLayoutService.stripLegacyTopLevelCard(cards, card.i);
-  const saveResult = await saveMainBoard(dashboardLayoutService.placeCard(stripped, card));
+  const saveResult = await saveMainBoard(dashboardLayoutService.placeCard(cards, card));
   return { ok: saveResult.isOk() };
 }
 
