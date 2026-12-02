@@ -11,10 +11,10 @@ type Retained = { scope: string; keys: string[] };
  * @param scope Subject of the list; a change starts the retained keys afresh
  */
 export function useRetainedKeys(keys: readonly string[], scope: string): string[] {
-  const [retained, setRetained] = useState<Retained>({ scope, keys: [...keys] });
+  const [retained, setRetained] = useState<Retained>({ scope, keys: [...new Set(keys)] });
 
   if (retained.scope !== scope) {
-    setRetained({ scope, keys: [...keys] });
+    setRetained({ scope, keys: [...new Set(keys)] });
   } else {
     const added = keys.filter(key => !retained.keys.includes(key));
 

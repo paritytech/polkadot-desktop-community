@@ -3,7 +3,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
 import {
@@ -85,13 +85,18 @@ describe('ProductSettingsPage', () => {
     }));
     watchProductPermissions.mockImplementation(({ productId }) => of(productId === 'a.dot' ? microphoneGranted : []));
     const consoleError = vi.spyOn(console, 'error');
+    onTestFinished(() => consoleError.mockRestore());
 
+    const user = userEvent.setup();
     const { rerender } = renderPage('a.dot');
     await screen.findByRole('group', { name: 'Microphone access' });
+    await user.click(screen.getByRole('button', { name: 'Forget App' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
 
     rerender(page('b.dot'));
 
     await waitFor(() => expect(screen.queryByRole('group', { name: 'Microphone access' })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getAllByText('Requested permissions')).toHaveLength(1);
     expect(consoleError.mock.calls.flat().join(' ')).not.toContain('same key');
   });

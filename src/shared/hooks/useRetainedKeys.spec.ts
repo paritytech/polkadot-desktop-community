@@ -8,26 +8,37 @@ import { useRetainedKeys } from './useRetainedKeys';
 
 type Props = { keys: string[]; scope: string };
 
-const render = (keys: string[]) =>
-  renderHook(({ keys, scope }: Props) => useRetainedKeys(keys, scope), { initialProps: { keys, scope: 'one' } });
+function renderRetainedKeys(keys: string[]) {
+  return renderHook(({ keys, scope }: Props) => useRetainedKeys(keys, scope), { initialProps: { keys, scope: 'one' } });
+}
 
 describe('useRetainedKeys', () => {
   it('returns the keys it is given', () => {
-    const { result } = render(['a', 'b']);
+    const { result } = renderRetainedKeys(['a', 'b']);
 
     expect(result.current).toEqual(['a', 'b']);
   });
 
   it('keeps a key the input drops', () => {
-    const { result, rerender } = render(['a', 'b']);
+    const { result, rerender } = renderRetainedKeys(['a', 'b']);
 
     rerender({ keys: ['b'], scope: 'one' });
 
     expect(result.current).toEqual(['a', 'b']);
   });
 
+  it('de-duplicates keys on the first render and after a scope change', () => {
+    const { result, rerender } = renderRetainedKeys(['a', 'a', 'b']);
+
+    expect(result.current).toEqual(['a', 'b']);
+
+    rerender({ keys: ['c', 'c'], scope: 'two' });
+
+    expect(result.current).toEqual(['c']);
+  });
+
   it('appends a new key in the order first seen', () => {
-    const { result, rerender } = render(['a', 'b']);
+    const { result, rerender } = renderRetainedKeys(['a', 'b']);
 
     rerender({ keys: ['c', 'a'], scope: 'one' });
 
@@ -35,7 +46,7 @@ describe('useRetainedKeys', () => {
   });
 
   it('keeps its identity while nothing is added', () => {
-    const { result, rerender } = render(['a']);
+    const { result, rerender } = renderRetainedKeys(['a']);
     const first = result.current;
 
     rerender({ keys: ['a'], scope: 'one' });
@@ -44,7 +55,7 @@ describe('useRetainedKeys', () => {
   });
 
   it('starts afresh when the scope changes', () => {
-    const { result, rerender } = render(['a', 'b']);
+    const { result, rerender } = renderRetainedKeys(['a', 'b']);
 
     rerender({ keys: ['x'], scope: 'two' });
 

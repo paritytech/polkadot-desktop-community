@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
+import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { NEVER, of } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
@@ -33,12 +34,27 @@ const TICKETS: Product = {
   executables: {},
 };
 
-const renderPage = () =>
-  render(
-    <TranslationProvider>
-      <ProductListSettingsPage />
-    </TranslationProvider>,
-  );
+// The page navigates through `useNavigate`, so it renders inside a real router over an in-memory history.
+const renderPage = async () => {
+  const rootRoute = createRootRoute();
+  const pageRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/',
+    component: () => (
+      <TranslationProvider>
+        <ProductListSettingsPage />
+      </TranslationProvider>
+    ),
+  });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([pageRoute]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
+  // A RouterProvider renders nothing until the router has matched its first location.
+  await router.load();
+
+  return render(<RouterProvider router={router} />);
+};
 
 describe('ProductListSettingsPage', () => {
   beforeEach(() => {
@@ -54,7 +70,7 @@ describe('ProductListSettingsPage', () => {
   it('renders a permission-only row with the raw id as fallback label', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'permissionOnly', productId: 'browsed.dot' }]));
 
-    renderPage();
+    await renderPage();
 
     await waitFor(() => expect(resolveFromChain).toHaveBeenCalledWith(expect.objectContaining({ identifier: 'browsed.dot' })));
     expect(screen.getAllByText('browsed.dot').length).toBeGreaterThan(0);
@@ -63,28 +79,37 @@ describe('ProductListSettingsPage', () => {
   it('does not chain-resolve localhost permission-only entries', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'permissionOnly', productId: 'localhost:5173' }]));
 
-    renderPage();
+    await renderPage();
 
     expect((await screen.findAllByText('localhost:5173')).length).toBeGreaterThan(0);
     expect(resolveFromChain).not.toHaveBeenCalled();
   });
 
-  it('shows loading rows until the list settles', () => {
+  it('shows loading rows until the list settles', async () => {
     watchInteractedProducts.mockReturnValue(NEVER);
 
-    const { container } = renderPage();
+    const { container } = await renderPage();
 
     const busy = container.querySelector<HTMLElement>('[aria-busy="true"]');
     expect(busy).not.toBeNull();
     expect(within(busy ?? container).queryByRole('button')).toBeNull();
   });
 
+  it('stops showing loading rows when the list read fails', async () => {
+    watchInteractedProducts.mockReturnValue(throwError(() => new Error('read failed')));
+
+    const { container } = await renderPage();
+
+    await waitFor(() => expect(container.querySelector('[aria-busy="true"]')).toBeNull());
+  });
+
   it('says when a search matches nothing and clears it', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'committed', product: TICKETS }]));
 
-    renderPage();
+    const { container } = await renderPage();
 
     expect(await screen.findByText('Ticket App')).toBeTruthy();
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
 
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'wallet' } });
 
@@ -124,7 +149,7 @@ describe('ProductListSettingsPage', () => {
       ]),
     );
 
-    renderPage();
+    await renderPage();
 
     expect(
       await screen.findByRole('img', {

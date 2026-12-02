@@ -59,7 +59,7 @@ describe('PermissionListPage', () => {
     expect(row).toHaveTextContent('No apps');
   });
 
-  it('shows the icons of the first three apps', async () => {
+  it('shows at most three app icons', async () => {
     const productIds = ['a.dot', 'b.dot', 'c.dot', 'd.dot'];
     mocks.aggregated = [
       {

@@ -43,7 +43,13 @@ export const PermissionDisclosureRow = ({
         label={label}
         description={description}
         action={
-          <Button variant="ghost" size="md" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
+          <Button
+            variant="ghost"
+            size="md"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen(previous => !previous)}
+          >
             {countLabel}
             <ChevronDownIcon
               className={cnTw('text-chrome-muted transition-transform motion-reduce:transition-none', open && 'rotate-180')}
@@ -51,24 +57,22 @@ export const PermissionDisclosureRow = ({
           </Button>
         }
       />
-      {open ? (
-        <div id={listId} className="ms-13 flex flex-col">
-          {entries.map(entry => (
-            <ListItem
-              key={entry.key}
-              testId={TEST_IDS.permissionRow}
-              label={entry.label}
-              action={
-                <PermissionStatusControl
-                  label={accessLabel(entry.label)}
-                  value={entry.status}
-                  onChange={status => onStatusChange(entry.key, status)}
-                />
-              }
-            />
-          ))}
-        </div>
-      ) : null}
+      <div id={listId} hidden={!open} className="ms-13 flex flex-col">
+        {entries.map(entry => (
+          <ListItem
+            key={entry.key}
+            testId={TEST_IDS.permissionRow}
+            label={entry.label}
+            action={
+              <PermissionStatusControl
+                label={accessLabel(entry.label)}
+                value={entry.status}
+                onChange={status => onStatusChange(entry.key, status)}
+              />
+            }
+          />
+        ))}
+      </div>
     </>
   );
 };

@@ -115,7 +115,7 @@ describe('PermissionDetailPage', () => {
     await waitFor(() => expect(isPressed(control, 'Ask')).toBe(true));
   });
 
-  it('keeps the reported answer when the write fails', async () => {
+  it('keeps the reported answer after a rejected write', async () => {
     seedTicketsProduct();
     aggregated$.next(MICROPHONE_HELD);
     vi.spyOn(permissionsUseCase, 'setPermissionStatus').mockRejectedValue(new Error('core gone'));
@@ -125,12 +125,15 @@ describe('PermissionDetailPage', () => {
     const control = await findTicketsControl();
     fireEvent.click(within(control).getByRole('button', { name: 'Deny' }));
 
-    await waitFor(() => expect(permissionsUseCase.setPermissionStatus).toHaveBeenCalled());
+    await waitFor(() => expect(permissionsUseCase.setPermissionStatus).toHaveBeenCalledTimes(1));
+    await expect(vi.mocked(permissionsUseCase.setPermissionStatus).mock.results[0]?.value).rejects.toThrow('core gone');
     expect(isPressed(control, 'Allow')).toBe(true);
     expect(isPressed(control, 'Deny')).toBe(false);
   });
 
   it('shows the empty state for a permission no app answered', async () => {
+    aggregated$.next([{ id: 'Camera', grantedCount: 1, apps: [{ productId: 'tickets.dot', status: 'granted' }] }]);
+
     await renderPage('Microphone');
 
     expect(await screen.findByText('No apps have requested this permission')).toBeTruthy();

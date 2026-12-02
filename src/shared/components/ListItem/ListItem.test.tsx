@@ -67,6 +67,10 @@ describe('ListItem', () => {
     await user.click(screen.getByRole('button', { name: 'Allow' }));
 
     expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Ticket App' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it('renders only the action button when the row has no onClick', () => {

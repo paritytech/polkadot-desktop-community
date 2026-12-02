@@ -7,13 +7,14 @@ import { cnTw } from '@/shared/utils';
 // content only. A description with several lines wraps each line's pieces in one <span>; every top-level element of
 // the node becomes its own truncated line.
 type Content =
-  | { icon?: ReactNode; label: ReactNode; description?: ReactNode; body?: never }
+  | { icon?: ReactNode; label: ReactNode; description?: ReactNode; disabled?: boolean; body?: never }
   | {
       /** The row's main content in place of `icon`, `label` and `description`, such as a `ProductHeader`. Phrasing content only. */
       body: ReactNode;
       icon?: never;
       label?: never;
       description?: never;
+      disabled?: never;
     };
 
 type Props = Content & {
@@ -21,7 +22,6 @@ type Props = Content & {
   chevron?: boolean;
   action?: ReactNode;
   selected?: boolean;
-  disabled?: boolean;
   /** A row that spans its list edge to edge, with no inset around it: square corners instead of the rounded hover. */
   flush?: boolean;
   title?: string;
@@ -65,12 +65,11 @@ export const ListItem = ({
   onClick,
   testId,
 }: Props) => {
-  const leading =
-    icon && !body ? (
-      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl [&>svg]:size-5 [&>svg]:text-chrome-muted">
-        {icon}
-      </span>
-    ) : null;
+  const leading = icon ? (
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl [&>svg]:size-5 [&>svg]:text-chrome-muted">
+      {icon}
+    </span>
+  ) : null;
   const text = body ? (
     <span className="flex min-w-0 flex-1">{body}</span>
   ) : (

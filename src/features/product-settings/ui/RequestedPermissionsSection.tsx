@@ -24,8 +24,8 @@ export const RequestedPermissionsSection = ({ productId }: Props) => {
   const { t } = useTranslation();
   const setPermissionStatus = useSetPermissionStatus();
   const { data: entries, fulfilled } = useWatchProductPermissions(productId);
-  const { data: patterns } = useWatchGrantedPatterns(productId);
-  const { data: accountAccess } = useWatchGrantedAccountAccess(productId);
+  const { data: patterns, fulfilled: patternsFulfilled } = useWatchGrantedPatterns(productId);
+  const { data: accountAccess, fulfilled: accountAccessFulfilled } = useWatchGrantedAccountAccess(productId);
 
   // A key reset to Ask leaves its read; its row stays, with Ask pressed, until the page shows another app.
   const permissionIds = useRetainedKeys(
@@ -69,7 +69,9 @@ export const RequestedPermissionsSection = ({ productId }: Props) => {
       title={t('feature.productSettings.requestedPermissions')}
       meta={hasRows ? t('feature.productSettings.askIsDefault') : undefined}
     >
-      {fulfilled && !hasRows ? <EmptyState icon={<ShieldIcon />} title={t('feature.productSettings.noPermissions')} /> : null}
+      {fulfilled && patternsFulfilled && accountAccessFulfilled && !hasRows ? (
+        <EmptyState icon={<ShieldIcon />} title={t('feature.productSettings.noPermissions')} />
+      ) : null}
       {answered.map(meta => {
         const label = t(meta.labelKey);
 

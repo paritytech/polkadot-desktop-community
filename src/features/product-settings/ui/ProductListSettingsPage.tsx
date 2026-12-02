@@ -12,7 +12,7 @@ export const ProductListSettingsPage = () => {
   const { t } = useTranslation();
   const { data: tld } = useDotNsTld();
   const navigate = useNavigate();
-  const { data: interacted, fulfilled } = useInteractedProducts();
+  const { data: interacted, fulfilled, error } = useInteractedProducts();
   const [query, setQuery] = useState('');
 
   const trimmedQuery = query.trim();
@@ -36,7 +36,7 @@ export const ProductListSettingsPage = () => {
   };
 
   const renderList = () => {
-    if (!fulfilled) {
+    if (!fulfilled && !error) {
       return (
         <div aria-busy="true">
           <SettingsSection layout="list">

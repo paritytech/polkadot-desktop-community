@@ -4,7 +4,14 @@ import { Button, ListItem, SettingsSection } from '@/shared/components';
 import { Grid2x2Icon, ImportIcon, MessageCircleIcon, ScanIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { type ExecutableKind, type SemVer, manifestService, useDisplayedProduct, useIsPinned } from '@/domains/product';
+import {
+  type ExecutableKind,
+  type SemVer,
+  isLocalhostUrl,
+  manifestService,
+  useDisplayedProduct,
+  useIsPinned,
+} from '@/domains/product';
 import { useAvailableUpdates } from '../hooks/useNewerVersionAvailable';
 import { openOfflineAccessDialog } from '../state/dialogState';
 
@@ -72,7 +79,7 @@ const UpdateRow = ({ productId, kind, fromVersion, toVersion }: UpdateRowProps) 
 
 export const OfflineAccessSection = ({ productId }: Props) => {
   const { t } = useTranslation();
-  const { data: product } = useDisplayedProduct(productId);
+  const { data: product } = useDisplayedProduct(isLocalhostUrl(productId) ? null : productId);
   const pinned = useIsPinned(productId);
   const updates = useAvailableUpdates(productId);
 
