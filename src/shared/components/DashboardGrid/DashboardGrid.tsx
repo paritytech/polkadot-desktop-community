@@ -36,8 +36,6 @@ export function widgetSpanWidthCss(span: number): string {
   return gutters > 0 ? `calc(${columns} + ${gutters}px)` : `calc(${columns})`;
 }
 
-export const DASHBOARD_GRID_SNAP_Y_STEP = 8 / 4;
-
 // Prevents items from going outside horizontal grid bounds (x < 0 or x + w > cols).
 // react-grid-layout's calcXYRaw does not clamp x, which can lead to correctBounds()
 // setting w = cols when x becomes negative — corrupting the layout width.

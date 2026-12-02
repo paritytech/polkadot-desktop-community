@@ -10,8 +10,8 @@
  * The library has no RTL support (no notion of direction anywhere in its dist), so the grid
  * is kept in LTR geometry by anchoring the origin back to the left edge. Item widths are
  * already explicit, so pinning `left` costs nothing, and `direction` is deliberately left
- * alone — card CONTENT stays RTL. This also realigns drag hit-testing and the swap overlay,
- * which compute `left` physically from the container's left edge.
+ * alone — card CONTENT stays RTL. This also realigns drag hit-testing, which computes
+ * `left` physically from the container's left edge.
  *
  * Widget ORDER stays left-to-right in RTL; true order mirroring (first widget top-right)
  * means mirroring x across the persisted layout and is a separate change.
@@ -43,15 +43,6 @@
   @apply rounded-xl opacity-100;
   border: 2px dashed rgba(128, 128, 128, 0.5);
   background-color: rgba(128, 128, 128, 0.18);
-}
-
-.dashboard-swap-overlay {
-  @apply rounded-xl;
-  position: absolute;
-  z-index: 3;
-  border: 2px dashed rgba(128, 128, 128, 0.5);
-  background-color: rgba(128, 128, 128, 0.18);
-  pointer-events: none;
 }
 
 .react-grid-item button,
