@@ -143,7 +143,7 @@
   --chrome-bottom: oklch(96.72% 0.0163 12.78);
   --chrome-text: oklch(13.83% 0.0172 311);
   --chrome-text-muted: oklch(32.33% 0.0294 304.71);
-  --chrome-text-faint: oklch(70.96% 0.0215 308.12);
+  --chrome-text-faint: oklch(71.34% 0.05 12.78);
   --chrome-primary-top: oklch(27.72% 0.0267 304.24);
   --chrome-primary-bottom: oklch(13.83% 0.0172 311);
   --chrome-on-primary: oklch(97.25% 0.0045 314.8);
@@ -167,7 +167,7 @@
   --chrome-bottom: oklch(17% 0.0199 309.58);
   --chrome-text: oklch(97.25% 0.0045 314.8);
   --chrome-text-muted: oklch(90.58% 0.0103 311.17);
-  --chrome-text-faint: oklch(59.95% 0.0285 305.58);
+  --chrome-text-faint: oklch(60.33% 0.07 305.58);
   --chrome-primary-top: oklch(97.25% 0.0045 314.8);
   --chrome-primary-bottom: oklch(90.58% 0.0103 311.17);
   --chrome-on-primary: oklch(13.83% 0.0172 311);
@@ -190,7 +190,7 @@
   --chrome-bottom: oklch(97.91% 0.018 78.24);
   --chrome-text: oklch(14.57% 0.0102 45.74);
   --chrome-text-muted: oklch(33.68% 0.0146 71.57);
-  --chrome-text-faint: oklch(72.73% 0.0115 76.57);
+  --chrome-text-faint: oklch(72.79% 0.04 76.57);
   --chrome-primary-top: oklch(28.95% 0.0138 67.23);
   --chrome-primary-bottom: oklch(14.57% 0.0102 45.74);
   --chrome-on-primary: oklch(97.59% 0.0013 106.42);
@@ -214,7 +214,7 @@
   --chrome-bottom: oklch(18.28% 0.0103 52.8);
   --chrome-text: oklch(97.59% 0.0013 106.42);
   --chrome-text-muted: oklch(91.2% 0.006 59.65);
-  --chrome-text-faint: oklch(60.95% 0.0139 75.3);
+  --chrome-text-faint: oklch(61.02% 0.045 75.3);
   --chrome-primary-top: oklch(97.59% 0.0013 106.42);
   --chrome-primary-bottom: oklch(91.2% 0.006 59.65);
   --chrome-on-primary: oklch(14.57% 0.0102 45.74);
@@ -237,7 +237,7 @@
   --chrome-bottom: oklch(97.96% 0.0247 164.47);
   --chrome-text: oklch(15.37% 0.0078 163.92);
   --chrome-text-muted: oklch(35.54% 0.0118 171.08);
-  --chrome-text-faint: oklch(73.36% 0.0107 164.76);
+  --chrome-text-faint: oklch(72.98% 0.04 164.76);
   --chrome-primary-top: oklch(30.84% 0.0122 170.89);
   --chrome-primary-bottom: oklch(15.37% 0.0078 163.92);
   --chrome-on-primary: oklch(97.73% 0.0025 165.08);
@@ -261,7 +261,7 @@
   --chrome-bottom: oklch(19.41% 0.0087 169.28);
   --chrome-text: oklch(97.73% 0.0025 165.08);
   --chrome-text-muted: oklch(91.72% 0.0067 160.07);
-  --chrome-text-faint: oklch(63% 0.0146 159.69);
+  --chrome-text-faint: oklch(62.61% 0.045 159.69);
   --chrome-primary-top: oklch(97.73% 0.0025 165.08);
   --chrome-primary-bottom: oklch(91.72% 0.0067 160.07);
   --chrome-on-primary: oklch(15.37% 0.0078 163.92);
