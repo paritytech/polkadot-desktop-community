@@ -1,20 +1,24 @@
 // @vitest-environment happy-dom
 
 import { RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { of } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TranslationProvider } from '@/shared/translation';
-import { permissionsUseCase } from '@/domains/product';
+import { type AggregatedPermission, permissionsUseCase } from '@/domains/product';
 
 import { PermissionListPage } from './PermissionListPage';
 
 // The aggregated-permission read is core-backed, not resource-backed, so the use-case
 // method behind the hook is spied in place; the hook itself stays real.
-vi.spyOn(permissionsUseCase, 'watchAggregatedPermissions').mockImplementation(() =>
-  of([{ id: 'Microphone', grantedCount: 1, apps: [{ productId: 'tickets.dot', status: 'granted' }] }]),
-);
+const mocks: { aggregated: AggregatedPermission[] } = { aggregated: [] };
+
+vi.spyOn(permissionsUseCase, 'watchAggregatedPermissions').mockImplementation(() => of(mocks.aggregated));
+
+beforeEach(() => {
+  mocks.aggregated = [{ id: 'Microphone', grantedCount: 1, apps: [{ productId: 'tickets.dot', status: 'granted' }] }];
+});
 
 // The page navigates through `useNavigate`, so it renders inside a real router over an in-memory history.
 const renderPage = async () => {
@@ -53,5 +57,23 @@ describe('PermissionListPage', () => {
     const row = await screen.findByRole('button', { name: /Bluetooth/ });
 
     expect(row).toHaveTextContent('No apps');
+  });
+
+  it('shows the icons of the first three apps', async () => {
+    const productIds = ['a.dot', 'b.dot', 'c.dot', 'd.dot'];
+    mocks.aggregated = [
+      {
+        id: 'Microphone',
+        grantedCount: 4,
+        apps: productIds.map(productId => ({ productId, status: 'granted' })),
+      },
+    ];
+
+    await renderPage();
+
+    const row = await screen.findByRole('button', { name: /Microphone/ });
+
+    expect(within(row).getByText('4 apps')).toBeTruthy();
+    expect(row.querySelectorAll('[data-slot="app-icon"]')).toHaveLength(3);
   });
 });
