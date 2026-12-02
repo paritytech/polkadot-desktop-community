@@ -1,4 +1,4 @@
-import { type ComponentProps } from 'react';
+import { type ComponentProps, type ReactElement } from 'react';
 
 import { cnTw } from '@/shared/utils';
 
@@ -6,6 +6,8 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'className'> & {
   variant?: 'secondary' | 'primary' | 'danger' | 'ghost';
   size?: 'md' | 'sm';
   horizontalSize?: 'normal' | 'condensed' | 'fill';
+  /** A glyph that leads the label. The button sizes it and narrows its start padding to balance it. */
+  icon?: ReactElement;
 };
 
 export const Button = ({
@@ -15,10 +17,10 @@ export const Button = ({
   type,
   disabled,
   style,
+  icon,
+  children,
   ...rest
 }: ButtonProps) => {
-  // The reduced start padding of the normal and fill sizes assumes an icon leads the label:
-  // CSS cannot see text nodes, so a trailing icon matches too.
   return (
     <button
       {...rest}
@@ -28,8 +30,8 @@ export const Button = ({
         "inline-flex pressable cursor-pointer items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus motion-reduce:transition-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         size === 'md' && 'h-control text-sm',
         size === 'sm' && 'h-control-sm text-xs',
-        horizontalSize !== 'condensed' && size === 'md' && 'px-4 has-[>svg:first-child]:ps-3',
-        horizontalSize !== 'condensed' && size === 'sm' && 'px-3',
+        horizontalSize !== 'condensed' && size === 'md' && (icon ? 'ps-3 pe-4' : 'px-4'),
+        horizontalSize !== 'condensed' && size === 'sm' && (icon ? 'ps-2 pe-3' : 'px-3'),
         horizontalSize === 'condensed' && size === 'md' && 'px-1.5',
         horizontalSize === 'condensed' && size === 'sm' && 'px-1',
         horizontalSize === 'fill' && 'w-full',
@@ -48,6 +50,9 @@ export const Button = ({
       )}
       style={{ appRegion: 'no-drag', ...style }}
       data-no-app-focus
-    />
+    >
+      {icon ? <span className="flex shrink-0 [&>svg]:size-4">{icon}</span> : null}
+      {children}
+    </button>
   );
 };
