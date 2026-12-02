@@ -138,7 +138,6 @@ dashboardCardSDK(dashboardFeature, {
         <FolderCardContent
           cardId={props.card.i}
           items={folderPayload.items}
-          isActivePage={props.isActivePage}
           maxVisibleItems={maxVisibleItems}
           iconSize={iconSize}
         />

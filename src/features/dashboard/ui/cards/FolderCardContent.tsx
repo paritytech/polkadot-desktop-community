@@ -10,7 +10,6 @@ import { FolderGrid } from '../folder/FolderGrid';
 type Props = {
   cardId: string;
   items: string[];
-  isActivePage: boolean;
   maxVisibleItems: number;
   iconSize: FolderItemIconSize;
 };
@@ -21,7 +20,7 @@ type Props = {
 // and the open action are content-generic: rendering goes through
 // `folderItemContentTransformer` (per cell) and opening through
 // `openFavoriteItemSideEffect`, so the dashboard host stays product-agnostic.
-export const FolderCardContent = ({ cardId, items, isActivePage, maxVisibleItems, iconSize }: Props) => {
+export const FolderCardContent = ({ cardId, items, maxVisibleItems, iconSize }: Props) => {
   const { t } = useTranslation();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
@@ -42,12 +41,10 @@ export const FolderCardContent = ({ cardId, items, isActivePage, maxVisibleItems
   };
 
   const handleBrowseApps = () => {
-    if (!isActivePage) return;
     void openAddToFavoritesSideEffect.apply(undefined);
   };
 
   const handleRemove = (widgetId: string) => {
-    if (!isActivePage) return;
     void foldersUseCase.removeItemFromFolder(widgetId);
   };
 
@@ -55,7 +52,6 @@ export const FolderCardContent = ({ cardId, items, isActivePage, maxVisibleItems
   // Favorites SPA reads and writes. Only the visible prefix is passed; the use case
   // reorders that subset in place, leaving overflow items untouched.
   const handleReorderItems = (orderedItemIds: string[]) => {
-    if (!isActivePage) return;
     void foldersUseCase.reorderFolderItems(cardId, orderedItemIds);
   };
 

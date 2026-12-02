@@ -35,20 +35,14 @@ const foldersUseCase = {
 const renderCard = () =>
   render(
     <TranslationProvider>
-      <FolderCardContent cardId="folder-1" items={[]} isActivePage maxVisibleItems={6} iconSize="44" />
+      <FolderCardContent cardId="folder-1" items={[]} maxVisibleItems={6} iconSize="44" />
     </TranslationProvider>,
   );
 
-const renderPopulatedCard = (isActivePage: boolean) =>
+const renderPopulatedCard = () =>
   render(
     <TranslationProvider>
-      <FolderCardContent
-        cardId="folder-1"
-        items={['a', 'b', 'c']}
-        isActivePage={isActivePage}
-        maxVisibleItems={6}
-        iconSize="44"
-      />
+      <FolderCardContent cardId="folder-1" items={['a', 'b', 'c']} maxVisibleItems={6} iconSize="44" />
     </TranslationProvider>,
   );
 
@@ -78,19 +72,10 @@ describe('FolderCardContent reordering', () => {
 
   it('persists a widget reorder as folder item order — the same write the Favorites SPA uses', async () => {
     const user = userEvent.setup();
-    renderPopulatedCard(true);
+    renderPopulatedCard();
 
     await user.click(screen.getByTestId('reorder'));
 
     expect(foldersUseCase.reorderFolderItems).toHaveBeenCalledWith('folder-1', REORDERED_IDS);
-  });
-
-  it('ignores a reorder coming from a non-active dashboard page', async () => {
-    const user = userEvent.setup();
-    renderPopulatedCard(false);
-
-    await user.click(screen.getByTestId('reorder'));
-
-    expect(foldersUseCase.reorderFolderItems).not.toHaveBeenCalled();
   });
 });
