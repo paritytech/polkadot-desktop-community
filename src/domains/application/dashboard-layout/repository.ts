@@ -6,7 +6,13 @@ import { type DashboardLayoutItemRow, type DashboardLayoutRow, database, streamT
 import { toError } from '@/shared/utils';
 
 import { parseDashboardCardPayload } from './schemas';
-import { type DashboardCard, type DashboardCardPayload, type DashboardLayout, type MainDashboardLayoutSnapshot } from './types';
+import {
+  type DashboardCard,
+  type DashboardCardPayload,
+  type DashboardLayout,
+  type MainDashboardLayoutSnapshot,
+  type StoredMainLayout,
+} from './types';
 
 // Legacy on-disk shapes — pre-card-refactor. Read-only converters below
 // hydrate them into `DashboardCard`s on every read; new writes always use the
@@ -78,6 +84,12 @@ function resolvePages(layout: StoredLayout | null | undefined): DashboardCard[][
   return null;
 }
 
+function resolveStored(layout: StoredLayout | undefined): StoredMainLayout | null {
+  if (!layout) return null;
+  if (layout.pages && layout.pages.length > 0) return { legacyPages: layout.pages.map(rowsToCards) };
+  return { cards: rowsToCards(layout.items ?? []) };
+}
+
 function clampIndex(index: number | undefined, pageCount: number): number {
   if (!index || index < 0) return 0;
   if (pageCount <= 0) return 0;
@@ -103,6 +115,21 @@ export const dashboardLayoutDb = {
           updatedAt: stored.updatedAt,
         };
       }),
+      toError,
+    );
+  },
+
+  getMainStored(): ResultAsync<StoredMainLayout | null, Error> {
+    return ResultAsync.fromPromise(table.get('main').then(resolveStored), toError);
+  },
+
+  subscribeToMainStored(): Observable<StoredMainLayout | null> {
+    return streamTable(table, t => t.get('main')).pipe(map(resolveStored));
+  },
+
+  saveMainCards(cards: DashboardCard[]): ResultAsync<void, Error> {
+    return ResultAsync.fromPromise(
+      table.put({ id: 'main', items: cards, updatedAt: Date.now() }).then(() => undefined),
       toError,
     );
   },

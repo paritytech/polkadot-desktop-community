@@ -5,9 +5,13 @@ import { layoutInteractionSession } from '@/shared/components';
 import { useRead } from '@/shared/hooks';
 import { cardsUseCase } from '../$usecase/cards';
 
-import { mainDashboardLayoutResource, saveMainActivePage, saveMainLayout } from './resource';
+import { dashboardBoardResource, mainDashboardLayoutResource, saveMainActivePage, saveMainLayout } from './resource';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard } from './types';
+
+const EMPTY_CARDS: DashboardCard[] = [];
+
+export const useDashboardCards = () => useRead(dashboardBoardResource, { params: {}, defaultValue: EMPTY_CARDS });
 
 const EMPTY_FAVORITES: ReadonlySet<string> = new Set();
 
