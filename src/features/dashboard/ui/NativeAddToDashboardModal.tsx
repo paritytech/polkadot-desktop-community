@@ -33,13 +33,10 @@ export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddT
     [addContent],
   );
 
-  const handleViewDashboard = useCallback(
-    (pageIndex: number) => {
-      onClose();
-      navigate({ to: '/dashboard', search: { page: pageIndex } });
-    },
-    [navigate, onClose],
-  );
+  const handleViewDashboard = useCallback(() => {
+    onClose();
+    navigate({ to: '/dashboard' });
+  }, [navigate, onClose]);
 
   return (
     <AddToDashboardDialogShell isOpen={isOpen} onClose={onClose}>

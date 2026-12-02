@@ -27,7 +27,7 @@ type AddWidgetModalDbProps = {
   favoriteProductIds: ReadonlySet<string>;
   isOpen: boolean;
   onClose: () => void;
-  onViewDashboard: (pageIndex: number) => void;
+  onViewDashboard: VoidFunction;
 };
 
 const SidebarItemIcon = ({ entry }: { entry: AddWidgetSidebarEntry }) => {
