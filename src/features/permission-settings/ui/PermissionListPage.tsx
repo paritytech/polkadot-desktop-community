@@ -3,8 +3,11 @@ import { FormattedMessage } from 'react-intl';
 
 import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
+import { cnTw } from '@/shared/utils';
 import { type PermissionId, useWatchAggregatedPermissions } from '@/domains/product';
 import { PERMISSION_CATEGORIES, PERMISSION_METADATA } from '@/widgets/Permission';
+
+import { PermissionAppsStack } from './PermissionAppsStack';
 
 export const PermissionListPage = () => {
   const { t } = useTranslation();
@@ -27,18 +30,29 @@ export const PermissionListPage = () => {
 
           return (
             <SettingsSection layout="list" key={category.key} title={t(category.labelKey)}>
-              {aggregatedByCategory.map(({ meta, agg }) => (
-                <ListItem
-                  key={meta.id}
-                  icon={meta.icon}
-                  label={t(meta.labelKey)}
-                  description={
-                    <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: agg?.apps.length ?? 0 }} />
-                  }
-                  chevron
-                  onClick={() => handleClick(meta.id)}
-                />
-              ))}
+              {aggregatedByCategory.map(({ meta, agg }) => {
+                const productIds = agg?.apps.map(app => app.productId) ?? [];
+                const hasApps = productIds.length > 0;
+
+                return (
+                  <ListItem
+                    key={meta.id}
+                    icon={meta.icon}
+                    label={hasApps ? t(meta.labelKey) : <span className="font-medium text-chrome-muted">{t(meta.labelKey)}</span>}
+                    description={t(meta.descriptionKey)}
+                    meta={
+                      <span className="flex items-center gap-3">
+                        {hasApps ? <PermissionAppsStack productIds={productIds.slice(0, 3)} /> : null}
+                        <span className={cnTw('tabular-nums', !hasApps && 'text-chrome-faint')}>
+                          <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: productIds.length }} />
+                        </span>
+                      </span>
+                    }
+                    chevron
+                    onClick={() => handleClick(meta.id)}
+                  />
+                );
+              })}
             </SettingsSection>
           );
         })}
