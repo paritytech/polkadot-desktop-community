@@ -26,13 +26,11 @@ export const FallbackScreen = () => {
         )}
       </div>
       <div className="flex flex-col items-center gap-4 self-stretch" style={{ appRegion: 'no-drag' }}>
-        <Button onClick={handleRetry}>
-          <RefreshCwIcon className="h-4 w-4" />
+        <Button icon={<RefreshCwIcon />} onClick={handleRetry}>
           {t('common.action.retry')}
         </Button>
         {isElectron() && (
-          <Button variant="ghost" onClick={handleDownloadLogs}>
-            <DownloadIcon className="h-4 w-4" />
+          <Button variant="ghost" icon={<DownloadIcon />} onClick={handleDownloadLogs}>
             {t('common.action.downloadLogs')}
           </Button>
         )}
