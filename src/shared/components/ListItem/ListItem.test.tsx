@@ -174,4 +174,32 @@ describe('ListItem', () => {
 
     expect(screen.getByRole('button', { name: 'Wallet' })).toHaveClass('focus-visible:after:outline-2');
   });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('spaces a clickable row by the same gap as a row with an action', () => {
+    render(
+      <>
+        <ListItem label="A" onClick={vi.fn()} />
+        <ListItem label="B" action={<span>x</span>} />
+      </>,
+    );
+
+    expect(screen.getByText('A').closest('.pressable-row')).toHaveClass('gap-3');
+    expect(screen.getByText('B').parentElement?.parentElement).toHaveClass('gap-3');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('squares a flush clickable row', () => {
+    render(<ListItem label="A" flush onClick={vi.fn()} />);
+
+    expect(screen.getByRole('button', { name: 'A' })).not.toHaveClass('rounded-xl');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('squares a flush row with an action', () => {
+    render(<ListItem label="B" flush action={<span>x</span>} testId="row" onClick={vi.fn()} />);
+
+    expect(screen.getByTestId('row')).not.toHaveClass('rounded-xl');
+    expect(screen.getByRole('button', { name: 'B' })).not.toHaveClass('after:rounded-xl');
+  });
 });

@@ -17,7 +17,11 @@ export const SettingsSection = ({ title, meta, layout = 'plain', children }: Pro
         </div>
       ) : null}
       <div
-        className={cnTw('rounded-xl bg-chrome-well shadow-chrome-inset', layout === 'plain' && 'p-3', layout === 'list' && 'p-1')}
+        className={cnTw(
+          'rounded-xl bg-chrome-well shadow-chrome-inset',
+          layout === 'plain' && 'p-3',
+          layout === 'list' && 'overflow-hidden',
+        )}
       >
         {children}
       </div>

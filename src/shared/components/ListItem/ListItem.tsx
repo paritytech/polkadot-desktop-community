@@ -100,7 +100,7 @@ export const ListItem = ({
         )}
         onClick={onClick}
       >
-        <span className="flex min-w-0 flex-1 pressable-content items-center gap-2 pressable-row">
+        <span className="flex min-w-0 flex-1 pressable-content items-center gap-3 pressable-row">
           {leading}
           {text}
           {trailing}
