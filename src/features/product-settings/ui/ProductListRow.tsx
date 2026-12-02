@@ -66,12 +66,14 @@ export const ProductListRow = ({ productId, product, onClick }: Props) => {
 
   return (
     <ListItem
-      body={<ProductHeader {...header} />}
+      body={<ProductHeader {...header} iconSize="40" />}
       meta={
-        <span className="flex items-center gap-3">
-          {icons}
-          <span className="w-16 text-end tabular-nums">{cacheSize > 0 ? formatBytes(cacheSize) : null}</span>
-        </span>
+        icons || cacheSize > 0 ? (
+          <span className="flex items-center gap-3">
+            {icons}
+            {cacheSize > 0 ? <span className="tabular-nums">{formatBytes(cacheSize)}</span> : null}
+          </span>
+        ) : undefined
       }
       chevron
       flush
@@ -84,7 +86,7 @@ export const ProductListRowSkeleton = () => (
   <ListItem
     body={
       <span className="flex items-center gap-4">
-        <span className="size-11 animate-pulse rounded-lg bg-chrome-fill" />
+        <span className="size-10 animate-pulse rounded-lg bg-chrome-fill" />
         <span className="flex flex-col gap-1">
           <span className="h-3 w-40 animate-pulse rounded bg-chrome-fill" />
           <span className="h-2 w-24 animate-pulse rounded bg-chrome-fill" />

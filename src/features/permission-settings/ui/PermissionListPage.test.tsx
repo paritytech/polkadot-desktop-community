@@ -51,14 +51,6 @@ describe('PermissionListPage', () => {
     expect(row).toHaveTextContent('Used for features like voice calls, messaging and audio recording');
   });
 
-  it('says no apps for a permission nobody answered', async () => {
-    await renderPage();
-
-    const row = await screen.findByRole('button', { name: /Bluetooth/ });
-
-    expect(row).toHaveTextContent('No apps');
-  });
-
   it('shows at most three app icons', async () => {
     const productIds = ['a.dot', 'b.dot', 'c.dot', 'd.dot'];
     mocks.aggregated = [

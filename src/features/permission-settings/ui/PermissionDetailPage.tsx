@@ -60,6 +60,17 @@ export const PermissionDetailPage = ({ permissionId, onBack }: Props) => {
           <SurfaceHeader.Description>{t(meta.descriptionKey)}</SurfaceHeader.Description>
         </SurfaceHeader.Root>
 
+        <SettingsSection title={t('feature.permissionSettings.detail.rulesTitle')}>
+          <ul className="flex flex-col gap-2">
+            {meta.ruleKeys.map(key => (
+              <li key={key} className="flex items-start gap-2 text-sm text-chrome-text">
+                <CheckIcon className="mt-0.5 size-4 shrink-0 text-chrome-muted" />
+                {t(key)}
+              </li>
+            ))}
+          </ul>
+        </SettingsSection>
+
         <SettingsSection
           layout="list"
           title={t('feature.permissionSettings.detail.appsLabel')}
@@ -78,17 +89,6 @@ export const PermissionDetailPage = ({ permissionId, onBack }: Props) => {
               onOpen={() => openApp(productId)}
             />
           ))}
-        </SettingsSection>
-
-        <SettingsSection title={t('feature.permissionSettings.detail.rulesTitle')}>
-          <ul className="flex flex-col gap-2">
-            {meta.ruleKeys.map(key => (
-              <li key={key} className="flex items-start gap-2 text-sm text-chrome-text">
-                <CheckIcon className="mt-0.5 size-4 shrink-0 text-chrome-muted" />
-                {t(key)}
-              </li>
-            ))}
-          </ul>
         </SettingsSection>
       </div>
     </SettingsList>

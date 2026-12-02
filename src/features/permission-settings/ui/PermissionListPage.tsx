@@ -3,7 +3,6 @@ import { FormattedMessage } from 'react-intl';
 
 import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
-import { cnTw } from '@/shared/utils';
 import { type PermissionId, useWatchAggregatedPermissions } from '@/domains/product';
 import { PERMISSION_CATEGORIES, PERMISSION_METADATA } from '@/widgets/Permission';
 
@@ -41,12 +40,14 @@ export const PermissionListPage = () => {
                     label={hasApps ? t(meta.labelKey) : <span className="font-medium text-chrome-muted">{t(meta.labelKey)}</span>}
                     description={t(meta.descriptionKey)}
                     meta={
-                      <span className="flex items-center gap-3">
-                        {hasApps ? <PermissionAppsStack productIds={productIds.slice(0, 3)} /> : null}
-                        <span className={cnTw('tabular-nums', !hasApps && 'text-chrome-faint')}>
-                          <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: productIds.length }} />
+                      hasApps ? (
+                        <span className="flex items-center gap-3">
+                          <PermissionAppsStack productIds={productIds.slice(0, 3)} />
+                          <span className="tabular-nums">
+                            <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: productIds.length }} />
+                          </span>
                         </span>
-                      </span>
+                      ) : undefined
                     }
                     chevron
                     flush

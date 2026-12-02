@@ -21,7 +21,7 @@ export const PermissionAppRow = ({ productId, permissionLabel, status, onStatusC
   return (
     <ListItem
       testId={TEST_IDS.permissionRow}
-      body={<ProductHeader {...header} />}
+      body={<ProductHeader {...header} iconSize="40" />}
       action={
         <PermissionStatusControl
           label={t('feature.permissionSettings.detail.accessFor', { permission: permissionLabel, productName: header.name })}
