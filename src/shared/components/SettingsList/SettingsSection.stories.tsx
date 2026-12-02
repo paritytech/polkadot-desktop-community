@@ -30,8 +30,8 @@ export const List: Story = {
     layout: 'list',
     children: (
       <>
-        <ListItem icon={<GlobeIcon />} label="Polkadot" chevron onClick={() => {}} />
-        <ListItem icon={<GlobeIcon />} label="Kusama" chevron onClick={() => {}} />
+        <ListItem icon={<GlobeIcon />} label="Polkadot" chevron flush onClick={() => {}} />
+        <ListItem icon={<GlobeIcon />} label="Kusama" chevron flush onClick={() => {}} />
       </>
     ),
   },

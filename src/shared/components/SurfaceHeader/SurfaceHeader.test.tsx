@@ -178,4 +178,29 @@ describe('SurfaceHeader', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('pulls a labelled back button back by its start padding', () => {
+    renderSurfaceHeader(
+      <SurfaceHeader.Root>
+        <SurfaceHeader.BackButton label="Apps" onClick={() => {}} />
+      </SurfaceHeader.Root>,
+    );
+
+    const wrapper = screen.getByRole('button', { name: 'Apps' }).parentElement;
+
+    expect(wrapper).toHaveClass('-ms-3');
+    expect(wrapper).not.toHaveClass('-ms-2');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('keeps the icon-only back button pulled back by its inset', () => {
+    renderSurfaceHeader(
+      <SurfaceHeader.Root>
+        <SurfaceHeader.BackButton onClick={() => {}} />
+      </SurfaceHeader.Root>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Back' }).parentElement).toHaveClass('-ms-2');
+  });
 });
