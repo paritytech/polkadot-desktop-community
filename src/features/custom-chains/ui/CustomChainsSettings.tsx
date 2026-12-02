@@ -2,7 +2,7 @@ import { memo, useId, useState } from 'react';
 import { firstValueFrom } from 'rxjs';
 import * as v from 'valibot';
 
-import { Button, IconButton, Input, Label, ListItem, SettingsList, SettingsSection, toast } from '@/shared/components';
+import { Button, IconButton, Input, Label, List, SettingsList, SettingsSection, toast } from '@/shared/components';
 import { TrashIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -110,29 +110,30 @@ export const CustomChainsSettings = memo(() => {
 
         {entryList.length > 0 && (
           <SettingsSection title={t('feature.customChains.registeredSection')} layout="list">
-            {entryList.map(([hash, entry]) => (
-              <ListItem
-                key={hash}
-                testId={TEST_IDS.customChainsEntry}
-                label={entry.name}
-                description={
-                  <>
+            <List.Root>
+              {entryList.map(([hash, entry]) => (
+                <List.Item
+                  key={hash}
+                  testId={TEST_IDS.customChainsEntry}
+                  action={
+                    <IconButton
+                      data-testid={TEST_IDS.customChainsRemoveButton}
+                      label={t('feature.customChains.removeChainAriaLabel', { name: entry.name })}
+                      onClick={() => remove.run({ chainId: v.parse(genesisHash, hash) })}
+                    >
+                      <TrashIcon />
+                    </IconButton>
+                  }
+                >
+                  <List.Label>{entry.name}</List.Label>
+                  <List.Description>
                     <span>{entry.endpoints[0]}</span>
                     {/* eslint-disable-next-line formatjs/no-literal-string-in-jsx */}
                     <span className="font-mono">{hash.slice(0, 18)}…</span>
-                  </>
-                }
-                action={
-                  <IconButton
-                    data-testid={TEST_IDS.customChainsRemoveButton}
-                    label={t('feature.customChains.removeChainAriaLabel', { name: entry.name })}
-                    onClick={() => remove.run({ chainId: v.parse(genesisHash, hash) })}
-                  >
-                    <TrashIcon />
-                  </IconButton>
-                }
-              />
-            ))}
+                  </List.Description>
+                </List.Item>
+              ))}
+            </List.Root>
           </SettingsSection>
         )}
 

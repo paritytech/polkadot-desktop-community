@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { EmptyState, SettingsList, SettingsSection, SurfaceHeader } from '@/shared/components';
+import { EmptyState, List, SettingsList, SettingsSection, SurfaceHeader } from '@/shared/components';
 import { useRetainedKeys } from '@/shared/hooks';
 import { CheckIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
@@ -76,19 +76,21 @@ export const PermissionDetailPage = ({ permissionId, onBack }: Props) => {
           title={t('feature.permissionSettings.detail.appsLabel')}
           meta={productIds.length > 0 ? t('feature.permissionSettings.appCount', { count: productIds.length }) : undefined}
         >
-          {fulfilled && productIds.length === 0 ? (
-            <EmptyState icon={meta.icon} title={t('feature.permissionSettings.detail.noApps')} />
-          ) : null}
-          {productIds.map(productId => (
-            <PermissionAppRow
-              key={productId}
-              productId={productId}
-              permissionLabel={label}
-              status={apps.find(app => app.productId === productId)?.status ?? 'ask'}
-              onStatusChange={status => changeStatus(productId, status)}
-              onOpen={() => openApp(productId)}
-            />
-          ))}
+          <List.Root>
+            {fulfilled && productIds.length === 0 ? (
+              <EmptyState icon={meta.icon} title={t('feature.permissionSettings.detail.noApps')} />
+            ) : null}
+            {productIds.map(productId => (
+              <PermissionAppRow
+                key={productId}
+                productId={productId}
+                permissionLabel={label}
+                status={apps.find(app => app.productId === productId)?.status ?? 'ask'}
+                onStatusChange={status => changeStatus(productId, status)}
+                onOpen={() => openApp(productId)}
+              />
+            ))}
+          </List.Root>
         </SettingsSection>
       </div>
     </SettingsList>

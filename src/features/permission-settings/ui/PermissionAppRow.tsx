@@ -1,9 +1,9 @@
-import { ListItem } from '@/shared/components';
+import { AppIcon, List } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { type PermissionStatus, useDisplayedProduct } from '@/domains/product';
 import { PermissionStatusControl } from '@/widgets/Permission';
-import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
+import { useProductHeaderProps } from '@/widgets/ProductHeader';
 
 type Props = {
   productId: string;
@@ -19,9 +19,8 @@ export const PermissionAppRow = ({ productId, permissionLabel, status, onStatusC
   const header = useProductHeaderProps({ product, fallbackName: productId });
 
   return (
-    <ListItem
+    <List.Item
       testId={TEST_IDS.permissionRow}
-      body={<ProductHeader {...header} iconSize="40" />}
       action={
         <PermissionStatusControl
           label={t('feature.permissionSettings.detail.accessFor', { permission: permissionLabel, productName: header.name })}
@@ -29,8 +28,15 @@ export const PermissionAppRow = ({ productId, permissionLabel, status, onStatusC
           onChange={onStatusChange}
         />
       }
-      flush
       onClick={onOpen}
-    />
+    >
+      <List.Icon>
+        <AppIcon size="40" src={header.iconSrc} alt={header.name} />
+      </List.Icon>
+      <List.Label>{header.name}</List.Label>
+      {header.description && header.description !== header.name ? (
+        <List.Description>{header.description}</List.Description>
+      ) : null}
+    </List.Item>
   );
 };
