@@ -125,12 +125,12 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
                 <Button
                   size="sm"
                   data-testid={TEST_IDS.addToFavoritesRetry}
+                  icon={<RotateCwIcon />}
                   onClick={() => {
                     refresh();
                     refreshTld();
                   }}
                 >
-                  <RotateCwIcon className="size-4" />
                   <FormattedMessage id="feature.favorites.addDialog.error.retry" />
                 </Button>
               }
