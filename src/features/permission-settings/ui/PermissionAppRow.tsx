@@ -29,6 +29,7 @@ export const PermissionAppRow = ({ productId, permissionLabel, status, onStatusC
           onChange={onStatusChange}
         />
       }
+      flush
       onClick={onOpen}
     />
   );

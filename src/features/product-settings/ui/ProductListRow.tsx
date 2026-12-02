@@ -74,6 +74,7 @@ export const ProductListRow = ({ productId, product, onClick }: Props) => {
         </span>
       }
       chevron
+      flush
       onClick={onClick}
     />
   );

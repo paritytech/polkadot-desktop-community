@@ -122,6 +122,17 @@ describe('ProductListSettingsPage', () => {
     expect(await screen.findByText('Ticket App')).toBeTruthy();
   });
 
+  it('spans the list well with each app row', async () => {
+    watchInteractedProducts.mockReturnValue(of([{ kind: 'committed', product: TICKETS }]));
+
+    await renderPage();
+
+    const row = (await screen.findByText('Ticket App')).closest('button');
+
+    // happy-dom applies no CSS, so the case checks the wiring.
+    expect(row).not.toHaveClass('rounded-xl');
+  });
+
   it('shows the allowed permissions and the cache size on the row', async () => {
     watchInteractedProducts.mockReturnValue(of([{ kind: 'committed', product: TICKETS }]));
     watchProductPermissions.mockReturnValue(

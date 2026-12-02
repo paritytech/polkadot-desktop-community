@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
 import { type AggregatedPermission, type PersistedProduct, permissionsUseCase, productsResource } from '@/domains/product';
 
@@ -80,6 +81,18 @@ describe('PermissionDetailPage', () => {
 
     expect(isPressed(control, 'Allow')).toBe(true);
     expect(screen.getByText('1 app')).toBeTruthy();
+  });
+
+  it('spans the list well with each app row', async () => {
+    seedTicketsProduct();
+    aggregated$.next(MICROPHONE_HELD);
+
+    await renderPage('Microphone');
+
+    const row = await screen.findByTestId(TEST_IDS.permissionRow);
+
+    // happy-dom applies no CSS, so the case checks the wiring.
+    expect(row).not.toHaveClass('rounded-xl');
   });
 
   it('writes the picked answer to the core', async () => {
