@@ -24,8 +24,7 @@ export type PermissionStatus = 'ask' | 'granted' | 'denied';
 // aggregation.
 export type AppPermissionEntry = {
   productId: string;
-  // Roll-up across modalities: 'granted' if any granted, else 'denied'.
-  status: PermissionStatus;
+  status: Exclude<PermissionStatus, 'ask'>;
 };
 
 // A permission rolled up across every product that answered it. The core clears a slot
