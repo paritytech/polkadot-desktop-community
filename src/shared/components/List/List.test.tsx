@@ -177,3 +177,184 @@ describe('List', () => {
     expect(button).toHaveClass('focus-visible:after:-outline-offset-6');
   });
 });
+
+describe('List.Disclosure', () => {
+  const relay = () => screen.getByRole('button', { name: /Relay/ });
+
+  it('toggles the details from the whole row', async () => {
+    const user = userEvent.setup();
+    render(
+      <List.Disclosure details={<p>More</p>}>
+        <List.Label>Relay</List.Label>
+      </List.Disclosure>,
+    );
+
+    expect(relay()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('More')).toBeNull();
+
+    await user.click(relay());
+
+    expect(relay()).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(relay().getAttribute('aria-controls') ?? '')).toContainElement(screen.getByText('More'));
+
+    await user.click(relay());
+
+    expect(relay()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('More')).toBeNull();
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('turns the chevron when open', async () => {
+    const user = userEvent.setup();
+    render(
+      <List.Disclosure details={<p>More</p>} testId="row">
+        <List.Label>Relay</List.Label>
+      </List.Disclosure>,
+    );
+
+    const chevron = () => screen.getByTestId('row').querySelector('svg');
+    expect(chevron()).not.toHaveClass('rotate-180');
+
+    await user.click(relay());
+
+    expect(chevron()).toHaveClass('rotate-180');
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('starts the panel at the text column with no line above it', async () => {
+    const user = userEvent.setup();
+    render(
+      <List.Disclosure details={<p>More</p>} testId="row">
+        <List.Label>Relay</List.Label>
+      </List.Disclosure>,
+    );
+
+    await user.click(relay());
+
+    const panel = document.getElementById(relay().getAttribute('aria-controls') ?? '');
+    expect(panel).toHaveClass('ps-(--list-text-start)');
+    expect(panel).toHaveClass('*:px-0');
+    expect(panel).toHaveClass('*:not-first:before:-end-3');
+    expect(panel?.previousElementSibling).toBe(screen.getByTestId('row'));
+  });
+
+  it('keeps a nested row action click inside the panel', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+    render(
+      <List.Disclosure
+        details={
+          <List.Item
+            action={
+              <button type="button" onClick={onAction}>
+                Delete
+              </button>
+            }
+          >
+            <List.Label>Domain</List.Label>
+          </List.Item>
+        }
+      >
+        <List.Label>Relay</List.Label>
+      </List.Disclosure>,
+    );
+
+    await user.click(relay());
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(onAction).toHaveBeenCalledTimes(1);
+    expect(relay()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Domain')).toBeInTheDocument();
+  });
+});
+
+describe('List.RadioGroup', () => {
+  type LanguagesProps = {
+    value: string;
+    onValueChange?: (value: string) => void;
+  };
+
+  const Languages = ({ value, onValueChange = vi.fn() }: LanguagesProps) => (
+    <List.RadioGroup label="Language" value={value} onValueChange={onValueChange}>
+      <List.RadioItem value="en">
+        <List.Label>English</List.Label>
+      </List.RadioItem>
+      <List.RadioItem value="es">
+        <List.Label>Spanish</List.Label>
+        <List.Description>Español</List.Description>
+      </List.RadioItem>
+      <List.RadioItem value="fr">
+        <List.Label>French</List.Label>
+      </List.RadioItem>
+    </List.RadioGroup>
+  );
+
+  const radio = (name: string) => screen.getByRole('radio', { name });
+
+  it('names the group and its radios', () => {
+    render(<Languages value="en" />);
+
+    expect(screen.getByRole('radiogroup', { name: 'Language' })).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(radio('Spanish')).toHaveAccessibleDescription('Español');
+  });
+
+  it('checks the item whose value it is given', () => {
+    render(<Languages value="es" />);
+
+    expect(radio('Spanish')).toBeChecked();
+    expect(radio('English')).not.toBeChecked();
+    expect(radio('French')).not.toBeChecked();
+  });
+
+  it('reports a pick and leaves the choice to the owner', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Languages value="en" onValueChange={onValueChange} />);
+
+    await user.click(radio('French'));
+
+    expect(onValueChange).toHaveBeenCalledWith('fr');
+    expect(radio('English')).toBeChecked();
+    expect(radio('French')).not.toBeChecked();
+  });
+
+  it('checks nothing for a value no item has', () => {
+    render(<Languages value="xx" />);
+
+    for (const item of screen.getAllByRole('radio')) {
+      expect(item).not.toBeChecked();
+    }
+  });
+
+  it('shares one name across the radios', () => {
+    render(<Languages value="en" />);
+
+    const names = screen.getAllByRole('radio').map(item => item.getAttribute('name'));
+    expect(names[0]).toBeTruthy();
+    expect(new Set(names).size).toBe(1);
+  });
+
+  it('throws outside a radio group', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(() =>
+      render(
+        <List.RadioItem value="en">
+          <List.Label>English</List.Label>
+        </List.RadioItem>,
+      ),
+    ).toThrow('List.RadioItem must be rendered inside List.RadioGroup');
+
+    consoleError.mockRestore();
+  });
+
+  // happy-dom applies no CSS, so the case checks the wiring.
+  it('draws the focus ring on the row, not on the hidden radio', () => {
+    render(<Languages value="en" />);
+
+    const input = radio('English');
+    expect(input).toHaveClass('outline-none');
+    expect(input.closest('label')).toHaveClass('has-[:focus-visible]:outline-2');
+  });
+});

@@ -1,5 +1,6 @@
-import { type PropsWithChildren, type ReactNode, useId, useMemo } from 'react';
+import { type PropsWithChildren, type ReactNode, createContext, useContext, useId, useMemo, useState } from 'react';
 
+import { ChevronDownIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 
 import { ListChevron, ListDescription, ListIcon, ListLabel, ListMeta, ListRowGrid, ListRowIdsContext } from './ListParts';
@@ -86,6 +87,120 @@ const ListRoot = ({ testId, children }: PropsWithChildren<{ testId?: string }>) 
 
 const ListItemRow = (props: ListItemProps) => <ListRow {...props} />;
 
+type ListDisclosureProps = PropsWithChildren<{ details: ReactNode; testId?: string }>;
+
+// The panel repeats the well's hairline classes on purpose: its lines run past its own `pe-3` to the well's edge, so
+// they end at a different inset, and one shared class set would need a flag.
+const ListDisclosure = ({ details, testId, children }: ListDisclosureProps) => {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div
+      data-slot="list-disclosure"
+      className="relative [--list-text-start:--spacing(3)] has-data-[slot=list-icon]:[--list-text-start:--spacing(16)]"
+    >
+      <ListRow testId={testId} expanded={open} controls={panelId} onClick={() => setOpen(wasOpen => !wasOpen)}>
+        {children}
+        <ChevronDownIcon
+          className={cnTw(
+            'col-start-4 row-span-full ms-3 size-4 shrink-0 text-chrome-muted transition-[rotate] duration-260 ease-chrome motion-reduce:transition-none',
+            open && 'rotate-180',
+          )}
+        />
+      </ListRow>
+      {open && (
+        <div
+          id={panelId}
+          data-slot="list-panel"
+          className="flex flex-col ps-(--list-text-start) pe-3 pb-3 *:px-0 *:[--list-text-start:0] *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:-end-3 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+        >
+          {details}
+        </div>
+      )}
+    </div>
+  );
+};
+
+type ListRadioGroupContextValue = {
+  name: string;
+  value: string;
+  onValueChange: (value: string) => void;
+};
+
+const ListRadioGroupContext = createContext<Nullable<ListRadioGroupContextValue>>(null);
+
+type ListRadioGroupProps = PropsWithChildren<{
+  /** The group's accessible name. */
+  label: string;
+  /** The checked item's value; a value no item has checks none. */
+  value: string;
+  /** Called with the picked item's value; the group shows `value` until its owner changes it. */
+  onValueChange: (value: string) => void;
+}>;
+
+const ListRadioGroup = ({ label, value, onValueChange, children }: ListRadioGroupProps) => {
+  const name = useId();
+  const context = useMemo(() => ({ name, value, onValueChange }), [name, value, onValueChange]);
+
+  return (
+    <ListRadioGroupContext.Provider value={context}>
+      <ListWell role="radiogroup" label={label}>
+        {children}
+      </ListWell>
+    </ListRadioGroupContext.Provider>
+  );
+};
+
+type ListRadioItemProps = PropsWithChildren<{ value: string; testId?: string }>;
+
+const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
+  const context = useContext(ListRadioGroupContext);
+  const labelId = useId();
+  const metaId = useId();
+  const descriptionId = useId();
+  const ids = useMemo(() => ({ labelId, metaId, descriptionId }), [labelId, metaId, descriptionId]);
+  if (!context) {
+    throw new Error('List.RadioItem must be rendered inside List.RadioGroup');
+  }
+
+  const checked = context.value === value;
+
+  return (
+    <label
+      data-slot="list-row"
+      data-testid={testId}
+      style={{ appRegion: 'no-drag' }}
+      className="group/list-row relative flex min-h-14 w-full cursor-pointer items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(10)] hover:bg-chrome-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-chrome-focus"
+    >
+      <input
+        type="radio"
+        className="sr-only outline-none"
+        name={context.name}
+        value={value}
+        checked={checked}
+        aria-labelledby={labelId}
+        aria-describedby={descriptionId}
+        data-no-app-focus
+        onChange={() => context.onValueChange(value)}
+      />
+      <ListRowGrid>
+        <span
+          aria-hidden
+          className={cnTw(
+            'col-start-1 row-span-full me-3 flex size-4 shrink-0 items-center justify-center rounded-full',
+            checked && 'bg-chrome-text',
+            !checked && 'inset-ring-2 inset-ring-chrome-muted',
+          )}
+        >
+          {checked && <span className="size-1.5 rounded-full bg-chrome-on-primary" />}
+        </span>
+        <ListRowIdsContext.Provider value={ids}>{children}</ListRowIdsContext.Provider>
+      </ListRowGrid>
+    </label>
+  );
+};
+
 /**
  * A list of rows in a well. Compose `Root` with rows, and each row with the parts `Icon`, `Label`, `Description`,
  * `Meta` and `Chevron`. Parts take phrasing content only, since a pressable row renders them inside its button. Author
@@ -102,6 +217,23 @@ export const List = {
    * `Description`. An `action` sits at the row's end, after a `Chevron`, outside the button, and keeps its own clicks.
    */
   Item: ListItemRow,
+  /**
+   * A row that opens and closes `details` in a panel under it, from a click anywhere on the row, and turns its chevron
+   * while open. Its children are the row's parts. The panel renders only while open, draws no line between the row and
+   * itself, and starts its rows at the row's text column. A row in a panel MUST NOT carry a `List.Icon`: its line and
+   * padding assume a text column at the panel's start.
+   */
+  Disclosure: ListDisclosure,
+  /**
+   * A well of `RadioItem` rows choosing one value: one Tab stop with arrow-key selection, its radios sharing one name.
+   * It shows `value` until its owner changes it.
+   */
+  RadioGroup: ListRadioGroup,
+  /**
+   * A row of a `RadioGroup` with a radio mark before its parts. Its radio is named by its `Label` and described by its
+   * `Description`. Throws outside a `RadioGroup`.
+   */
+  RadioItem: ListRadioItem,
   /**
    * The row's leading box. A glyph is sized and coloured by the part; an `AppIcon`, `Avatar` or status mark brings its
    * own size.
