@@ -24,7 +24,7 @@ const nativeRequest: DashboardAddRequest = {
   entry,
 };
 
-const registerHandler = (body: (request: DashboardAddRequest) => Promise<{ ok: boolean; pageIndex?: number }> | null) => {
+const registerHandler = (body: (request: DashboardAddRequest) => Promise<{ ok: boolean }> | null) => {
   const handler = { available: () => true, body };
   dashboardCardAddTransformer.registerHandler(handler);
   return () => dashboardCardAddTransformer.removeHandler(handler);
@@ -36,7 +36,7 @@ describe('useAddDashboardContent', () => {
   });
 
   it('invokes the handler registered for a kind and returns its outcome', async () => {
-    const outcome = { ok: true, pageIndex: 2 };
+    const outcome = { ok: true };
     const body = vi.fn((request: DashboardAddRequest) => (request.kind === 'native:chat' ? Promise.resolve(outcome) : null));
     registerHandler(body);
 

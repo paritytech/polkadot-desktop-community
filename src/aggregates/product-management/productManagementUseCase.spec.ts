@@ -65,7 +65,7 @@ describe('ensureDefaultDashboard', () => {
 
 describe('addProductToDashboard', () => {
   it('commits the product, then adds it as a product:widget card', async () => {
-    vi.mocked(cardsUseCase.addCardToLayout).mockResolvedValue({ ok: true, pageIndex: 2 });
+    vi.mocked(cardsUseCase.addCardToLayout).mockResolvedValue({ ok: true });
 
     const result = await productManagementUseCase.addProductToDashboard(product, { w: 1, h: 4 });
 
@@ -74,27 +74,27 @@ describe('addProductToDashboard', () => {
       expect.objectContaining({ i: 'app.dot', w: 1, h: 4, payload: { kind: 'product:widget', productId: 'app.dot' } }),
     );
     expect(cardsUseCase.resizeCardToGridSize).not.toHaveBeenCalled();
-    expect(result).toEqual({ ok: true, pageIndex: 2 });
+    expect(result).toEqual({ ok: true });
   });
 
   it('adds a 1×1 to favorites (never resizes)', async () => {
-    vi.mocked(foldersUseCase.addToFavorites).mockResolvedValue({ ok: true, pageIndex: 0 });
+    vi.mocked(foldersUseCase.addToFavorites).mockResolvedValue({ ok: true });
 
     const result = await productManagementUseCase.addProductToDashboard(product, { w: 1, h: 1 });
 
     expect(foldersUseCase.addToFavorites).toHaveBeenCalledWith('app.dot');
     expect(cardsUseCase.resizeCardToGridSize).not.toHaveBeenCalled();
-    expect(result).toEqual({ ok: true, pageIndex: 0 });
+    expect(result).toEqual({ ok: true });
   });
 
-  it('falls back to resize when the widget is already on a page', async () => {
+  it('falls back to resize when the widget is already on the dashboard', async () => {
     vi.mocked(cardsUseCase.addCardToLayout).mockResolvedValue({ ok: false });
-    vi.mocked(cardsUseCase.resizeCardToGridSize).mockResolvedValue({ ok: true, pageIndex: 0 });
+    vi.mocked(cardsUseCase.resizeCardToGridSize).mockResolvedValue({ ok: true });
 
     const result = await productManagementUseCase.addProductToDashboard(product, { w: 2, h: 4 });
 
     expect(cardsUseCase.resizeCardToGridSize).toHaveBeenCalledWith('app.dot', { w: 2, h: 4 });
-    expect(result).toEqual({ ok: true, pageIndex: 0 });
+    expect(result).toEqual({ ok: true });
   });
 
   it('returns ok:false and skips placement when the commit fails', async () => {

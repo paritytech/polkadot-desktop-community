@@ -54,11 +54,8 @@ async function ensureDefaultDashboard(): Promise<void> {
 // used by every dashboard add/favorite flow. `commitResolvedProduct` is
 // idempotent — it persists a transient product and no-ops an installed one — so
 // we always commit first, then place (favorite for 1×1, widget otherwise),
-// falling back to a resize when the widget is already on a page.
-async function addProductToDashboard(
-  product: Product,
-  gridSize: { w: number; h: number },
-): Promise<{ ok: boolean; pageIndex?: number }> {
+// falling back to a resize when the widget is already on the dashboard.
+async function addProductToDashboard(product: Product, gridSize: { w: number; h: number }): Promise<{ ok: boolean }> {
   const saved = await commitmentUseCase.commitResolvedProduct(product);
   if (!saved) return { ok: false };
 
@@ -68,7 +65,7 @@ async function addProductToDashboard(
   return cardsUseCase.resizeCardToGridSize(saved.baseName, gridSize);
 }
 
-function placeOnDashboard(baseName: string, gridSize: { w: number; h: number }): Promise<{ ok: boolean; pageIndex?: number }> {
+function placeOnDashboard(baseName: string, gridSize: { w: number; h: number }): Promise<{ ok: boolean }> {
   if (isFavoriteSize(gridSize)) return foldersUseCase.addToFavorites(baseName);
   return cardsUseCase.addCardToLayout(buildProductWidgetCard(baseName, gridSize));
 }
