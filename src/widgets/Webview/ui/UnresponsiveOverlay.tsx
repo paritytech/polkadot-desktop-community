@@ -27,8 +27,7 @@ export const UnresponsiveOverlay = ({ info, onReload }: Props) => {
           <p className="w-full text-center text-sm font-normal text-fg-secondary">{t('widget.webview.unresponsive.subtitle')}</p>
         </div>
 
-        <Button data-testid="unresponsive-overlay-reload" onClick={onReload}>
-          <RefreshCwIcon className="h-4 w-4" />
+        <Button data-testid="unresponsive-overlay-reload" icon={<RefreshCwIcon />} onClick={onReload}>
           {t('widget.webview.unresponsive.reload')}
         </Button>
 

@@ -27,8 +27,7 @@ export const DegradedBanner: FC<Props> = ({ reason, onReload }) => {
         <span>{t('widget.webview.degraded.title')}</span>
       </span>
       <div className="flex items-center gap-2">
-        <Button data-testid="degraded-banner-reload" onClick={onReload}>
-          <RefreshCwIcon className="size-3" />
+        <Button data-testid="degraded-banner-reload" icon={<RefreshCwIcon />} onClick={onReload}>
           {t('widget.webview.degraded.reload')}
         </Button>
         <IconButton
