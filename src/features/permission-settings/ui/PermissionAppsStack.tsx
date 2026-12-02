@@ -3,9 +3,9 @@ import { useDisplayedProduct } from '@/domains/product';
 import { useProductHeaderProps } from '@/widgets/ProductHeader';
 
 export const PermissionAppsStack = ({ productIds }: { productIds: string[] }) => (
-  <span aria-hidden className="flex">
+  <span aria-hidden className="flex gap-1">
     {productIds.map(productId => (
-      <span key={productId} className="-ms-1.5 flex rounded-md ring-2 ring-bg-surface-container first:ms-0">
+      <span key={productId} className="flex">
         <PermissionAppIcon productId={productId} />
       </span>
     ))}

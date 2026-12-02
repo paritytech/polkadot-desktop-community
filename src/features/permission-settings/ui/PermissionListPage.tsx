@@ -49,6 +49,7 @@ export const PermissionListPage = () => {
                       </span>
                     }
                     chevron
+                    flush
                     onClick={() => handleClick(meta.id)}
                   />
                 );

@@ -76,4 +76,41 @@ describe('PermissionListPage', () => {
     expect(within(row).getByText('4 apps')).toBeTruthy();
     expect(row.querySelectorAll('[data-slot="app-icon"]')).toHaveLength(3);
   });
+
+  it('spans the list well with each permission row', async () => {
+    await renderPage();
+
+    const row = await screen.findByRole('button', { name: /Microphone/ });
+
+    // happy-dom applies no CSS, so the case checks the wiring.
+    expect(row).not.toHaveClass('rounded-xl');
+  });
+
+  it('shows the answering apps side by side, with no ring', async () => {
+    mocks.aggregated = [
+      {
+        id: 'Microphone',
+        grantedCount: 2,
+        apps: [
+          { productId: 'a.dot', status: 'granted' },
+          { productId: 'b.dot', status: 'granted' },
+        ],
+      },
+    ];
+
+    await renderPage();
+
+    const row = await screen.findByRole('button', { name: /Microphone/ });
+    const icons = row.querySelectorAll('[data-slot="app-icon"]');
+    const stack = icons[0]?.closest('[aria-hidden]');
+
+    // happy-dom applies no CSS, so the case checks the wiring.
+    expect(icons).toHaveLength(2);
+    expect(stack).toHaveClass('gap-1');
+    for (const icon of icons) {
+      for (let el = icon.parentElement; el && el !== stack; el = el.parentElement) {
+        expect(el.className).not.toMatch(/(^|\s)(ring-|-ms-)/);
+      }
+    }
+  });
 });
