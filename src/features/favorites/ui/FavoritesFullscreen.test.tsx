@@ -12,11 +12,8 @@ const onIntlError: ComponentProps<typeof IntlProvider>['onError'] = err => {
 };
 
 const seedFavorites = (ids: string[]) => {
-  mainDashboardLayoutResource.instead(() =>
-    of({
-      pages: [[{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } }]],
-      activePageIndex: 0,
-    }),
+  dashboardBoardResource.instead(() =>
+    of([{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } }]),
   );
 
   const records = ids.map(id => ({
@@ -33,7 +30,7 @@ const seedFavorites = (ids: string[]) => {
   productsResource.instead(() => of(records));
 };
 
-import { FAVORITES_FOLDER_ID, foldersUseCase, mainDashboardLayoutResource } from '@/domains/application';
+import { FAVORITES_FOLDER_ID, dashboardBoardResource, foldersUseCase } from '@/domains/application';
 import { type PersistedProduct, productsResource } from '@/domains/product';
 import { openFavoriteItemSideEffect } from '@/features/dashboard';
 import { addToFavoritesDialogOpen } from '../state/addToFavoritesDialog';

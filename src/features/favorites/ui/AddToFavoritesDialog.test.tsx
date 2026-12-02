@@ -22,12 +22,7 @@ const listing = (label: string): AppListing =>
   }) as unknown as AppListing;
 
 import { StarIcon, StarOffIcon } from '@/shared/icons';
-import {
-  type MainDashboardLayoutSnapshot,
-  FAVORITES_FOLDER_ID,
-  foldersUseCase,
-  mainDashboardLayoutResource,
-} from '@/domains/application';
+import { type DashboardCard, FAVORITES_FOLDER_ID, dashboardBoardResource, foldersUseCase } from '@/domains/application';
 import { publishedAppListingsResource } from '@/domains/product';
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
@@ -41,12 +36,11 @@ const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mo
 
 // A subject rather than a fixed value: one test flips membership while the dialog
 // stays open, and the live subscription pushes that through without a rerender.
-const layout$ = new BehaviorSubject<MainDashboardLayoutSnapshot | null>(null);
+const layout$ = new BehaviorSubject<DashboardCard[]>([]);
 
-const snapshotWith = (ids: string[]): MainDashboardLayoutSnapshot => ({
-  pages: [[{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } }]],
-  activePageIndex: 0,
-});
+const snapshotWith = (ids: string[]): DashboardCard[] => [
+  { i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } },
+];
 
 const catalog = vi.fn(() => [listing('coinflip.dot'), listing('staking.dot')]);
 
@@ -63,7 +57,7 @@ describe('AddToFavoritesDialog', () => {
     removeItemFromFolder.mockClear();
     catalog.mockClear();
     layout$.next(snapshotWith(['staking.dot']));
-    mainDashboardLayoutResource.instead(() => layout$);
+    dashboardBoardResource.instead(() => layout$);
     publishedAppListingsResource.instead(catalog);
   });
 
