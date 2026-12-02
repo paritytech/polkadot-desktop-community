@@ -49,6 +49,26 @@ describe('ListItem', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('renders a body in place of the icon and text', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<ListItem body={<span>Ticket App</span>} chevron onClick={onClick} />);
+
+    await user.click(screen.getByRole('button', { name: 'Ticket App' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the action clickable beside a body', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<ListItem body={<span>Ticket App</span>} action={<button type="button">Allow</button>} onClick={onClick} />);
+
+    await user.click(screen.getByRole('button', { name: 'Allow' }));
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('renders only the action button when the row has no onClick', () => {
     render(<ListItem label="Wallet" action={<button type="button">Remove</button>} />);
 

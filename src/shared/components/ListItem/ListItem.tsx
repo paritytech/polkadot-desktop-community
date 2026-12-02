@@ -6,10 +6,17 @@ import { cnTw } from '@/shared/utils';
 // `icon`, `description` and `meta` render inside spans (and, in the button shape, inside a <button>): pass phrasing
 // content only. A description with several lines wraps each line's pieces in one <span>; every top-level element of
 // the node becomes its own truncated line.
-type Props = {
-  icon?: ReactNode;
-  label: ReactNode;
-  description?: ReactNode;
+type Content =
+  | { icon?: ReactNode; label: ReactNode; description?: ReactNode; body?: never }
+  | {
+      /** The row's main content in place of `icon`, `label` and `description`, such as a `ProductHeader`. Phrasing content only. */
+      body: ReactNode;
+      icon?: never;
+      label?: never;
+      description?: never;
+    };
+
+type Props = Content & {
   meta?: ReactNode;
   chevron?: boolean;
   action?: ReactNode;
@@ -47,6 +54,7 @@ export const ListItem = ({
   icon,
   label,
   description,
+  body,
   meta,
   chevron,
   action,
@@ -57,12 +65,17 @@ export const ListItem = ({
   onClick,
   testId,
 }: Props) => {
-  const leading = icon ? (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl [&>svg]:size-5 [&>svg]:text-chrome-muted">
-      {icon}
-    </span>
-  ) : null;
-  const text = <TextColumn label={label} description={description} disabled={disabled} />;
+  const leading =
+    icon && !body ? (
+      <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl [&>svg]:size-5 [&>svg]:text-chrome-muted">
+        {icon}
+      </span>
+    ) : null;
+  const text = body ? (
+    <span className="flex min-w-0 flex-1">{body}</span>
+  ) : (
+    <TextColumn label={label} description={description} disabled={disabled} />
+  );
   const trailing = (
     <>
       {meta ? <span className="shrink-0 text-xs text-chrome-muted">{meta}</span> : null}
