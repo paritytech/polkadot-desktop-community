@@ -14,14 +14,14 @@ import { DEFAULT_TIMEOUT } from '../helpers/timeouts';
  * Both pages answer each permission inline. Every row carries
  * `TEST_IDS.permissionRow`. An answered row holds a `group` of `Ask` / `Allow` /
  * `Deny` buttons whose pressed one (`aria-pressed="true"`) is the row's status.
- * The Web Domains and Alias parent rows are disclosure rows instead: they hold a
- * count button that opens one sub-row per domain or context, and those sub-rows
- * hold the Ask/Allow/Deny group. On the app page there is one row per
+ * The Web Domains and Alias parent rows are disclosure rows instead: they open one sub-row
+ * per domain or context through the row itself, a button whose name ends in the
+ * count, and those sub-rows hold the Ask/Allow/Deny group. On the app page there is one row per
  * permission, on the permission page one row per app. A row is matched by any
  * text it shows, such as the permission label or the app's address.
  *
  * Rows on the apps list (`ProductListSettingsPage`) and the permission list
- * (`PermissionListPage`) render as `ListItem` buttons with no test-id; they are
+ * (`PermissionListPage`) render as `List.Item` buttons with no test-id; they are
  * matched by their visible product/permission text.
  */
 export class PermissionSettingsPage {
