@@ -82,7 +82,7 @@ export type AddWidgetContributedEntry = {
 export type AddWidgetPanelContext = {
   dashboardCards: DashboardCard[][];
   favoriteProductIds: ReadonlySet<string>;
-  onViewDashboard: (pageIndex: number) => void;
+  onViewDashboard: VoidFunction;
 };
 
 // Resolves the Add-Widget panel for the selected sidebar entry. Each content
@@ -168,7 +168,7 @@ export type DashboardAddRequest =
   | { kind: string; size: { w: number; h: number }; entry: AddableDashboardCard }
   | { kind: 'product:widget'; size: { w: number; h: number }; product: Product };
 
-export type DashboardAddOutcome = { ok: boolean; pageIndex?: number };
+export type DashboardAddOutcome = { ok: boolean };
 
 // Uniform add dispatch keyed by content `kind`. Each content provider registers
 // exactly one handler that resolves its own kind (returns a Promise) and returns

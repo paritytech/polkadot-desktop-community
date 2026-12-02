@@ -18,10 +18,10 @@ import { getProductWidgetCardCopy } from './productWidgetCardCopy';
 export type AddWidgetModalProductPanelProps = {
   selectedProduct: Product;
   favoriteProductIds: ReadonlySet<string>;
-  /** Grid size and page of this product's widget on the dashboard, when present. */
-  dashboardWidgetPlacement?: { w: number; h: number; pageIndex: number } | null;
-  onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean; pageIndex?: number }>;
-  onViewDashboard: (pageIndex: number) => void;
+  /** Grid size of this product's widget on the board, when present. */
+  dashboardWidgetPlacement?: { w: number; h: number } | null;
+  onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean }>;
+  onViewDashboard: VoidFunction;
 };
 
 export const AddWidgetModalProductPanel = ({
@@ -97,12 +97,6 @@ export const AddWidgetModalProductPanel = ({
 
   const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 
-  const handleOpenWidget = () => {
-    if (!dashboardWidgetPlacement) return;
-
-    onViewDashboard(dashboardWidgetPlacement.pageIndex);
-  };
-
   // Prefer the product the panel already resolved through the 60s-cached chain
   // resolver (`useDisplayedProduct`); only hit the chain directly when it hasn't
   // resolved yet. `fetchProductFromChain` rejects on any RPC failure, so the
@@ -141,7 +135,6 @@ export const AddWidgetModalProductPanel = ({
         widgetTitle: selectedProduct.displayName,
         sizeLabel: t(WIDGET_SIZE_CONFIG[variant].labelKey).toLowerCase(),
       }),
-      outcome.pageIndex,
     );
   };
 
@@ -156,7 +149,6 @@ export const AddWidgetModalProductPanel = ({
 
     showSuccessToastWithView(
       t('feature.dashboard.addWidget.toast.addedToFavorites', { productName: selectedProduct.displayName }),
-      outcome.pageIndex,
     );
   };
 
@@ -187,7 +179,7 @@ export const AddWidgetModalProductPanel = ({
                   setSelectedVariants(prev => ({ ...prev, [widgetCard.card.id]: variant }));
                 }}
                 onAdd={() => handleAddWidget(widgetCard.card.id)}
-                onOpen={handleOpenWidget}
+                onOpen={onViewDashboard}
               />
             ) : null}
           </div>
