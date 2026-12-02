@@ -669,7 +669,7 @@
       "requestedPermissions": "Запрошенные разрешения",
       "noPermissions": "Разрешения не запрашивались",
       "askIsDefault": "По умолчанию — спрашивать",
-      "permissionAccess": "Доступ к {permission}",
+      "permissionAccess": "{permission}: доступ",
       "toast": {
         "appReset": "{productName} сброшено",
         "cacheCleared": "Кэш {productName} очищен"
@@ -812,7 +812,7 @@
         "noApps": "Ни одно приложение не запрашивало это разрешение",
         "allowedFor": "Разрешено для {modalities}",
         "appSubtitle": "{baseName} • {allowed}",
-        "accessFor": "Доступ к {permission} для {productName}"
+        "accessFor": "{permission}: доступ для {productName}"
       },
       "permission": {
         "Clipboard": {
