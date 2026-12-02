@@ -18,6 +18,7 @@ export {
 export { layoutInteractionSession } from './DashboardGrid/layoutInteractionSession';
 export { ElectronSplashScreen } from './ElectronSplashScreen/ElectronSplashScreen';
 export { FallbackScreen } from './FallbackScreen/FallbackScreen';
+export { List } from './List/List';
 export { ListItem } from './ListItem/ListItem';
 export {
   MessageScroller,
