@@ -223,10 +223,17 @@ describe('cleanUpCards', () => {
     expect(cleaned).toBe(true);
     expect(savedCards()).toEqual([nativeCard('a', 0, 0), nativeCard('b', 1, 0)]);
   });
+
+  it('does not save a board that is already clean', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([nativeCard('a', 0, 0), nativeCard('b', 1, 0)]));
+
+    expect(await cardsUseCase.cleanUpCards()).toBe(false);
+    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+  });
 });
 
-// Each call targets a card the board below holds and changes it, so only the
-// failing read or write can turn the result into a failure.
+// Each call changes the board the write test seeds below (`addCardToLayout` adds a
+// new card to it), so only the failing read or write can turn the result into a failure.
 const failingCalls: [string, () => Promise<boolean | { ok: boolean }>][] = [
   ['addCardToLayout', () => cardsUseCase.addCardToLayout(nativeCard('c', 0, 0))],
   ['removeCardFromLayout', () => cardsUseCase.removeCardFromLayout('a')],

@@ -116,17 +116,6 @@ describe('foldersUseCase.addToFavorites', () => {
   });
 });
 
-describe('foldersUseCase.addItemToFolder', () => {
-  it('rejects a folder the board does not hold without saving', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['a'])]));
-
-    const result = await foldersUseCase.addItemToFolder('missing', 'chat');
-
-    expect(result).toEqual({ ok: false });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
-  });
-});
-
 describe('foldersUseCase.isIconInFavorites', () => {
   it('reports whether the favourites folder holds the icon', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['chat'])]));
@@ -186,7 +175,6 @@ describe('foldersUseCase.removeItemFromFolder', () => {
 // Each call changes the board below, so only the failing read, write or missing
 // row can turn the result into a failure.
 const writingCalls: [string, () => Promise<boolean | { ok: boolean }>][] = [
-  ['addItemToFolder', () => foldersUseCase.addItemToFolder(FAVORITES_FOLDER_ID, 'chat')],
   ['addToFavorites', () => foldersUseCase.addToFavorites('chat')],
   ['removeItemFromFolder', () => foldersUseCase.removeItemFromFolder('a')],
   ['reorderFolderItems', () => foldersUseCase.reorderFolderItems(FAVORITES_FOLDER_ID, ['b', 'a'])],

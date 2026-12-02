@@ -34,7 +34,7 @@ export const useArrangeCards = () => {
 };
 
 export const useCleanUpCards = () => {
-  const { run, pending, status } = useAction((_: void) => cardsUseCase.cleanUpCards());
+  const { run, pending, status } = useAction<void, boolean>(() => cardsUseCase.cleanUpCards());
   const cleanUpCards = useCallback(() => run(), [run]);
   return { cleanUpCards, pending, status };
 };

@@ -67,7 +67,10 @@ async function cleanUpCards(): Promise<boolean> {
   const board = await readMainBoard();
   if (board.isErr() || !board.value) return false;
 
-  const saveResult = await saveMainBoard(dashboardLayoutService.cleanUpCards(board.value));
+  const next = dashboardLayoutService.cleanUpCards(board.value);
+  if (next === board.value) return false;
+
+  const saveResult = await saveMainBoard(next);
   return saveResult.isOk();
 }
 

@@ -40,6 +40,17 @@ const userFolder = (folderId: string, items: string[]): DashboardCard => ({
   payload: { kind: 'folder', items },
 });
 
+const card = (id: string, rect: { x: number; y: number; w?: number; h?: number }): DashboardCard => ({
+  ...widget(id),
+  ...rect,
+});
+
+const byId = (cards: DashboardCard[], id: string): DashboardCard => {
+  const found = cards.find(item => item.i === id);
+  if (!found) throw new Error(`no card ${id}`);
+  return found;
+};
+
 describe('sizeHintsToVariants', () => {
   it('maps heights to vertical variants, ignoring width', () => {
     expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2, 4] })).toEqual(['small', 'medium', 'large']);
@@ -217,17 +228,6 @@ describe('findFavoritesFolder', () => {
 });
 
 describe('board geometry', () => {
-  const card = (id: string, rect: { x: number; y: number; w?: number; h?: number }): DashboardCard => ({
-    ...widget(id),
-    ...rect,
-  });
-
-  const byId = (cards: DashboardCard[], id: string): DashboardCard => {
-    const found = cards.find(item => item.i === id);
-    if (!found) throw new Error(`no card ${id}`);
-    return found;
-  };
-
   describe('packCards', () => {
     it('moves every card up until it touches another', () => {
       const next = dashboardLayoutService.packCards([card('a', { x: 0, y: 4, h: 4 }), card('b', { x: 1, y: 2, h: 2 })]);
@@ -343,7 +343,7 @@ describe('board geometry', () => {
       expect(dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0 })], 'missing', { w: 1, h: 4 })).toBeNull();
     });
 
-    it('lowers minH to the new height and widens maxW to the new width', () => {
+    it('lowers minH to the new height and raises maxW to the new width', () => {
       const next = dashboardLayoutService.resizeCard([{ ...card('a', { x: 0, y: 0, h: 8 }), minH: 8, maxW: 1 }], 'a', {
         w: 1,
         h: 4,
@@ -405,6 +405,12 @@ describe('board geometry', () => {
   });
 
   describe('cleanUpCards', () => {
+    it('returns the same array when no card moves', () => {
+      const cards = [card('a', { x: 0, y: 0 }), card('b', { x: 1, y: 0 })];
+
+      expect(dashboardLayoutService.cleanUpCards(cards)).toBe(cards);
+    });
+
     it('fills the gaps in reading order', () => {
       const next = dashboardLayoutService.cleanUpCards([
         card('a', { x: 0, y: 0, h: 8 }),
@@ -419,17 +425,6 @@ describe('board geometry', () => {
 });
 
 describe('board from a stored layout', () => {
-  const card = (id: string, rect: { x: number; y: number; w?: number; h?: number }): DashboardCard => ({
-    ...widget(id),
-    ...rect,
-  });
-
-  const byId = (cards: DashboardCard[], id: string): DashboardCard => {
-    const found = cards.find(item => item.i === id);
-    if (!found) throw new Error(`no card ${id}`);
-    return found;
-  };
-
   describe('boardFromStored', () => {
     it('stacks legacy pages, each below the pages before it', () => {
       const board = dashboardLayoutService.boardFromStored({
@@ -438,6 +433,15 @@ describe('board from a stored layout', () => {
 
       expect(byId(board, 'p1').y).toBe(0);
       expect(byId(board, 'p2').y).toBe(4);
+    });
+
+    it('reads a card id held by two legacy pages as one card', () => {
+      const board = dashboardLayoutService.boardFromStored({
+        legacyPages: [[card('a', { x: 0, y: 0, w: 2, h: 4 })], [card('a', { x: 0, y: 0, w: 2, h: 4 })]],
+      });
+
+      expect(board).toHaveLength(1);
+      expect(byId(board, 'a').y).toBe(0);
     });
 
     it('gives an empty legacy page no height', () => {
@@ -514,16 +518,10 @@ describe('board from a stored layout', () => {
   });
 
   describe('findProductCardSize', () => {
-    it('prefers the top-level card over a folder holding the product', () => {
-      const cards = [{ ...userFolder('folder-1', ['my-app']), h: 8 }, card('my-app', { x: 1, y: 0, w: 2, h: 4 })];
+    it('returns the size of the product card', () => {
+      const cards = [favoritesFolder(['my-app']), card('my-app', { x: 1, y: 0, w: 2, h: 4 })];
 
       expect(dashboardLayoutService.findProductCardSize(cards, 'my-app')).toEqual({ w: 2, h: 4 });
-    });
-
-    it('returns the size of a user folder holding the product', () => {
-      const cards = [{ ...userFolder('folder-1', ['my-app']), h: 8 }];
-
-      expect(dashboardLayoutService.findProductCardSize(cards, 'my-app')).toEqual({ w: 1, h: 8 });
     });
 
     it('ignores the favourites folder', () => {

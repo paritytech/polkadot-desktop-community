@@ -29,19 +29,16 @@ function createFavoritesFolder(itemId: string): DashboardCard {
   };
 }
 
-// Adds an item to a folder's items, placing the folder card if it does not yet
-// exist. Placing is only supported for the favourites folder — any other target
-// folder must already exist (a user folder is created by the user, not implied
-// by an add). Rejects when the item is already in the folder.
-async function addItemToFolder(folderId: string, itemId: string): Promise<{ ok: boolean }> {
+// Adds an item to the favourites folder's items, placing the folder card if it
+// does not yet exist. Rejects when the item is already in the folder.
+async function addToFavorites(itemId: string): Promise<{ ok: boolean }> {
   const board = await readMainBoard();
   if (board.isErr()) return { ok: false };
   const cards = board.value ?? [];
 
-  const existing = findFolderById(cards, folderId);
+  const existing = findFolderById(cards, FAVORITES_FOLDER_ID);
   const folder = existing ? dashboardLayoutService.asFolder(existing) : null;
   if (folder?.items.includes(itemId)) return { ok: false };
-  if (!folder && folderId !== FAVORITES_FOLDER_ID) return { ok: false };
 
   // Adding to a folder mutates folder `items` only — it must NOT sweep a
   // coexisting top-level card of the same id. A product's standalone widget and
@@ -54,10 +51,6 @@ async function addItemToFolder(folderId: string, itemId: string): Promise<{ ok: 
 
   const saveResult = await saveMainBoard(next);
   return { ok: saveResult.isOk() };
-}
-
-function addToFavorites(itemId: string): Promise<{ ok: boolean }> {
-  return addItemToFolder(FAVORITES_FOLDER_ID, itemId);
 }
 
 async function isIconInFavorites(iconId: string): Promise<boolean> {
@@ -108,7 +101,6 @@ async function reorderFolderItems(folderId: string, orderedItemIds: string[]): P
 }
 
 export const foldersUseCase = {
-  addItemToFolder,
   addToFavorites,
   isIconInFavorites,
   removeItemFromFolder,

@@ -234,7 +234,10 @@ function cleanUpCards(cards: DashboardCard[]): DashboardCard[] {
   for (const card of [...cards].sort((a, b) => a.y - b.y || a.x - b.x)) {
     placed.push({ ...card, ...firstFreeSpot(placed, card.w, card.h) });
   }
-  return packCards(placed);
+  const cleaned = packCards(placed);
+  const byId = new Map(cleaned.map(card => [card.i, card]));
+  const next = cards.map(card => byId.get(card.i) ?? card);
+  return hasSamePositions(next, cards) ? cards : next;
 }
 
 function stackLegacyPages(pages: DashboardCard[][]): DashboardCard[] {
@@ -270,6 +273,17 @@ function mergeFolders(cards: DashboardCard[]): DashboardCard[] {
   });
 }
 
+// Stacked legacy pages can hold the same card id twice; `packCards` keys on `i`, so a
+// repeat would overlap the card it repeats.
+function dropRepeatedIds(cards: DashboardCard[]): DashboardCard[] {
+  const seen = new Set<string>();
+  return cards.filter(card => {
+    if (seen.has(card.i)) return false;
+    seen.add(card.i);
+    return true;
+  });
+}
+
 function clampBoardCard(card: DashboardCard): DashboardCard {
   const w = Math.max(card.minW ?? 1, Math.min(card.w, card.maxW ?? MAX_WIDGET_WIDTH, MAX_WIDGET_WIDTH));
   const h = Math.max(card.minH ?? 1, Math.min(card.h, card.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT));
@@ -281,7 +295,7 @@ function clampBoardCard(card: DashboardCard): DashboardCard {
 
 function boardFromStored(stored: StoredMainLayout): DashboardCard[] {
   const cards = 'cards' in stored ? stored.cards : stackLegacyPages(stored.legacyPages);
-  return packCards(mergeFolders(cards).map(clampBoardCard));
+  return packCards(mergeFolders(dropRepeatedIds(cards)).map(clampBoardCard));
 }
 
 function hasCard(cards: DashboardCard[], cardId: string): boolean {
@@ -293,12 +307,10 @@ function findCardSize(cards: DashboardCard[], cardId: string): { w: number; h: n
   return found ? { w: found.w, h: found.h } : null;
 }
 
-// A product sits on the board as its own card or inside a user folder. The
-// favourites folder does not count: a favourite can still be added as a card.
+// A product sits on the board as its own card. The favourites folder does not
+// count: a favourite can still be added as a card.
 function findProductCardSize(cards: DashboardCard[], productId: string): { w: number; h: number } | null {
-  const found =
-    cards.find(card => card.i === productId && !isFolderCard(card)) ??
-    cards.find(card => card.i !== FAVORITES_FOLDER_ID && asFolder(card)?.items.includes(productId));
+  const found = cards.find(card => card.i === productId && !isFolderCard(card));
   return found ? { w: found.w, h: found.h } : null;
 }
 
