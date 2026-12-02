@@ -63,7 +63,7 @@ export {
 
 export { cardsUseCase } from './$usecase/cards';
 export { foldersUseCase } from './$usecase/folders';
-export { useAddCard, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
+export { useAddCard, useArrangeCards, useCleanUpCards, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
 export { useAddToFavorites, useRemoveFolder, useRemoveItemFromFolder } from './$usecase/folders.hooks';
 export { dashboardBoardResource, mainDashboardLayoutResource } from './dashboard-layout/resource';
 export { environmentResource } from './environment/resource';

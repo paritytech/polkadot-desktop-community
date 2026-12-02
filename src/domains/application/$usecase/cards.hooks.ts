@@ -24,3 +24,17 @@ export const useResizeCard = () => {
   const resizeCard = useCallback((cardId: string, size: { w: number; h: number }) => run({ cardId, size }), [run]);
   return { resizeCard, pending, status };
 };
+
+export const useArrangeCards = () => {
+  const { run, pending, status } = useAction(({ positions }: { positions: readonly { i: string; x: number; y: number }[] }) =>
+    cardsUseCase.arrangeCards(positions),
+  );
+  const arrangeCards = useCallback((positions: readonly { i: string; x: number; y: number }[]) => run({ positions }), [run]);
+  return { arrangeCards, pending, status };
+};
+
+export const useCleanUpCards = () => {
+  const { run, pending, status } = useAction((_: void) => cardsUseCase.cleanUpCards());
+  const cleanUpCards = useCallback(() => run(), [run]);
+  return { cleanUpCards, pending, status };
+};
