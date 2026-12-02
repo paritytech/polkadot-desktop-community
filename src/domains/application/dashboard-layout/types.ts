@@ -78,17 +78,3 @@ export type DashboardCard = {
 
 // The main row as the repository reads it: the board's cards, or the pages of a row saved before the board.
 export type StoredMainLayout = { cards: DashboardCard[] } | { legacyPages: DashboardCard[][] };
-
-export type DashboardLayout = {
-  id: string;
-  pages: DashboardCard[][];
-  activePageIndex: number;
-  updatedAt: number;
-};
-
-// The main dashboard layout as a reader sees it: the pages plus which one is
-// active. The shape `mainDashboardLayoutResource` serves.
-export type MainDashboardLayoutSnapshot = {
-  pages: DashboardCard[][];
-  activePageIndex: number;
-};

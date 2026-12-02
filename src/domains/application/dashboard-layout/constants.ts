@@ -3,11 +3,9 @@ import { type ResizeHandleAxis } from 'react-grid-layout';
 import { type WidgetSizeIconVariant } from './types';
 
 // Layout grid constants
-export const ALLOWED_WIDGET_HEIGHTS = [2, 4, 8];
 export const DEFAULT_RESIZE_HANDLES: ResizeHandleAxis[] = ['s'];
 export const MAX_WIDGET_WIDTH = 2;
 export const MAX_WIDGET_HEIGHT = 8;
-export const MAX_GRID_ROWS = 8;
 
 // Canonical grid footprint for each size variant — the single source of truth
 // shared by the resize menu, the add-widget modal, and the size-hint-derived
