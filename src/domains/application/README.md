@@ -112,20 +112,25 @@ trust boundary, and an unknown palette must not reach the UI kit.
 
 ### Dashboard layout
 
-- **DashboardLayout** — Persistent record describing what cards (products, folders) appear on the home dashboard, their
-  positions, and per-widget sizes. Backed by Dexie (`dashboardLayoutDb`).
+- **Board** — The main dashboard's one arrangement of cards: `GRID_COLS` columns, no row limit, every card packed upward.
+  It is one vertical scroll, with no division into screens.
+- **Pack** — Move every card up until it touches another card or the top edge, so the board has no gaps above a card.
+  Placing, resizing and removing a card pack the board afterwards.
+- **DashboardLayout** — The stored main row (`{ id: 'main', items, updatedAt }`), read as a board: what cards (products,
+  folders) appear on the home dashboard, their positions, and per-widget sizes. Backed by Dexie (`dashboardLayoutDb`). A
+  row saved before the board carries its cards in several groups; reading stacks them into one board.
 - **DashboardCard** / **FolderCardPayload** — The card-payload union the layout stores. Folders are first-class cards whose
   `items` array is the single placement for their children: index _n_ is cell _n_. There is no per-child coordinate, so a
   child can only be moved relative to its siblings, and every surface rendering the folder (the dashboard widget, the
   fullscreen SPA) reads and writes that one order via `foldersUseCase.reorderFolderItems`.
-- **Widget size** — A `(width, height)` pair from the constrained grid (`MAX_WIDGET_WIDTH`, `MAX_GRID_ROWS`,
-  `ALLOWED_WIDGET_HEIGHTS`). Variants like `WidgetSizeIconVariant` drive icon-only fallbacks at small sizes.
+- **Widget size** — A `(width, height)` pair from the constrained grid (`MAX_WIDGET_WIDTH`, `MAX_WIDGET_HEIGHT`). Variants like `WidgetSizeIconVariant` drive icon-only fallbacks at small sizes.
 - **Widget size hints** (`WidgetSizeHints`) — the set of sizes a widget declares it supports, as `{ height, width? }`.
   `dashboardLayoutService.sizeHintsToVariants` / `sizeHintsToLayoutRules` interpret these into this domain's variants and
   resize bounds. This is the dashboard's own input contract — the product manifest happens to produce a compatible shape, but
   the `manifest` concept itself stays in `@/domains/product`; features bridge the two.
 - **Cards / folders use cases** — Cross-source flows in `$usecase/cards.ts` and `$usecase/folders.ts` (add, resize,
-  remove, favorite, reorder) — they compose the layout repository and the dashboard-layout service.
+  remove, arrange, clean up, favorite, reorder) — they compose the board resource and the dashboard-layout service. Every
+  layout write goes through these use cases and `resource.ts`.
 
 ## Scope
 
