@@ -43,13 +43,13 @@ export const ChainConnectionRow = ({ chain, environment, onModeRequested }: Prop
       {(roles.length > 0 || showNote) && (
         <List.Description>
           <span>
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex max-w-full items-center gap-1">
               {roles.map(role => (
                 <Badge key={role}>{t(`feature.networkConnection.role.${role}`)}</Badge>
               ))}
               {/* A network the active stack lists no light spec for cannot serve a light client — say so rather than leaving an
                   option that silently resolves to the other one. */}
-              {showNote && <span>{t('feature.networkConnection.noLightClient')}</span>}
+              {showNote && <span className="min-w-0 truncate">{t('feature.networkConnection.noLightClient')}</span>}
             </span>
           </span>
         </List.Description>

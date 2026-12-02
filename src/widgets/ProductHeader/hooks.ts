@@ -22,8 +22,8 @@ export function useProductHeaderProps(options: {
 
   return {
     name,
-    // `ProductHeader` renders `description` only when it's non-empty and differs
-    // from `name`, so no need to pre-filter the equal/empty case here.
+    // `ProductHeader` filters an empty or equal description itself; a caller that
+    // renders it without `ProductHeader` filters it too.
     description: domain,
     iconSrc: iconUrl ?? undefined,
   };

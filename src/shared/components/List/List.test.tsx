@@ -70,15 +70,20 @@ describe('List', () => {
     expect(screen.getByTestId('row')).toHaveClass('bg-chrome-fill');
   });
 
-  it('disables the row button, fades its text and drops the hover fill', () => {
+  it('disables the row button, fades its text and drops the hover fill', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
     render(
-      <List.Item disabled testId="row" onClick={vi.fn()}>
+      <List.Item disabled testId="row" onClick={onClick}>
         <List.Label>Wi-Fi</List.Label>
         <List.Description>Home</List.Description>
       </List.Item>,
     );
 
-    expect(screen.getByRole('button', { name: 'Wi-Fi' })).toBeDisabled();
+    const button = screen.getByRole('button', { name: 'Wi-Fi' });
+    expect(button).toBeDisabled();
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
     const row = screen.getByTestId('row');
     expect(row).toHaveAttribute('data-disabled');
     expect(row).not.toHaveClass('hover:bg-chrome-fill');
@@ -335,8 +340,29 @@ describe('List.RadioGroup', () => {
     expect(new Set(names).size).toBe(1);
   });
 
-  it('throws outside a radio group', () => {
+  it('is one Tab stop and moves the choice with the arrow keys', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <>
+        <Languages value="en" onValueChange={onValueChange} />
+        <button type="button">After</button>
+      </>,
+    );
+
+    await user.tab();
+    expect(radio('English')).toHaveFocus();
+
+    await user.keyboard('{ArrowDown}');
+    expect(onValueChange).toHaveBeenCalledWith('es');
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+  });
+
+  it('throws outside a radio group', ({ onTestFinished }) => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    onTestFinished(() => consoleError.mockRestore());
 
     expect(() =>
       render(
@@ -345,8 +371,6 @@ describe('List.RadioGroup', () => {
         </List.RadioItem>,
       ),
     ).toThrow('List.RadioItem must be rendered inside List.RadioGroup');
-
-    consoleError.mockRestore();
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.

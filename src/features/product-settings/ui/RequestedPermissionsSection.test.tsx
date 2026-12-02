@@ -172,7 +172,8 @@ describe('RequestedPermissionsSection', () => {
 
     renderSection();
 
-    expect(await screen.findByText('No permissions requested')).toBeTruthy();
+    const empty = await screen.findByText('No permissions requested');
+    expect(empty.closest('[data-slot="list-root"]')).not.toBeNull();
     expect(screen.queryByText('Ask is the default')).toBeNull();
   });
 });

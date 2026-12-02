@@ -73,9 +73,9 @@ describe('PermissionListPage', () => {
   it('spans the list well with each permission row', async () => {
     await renderPage();
 
-    const row = await screen.findByRole('button', { name: /Microphone/ });
+    const button = await screen.findByRole('button', { name: /Microphone/ });
 
-    expect(row).not.toHaveClass('rounded-xl');
+    expect(button.closest('[data-slot="list-row"]')).not.toHaveClass('rounded-xl');
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.

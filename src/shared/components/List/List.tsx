@@ -231,7 +231,8 @@ export const List = {
   RadioGroup: ListRadioGroup,
   /**
    * A row of a `RadioGroup` with a radio mark before its parts. Its radio is named by its `Label` and described by its
-   * `Description`. Throws outside a `RadioGroup`.
+   * `Description`. Throws outside a `RadioGroup`. A `RadioItem` MUST NOT carry a `List.Icon`: the radio mark takes its
+   * leading cell.
    */
   RadioItem: ListRadioItem,
   /**
