@@ -685,6 +685,8 @@
       "forgetApp": "Forget App",
       "requestedPermissions": "Requested permissions",
       "noPermissions": "No permissions requested",
+      "askIsDefault": "Ask is the default",
+      "permissionAccess": "{permission} access",
       "toast": {
         "appReset": "{productName} has been reset",
         "cacheCleared": "{productName} cache cleared"
@@ -698,7 +700,9 @@
         "description": "This will clear all site data and reset permissions for {productName}. The tab stays open; everything will reload fresh next time you open it."
       },
       "webDomains": {
-        "dialogTitle": "Manage Web Domains Access for {productName}"
+        "dialogTitle": "Manage Web Domains Access for {productName}",
+        "count": "{count, plural, one {# domain} other {# domains}}",
+        "access": "Access to {domain}"
       },
       "appPermission": {
         "title": "{productName} {permission} Access",
@@ -712,8 +716,20 @@
         "contextsLabel": "Alias contexts",
         "contextsDescription": "Manage access per alias context",
         "noContextsRequested": "No alias contexts requested yet",
-        "dialogTitle": "Manage Alias Context Access for {productName} App"
-      }
+        "dialogTitle": "Manage Alias Context Access for {productName} App",
+        "contextCount": "{count, plural, one {# context} other {# contexts}}",
+        "access": "Access for {product}"
+      },
+      "data": {
+        "title": "Data on this device",
+        "cacheLabel": "Cache",
+        "cacheDescription": "Temporary files and locally stored content",
+        "forgetDescription": "Clears all site data and resets permissions"
+      },
+      "noMatch": "No apps match “{query}”",
+      "clearSearch": "Clear search",
+      "allowedPermissions": "Allowed: {permissions}",
+      "morePermissions": "+{count}"
     },
     "productPermissions": {
       "permissionRequest": {
@@ -818,12 +834,18 @@
         "granted": "Allowed",
         "denied": "Denied"
       },
+      "statusAction": {
+        "ask": "Ask",
+        "granted": "Allow",
+        "denied": "Deny"
+      },
       "detail": {
         "rulesTitle": "Rules & Safeguards",
         "appsLabel": "Apps",
         "noApps": "No apps have requested this permission",
         "allowedFor": "Allowed for {modalities}",
-        "appSubtitle": "{baseName} • {allowed}"
+        "appSubtitle": "{baseName} • {allowed}",
+        "accessFor": "{permission} access for {productName}"
       },
       "permission": {
         "Clipboard": {
