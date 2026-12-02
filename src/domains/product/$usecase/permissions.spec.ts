@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto';
 
 import { type PermissionAuthorizationRequest } from '@parity/truapi-host';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { appDatabase } from '@/shared/database';
+import { coreStorageRepository } from '../core-storage/repository';
 import { permissionsService } from '../permissions/service';
 
 import { permissionsUseCase } from './permissions';
@@ -27,6 +28,7 @@ describe('permissionsUseCase', () => {
   });
 
   afterEach(async () => {
+    vi.restoreAllMocks();
     await appDatabase.table('coreStorage').clear();
   });
 
@@ -38,6 +40,22 @@ describe('permissionsUseCase', () => {
     expect(adapter.getStatuses).toHaveBeenCalledTimes(1);
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.every(entry => entry.status === 'granted')).toBe(true);
+  });
+
+  it('rolls up only the products that answered', async () => {
+    vi.spyOn(coreStorageRepository, 'productIdsWithPermissionSlots$').mockReturnValue(of(['one.dot', 'two.dot']));
+    vi.spyOn(coreStorageRepository, 'permissionSlots$').mockReturnValue(of([]));
+    adapter.getStatuses.mockImplementation((productId: string, requests: PermissionAuthorizationRequest[]) =>
+      Promise.resolve(
+        requests.map(request =>
+          productId === 'one.dot' && request.tag === 'Device' && request.value === 'Camera' ? 'Authorized' : 'NotDetermined',
+        ),
+      ),
+    );
+
+    const rollup = await firstValueFrom(permissionsUseCase.watchAggregatedPermissions());
+
+    expect(rollup).toEqual([{ id: 'Camera', grantedCount: 1, apps: [{ productId: 'one.dot', status: 'granted' }] }]);
   });
 
   it('fails closed when the core read rejects', async () => {

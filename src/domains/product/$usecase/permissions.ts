@@ -237,7 +237,10 @@ function watchGrantedAccountAccess({ productId }: { productId: string }): Observ
 }
 
 /**
- * Every permission rolled up across every product that holds one.
+ * Every permission rolled up across every product that answered it.
+ *
+ * The core clears a slot set to `NotDetermined`, so a held permission is an answered
+ * one: an `ask` entry is dropped, and a permission no product answered is absent.
  *
  * An accepted N+1: one batched read per product, re-run whenever the slot index emits.
  * Only the permission-settings pages subscribe to it, and the index input is debounced
@@ -257,6 +260,8 @@ function watchAggregatedPermissions(): Observable<AggregatedPermission[]> {
 
           for (const { productId, entries } of perProduct) {
             for (const entry of entries) {
+              if (entry.status === 'ask') continue;
+
               const apps = byPermission.get(entry.permissionId) ?? [];
               apps.push({ productId, status: entry.status });
               byPermission.set(entry.permissionId, apps);
