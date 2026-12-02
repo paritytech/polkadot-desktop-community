@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { type PropsWithChildren } from 'react';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -71,7 +71,7 @@ describe('ChatItem', () => {
       { wrapper },
     );
 
-    fireEvent.click(screen.getByTestId(TEST_IDS.chatRoomItem));
+    fireEvent.click(within(screen.getByTestId(TEST_IDS.chatRoomItem)).getByRole('button'));
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });

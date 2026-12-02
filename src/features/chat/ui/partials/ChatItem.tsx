@@ -2,7 +2,7 @@ import { type ReactNode, useMemo } from 'react';
 import { useObservable } from 'react-rx';
 import { map } from 'rxjs';
 
-import { Avatar, ContextMenu, ListItem } from '@/shared/components';
+import { Avatar, ContextMenu, List } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { type ChatSession } from '@/domains/chat';
@@ -53,31 +53,27 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
   const rowStyle = useMemo(() => ({ height: itemHeight }), [itemHeight]);
 
   const row = (
-    <ListItem
-      flush
-      icon={<Avatar label={name} size="32" />}
-      label={name}
-      description={
-        lastMessage ? (
-          <>
-            {isGroup && !isCompact ? <span>{lastMessage.peer.name}</span> : null}
-            <span>
-              <PreviewIcon kind={previewIcon} />
-              {previewText}
-            </span>
-          </>
-        ) : null
-      }
-      meta={
+    <List.Item selected={isSelected} testId={TEST_IDS.chatRoomItem} onClick={onClick}>
+      <List.Icon>
+        <Avatar label={name} size="32" />
+      </List.Icon>
+      <List.Label>{name}</List.Label>
+      {lastMessage ? (
+        <List.Description>
+          {isGroup && !isCompact ? <span>{lastMessage.peer.name}</span> : null}
+          <span>
+            <PreviewIcon kind={previewIcon} />
+            {previewText}
+          </span>
+        </List.Description>
+      ) : null}
+      <List.Meta>
         <span className="flex flex-col items-end gap-1">
           {lastMessage ? <span>{chatService.formatChatListTime(lastMessage.timestamp)}</span> : null}
           <UnreadCount count={unreadCount} reaction={hasUnreadReaction} />
         </span>
-      }
-      selected={isSelected}
-      testId={TEST_IDS.chatRoomItem}
-      onClick={onClick}
-    />
+      </List.Meta>
+    </List.Item>
   );
 
   const content =
@@ -93,7 +89,7 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
 
   return (
     <ContextMenu.Root>
-      {/* ListItem takes no trigger props, so the trigger is its own element;
+      {/* List.Item takes no trigger props, so the trigger is its own element;
           display: contents keeps it out of the layout and the menu opens at the pointer. */}
       <ContextMenu.Trigger asChild>
         <div className="contents">{content}</div>
