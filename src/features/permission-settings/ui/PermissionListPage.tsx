@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { FormattedMessage } from 'react-intl';
 
-import { ListItem, SettingsList, SettingsSection } from '@/shared/components';
+import { List, SettingsList, SettingsSection } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 import { type PermissionId, useWatchAggregatedPermissions } from '@/domains/product';
 import { PERMISSION_CATEGORIES, PERMISSION_METADATA } from '@/widgets/Permission';
@@ -29,32 +29,33 @@ export const PermissionListPage = () => {
 
           return (
             <SettingsSection layout="list" key={category.key} title={t(category.labelKey)}>
-              {aggregatedByCategory.map(({ meta, agg }) => {
-                const productIds = agg?.apps.map(app => app.productId) ?? [];
-                const hasApps = productIds.length > 0;
+              <List.Root>
+                {aggregatedByCategory.map(({ meta, agg }) => {
+                  const productIds = agg?.apps.map(app => app.productId) ?? [];
+                  const hasApps = productIds.length > 0;
 
-                return (
-                  <ListItem
-                    key={meta.id}
-                    icon={meta.icon}
-                    label={hasApps ? t(meta.labelKey) : <span className="font-medium text-chrome-muted">{t(meta.labelKey)}</span>}
-                    description={t(meta.descriptionKey)}
-                    meta={
-                      hasApps ? (
-                        <span className="flex items-center gap-3">
-                          <PermissionAppsStack productIds={productIds.slice(0, 3)} />
-                          <span className="tabular-nums">
-                            <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: productIds.length }} />
+                  return (
+                    <List.Item key={meta.id} onClick={() => handleClick(meta.id)}>
+                      <List.Icon>{meta.icon}</List.Icon>
+                      <List.Label>
+                        {hasApps ? t(meta.labelKey) : <span className="font-medium text-chrome-muted">{t(meta.labelKey)}</span>}
+                      </List.Label>
+                      <List.Description>{t(meta.descriptionKey)}</List.Description>
+                      {hasApps ? (
+                        <List.Meta>
+                          <span className="flex items-center gap-3">
+                            <PermissionAppsStack productIds={productIds.slice(0, 3)} />
+                            <span className="tabular-nums">
+                              <FormattedMessage id="feature.permissionSettings.appCount" values={{ count: productIds.length }} />
+                            </span>
                           </span>
-                        </span>
-                      ) : undefined
-                    }
-                    chevron
-                    flush
-                    onClick={() => handleClick(meta.id)}
-                  />
-                );
-              })}
+                        </List.Meta>
+                      ) : null}
+                      <List.Chevron />
+                    </List.Item>
+                  );
+                })}
+              </List.Root>
             </SettingsSection>
           );
         })}

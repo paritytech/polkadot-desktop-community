@@ -1,6 +1,6 @@
 import { type FC, type SVGProps } from 'react';
 
-import { Button, ListItem, SettingsSection } from '@/shared/components';
+import { Button, List, SettingsSection } from '@/shared/components';
 import { Grid2x2Icon, ImportIcon, MessageCircleIcon, ScanIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
@@ -41,9 +41,17 @@ const UpdateRow = ({ productId, kind, fromVersion, toVersion }: UpdateRowProps) 
   const Icon = MODALITY_ICON[kind];
 
   return (
-    <ListItem
-      icon={<Icon />}
-      label={
+    <List.Item
+      action={
+        <Button data-testid={TEST_IDS.offlineAccessUpdateButton} variant="primary" size="sm" onClick={handleUpdate}>
+          {t('feature.offlineAccess.section.update')}
+        </Button>
+      }
+    >
+      <List.Icon>
+        <Icon />
+      </List.Icon>
+      <List.Label>
         <span className="flex items-center gap-2">
           <span className="size-1.5 shrink-0 rounded-full bg-bg-accent" aria-hidden />
           <span className="min-w-0 truncate">
@@ -52,21 +60,16 @@ const UpdateRow = ({ productId, kind, fromVersion, toVersion }: UpdateRowProps) 
             })}
           </span>
         </span>
-      }
-      description={
-        showVersion(fromVersion) && showVersion(toVersion)
-          ? t('feature.offlineAccess.section.updateReady', {
-              fromVersion: manifestService.formatVersion(fromVersion),
-              toVersion: manifestService.formatVersion(toVersion),
-            })
-          : null
-      }
-      action={
-        <Button data-testid={TEST_IDS.offlineAccessUpdateButton} variant="primary" size="sm" onClick={handleUpdate}>
-          {t('feature.offlineAccess.section.update')}
-        </Button>
-      }
-    />
+      </List.Label>
+      {showVersion(fromVersion) && showVersion(toVersion) ? (
+        <List.Description>
+          {t('feature.offlineAccess.section.updateReady', {
+            fromVersion: manifestService.formatVersion(fromVersion),
+            toVersion: manifestService.formatVersion(toVersion),
+          })}
+        </List.Description>
+      ) : null}
+    </List.Item>
   );
 };
 
@@ -80,19 +83,24 @@ export const OfflineAccessSection = ({ productId }: Props) => {
 
   return (
     <SettingsSection layout="list" title={t('feature.offlineAccess.section.title')}>
-      <ListItem
-        icon={<ImportIcon />}
-        label={t('feature.offlineAccess.section.title')}
-        description={t('feature.offlineAccess.section.description')}
-        action={
-          <Button onClick={() => openOfflineAccessDialog({ kind: pinned ? 'remove' : 'enable', productId })}>
-            {pinned ? t('feature.offlineAccess.section.remove') : t('feature.offlineAccess.section.enable')}
-          </Button>
-        }
-      />
-      {updates.map(({ kind, fromVersion, toVersion }) => (
-        <UpdateRow key={kind} productId={productId} kind={kind} fromVersion={fromVersion} toVersion={toVersion} />
-      ))}
+      <List.Root>
+        <List.Item
+          action={
+            <Button onClick={() => openOfflineAccessDialog({ kind: pinned ? 'remove' : 'enable', productId })}>
+              {pinned ? t('feature.offlineAccess.section.remove') : t('feature.offlineAccess.section.enable')}
+            </Button>
+          }
+        >
+          <List.Icon>
+            <ImportIcon />
+          </List.Icon>
+          <List.Label>{t('feature.offlineAccess.section.title')}</List.Label>
+          <List.Description>{t('feature.offlineAccess.section.description')}</List.Description>
+        </List.Item>
+        {updates.map(({ kind, fromVersion, toVersion }) => (
+          <UpdateRow key={kind} productId={productId} kind={kind} fromVersion={fromVersion} toVersion={toVersion} />
+        ))}
+      </List.Root>
     </SettingsSection>
   );
 };
