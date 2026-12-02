@@ -266,7 +266,6 @@ export const TEST_IDS = {
 
   // Permission settings
   permissionRow: 'permission-row',
-  permissionResetButton: 'permission-reset-button',
 
   // Custom Chains settings
   customChainsEndpointInput: 'custom-chains-endpoint-input',

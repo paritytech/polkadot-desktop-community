@@ -1,13 +1,14 @@
 @product-sdk @allure.label.parentSuite:authenticated @allure.label.suite:Permissions @allure.label.feature:Permission_Settings
-Feature: Permission settings entity pages
+Feature: Permission settings pages
 
-  The Settings → Privacy area exposes two permission entity views: per-app
+  The Settings → Privacy area exposes two permission views: per-app
   (/settings/privacy/apps/<id>) listing an app's requested permissions and per-
   permission (/settings/privacy/permissions/<id>) listing the apps that use a
-  permission. Both are populated only by apps that have requested a permission,
-  so each scenario first drives host-playground to grant a device permission
-  (the auto-approver answers the dialog — no @manual-permissions here), then
-  asserts on the settings pages.
+  permission. Both answer each row inline with an Ask/Allow/Deny control. Both
+  are populated only by apps that have requested a permission, so each scenario
+  first drives host-playground to grant a device permission (the auto-approver
+  answers the dialog — no @manual-permissions here), then asserts on the
+  settings pages.
 
   @allure.id:14800
   Scenario: TC-6.3.1 View an app's requested permissions
@@ -23,7 +24,7 @@ Feature: Permission settings entity pages
     Then the requested permissions list shows "Notifications"
 
   @allure.id:14801
-  Scenario: TC-6.3.2 Change an app's permission status via the per-app entity page
+  Scenario: TC-6.3.2 Change an app's permission status on the app page
     Given the user is authenticated
     And the test product "host-playground" is opened
     And the user clicks the "Permissions" tab
@@ -33,12 +34,11 @@ Feature: Permission settings entity pages
     When the user opens settings
     And the user opens the settings page "Apps"
     And the user opens the "host-playground" app from the apps settings list
-    And the user opens the "Notifications" permission for the app
-    And the user sets the permission status to "Denied"
-    Then the permission status is "Denied"
+    And the user sets the "Notifications" permission to "Deny"
+    Then the "Notifications" permission is "Deny"
 
   @allure.id:14802
-  Scenario: TC-6.3.3 Reset an app permission to default
+  Scenario: TC-6.3.3 Reset an app permission to Ask
     Given the user is authenticated
     And the test product "host-playground" is opened
     And the user clicks the "Permissions" tab
@@ -48,10 +48,9 @@ Feature: Permission settings entity pages
     When the user opens settings
     And the user opens the settings page "Apps"
     And the user opens the "host-playground" app from the apps settings list
-    And the user opens the "Notifications" permission for the app
-    And the user sets the permission status to "Denied"
-    And the user resets the permission to default
-    Then the permission status is "Ask (Default)"
+    And the user sets the "Notifications" permission to "Deny"
+    And the user sets the "Notifications" permission to "Ask"
+    Then the "Notifications" permission is "Ask"
 
   @allure.id:14805
   Scenario: TC-6.4.1 View permissions list grouped by category
@@ -86,12 +85,11 @@ Feature: Permission settings entity pages
     When the user opens settings
     And the user opens the settings page "Apps"
     And the user opens the "host-playground" app from the apps settings list
-    And the user opens the "Alias" permission for the app
-    And the user opens the alias contexts dialog
-    Then the alias contexts dialog lists a granted context
+    And the user opens the alias contexts
+    Then the alias contexts list a context
 
   @allure.id:14807
-  Scenario: TC-6.4.3 Change a permission's status per app from the permission detail page
+  Scenario: TC-6.4.3 Change a permission's status per app from the permission page
     Given the user is authenticated
     And the test product "host-playground" is opened
     And the user clicks the "Permissions" tab
@@ -101,6 +99,5 @@ Feature: Permission settings entity pages
     When the user opens settings
     And the user opens the settings page "Permissions"
     And the user opens the "Notifications" permission
-    And the user opens the "host-playground" app from the permission detail
-    And the user sets the permission status to "Denied"
-    Then the permission status is "Denied"
+    And the user sets the "host-playground" app to "Deny"
+    Then the "host-playground" app is "Deny"
