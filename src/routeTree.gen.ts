@@ -32,10 +32,6 @@ import { Route as AppSettingsPrivacyAppsIndexRouteImport } from './routes/_app.s
 import { Route as AppSettingsPrivacyAppsProductIdRouteImport } from './routes/_app.settings.privacy.apps.$productId'
 import { Route as AppSettingsPrivacyPermissionsIndexRouteImport } from './routes/_app.settings.privacy.permissions.index'
 import { Route as AppSettingsPrivacyPermissionsPermissionIdRouteImport } from './routes/_app.settings.privacy.permissions.$permissionId'
-import { Route as AppSettingsPrivacyAppsProductIdIndexRouteImport } from './routes/_app.settings.privacy.apps.$productId.index'
-import { Route as AppSettingsPrivacyAppsProductIdPermissionIdRouteImport } from './routes/_app.settings.privacy.apps.$productId.$permissionId'
-import { Route as AppSettingsPrivacyPermissionsPermissionIdIndexRouteImport } from './routes/_app.settings.privacy.permissions.$permissionId.index'
-import { Route as AppSettingsPrivacyPermissionsPermissionIdProductIdRouteImport } from './routes/_app.settings.privacy.permissions.$permissionId.$productId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -160,30 +156,6 @@ const AppSettingsPrivacyPermissionsPermissionIdRoute =
     path: '/privacy/permissions/$permissionId',
     getParentRoute: () => AppSettingsRoute,
   } as any)
-const AppSettingsPrivacyAppsProductIdIndexRoute =
-  AppSettingsPrivacyAppsProductIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AppSettingsPrivacyAppsProductIdRoute,
-  } as any)
-const AppSettingsPrivacyAppsProductIdPermissionIdRoute =
-  AppSettingsPrivacyAppsProductIdPermissionIdRouteImport.update({
-    id: '/$permissionId',
-    path: '/$permissionId',
-    getParentRoute: () => AppSettingsPrivacyAppsProductIdRoute,
-  } as any)
-const AppSettingsPrivacyPermissionsPermissionIdIndexRoute =
-  AppSettingsPrivacyPermissionsPermissionIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AppSettingsPrivacyPermissionsPermissionIdRoute,
-  } as any)
-const AppSettingsPrivacyPermissionsPermissionIdProductIdRoute =
-  AppSettingsPrivacyPermissionsPermissionIdProductIdRouteImport.update({
-    id: '/$productId',
-    path: '/$productId',
-    getParentRoute: () => AppSettingsPrivacyPermissionsPermissionIdRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -204,14 +176,10 @@ export interface FileRoutesByFullPath {
   '/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
   '/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
-  '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRouteWithChildren
-  '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRouteWithChildren
+  '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
+  '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
   '/settings/privacy/apps/': typeof AppSettingsPrivacyAppsIndexRoute
   '/settings/privacy/permissions/': typeof AppSettingsPrivacyPermissionsIndexRoute
-  '/settings/privacy/apps/$productId/$permissionId': typeof AppSettingsPrivacyAppsProductIdPermissionIdRoute
-  '/settings/privacy/permissions/$permissionId/$productId': typeof AppSettingsPrivacyPermissionsPermissionIdProductIdRoute
-  '/settings/privacy/apps/$productId/': typeof AppSettingsPrivacyAppsProductIdIndexRoute
-  '/settings/privacy/permissions/$permissionId/': typeof AppSettingsPrivacyPermissionsPermissionIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/call': typeof CallRoute
@@ -231,12 +199,10 @@ export interface FileRoutesByTo {
   '/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
   '/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
+  '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
+  '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
   '/settings/privacy/apps': typeof AppSettingsPrivacyAppsIndexRoute
   '/settings/privacy/permissions': typeof AppSettingsPrivacyPermissionsIndexRoute
-  '/settings/privacy/apps/$productId/$permissionId': typeof AppSettingsPrivacyAppsProductIdPermissionIdRoute
-  '/settings/privacy/permissions/$permissionId/$productId': typeof AppSettingsPrivacyPermissionsPermissionIdProductIdRoute
-  '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdIndexRoute
-  '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -259,14 +225,10 @@ export interface FileRoutesById {
   '/_app/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/_app/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
   '/_app/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
-  '/_app/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRouteWithChildren
-  '/_app/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRouteWithChildren
+  '/_app/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
+  '/_app/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
   '/_app/settings/privacy/apps/': typeof AppSettingsPrivacyAppsIndexRoute
   '/_app/settings/privacy/permissions/': typeof AppSettingsPrivacyPermissionsIndexRoute
-  '/_app/settings/privacy/apps/$productId/$permissionId': typeof AppSettingsPrivacyAppsProductIdPermissionIdRoute
-  '/_app/settings/privacy/permissions/$permissionId/$productId': typeof AppSettingsPrivacyPermissionsPermissionIdProductIdRoute
-  '/_app/settings/privacy/apps/$productId/': typeof AppSettingsPrivacyAppsProductIdIndexRoute
-  '/_app/settings/privacy/permissions/$permissionId/': typeof AppSettingsPrivacyPermissionsPermissionIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -293,10 +255,6 @@ export interface FileRouteTypes {
     | '/settings/privacy/permissions/$permissionId'
     | '/settings/privacy/apps/'
     | '/settings/privacy/permissions/'
-    | '/settings/privacy/apps/$productId/$permissionId'
-    | '/settings/privacy/permissions/$permissionId/$productId'
-    | '/settings/privacy/apps/$productId/'
-    | '/settings/privacy/permissions/$permissionId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/call'
@@ -316,12 +274,10 @@ export interface FileRouteTypes {
     | '/settings/development/custom-chains'
     | '/settings/development/network'
     | '/settings/development/update-channel'
-    | '/settings/privacy/apps'
-    | '/settings/privacy/permissions'
-    | '/settings/privacy/apps/$productId/$permissionId'
-    | '/settings/privacy/permissions/$permissionId/$productId'
     | '/settings/privacy/apps/$productId'
     | '/settings/privacy/permissions/$permissionId'
+    | '/settings/privacy/apps'
+    | '/settings/privacy/permissions'
   id:
     | '__root__'
     | '/_app'
@@ -347,10 +303,6 @@ export interface FileRouteTypes {
     | '/_app/settings/privacy/permissions/$permissionId'
     | '/_app/settings/privacy/apps/'
     | '/_app/settings/privacy/permissions/'
-    | '/_app/settings/privacy/apps/$productId/$permissionId'
-    | '/_app/settings/privacy/permissions/$permissionId/$productId'
-    | '/_app/settings/privacy/apps/$productId/'
-    | '/_app/settings/privacy/permissions/$permissionId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -521,34 +473,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsPrivacyPermissionsPermissionIdRouteImport
       parentRoute: typeof AppSettingsRoute
     }
-    '/_app/settings/privacy/apps/$productId/': {
-      id: '/_app/settings/privacy/apps/$productId/'
-      path: '/'
-      fullPath: '/settings/privacy/apps/$productId/'
-      preLoaderRoute: typeof AppSettingsPrivacyAppsProductIdIndexRouteImport
-      parentRoute: typeof AppSettingsPrivacyAppsProductIdRoute
-    }
-    '/_app/settings/privacy/apps/$productId/$permissionId': {
-      id: '/_app/settings/privacy/apps/$productId/$permissionId'
-      path: '/$permissionId'
-      fullPath: '/settings/privacy/apps/$productId/$permissionId'
-      preLoaderRoute: typeof AppSettingsPrivacyAppsProductIdPermissionIdRouteImport
-      parentRoute: typeof AppSettingsPrivacyAppsProductIdRoute
-    }
-    '/_app/settings/privacy/permissions/$permissionId/': {
-      id: '/_app/settings/privacy/permissions/$permissionId/'
-      path: '/'
-      fullPath: '/settings/privacy/permissions/$permissionId/'
-      preLoaderRoute: typeof AppSettingsPrivacyPermissionsPermissionIdIndexRouteImport
-      parentRoute: typeof AppSettingsPrivacyPermissionsPermissionIdRoute
-    }
-    '/_app/settings/privacy/permissions/$permissionId/$productId': {
-      id: '/_app/settings/privacy/permissions/$permissionId/$productId'
-      path: '/$productId'
-      fullPath: '/settings/privacy/permissions/$permissionId/$productId'
-      preLoaderRoute: typeof AppSettingsPrivacyPermissionsPermissionIdProductIdRouteImport
-      parentRoute: typeof AppSettingsPrivacyPermissionsPermissionIdRoute
-    }
   }
 }
 
@@ -572,42 +496,6 @@ const AppSettingsDevelopmentRouteWithChildren =
     AppSettingsDevelopmentRouteChildren,
   )
 
-interface AppSettingsPrivacyAppsProductIdRouteChildren {
-  AppSettingsPrivacyAppsProductIdPermissionIdRoute: typeof AppSettingsPrivacyAppsProductIdPermissionIdRoute
-  AppSettingsPrivacyAppsProductIdIndexRoute: typeof AppSettingsPrivacyAppsProductIdIndexRoute
-}
-
-const AppSettingsPrivacyAppsProductIdRouteChildren: AppSettingsPrivacyAppsProductIdRouteChildren =
-  {
-    AppSettingsPrivacyAppsProductIdPermissionIdRoute:
-      AppSettingsPrivacyAppsProductIdPermissionIdRoute,
-    AppSettingsPrivacyAppsProductIdIndexRoute:
-      AppSettingsPrivacyAppsProductIdIndexRoute,
-  }
-
-const AppSettingsPrivacyAppsProductIdRouteWithChildren =
-  AppSettingsPrivacyAppsProductIdRoute._addFileChildren(
-    AppSettingsPrivacyAppsProductIdRouteChildren,
-  )
-
-interface AppSettingsPrivacyPermissionsPermissionIdRouteChildren {
-  AppSettingsPrivacyPermissionsPermissionIdProductIdRoute: typeof AppSettingsPrivacyPermissionsPermissionIdProductIdRoute
-  AppSettingsPrivacyPermissionsPermissionIdIndexRoute: typeof AppSettingsPrivacyPermissionsPermissionIdIndexRoute
-}
-
-const AppSettingsPrivacyPermissionsPermissionIdRouteChildren: AppSettingsPrivacyPermissionsPermissionIdRouteChildren =
-  {
-    AppSettingsPrivacyPermissionsPermissionIdProductIdRoute:
-      AppSettingsPrivacyPermissionsPermissionIdProductIdRoute,
-    AppSettingsPrivacyPermissionsPermissionIdIndexRoute:
-      AppSettingsPrivacyPermissionsPermissionIdIndexRoute,
-  }
-
-const AppSettingsPrivacyPermissionsPermissionIdRouteWithChildren =
-  AppSettingsPrivacyPermissionsPermissionIdRoute._addFileChildren(
-    AppSettingsPrivacyPermissionsPermissionIdRouteChildren,
-  )
-
 interface AppSettingsRouteChildren {
   AppSettingsAppearanceRoute: typeof AppSettingsAppearanceRoute
   AppSettingsChatsRoute: typeof AppSettingsChatsRoute
@@ -615,8 +503,8 @@ interface AppSettingsRouteChildren {
   AppSettingsLanguageRoute: typeof AppSettingsLanguageRoute
   AppSettingsNetworkRoute: typeof AppSettingsNetworkRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
-  AppSettingsPrivacyAppsProductIdRoute: typeof AppSettingsPrivacyAppsProductIdRouteWithChildren
-  AppSettingsPrivacyPermissionsPermissionIdRoute: typeof AppSettingsPrivacyPermissionsPermissionIdRouteWithChildren
+  AppSettingsPrivacyAppsProductIdRoute: typeof AppSettingsPrivacyAppsProductIdRoute
+  AppSettingsPrivacyPermissionsPermissionIdRoute: typeof AppSettingsPrivacyPermissionsPermissionIdRoute
   AppSettingsPrivacyAppsIndexRoute: typeof AppSettingsPrivacyAppsIndexRoute
   AppSettingsPrivacyPermissionsIndexRoute: typeof AppSettingsPrivacyPermissionsIndexRoute
 }
@@ -628,10 +516,9 @@ const AppSettingsRouteChildren: AppSettingsRouteChildren = {
   AppSettingsLanguageRoute: AppSettingsLanguageRoute,
   AppSettingsNetworkRoute: AppSettingsNetworkRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
-  AppSettingsPrivacyAppsProductIdRoute:
-    AppSettingsPrivacyAppsProductIdRouteWithChildren,
+  AppSettingsPrivacyAppsProductIdRoute: AppSettingsPrivacyAppsProductIdRoute,
   AppSettingsPrivacyPermissionsPermissionIdRoute:
-    AppSettingsPrivacyPermissionsPermissionIdRouteWithChildren,
+    AppSettingsPrivacyPermissionsPermissionIdRoute,
   AppSettingsPrivacyAppsIndexRoute: AppSettingsPrivacyAppsIndexRoute,
   AppSettingsPrivacyPermissionsIndexRoute:
     AppSettingsPrivacyPermissionsIndexRoute,

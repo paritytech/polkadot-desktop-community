@@ -7,7 +7,6 @@ type Props = PropsWithChildren<
   | {
       title: ReactNode;
       description?: ReactNode;
-      onBack?: VoidFunction;
       back?: never;
     }
   | {
@@ -18,11 +17,10 @@ type Props = PropsWithChildren<
       back: { label: string; onClick: VoidFunction };
       title?: never;
       description?: never;
-      onBack?: never;
     }
 >;
 
-export const SettingsList = ({ title, description, onBack, back, children }: Props) => {
+export const SettingsList = ({ title, description, back, children }: Props) => {
   return (
     <div className="flex min-h-0 flex-col overflow-hidden">
       <div className="min-h-0 shrink">
@@ -33,7 +31,6 @@ export const SettingsList = ({ title, description, onBack, back, children }: Pro
               <SurfaceHeader.BackButton label={back.label} onClick={back.onClick} />
             ) : (
               <>
-                {onBack ? <SurfaceHeader.BackButton onClick={onBack} /> : null}
                 <SurfaceHeader.Title>{title}</SurfaceHeader.Title>
                 {description ? <SurfaceHeader.Description>{description}</SurfaceHeader.Description> : null}
               </>
