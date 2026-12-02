@@ -1,6 +1,6 @@
-import { type FC, useId, useState } from 'react';
+import { type FC } from 'react';
 
-import { ChevronDownIcon } from '@/shared/icons';
+import { List } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
@@ -55,8 +55,6 @@ function translateStatus(t: Translate, text: StatusText): string {
 
 export const ChainRow: FC<Props> = ({ chain, health }) => {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const detailId = useId();
 
   const name = chain.role === null ? chain.name : t(`feature.networkStatus.role.${chain.role}`);
   const mark = networkStatusService.pickChainMark(health);
@@ -70,56 +68,10 @@ export const ChainRow: FC<Props> = ({ chain, health }) => {
   const newest = chain.bars.at(-1);
 
   return (
-    <div
-      data-testid={TEST_IDS.networkChainRow}
-      data-mark={mark.kind}
-      className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-2 border-chrome-line not-first:border-t"
-    >
-      <button
-        type="button"
-        data-no-app-focus
-        data-testid={TEST_IDS.networkChainRowHead}
-        aria-expanded={open}
-        aria-controls={detailId}
-        className="col-span-full grid grid-cols-subgrid items-center rounded-lg py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
-        onClick={() => setOpen(wasOpen => !wasOpen)}
-      >
-        <ChainHealthMark mark={mark} role={chain.role} />
-        <span className="flex min-w-0 flex-col gap-0">
-          <span
-            data-testid={TEST_IDS.networkChainRowName}
-            className={cnTw(
-              'truncate text-sm font-semibold motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome',
-              setAside && 'text-chrome-muted',
-            )}
-          >
-            {name}
-          </span>
-          <span
-            data-testid={TEST_IDS.networkChainRowStatus}
-            data-tone={line.tone ?? undefined}
-            className={cnTw(
-              'truncate text-xs tabular-nums motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome',
-              {
-                'text-chrome-muted': line.tone === null,
-                'text-chrome-warn-text': line.tone === 'warn',
-                'text-chrome-err-text': line.tone === 'err',
-              },
-            )}
-          >
-            {translateStatus(t, line.text)}
-          </span>
-        </span>
-        <ChevronDownIcon
-          className={cnTw('size-3.5 text-chrome-muted transition-[rotate] duration-260 ease-chrome', open && 'rotate-180')}
-        />
-      </button>
-      {open && (
-        <div
-          id={detailId}
-          data-testid={TEST_IDS.networkChainRowDetail}
-          className="col-span-2 col-start-2 flex flex-col gap-2 pb-3"
-        >
+    <List.Disclosure
+      testId={TEST_IDS.networkChainRow}
+      details={
+        <div data-testid={TEST_IDS.networkChainRowDetail} className="flex flex-col gap-2">
           <p className="flex items-baseline justify-between gap-2 text-xs whitespace-nowrap text-chrome-muted tabular-nums">
             <span>
               {t('feature.networkStatus.lastBlocks', { count: HISTORY_SLOTS })}
@@ -145,7 +97,35 @@ export const ChainRow: FC<Props> = ({ chain, health }) => {
           </p>
           <BlockStrip chain={chain} chainName={name} pending={networkStatusService.pickPendingBar(chain, health)} />
         </div>
-      )}
-    </div>
+      }
+    >
+      <List.Icon>
+        <ChainHealthMark mark={mark} role={chain.role} />
+      </List.Icon>
+      <List.Label>
+        <span
+          data-testid={TEST_IDS.networkChainRowName}
+          className={cnTw(
+            'motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome',
+            setAside && 'text-chrome-muted',
+          )}
+        >
+          {name}
+        </span>
+      </List.Label>
+      <List.Description>
+        <span
+          data-testid={TEST_IDS.networkChainRowStatus}
+          data-tone={line.tone ?? undefined}
+          className={cnTw('tabular-nums motion-safe:transition-colors motion-safe:duration-460 motion-safe:ease-chrome', {
+            'text-chrome-muted': line.tone === null,
+            'text-chrome-warn-text': line.tone === 'warn',
+            'text-chrome-err-text': line.tone === 'err',
+          })}
+        >
+          {translateStatus(t, line.text)}
+        </span>
+      </List.Description>
+    </List.Disclosure>
   );
 };

@@ -27,7 +27,6 @@ export const TEST_IDS = {
   networkOtherChains: 'network-other-chains',
   networkOtherChainsSummary: 'network-other-chains-summary',
   networkChainRow: 'network-chain-row',
-  networkChainRowHead: 'network-chain-row-head',
   networkChainRowName: 'network-chain-row-name',
   networkChainRowStatus: 'network-chain-row-status',
   networkChainRowDetail: 'network-chain-row-detail',

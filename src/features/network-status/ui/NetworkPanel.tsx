@@ -1,13 +1,12 @@
 import { type FC, memo } from 'react';
 
-import { SurfaceHeader } from '@/shared/components';
+import { List, SurfaceHeader } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { HEALTH_TONES } from '../constants';
 import { useChainHealth } from '../hooks/useChainHealth';
 import { type ChainWithHealth } from '../types';
 
-import { ChainList } from './ChainList';
 import { ChainRow } from './ChainRow';
 import { OtherChains } from './OtherChains';
 import { StatusDot } from './StatusDot';
@@ -31,10 +30,10 @@ export const NetworkPanel: FC = memo(() => {
           </SurfaceHeader.Trailing>
         </SurfaceHeader.Root>
       </div>
-      {knownChains.length > 0 && <ChainList testId={TEST_IDS.networkChainList}>{knownChains.map(renderRow)}</ChainList>}
+      {knownChains.length > 0 && <List.Root testId={TEST_IDS.networkChainList}>{knownChains.map(renderRow)}</List.Root>}
       {otherChains.length > 0 && (
         <OtherChains count={otherChains.length}>
-          <ChainList testId={TEST_IDS.networkOtherChainList}>{otherChains.map(renderRow)}</ChainList>
+          <List.Root testId={TEST_IDS.networkOtherChainList}>{otherChains.map(renderRow)}</List.Root>
         </OtherChains>
       )}
     </section>

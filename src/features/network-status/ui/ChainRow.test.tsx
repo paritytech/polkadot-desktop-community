@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
@@ -49,7 +49,7 @@ function renderRow(chain: ChainStatus, health: ChainHealth = PRODUCING) {
 }
 
 function openDetail() {
-  fireEvent.click(screen.getByTestId(TEST_IDS.networkChainRowHead));
+  fireEvent.click(within(screen.getByTestId(TEST_IDS.networkChainRow)).getByRole('button'));
 }
 
 describe('ChainRow', () => {
@@ -92,7 +92,7 @@ describe('ChainRow', () => {
   it('keeps the detail closed until the head is pressed', () => {
     renderRow(buildStatus());
 
-    const head = screen.getByTestId(TEST_IDS.networkChainRowHead);
+    const head = within(screen.getByTestId(TEST_IDS.networkChainRow)).getByRole('button');
     expect(head.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByTestId(TEST_IDS.networkChainRowDetail)).toBeNull();
 
@@ -100,7 +100,7 @@ describe('ChainRow', () => {
 
     expect(head.getAttribute('aria-expanded')).toBe('true');
     const detail = screen.getByTestId(TEST_IDS.networkChainRowDetail);
-    expect(head.getAttribute('aria-controls')).toBe(detail.id);
+    expect(document.getElementById(head.getAttribute('aria-controls') ?? '')).toContainElement(detail);
     expect(detail.textContent).toContain('Last 48 blocks');
     expect(screen.getByTestId(TEST_IDS.networkChainRowBlock).textContent).toBe('#1,002');
     expect(screen.getByTestId(TEST_IDS.networkBlockStrip)).toBeTruthy();
