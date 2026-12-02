@@ -79,17 +79,13 @@ export const OfflineAccessSection = ({ productId }: Props) => {
   if (!product) return null;
 
   return (
-    <SettingsSection layout="list">
+    <SettingsSection layout="list" title={t('feature.offlineAccess.section.title')}>
       <ListItem
         icon={<ImportIcon />}
         label={t('feature.offlineAccess.section.title')}
         description={t('feature.offlineAccess.section.description')}
         action={
-          <Button
-            variant={pinned ? 'secondary' : 'primary'}
-            size="sm"
-            onClick={() => openOfflineAccessDialog({ kind: pinned ? 'remove' : 'enable', productId })}
-          >
+          <Button onClick={() => openOfflineAccessDialog({ kind: pinned ? 'remove' : 'enable', productId })}>
             {pinned ? t('feature.offlineAccess.section.remove') : t('feature.offlineAccess.section.enable')}
           </Button>
         }
