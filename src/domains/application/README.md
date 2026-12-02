@@ -116,7 +116,7 @@ trust boundary, and an unknown palette must not reach the UI kit.
   It is one vertical scroll, with no division into screens.
 - **Pack** — Move every card up until it touches another card or the top edge, so the board has no gaps above a card.
   Placing, resizing and removing a card pack the board afterwards.
-- **DashboardLayout** — The stored main row (`{ id: 'main', items, updatedAt }`), read as a board: what cards (products,
+- **Stored main row** (`DashboardLayoutRow`, read as `StoredMainLayout`) — The persisted record of the main dashboard, read as a board: what cards (products,
   folders) appear on the home dashboard, their positions, and per-widget sizes. Backed by Dexie (`dashboardLayoutDb`). A
   row saved before the board carries its cards in several groups; reading stacks them into one board.
 - **DashboardCard** / **FolderCardPayload** — The card-payload union the layout stores. Folders are first-class cards whose
