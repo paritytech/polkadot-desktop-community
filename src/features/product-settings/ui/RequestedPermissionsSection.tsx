@@ -1,4 +1,4 @@
-import { EmptyState, ListItem, SettingsSection } from '@/shared/components';
+import { EmptyState, List, SettingsSection } from '@/shared/components';
 import { useRetainedKeys } from '@/shared/hooks';
 import { Link2Icon, ShieldIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -72,55 +72,60 @@ export const RequestedPermissionsSection = ({ productId }: Props) => {
       {fulfilled && patternsFulfilled && accountAccessFulfilled && !hasRows ? (
         <EmptyState icon={<ShieldIcon />} title={t('feature.productSettings.noPermissions')} />
       ) : null}
-      {answered.map(meta => {
-        const label = t(meta.labelKey);
+      {hasRows ? (
+        <List.Root>
+          {answered.map(meta => {
+            const label = t(meta.labelKey);
 
-        return (
-          <ListItem
-            key={meta.id}
-            testId={TEST_IDS.permissionRow}
-            icon={meta.icon}
-            label={label}
-            description={t(meta.descriptionKey)}
-            action={
-              <PermissionStatusControl
-                label={t('feature.productSettings.permissionAccess', { permission: label })}
-                value={entries.find(entry => entry.permissionId === meta.id)?.status ?? 'ask'}
-                onChange={status => changeStatus(meta.id, status)}
-              />
-            }
-          />
-        );
-      })}
-      {webDomainsMeta && domains.length > 0 ? (
-        <PermissionDisclosureRow
-          icon={webDomainsMeta.icon}
-          label={t(webDomainsMeta.labelKey)}
-          description={t(webDomainsMeta.descriptionKey)}
-          countLabel={t('feature.productSettings.webDomains.count', { count: domains.length })}
-          entries={domains.map(pattern => ({
-            key: pattern,
-            label: pattern,
-            status: patterns.find(entry => entry.pattern === pattern)?.status ?? 'ask',
-          }))}
-          accessLabel={domain => t('feature.productSettings.webDomains.access', { domain })}
-          onStatusChange={changeDomainStatus}
-        />
-      ) : null}
-      {contexts.length > 0 ? (
-        <PermissionDisclosureRow
-          icon={<Link2Icon />}
-          label={t('feature.productSettings.aliasPermission.label')}
-          description={t('feature.productSettings.aliasPermission.description')}
-          countLabel={t('feature.productSettings.aliasPermission.contextCount', { count: contexts.length })}
-          entries={contexts.map(targetProductId => ({
-            key: targetProductId,
-            label: targetProductId,
-            status: accountAccess.find(entry => entry.targetProductId === targetProductId)?.status ?? 'ask',
-          }))}
-          accessLabel={product => t('feature.productSettings.aliasPermission.access', { product })}
-          onStatusChange={changeContextStatus}
-        />
+            return (
+              <List.Item
+                key={meta.id}
+                testId={TEST_IDS.permissionRow}
+                action={
+                  <PermissionStatusControl
+                    label={t('feature.productSettings.permissionAccess', { permission: label })}
+                    value={entries.find(entry => entry.permissionId === meta.id)?.status ?? 'ask'}
+                    onChange={status => changeStatus(meta.id, status)}
+                  />
+                }
+              >
+                <List.Icon>{meta.icon}</List.Icon>
+                <List.Label>{label}</List.Label>
+                <List.Description>{t(meta.descriptionKey)}</List.Description>
+              </List.Item>
+            );
+          })}
+          {webDomainsMeta && domains.length > 0 ? (
+            <PermissionDisclosureRow
+              icon={webDomainsMeta.icon}
+              label={t(webDomainsMeta.labelKey)}
+              description={t(webDomainsMeta.descriptionKey)}
+              countLabel={t('feature.productSettings.webDomains.count', { count: domains.length })}
+              entries={domains.map(pattern => ({
+                key: pattern,
+                label: pattern,
+                status: patterns.find(entry => entry.pattern === pattern)?.status ?? 'ask',
+              }))}
+              accessLabel={domain => t('feature.productSettings.webDomains.access', { domain })}
+              onStatusChange={changeDomainStatus}
+            />
+          ) : null}
+          {contexts.length > 0 ? (
+            <PermissionDisclosureRow
+              icon={<Link2Icon />}
+              label={t('feature.productSettings.aliasPermission.label')}
+              description={t('feature.productSettings.aliasPermission.description')}
+              countLabel={t('feature.productSettings.aliasPermission.contextCount', { count: contexts.length })}
+              entries={contexts.map(targetProductId => ({
+                key: targetProductId,
+                label: targetProductId,
+                status: accountAccess.find(entry => entry.targetProductId === targetProductId)?.status ?? 'ask',
+              }))}
+              accessLabel={product => t('feature.productSettings.aliasPermission.access', { product })}
+              onStatusChange={changeContextStatus}
+            />
+          ) : null}
+        </List.Root>
       ) : null}
     </SettingsSection>
   );

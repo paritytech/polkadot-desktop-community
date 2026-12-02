@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Button, Dialog, ListItem, SettingsSection, SurfaceHeader, toast } from '@/shared/components';
+import { Button, Dialog, List, SettingsSection, SurfaceHeader, toast } from '@/shared/components';
 import { PaintbrushIcon, TrashIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
@@ -46,19 +46,25 @@ export const ProductDataSection = ({ productId, productName, product, onForgotte
   return (
     <>
       <SettingsSection layout="list" title={t('feature.productSettings.data.title')}>
-        <ListItem
-          icon={<PaintbrushIcon />}
-          label={t('feature.productSettings.data.cacheLabel')}
-          description={t('feature.productSettings.data.cacheDescription')}
-          meta={cacheSize > 0 ? formatBytes(cacheSize) : undefined}
-          action={<Button onClick={() => setClearCacheDialogOpen(true)}>{t('feature.productSettings.clearCache')}</Button>}
-        />
-        <ListItem
-          icon={<TrashIcon />}
-          label={t('feature.productSettings.forgetApp')}
-          description={t('feature.productSettings.data.forgetDescription')}
-          action={<Button onClick={() => setForgetDialogOpen(true)}>{t('feature.productSettings.forgetApp')}</Button>}
-        />
+        <List.Root>
+          <List.Item
+            action={<Button onClick={() => setClearCacheDialogOpen(true)}>{t('feature.productSettings.clearCache')}</Button>}
+          >
+            <List.Icon>
+              <PaintbrushIcon />
+            </List.Icon>
+            <List.Label>{t('feature.productSettings.data.cacheLabel')}</List.Label>
+            <List.Description>{t('feature.productSettings.data.cacheDescription')}</List.Description>
+            {cacheSize > 0 ? <List.Meta>{formatBytes(cacheSize)}</List.Meta> : null}
+          </List.Item>
+          <List.Item action={<Button onClick={() => setForgetDialogOpen(true)}>{t('feature.productSettings.forgetApp')}</Button>}>
+            <List.Icon>
+              <TrashIcon />
+            </List.Icon>
+            <List.Label>{t('feature.productSettings.forgetApp')}</List.Label>
+            <List.Description>{t('feature.productSettings.data.forgetDescription')}</List.Description>
+          </List.Item>
+        </List.Root>
       </SettingsSection>
 
       <ConfirmDialog

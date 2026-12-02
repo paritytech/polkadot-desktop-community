@@ -108,7 +108,7 @@ describe('RequestedPermissionsSection', () => {
 
     renderSection();
 
-    const toggle = await screen.findByRole('button', { name: '1 domain' });
+    const toggle = await screen.findByRole('button', { name: /1 domain$/ });
 
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
@@ -138,7 +138,7 @@ describe('RequestedPermissionsSection', () => {
     patterns$.next([{ pattern: 'api.example.net', status: 'granted' }]);
 
     renderSection();
-    await user.click(await screen.findByRole('button', { name: '1 domain' }));
+    await user.click(await screen.findByRole('button', { name: /1 domain$/ }));
     await screen.findByRole('group', { name: 'Access to api.example.net' });
 
     act(() => patterns$.next([]));
@@ -156,7 +156,7 @@ describe('RequestedPermissionsSection', () => {
     ]);
 
     renderSection();
-    await user.click(await screen.findByRole('button', { name: '2 contexts' }));
+    await user.click(await screen.findByRole('button', { name: /2 contexts$/ }));
 
     expect(isPressed(screen.getByRole('group', { name: 'Access for wallet.dot' }), 'Allow')).toBe(true);
     expect(isPressed(screen.getByRole('group', { name: 'Access for pay.dot' }), 'Ask')).toBe(true);
