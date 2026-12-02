@@ -18,7 +18,7 @@ import {
   WalletIcon,
 } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
-import { type PermissionId, type PermissionStatus, PERMISSION_IDS } from '@/domains/product';
+import { type PermissionId, PERMISSION_IDS } from '@/domains/product';
 
 import { type PermissionCategory, type PermissionMetadata } from './types';
 
@@ -161,11 +161,5 @@ export const PERMISSION_CATEGORIES: readonly { key: PermissionCategory; labelKey
   { key: 'onchain', labelKey: 'feature.permissionSettings.category.onchain' },
   { key: 'service', labelKey: 'feature.permissionSettings.category.service' },
 ];
-
-export const STATUS_LABEL_KEYS: Record<PermissionStatus, string> = {
-  ask: 'feature.permissionSettings.status.ask',
-  granted: 'feature.permissionSettings.status.granted',
-  denied: 'feature.permissionSettings.status.denied',
-};
 
 export const getPermissionMeta = (id: string): PermissionMetadata | undefined => PERMISSION_METADATA.find(p => p.id === id);

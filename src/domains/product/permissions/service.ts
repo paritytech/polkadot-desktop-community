@@ -55,12 +55,6 @@ function isOsGatedDevicePermission(permission: string): permission is 'Camera' |
   return OS_GATED_DEVICE_PERMISSIONS.includes(permission);
 }
 
-function rollupPermissionStatus(statuses: PermissionStatus[]): PermissionStatus {
-  if (statuses.includes('granted')) return 'granted';
-  if (statuses.includes('denied')) return 'denied';
-  return 'ask';
-}
-
 /**
  * Settings permission id → the core's `PermissionAuthorizationRequest`.
  *
@@ -212,5 +206,4 @@ export const permissionsService = {
   getSettingsPermissionId,
   isPermissionId,
   isOsGatedDevicePermission,
-  rollupPermissionStatus,
 };
