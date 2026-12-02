@@ -164,4 +164,18 @@ describe('SurfaceHeader', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it('shows the destination on a labelled back button', async () => {
+    const onClick = vi.fn();
+    renderSurfaceHeader(
+      <SurfaceHeader.Root>
+        <SurfaceHeader.BackButton label="Permissions" onClick={onClick} />
+      </SurfaceHeader.Root>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Permissions' }));
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  });
 });

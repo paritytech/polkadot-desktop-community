@@ -3,6 +3,7 @@ import { type ComponentProps, type PropsWithChildren } from 'react';
 import { ChevronLeftIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
+import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
 
 type SurfaceHeaderRootProps = PropsWithChildren<
@@ -57,16 +58,27 @@ const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, width, children }: 
 
 type SurfaceHeaderBackButtonProps = {
   onClick: VoidFunction;
+  /**
+   * The page the button returns to, shown beside the chevron.
+   */
+  label?: string;
 };
 
-const SurfaceHeaderBackButton = ({ onClick }: SurfaceHeaderBackButtonProps) => {
+const SurfaceHeaderBackButton = ({ onClick, label }: SurfaceHeaderBackButtonProps) => {
   const { t } = useTranslation();
 
   return (
     <span className="col-start-1 row-span-full -ms-2 me-2 flex">
-      <IconButton label={t('common.action.back')} onClick={onClick}>
-        <ChevronLeftIcon className="rtl:-scale-x-100" />
-      </IconButton>
+      {label ? (
+        <Button variant="ghost" onClick={onClick}>
+          <ChevronLeftIcon className="size-5 rtl:-scale-x-100" />
+          {label}
+        </Button>
+      ) : (
+        <IconButton label={t('common.action.back')} onClick={onClick}>
+          <ChevronLeftIcon className="rtl:-scale-x-100" />
+        </IconButton>
+      )}
     </span>
   );
 };
