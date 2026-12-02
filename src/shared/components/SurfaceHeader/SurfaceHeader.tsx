@@ -43,7 +43,7 @@ const SurfaceHeaderRoot = ({ inset = 'none', sticky = false, width, children }: 
     data-inset={inset}
     style={width ? { '--surface-header-width': width } : undefined}
     className={cnTw(
-      'group/surface-header grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center text-start text-chrome-text has-[[data-slot=surface-header-description]]:grid-rows-[auto_auto] has-[[data-slot=surface-header-description]]:gap-y-1',
+      'group/surface-header grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center text-start text-chrome-text has-[[data-slot=surface-header-description]]:grid-rows-[auto_auto]',
       // The padding percentage resolves against the containing block, which is the bar's own width only because the bar is `w-full`, and that is what centres the capped content.
       inset === 'bar' &&
         'min-h-12 w-full py-2 ps-[calc(var(--surface-header-inset)+--spacing(4))] pe-[calc(var(--surface-header-inset)+--spacing(2))] [--surface-header-inset:max(0rem,(100%-var(--surface-header-width,100%))/2)]',
