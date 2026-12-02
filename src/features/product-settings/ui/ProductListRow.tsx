@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 
-import { AppIcon, List } from '@/shared/components';
+import { List } from '@/shared/components';
 import { Link2Icon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { formatBytes } from '@/shared/utils';
@@ -14,7 +14,7 @@ import {
   useWatchProductPermissions,
 } from '@/domains/product';
 import { getPermissionMeta } from '@/widgets/Permission';
-import { useProductHeaderProps } from '@/widgets/ProductHeader';
+import { ProductRowParts, useProductHeaderProps } from '@/widgets/ProductHeader';
 
 const VISIBLE_PERMISSION_ICONS = 4;
 
@@ -66,13 +66,7 @@ export const ProductListRow = ({ productId, product, onClick }: Props) => {
 
   return (
     <List.Item onClick={onClick}>
-      <List.Icon>
-        <AppIcon size="40" src={header.iconSrc} alt={header.name} />
-      </List.Icon>
-      <List.Label>{header.name}</List.Label>
-      {header.description && header.description !== header.name ? (
-        <List.Description>{header.description}</List.Description>
-      ) : null}
+      <ProductRowParts {...header} />
       {icons || cacheSize > 0 ? (
         <List.Meta>
           <span className="flex items-center gap-3">

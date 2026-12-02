@@ -67,12 +67,14 @@ export const ChatItem = ({ session, isSelected, density = 'regular', itemHeight,
           </span>
         </List.Description>
       ) : null}
-      <List.Meta>
-        <span className="flex flex-col items-end gap-1">
-          {lastMessage ? <span>{chatService.formatChatListTime(lastMessage.timestamp)}</span> : null}
-          <UnreadCount count={unreadCount} reaction={hasUnreadReaction} />
-        </span>
-      </List.Meta>
+      {lastMessage || unreadCount > 0 || hasUnreadReaction ? (
+        <List.Meta>
+          <span className="flex flex-col items-end gap-1">
+            {lastMessage ? <span>{chatService.formatChatListTime(lastMessage.timestamp)}</span> : null}
+            <UnreadCount count={unreadCount} reaction={hasUnreadReaction} />
+          </span>
+        </List.Meta>
+      ) : null}
     </List.Item>
   );
 
