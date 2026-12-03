@@ -71,6 +71,11 @@ async function removeCard(params: { productId: string; cardId: string }): Promis
   await pocketRepository.removeCard(params.productId, cardId);
 }
 
+/** Empties the whole collection, for the logout: the collection belongs to the signed-in session. */
+async function clearCollection(): Promise<void> {
+  await pocketRepository.clearAll();
+}
+
 /** The product's cards in the collection; emits again only when that product's card ids change. */
 function watchProductCards(productId: string): Observable<PocketCardEntry[]> {
   return pocketCardsResource.read$({}).pipe(
@@ -87,5 +92,6 @@ export const pocketUseCase = {
   offerCard,
   addCard,
   removeCard,
+  clearCollection,
   watchProductCards,
 };

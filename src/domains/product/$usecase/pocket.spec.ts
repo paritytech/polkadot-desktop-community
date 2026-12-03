@@ -200,6 +200,19 @@ describe('pocketUseCase.removeCard', () => {
   });
 });
 
+describe('pocketUseCase.clearCollection', () => {
+  it('empties the collection of every product', async () => {
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+
+    await pocketUseCase.clearCollection();
+
+    for (const productId of ['game.dot', 'other.dot']) {
+      expect(await firstValueFrom(pocketUseCase.watchProductCards(productId))).toEqual([]);
+    }
+  });
+});
+
 describe('pocketUseCase.watchProductCards', () => {
   it("emits the product's cards and ignores another product's changes", async () => {
     const emissions: PocketCardEntry[][] = [];

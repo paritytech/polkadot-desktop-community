@@ -19,6 +19,10 @@ async function removeCard(productId: string, cardId: string): Promise<void> {
   await table.delete([productId, cardId]);
 }
 
+async function clearAll(): Promise<void> {
+  await table.clear();
+}
+
 // `streamTable` takes only a string-keyed table, and this one is keyed `[productId+cardId]`.
 function subscribeToAll(): Observable<PocketCardEntry[]> {
   return streamQuery(() => table.toArray());
@@ -27,5 +31,6 @@ function subscribeToAll(): Observable<PocketCardEntry[]> {
 export const pocketRepository = {
   addCard,
   removeCard,
+  clearAll,
   subscribeToAll,
 };
