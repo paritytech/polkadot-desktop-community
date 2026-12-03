@@ -1280,6 +1280,16 @@
         "cancel": "Cancel",
         "confirmRemove": "Remove",
         "removeFailed": "The card could not be removed. Try again."
+      },
+      "facePreview": {
+        "title": "Pocket face preview",
+        "navTitle": "Pocket faces",
+        "urlLabel": "Face JSON URL",
+        "draw": "Draw",
+        "fetchFailed": "The face could not be fetched",
+        "tooLarge": "The face is larger than 256 KiB",
+        "invalidFace": "This file is not a valid face",
+        "empty": "Enter the URL of a face JSON file and press Draw."
       }
     }
   },

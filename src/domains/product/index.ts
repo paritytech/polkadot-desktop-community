@@ -130,4 +130,4 @@ export type {
 export { pocketService } from './pocket/service';
 export { pocketUseCase } from './$usecase/pocket';
 export { useKeptPocketFace, usePocketCards } from './pocket/hooks';
-export { useAddPocketCard, useRemovePocketCard } from './$usecase/pocket.hooks';
+export { useAddPocketCard, usePreviewPocketFace, useRemovePocketCard } from './$usecase/pocket.hooks';
