@@ -104,8 +104,8 @@ returned is interpreted by the host as an instruction.
 Recorded so the gap is visible rather than discovered later:
 
 - **The Widget context** (RFC Q1). The RFC says a host must define no context set for a dashboard rather than guess one,
-  and that the surface does not open over one. This host defines it: every product on the board, folder contents
-  included. The RFC's first required property holds outright — the user assembled the set by placing each product, and a
+  and that the surface does not open over one. This host defines it: every product on the board and every
+  favourite. The RFC's first required property holds outright — the user assembled the set by placing each product, and a
   product never placed never appears. The second, "small and known in advance", is not guaranteed by the board;
   `CONTEXT_CAP` is what bounds it.
 - **Multi-product conversations** (RFC Q2). The chat view here lists rooms across many products, so its context set is

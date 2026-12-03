@@ -49,8 +49,8 @@ aggregate hook  aggregates/product-management/hooks.ts → useAddProductToDashbo
 aggregate use case  product-management/productManagementUseCase.ts → addProductToDashboard
   │  composes two domains' public surfaces:
   │   - @/domains/product   commitmentUseCase.commitResolvedProduct   (persist a PersistedProduct row)
-  │   - @/domains/application cardsUseCase.addWidgetToLayout
-  │                          / foldersUseCase.addIconToFavorites      (place on dashboard)
+  │   - @/domains/application cardsUseCase.addCardToLayout
+  │                          / favoritesUseCase.addToFavorites        (place on dashboard)
   ▼
 domain use case  product/$usecase/commitment.ts → commitResolvedProduct
   │   - productDb.upsert(product, { pinned: false })   ← own domain (repository)

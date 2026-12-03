@@ -3,8 +3,8 @@ import { addToFavoritesDialogOpen, closeAddToFavoritesDialog } from '../state/ad
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
 
-// Sole owner of the Add-to-Favorites dialog, mounted persistently so the folder
-// widget on the dashboard can open it while the Favorites tab is closed. Only the
+// Sole owner of the Add-to-Favorites dialog, mounted persistently so the favourites
+// row on the dashboard can open it while the Favorites tab is closed. Only the
 // host is persistent — the dialog itself mounts per open, so its per-session state
 // (search query, the already-favourite snapshot) resets without an effect to do it.
 export const AddToFavoritesDialogHost = () => {

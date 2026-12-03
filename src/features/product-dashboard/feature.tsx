@@ -58,7 +58,7 @@ productDashboardFeature.inject(addToDashboardModalTransformer, ({ targetId, onCl
   return <ProductAtDModalResolver targetId={targetId} onClose={onClose} />;
 });
 
-// Product favourites-folder item content — claims every non-native id (the
+// Product favourite content — claims every non-native id (the
 // dashboard host claims native ids), returning a hook-bound cell.
 productDashboardFeature.inject(favoriteItemContentTransformer, ({ itemId }) => {
   if (isNativeAddableDashboardId(itemId)) return null;

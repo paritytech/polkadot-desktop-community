@@ -58,10 +58,10 @@ on result upload.
 14709 | - | TC-3.1.5 Dashboard scrolls/paginates on small window width — the columns fill the window: the dashboard never scrolls sideways
 14710 | - | TC-3.1.6 Cross-page widget drag creates a provisional trailing page — pages removed: the dashboard is one board
 14711 | + | TC-3.2.1 Open Add Widget modal from toolbar
-14712 | + | TC-3.2.2 Add Widget modal lists only widget-capable products not already in a folder
+14712 | + | TC-3.2.2 Add Widget modal lists widget-capable products
 14713 | + | TC-3.2.3 Search filters the Add Widget product list
 14714 | + | TC-3.2.4 Add a product as a widget updates the dashboard layout immediately
-14715 | + | TC-3.2.5 Add to Favorites for a widget product places a 1x1 icon
+14715 | + | TC-3.2.5 Adding a product to Favorites shows its icon in the favorites row
 14716 | + | TC-3.2.6 Already-on-dashboard widget shows Open instead of Add
 14717 | + | TC-3.2.7 Adding to favorites that are already present is a no-op
 14718 | + | TC-3.3.1 Product widget body loads its webview (Electron)
@@ -72,8 +72,8 @@ on result upload.
 14723 | + | TC-3.3.6 Clean up dashboard via widget menu
 14724 | + | TC-3.3.7 Remove a widget via its card menu
 14725 | - | TC-3.3.8 Widget card menu only affects the active page
-14726 | + | TC-3.4.1 Favorites folder appears once a favorite is added
-14727 | + | TC-3.4.2 Remove folder keeps the page open
+14726 | + | TC-3.4.1 The favorites row appears once a favorite is added
+14727 | + | TC-3.4.2 Removing a favorite from the row keeps the dashboard open
 14728 | + | TC-3.5.1 Widget product shows "Add to Dashboard" in actions menu
 14729 | + | TC-3.5.2 Widget-less product shows "Add to Favorites" toggle in actions menu
 14730 | + | TC-3.5.3 Remove from Favorites via actions menu

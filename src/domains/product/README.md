@@ -321,7 +321,7 @@ the persisted/displayed surfaces refresh with no manual cache poke.
   evict — the row stays committed), then `offlineCacheUseCase.evictArchives` deletes the persisted disk archives (per-kind subname
   plus the legacy bare-name app archive) and the `productExecutableCache` index rows.
 - **Forget** (`productManagementUseCase.forgetProduct`, an **aggregate** use case, → Uncommitted). Detaches from the dashboard
-  (`removeIconFromFolder` else `removeCardFromLayout`), then has the core forget the product — `clearProductState` for every
+  (`favoritesUseCase.removeFromFavorites` else `removeCardFromLayout`), then has the core forget the product — `clearProductState` for every
   id `lifecycleUseCase.listCoreProductIds` finds, which revokes its grants and keys and clears its storage through the
   `productStorage.clearProduct` callback — and delegates the rest to `lifecycleUseCase.purgeProduct`: evict the
   executable-archive caches, then `Promise.all`(`productDb.delete`, evict persisted offline archives via
@@ -434,7 +434,7 @@ This domain does **not** own:
   domain's account with `@/domains/network`'s clients in a feature.
 - **IPFS transport.** Fetching raw bytes from IPFS gateways and CAR parsing live in `@/domains/network/ipfs`. The manifest
   sub-module of this domain calls those services but does not own them.
-- **Dashboard layout.** Where a product sits on the user's dashboard (folders, widget sizes, positions) is owned by
+- **Dashboard layout.** Where a product sits on the user's dashboard (favourites, widget sizes, positions) is owned by
   `@/domains/application/dashboard-layout`. This domain owns the product itself; the dashboard owns its placement.
 - **UI.** Permission prompts, loading screens, and webview chrome are features and widgets. This domain emits requests and exposes
   services.
