@@ -66,12 +66,19 @@ describe('PocketFacePreview', () => {
     [{ status: 'too-large' }, 'The face is larger than 256 KiB'],
     [{ status: 'invalid-face' }, 'This file is not a valid face'],
   ])('says why there is no face: %o', async (result, copy) => {
-    vi.spyOn(pocketUseCase, 'previewFace').mockResolvedValue(result);
+    vi.spyOn(pocketUseCase, 'previewFace')
+      .mockResolvedValueOnce({ status: 'parsed', face: text('Loyalty') })
+      .mockResolvedValueOnce(result);
     renderPreview();
 
     draw(FACE_URL);
+    await screen.findByText('Loyalty');
+    // The async `act` settles the whole redraw before the assertions, so a face drawn back after the failure is seen.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Draw' }));
+    });
 
-    expect(await screen.findByText(copy)).toBeTruthy();
+    expect(screen.getByText(copy)).toBeTruthy();
     expect(screen.queryByText('Loyalty')).toBeNull();
     expect(screen.queryByText('Enter the URL of a face JSON file and press Draw.')).toBeNull();
   });
