@@ -57,9 +57,8 @@ export const PocketPopover = ({ children }: PropsWithChildren) => {
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={close} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        {/* The radius matches the popover surface's so the sticky header's backdrop blur stays inside its rounded corners. */}
-        <div data-testid={TEST_IDS.pocketPopover} className="flex h-136 w-89 flex-col overflow-hidden rounded-surface">
-          <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
+        <Popover.Panel data-testid={TEST_IDS.pocketPopover}>
+          <Popover.PanelScroll>
             <SurfaceHeader.Root inset="bar" sticky>
               <SurfaceHeader.Icon>
                 <WalletCardsIcon />
@@ -67,8 +66,8 @@ export const PocketPopover = ({ children }: PropsWithChildren) => {
               <SurfaceHeader.Title>{t('feature.pocket.popover.title')}</SurfaceHeader.Title>
             </SurfaceHeader.Root>
             <PocketCardList />
-          </div>
-        </div>
+          </Popover.PanelScroll>
+        </Popover.Panel>
       </Popover.Content>
     </Popover.Root>
   );

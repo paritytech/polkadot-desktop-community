@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 
-import { type ButtonProps, type HostRendererActionSubscribeItem, type ProductRendererRenderRequest } from '@parity/truapi';
-import { type RenderSink } from '@parity/truapi-host';
+import { type ButtonProps } from '@parity/truapi';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,35 +10,16 @@ import { TranslationProvider } from '@/shared/translation';
 import {
   type PersistedProduct,
   type PocketCardEntry,
-  type ProductWorkerInstance,
   type WorkerExecutable,
   pocketUseCase,
   productsResource,
 } from '@/domains/product';
-import { productWorkerRegistry } from '@/aggregates/product-workers';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
+// eslint-disable-next-line boundaries/dependencies -- the renderer worker doubles live beside the widget spec that owns them; no barrel exposes test doubles
+import { OnScreenObserver, createProvider, registerInstance } from '@/widgets/ProductRenderedBody/mocks/productWorker';
 import { type RendererTreeNode } from '@/widgets/RendererTree';
 
 import { PocketCardItem } from './PocketCardItem';
-
-// happy-dom's IntersectionObserver never reports, so `RendererTree` would never see its
-// element on screen and no subscription would open. This one reports every observed
-// element as visible the moment it is observed.
-class OnScreenObserver {
-  private readonly callback: IntersectionObserverCallback;
-
-  constructor(callback: IntersectionObserverCallback) {
-    this.callback = callback;
-  }
-
-  observe(target: Element) {
-    this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
-  }
-
-  unobserve() {}
-
-  disconnect() {}
-}
 
 const worker: WorkerExecutable = {
   kind: 'worker',
@@ -79,41 +59,6 @@ const button = (props: ButtonProps): RendererTreeNode => ({
   value: { modifiers: [], props, children: [] },
 });
 
-type Request = { request: ProductRendererRenderRequest; sink: RenderSink; dispose: ReturnType<typeof vi.fn> };
-
-function createProvider() {
-  const requests: Request[] = [];
-  const provider = {
-    render: vi.fn((request: ProductRendererRenderRequest, sink: RenderSink) => {
-      const dispose = vi.fn();
-      requests.push({ request, sink, dispose });
-
-      return dispose;
-    }),
-    publishRendererAction: vi.fn<(item: HostRendererActionSubscribeItem) => Promise<void>>().mockResolvedValue(undefined),
-  };
-
-  const latest = (): Request => {
-    const last = requests.at(-1);
-    if (!last) throw new Error('render was never called');
-
-    return last;
-  };
-
-  return { provider, requests, latest };
-}
-
-function registerInstance(provider: Partial<ProductWorkerInstance['coreProvider']>): void {
-  productWorkerRegistry.register({
-    productId: 'game.dot',
-    contenthash: 'cid-1',
-    sandbox: {} as ProductWorkerInstance['sandbox'],
-    coreProvider: provider as ProductWorkerInstance['coreProvider'],
-    disposed: false,
-    dispose: vi.fn(),
-  });
-}
-
 function renderCard(cardId: string) {
   render(
     <TranslationProvider locale="en">
@@ -124,7 +69,7 @@ function renderCard(cardId: string) {
 
 function setUp() {
   const fake = createProvider();
-  registerInstance(fake.provider);
+  registerInstance('game.dot', fake.provider);
 
   return fake;
 }

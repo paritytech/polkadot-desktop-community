@@ -7,29 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmationProvider, toast } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
 import { type PocketCardOffer, type PocketLink, type Product, pocketUseCase } from '@/domains/product';
+// eslint-disable-next-line boundaries/dependencies -- the renderer worker doubles live beside the widget spec that owns them; no barrel exposes test doubles
+import { OnScreenObserver } from '@/widgets/ProductRenderedBody/mocks/productWorker';
 import { openPocketLinkSideEffect } from '../di';
 import { pocketPopoverOpen } from '../state/pocketPopover';
 
 import { PocketLinkBinding } from './PocketLinkBinding';
-
-// happy-dom's IntersectionObserver never reports, so `RendererTree` would never see its
-// element on screen and would never draw the face. This one reports every observed
-// element as visible the moment it is observed.
-class OnScreenObserver {
-  private readonly callback: IntersectionObserverCallback;
-
-  constructor(callback: IntersectionObserverCallback) {
-    this.callback = callback;
-  }
-
-  observe(target: Element) {
-    this.callback([{ target, isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
-  }
-
-  unobserve() {}
-
-  disconnect() {}
-}
 
 const product: Product = {
   baseName: 'game.dot',
