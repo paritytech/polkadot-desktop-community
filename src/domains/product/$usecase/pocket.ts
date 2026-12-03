@@ -1,10 +1,9 @@
-import { type RendererNode } from '@parity/truapi';
+import { RendererNode } from '@parity/truapi';
 import { type Observable, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 
 import { environmentUseCase } from '@/domains/application';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
-import { parsePocketCardFace } from '../pocket/schemas';
 import { pocketService } from '../pocket/service';
 import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome } from '../pocket/types';
 import { executableArchiveResource } from '../product/manifest/resource';
@@ -46,10 +45,23 @@ async function readPreview(product: Product, path: string): Promise<RendererNode
     const content = await firstValueFrom(executableArchiveResource.read$({ product, kind: 'worker', ipfsGatewayUrl }));
     const bytes = content ? manifestService.lookupArchiveFile(content.archive.files, path) : undefined;
 
-    return bytes ? parsePocketCardFace(bytes) : null;
+    return bytes ? parsePreviewFace(bytes) : null;
   } catch (error) {
     console.warn('[pocket] preview read failed', { productId: product.baseName, path, error });
 
+    return null;
+  }
+}
+
+// The RFC ships a preview as JSON. `@parity/truapi-host` 0.33 exports no face reader to web hosts (the core's
+// `parse_renderer_node_json` reaches native hosts only), so the codec's encode/decode round trip is the validator:
+// it throws on any value that is not a RendererNode. TODO(pocket): call the core's reader when truapi-host exports it.
+function parsePreviewFace(bytes: Uint8Array): RendererNode | null {
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the codec's encoder is the validator: it throws on any value it cannot encode as a RendererNode
+    return RendererNode.dec(RendererNode.enc(value as RendererNode));
+  } catch {
     return null;
   }
 }
