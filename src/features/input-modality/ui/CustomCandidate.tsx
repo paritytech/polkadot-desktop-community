@@ -36,7 +36,7 @@ export const CustomCandidate = ({ productId, content }: Props) => {
 
   return (
     // The tree scales with its container, which takes its width from here: at most the phone's 361 px, so a product
-    // draws 1:1 at most. The candidate fills its box with its content leading, as iOS's ProductWidgetChatView does.
+    // draws 1:1 at most.
     <div className="w-full max-w-90.25">
       <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} />
     </div>

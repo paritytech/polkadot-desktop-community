@@ -25,8 +25,8 @@ type Props = {
  * nobody is looking at, so the observer starts each subscription when its element
  * scrolls in and drops it when it leaves.
  *
- * The tree scales with its container's width, so the host gives it a definite width (at most the phone's
- * 361 px, `max-w-90.25`) and never sizes it by its content.
+ * The tree scales with its container's width, so the host gives it a definite width and never sizes it by its
+ * content. Chat and input hosts cap it at the phone's 361 px (`max-w-90.25`); the Pocket card follows its own width.
  *
  * Nothing here interprets the product's payload. The product draws; the host
  * frames what it drew and reports what the user did to it.
@@ -62,14 +62,14 @@ export const RendererTree = ({ productId, subscribe, onAction, onStatusChange }:
   // re-renders on every message, and the input surface on every keystroke.
   const tree = useMemo(() => (node ? renderNode(node, 'column', productId, onAction) : null), [node, productId, onAction]);
 
-  // The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
-  // In a fixed-height parent the root takes its height, so a root that fills does; in an
-  // auto-height parent `h-full` resolves to `auto`.
   // The tree's one metric is this font size: every length inside it is `em`, so the whole drawing
   // scales with the container's width. 16 px at 361 px is the iPhone Pocket card. The container takes
   // its width from its host, never from its content: a host that sized it by content would collapse it.
   return (
     <div ref={containerRef} className="@container h-full">
+      {/* The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
+          In a fixed-height parent the root takes its height, so a root that fills does; in an
+          auto-height parent `h-full` resolves to `auto`. */}
       <div
         className="flex h-full flex-col items-start"
         style={{
