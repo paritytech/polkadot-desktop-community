@@ -53,9 +53,7 @@ export const DashboardCardChrome = ({
   // A size-locked card (invalid manifest, already placed) shows only its current
   // size; otherwise show the manifest-declared sizes.
   const isSizeLocked = layoutRules?.lockSizeToCurrent ?? false;
-  const switchableSizes = isSizeLocked
-    ? [dashboardLayoutService.getVariantFromGridSize(width, height)]
-    : layoutRules?.switchableSizes;
+  const switchableSizes = isSizeLocked ? [dashboardLayoutService.getVariantFromHeight(height)] : layoutRules?.switchableSizes;
 
   return (
     <div

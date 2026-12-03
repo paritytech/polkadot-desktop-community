@@ -79,7 +79,7 @@ export const AddWidgetModalProductPanel = ({
     // Already on the dashboard → preselect (highlight) the current size; otherwise
     // default to the first supported size.
     if (dashboardWidgetSize) {
-      const dashboardSizeVariant = dashboardLayoutService.getVariantFromGridSize(dashboardWidgetSize.w, dashboardWidgetSize.h);
+      const dashboardSizeVariant = dashboardLayoutService.getVariantFromHeight(dashboardWidgetSize.h);
       const selected = card.sizeVariants.includes(dashboardSizeVariant)
         ? dashboardSizeVariant
         : (card.sizeVariants[0] ?? 'small');

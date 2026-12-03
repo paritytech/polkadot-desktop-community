@@ -119,16 +119,8 @@ function getVariantFromHeight(h: number): WidgetSizeIconVariant {
   return 'small';
 }
 
-function getVariantFromGridSize(w: number, h: number): WidgetSizeIconVariant {
-  if (w === 2 && h === 4) return 'horizontal';
-  if (h === 8) return 'large';
-  if (h === 4) return 'medium';
-  if (h === 2) return 'small';
-  return 'small';
-}
-
-function getMaxVisibleFavorites(w: number, h: number): number {
-  return MAX_VISIBLE_FAVORITES_BY_VARIANT[getVariantFromGridSize(w, h)];
+function getMaxVisibleFavorites(h: number): number {
+  return MAX_VISIBLE_FAVORITES_BY_VARIANT[getVariantFromHeight(h)];
 }
 
 // How many favourite tiles to render for a folder of `cap` capacity holding
@@ -319,7 +311,6 @@ export const dashboardLayoutService = {
   sizeHintsToVariants,
   sizeHintsToLayoutRules,
   getVariantFromHeight,
-  getVariantFromGridSize,
   getMaxVisibleFavorites,
   getFavoritesDisplay,
   asFolder,

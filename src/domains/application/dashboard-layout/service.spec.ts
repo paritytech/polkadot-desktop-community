@@ -94,29 +94,17 @@ describe('getVariantFromHeight', () => {
   });
 });
 
-describe('getVariantFromGridSize', () => {
-  it('maps grid sizes to variants', () => {
-    expect(dashboardLayoutService.getVariantFromGridSize(1, 2)).toBe('small');
-    expect(dashboardLayoutService.getVariantFromGridSize(1, 4)).toBe('medium');
-    expect(dashboardLayoutService.getVariantFromGridSize(1, 8)).toBe('large');
-  });
-
-  it('falls back to small for unknown sizes', () => {
-    expect(dashboardLayoutService.getVariantFromGridSize(3, 3)).toBe('small');
-  });
-});
-
 describe('getMaxVisibleFavorites', () => {
   it('caps small at 3 (1 row × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(1, 2)).toBe(3);
+    expect(dashboardLayoutService.getMaxVisibleFavorites(2)).toBe(3);
   });
 
   it('caps medium at 9 (3 rows × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(1, 4)).toBe(9);
+    expect(dashboardLayoutService.getMaxVisibleFavorites(4)).toBe(9);
   });
 
   it('caps large at 15 (5 rows × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(1, 8)).toBe(15);
+    expect(dashboardLayoutService.getMaxVisibleFavorites(8)).toBe(15);
   });
 });
 

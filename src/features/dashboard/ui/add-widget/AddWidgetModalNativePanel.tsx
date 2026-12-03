@@ -61,7 +61,7 @@ export const AddWidgetModalNativePanel = ({
 
     if (dashboardCardSize) {
       setSelectedVariants({
-        [targetCardId]: dashboardLayoutService.getVariantFromGridSize(dashboardCardSize.w, dashboardCardSize.h),
+        [targetCardId]: dashboardLayoutService.getVariantFromHeight(dashboardCardSize.h),
       });
       return;
     }

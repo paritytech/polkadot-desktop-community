@@ -20,7 +20,7 @@ export const ChatWidgetContent = (props: CardRenderProps) => {
   const isLoading = pendingProduct || pendingP2P;
   const sessions = useMemo(() => [...productSessions, ...p2pSessions], [productSessions, p2pSessions]);
 
-  const variant = dashboardLayoutService.getVariantFromGridSize(props.width, props.height);
+  const variant = dashboardLayoutService.getVariantFromHeight(props.height);
   const visibleCount = CHAT_WIDGET_VISIBLE_COUNT[variant];
 
   return (

@@ -118,10 +118,10 @@ dashboardCardSDK(dashboardFeature, {
     if (props.card.payload.kind !== 'folder') return null;
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
     const folderPayload = props.card.payload as FolderPayload;
-    const maxVisibleItems = dashboardLayoutService.getMaxVisibleFavorites(props.width, props.height);
+    const maxVisibleItems = dashboardLayoutService.getMaxVisibleFavorites(props.height);
     // The macro scales the app icon with the folder, so the domain's size variant
     // (not a pixel value — that vocabulary stays out of the domain) picks it here.
-    const iconSize = dashboardLayoutService.getVariantFromGridSize(props.width, props.height) === 'large' ? '64' : '44';
+    const iconSize = dashboardLayoutService.getVariantFromHeight(props.height) === 'large' ? '64' : '44';
     return (
       <DashboardCardChrome
         card={props.card}
