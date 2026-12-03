@@ -1,7 +1,7 @@
 import { chunk } from 'lodash-es';
 import { type Hex } from 'viem';
 
-import { type ExecutableKind, type KindList, type LabelStoreCursor, type NameListRecord, type SyncNameListParams } from './types';
+import { type KindList, type LabelStoreCursor, type NameListRecord, type SyncNameListParams } from './types';
 
 // Brings a dotNS name list up to date in steps, saving after each one, so a sync cut short keeps the progress it made
 // and the next one goes on from there.
@@ -10,7 +10,7 @@ import { type ExecutableKind, type KindList, type LabelStoreCursor, type NameLis
 export type NameListReads = {
   readLabelStores(known: number): Promise<Hex[]>;
   readNewLabels(stores: readonly LabelStoreCursor[]): Promise<{ stores: LabelStoreCursor[]; labels: string[] }>;
-  readKindLabels(kind: ExecutableKind, labels: readonly string[]): Promise<Set<string>>;
+  readKindLabels(kind: string, labels: readonly string[]): Promise<Set<string>>;
 };
 
 type Params = SyncNameListParams & {

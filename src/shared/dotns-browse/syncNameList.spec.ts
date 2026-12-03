@@ -2,7 +2,7 @@ import { type Hex } from 'viem';
 import { describe, expect, it, vi } from 'vitest';
 
 import { type NameListReads, syncNameList } from './syncNameList';
-import { type ExecutableKind, type LabelStoreCursor, type NameListRecord } from './types';
+import { type LabelStoreCursor, type NameListRecord } from './types';
 
 const NOW = 1_700_000_000_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -13,7 +13,7 @@ type NetworkParams = {
   /** Each store's entries, by address. A store's entry count is its list's length. */
   entries?: Record<Hex, string[]>;
   /** The labels with an executable of each kind. */
-  published?: Partial<Record<ExecutableKind, string[]>>;
+  published?: Partial<Record<string, string[]>>;
   /** A store whose read rejects with `error`. */
   broken?: { address: Hex; error: Error };
   /** The most entries of a store one read takes. */
@@ -79,7 +79,7 @@ describe('syncNameList', () => {
     await syncNameList({ kind: 'app', stored: null, reads, save, now: () => NOW });
 
     // Then
-    expect(save.mock.calls.map(([record]) => [record.stores[0]?.read, record.kinds.app?.listed.length])).toEqual([
+    expect(save.mock.calls.map(([record]) => [record.stores[0]?.read, record.kinds['app']?.listed.length])).toEqual([
       [2, 2],
       [4, 4],
       [5, 5],
@@ -183,7 +183,7 @@ describe('syncNameList', () => {
     await syncNameList({ kind: 'widget', stored, reads, save, now: () => NOW });
 
     // Then
-    expect(save.mock.lastCall?.[0].kinds.widget).toEqual({ listed: ['carol'], pending: [{ label: 'dave', checkedAt: NOW }] });
+    expect(save.mock.lastCall?.[0].kinds['widget']).toEqual({ listed: ['carol'], pending: [{ label: 'dave', checkedAt: NOW }] });
   });
 
   it('leaves a pending label checked within the day unread', async () => {
@@ -255,7 +255,7 @@ describe('syncNameList', () => {
     // Then
     expect(outcome).toBe(error);
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save.mock.lastCall?.[0].kinds.widget?.listed).toEqual(labels.slice(0, 16));
+    expect(save.mock.lastCall?.[0].kinds['widget']?.listed).toEqual(labels.slice(0, 16));
   });
 
   it('stops between two steps once its signal aborts, after the step in flight was saved', async () => {

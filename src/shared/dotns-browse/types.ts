@@ -1,15 +1,12 @@
 import { type JsonRpcProvider } from '@polkadot-api/json-rpc-provider';
 import { type Hex } from 'viem';
 
-/** An executable a product publishes, each under its own `<kind>.<label>.<tld>` subname. */
-export type ExecutableKind = 'app' | 'widget' | 'worker';
-
 /** One label store and how many of its entries were read. */
 export type LabelStoreCursor = { address: Hex; read: number };
 
-/** The labels of one executable kind, as the last sync left them. */
+/** The labels of one kind, as the last sync left them. */
 export type KindList = {
-  /** Labels whose executable of this kind has a contenthash, in the order they were found. */
+  /** Labels whose `<kind>.<label>` subname has a contenthash, in the order they were found. */
   listed: string[];
   /** Labels checked without one, each with when it was last checked, in ms since the epoch. */
   pending: { label: string; checkedAt: number }[];
@@ -25,7 +22,7 @@ export type NameListRecord = {
   /** Every second-level label read so far, in first-seen order. */
   labels: string[];
   /** The labels each kind a sync was asked for has, or has not yet. */
-  kinds: Partial<Record<ExecutableKind, KindList>>;
+  kinds: Partial<Record<string, KindList>>;
 };
 
 export type DotnsBrowserParams = {
@@ -38,7 +35,8 @@ export type DotnsBrowserParams = {
 };
 
 export type SyncNameListParams = {
-  kind: ExecutableKind;
+  /** The subname label a label is listed by: a contenthash on `<kind>.<label>.<tld>` lists it. */
+  kind: string;
   /** What the last sync saved, or `null` on a first one. */
   stored: NameListRecord | null;
   /** Saves a record. Called after each step that changed it, and awaited before the next step starts. */

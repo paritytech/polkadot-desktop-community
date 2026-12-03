@@ -1,5 +1,5 @@
 import { type JsonRpcProvider } from '@polkadot-api/json-rpc-provider';
-import { Blake2256, Bytes, Struct, Twox128, u8 } from '@polkadot-api/substrate-bindings';
+import { Blake2256, Bytes, Struct, Twox128, Variant, _void } from '@polkadot-api/substrate-bindings';
 import {
   type FollowEventWithoutRuntime,
   OperationInaccessibleError,
@@ -48,9 +48,9 @@ const ACCOUNT_INFO_PREFIX = mergeUint8([
   Twox128(new TextEncoder().encode('AccountInfoOf')),
 ]);
 
-// `AccountInfo.account_type`: variant 0 is `Contract(ContractInfo)`, whose first field is `trie_id`.
-const CONTRACT_VARIANT = 0;
-const accountTypeCodec = Struct({ variant: u8, trieId: Bytes() });
+// `AccountInfo.account_type`, the value's first field. A `Contract`'s `ContractInfo` starts with `trie_id`, and the
+// fields after it are not needed, so they are left undecoded.
+const accountTypeCodec = Variant({ Contract: Struct({ trieId: Bytes() }), EOA: _void });
 
 function accountInfoKey(contract: Hex): Hex {
   // `AccountInfoOf` uses the Identity hasher.
@@ -159,8 +159,8 @@ export function createStorageReader(provider: JsonRpcProvider): StorageReader {
 
       const read = readValue(hash, accountInfoKey(contract), null).then(accountInfo => {
         if (accountInfo === null) return null;
-        // Any other variant holds no `trie_id`, so only the contract's value is decoded past its variant.
-        return u8.dec(accountInfo) === CONTRACT_VARIANT ? bytesToHex(accountTypeCodec.dec(accountInfo).trieId) : null;
+        const accountType = accountTypeCodec.dec(accountInfo);
+        return accountType.type === 'Contract' ? bytesToHex(accountType.value.trieId) : null;
       });
       trieIds.set(contract, read);
       return read;

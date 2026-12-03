@@ -1,5 +1,5 @@
 import { type BlockReader, createStorageReader } from './createStorageReader';
-import { readKindLabels, readRootManifests } from './readContentResolver';
+import { readKindLabels, readTextRecords } from './readContentResolver';
 import { type DotnsContracts, readContracts } from './readContracts';
 import { readLabelStores, readNewLabels } from './readLabels';
 import { type NameListReads, syncNameList } from './syncNameList';
@@ -7,19 +7,19 @@ import { type DotnsBrowserParams, type SyncNameListParams } from './types';
 
 export type DotnsBrowser = {
   /**
-   * Brings a name list up to date for one executable kind, saving after each step, so a sync cut short keeps its
+   * Brings a name list up to date for one kind, saving after each step, so a sync cut short keeps its
    * progress. Rejects with a chain read's error, or the signal's reason, after the steps before it were saved.
    */
   syncNameList(params: SyncNameListParams): Promise<void>;
-  /** The raw root manifest text on each `<label>.<tld>`, `null` where the name has none. One block for all of them. */
-  readRootManifests(labels: readonly string[]): Promise<Map<string, string | null>>;
+  /** The `key` text record on each `<label>.<tld>`, `null` where the name has none. One block for all of them. */
+  readTextRecords(labels: readonly string[], key: string): Promise<Map<string, string | null>>;
   /** Ends the chain follow and disconnects the provider. */
   destroy(): void;
 };
 
 /**
  * Browses the dotNS names of one network from the chain's raw contract storage: every label the label stores hold,
- * which of them publish an executable of a kind, and their root manifests. It finds its contracts through the
+ * which of them a kind lists, and their text records. It finds its contracts through the
  * Registry's protocol registry, so the Registry's address is all it is configured with.
  */
 export function createDotnsBrowser({ provider, registry, tld }: DotnsBrowserParams): DotnsBrowser {
@@ -49,10 +49,10 @@ export function createDotnsBrowser({ provider, registry, tld }: DotnsBrowserPara
 
   return {
     syncNameList: params => syncNameList({ ...params, reads }),
-    readRootManifests: labels =>
+    readTextRecords: (labels, key) =>
       labels.length === 0
         ? Promise.resolve(new Map())
-        : atBestBlock((block, { contentResolver }) => readRootManifests(block, contentResolver, tld, labels)),
+        : atBestBlock((block, { contentResolver }) => readTextRecords(block, contentResolver, tld, labels, key)),
     destroy: () => reader.destroy(),
   };
 }

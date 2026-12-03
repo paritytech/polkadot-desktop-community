@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { createStreamResource } from '@/shared/resource';
 import { createAsyncTaskPool } from '@/shared/utils';
 import { type Environment } from '@/domains/application';
-import { type ExecutableKind } from '../product/manifest/constants';
+import { type ExecutableKind, MANIFEST_TEXT_RECORD_KEY } from '../product/manifest/constants';
 
 import { MANIFEST_CHUNK } from './constants';
 import { catalogGateway } from './gateway';
@@ -27,10 +27,16 @@ function catalogKey({ environment, kind }: Params): string {
   return `catalog:${catalogService.nameListIdOf(environment)}:${kind}`;
 }
 
+/** The listings the stored row holds, before any sync step. */
+async function showStored({ environment, tld, kind }: Params, emit: (snapshot: CatalogSnapshot) => void): Promise<void> {
+  const row = await nameListRepository.get(catalogService.nameListIdOf(environment));
+  emit({ listings: row ? catalogService.listingsOf(row, kind, tld) : [], syncing: true });
+}
+
 /**
- * Shows the stored listings at once, then brings the name list up to date on the chain, showing each saved step. A
- * listed label shows once its root manifest is read, and a manifest read over a day ago is read again after the names.
- * A sync failure fails the read only when there is nothing to show, since the stored listings stand without it.
+ * Brings the name list up to date on the chain, from the row as it stands once the queue reaches it, showing each saved
+ * step. A listed label shows once its root manifest is read, and a manifest read over a day ago is read again after the
+ * names. A sync failure fails the read only when there is nothing to show, since the stored listings stand without it.
  */
 async function syncCatalog(
   { environment, tld, kind }: Params,
@@ -54,7 +60,7 @@ async function syncCatalog(
   async function readManifests(labels: string[]) {
     for (const batch of chunk(labels, MANIFEST_CHUNK)) {
       signal.throwIfAborted();
-      const texts = await browser.readRootManifests(batch);
+      const texts = await browser.readTextRecords(batch, MANIFEST_TEXT_RECORD_KEY);
       await save(catalogService.withManifests(row, texts, Date.now()));
     }
   }
@@ -91,11 +97,15 @@ export const catalogListingsResource = createStreamResource<Params>({
     params =>
       new Observable<CatalogSnapshot>(subscriber => {
         const controller = new AbortController();
-        syncQueue
-          .call(() => syncCatalog(params, controller.signal, snapshot => subscriber.next(snapshot)), {
-            pool: catalogService.nameListIdOf(params.environment),
-            signal: controller.signal,
-          })
+        const emit = (snapshot: CatalogSnapshot) => subscriber.next(snapshot);
+        // The stored listings show at once, while a sync of another kind on the same row may still hold the queue.
+        showStored(params, emit)
+          .then(() =>
+            syncQueue.call(() => syncCatalog(params, controller.signal, emit), {
+              pool: catalogService.nameListIdOf(params.environment),
+              signal: controller.signal,
+            }),
+          )
           .then(
             () => subscriber.complete(),
             (error: unknown) => {

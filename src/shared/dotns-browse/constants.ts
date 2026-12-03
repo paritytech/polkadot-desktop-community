@@ -19,6 +19,3 @@ export const SLOTS = {
 // The names the protocol registry lists contracts under.
 export const STORE_FACTORY_NAME = 'storeFactory';
 export const CONTENT_RESOLVER_NAME = 'contentResolver';
-
-// The text record of a product's root manifest, on its base name.
-export const ROOT_MANIFEST_KEY = 'manifest';
