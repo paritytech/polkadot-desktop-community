@@ -8,6 +8,7 @@ import { ConfirmationProvider, toast } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
 import { type PocketCardOffer, type PocketLink, type Product, pocketUseCase } from '@/domains/product';
 import { openPocketLinkSideEffect } from '../di';
+import { pocketPopoverOpen } from '../state/pocketPopover';
 
 import { PocketLinkBinding } from './PocketLinkBinding';
 
@@ -263,5 +264,35 @@ describe('PocketLinkBinding', () => {
 
     expect(screen.getByText('Gift')).toBeInTheDocument();
     expect(screen.queryByText('Loyalty')).not.toBeInTheDocument();
+  });
+
+  it('opens the Pocket popover for the collection link', async () => {
+    renderBinding();
+    await openLink({ action: 'collection' });
+
+    expect(pocketPopoverOpen.get()).toBe(true);
+    expect(pocketUseCase.offerCard).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
+  it('opens no dialog for an add link that resolves after a collection link', async () => {
+    const slowOffer = deferred();
+    vi.mocked(pocketUseCase.offerCard).mockImplementation(async () => {
+      await slowOffer.promise;
+
+      return { status: 'offered', offer: loyalty };
+    });
+    renderBinding();
+    const first = openPocketLinkSideEffect.apply(addLink('loyalty'));
+    await openLink({ action: 'collection' });
+
+    await act(async () => {
+      slowOffer.resolve();
+      await first;
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

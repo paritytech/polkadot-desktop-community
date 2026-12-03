@@ -173,6 +173,8 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
         : t('feature.inputModality.scanWillOpen', { productId: routed.productId });
   } else if (pocketLink.action === 'add') {
     consequence = t('feature.inputModality.scanWillAddPocketCard', { productId: pocketLink.productId });
+  } else if (pocketLink.action === 'collection') {
+    consequence = t('feature.inputModality.scanWillOpenPocket');
   } else {
     consequence = t('feature.inputModality.scanPocketLinkUnsupported');
   }
