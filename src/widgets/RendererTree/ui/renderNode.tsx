@@ -1,7 +1,6 @@
 import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
-import { type CSSProperties, type ReactNode, useId } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 
-import { Input, Label } from '@/shared/components';
 import {
   ALIGN_TO_FLEX,
   ARRANGEMENT_TO_JUSTIFY,
@@ -14,10 +13,9 @@ import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../t
 
 import { RendererButton } from './RendererButton';
 import { RendererImage } from './RendererImage';
+import { RendererTextField } from './RendererTextField';
 
 const px = (v: number | bigint) => `${Number(v)}px`;
-
-const textEncoder = new TextEncoder();
 
 function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
   if (!shape) return undefined;
@@ -145,36 +143,6 @@ export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSS
 
   return style;
 }
-
-type TextFieldValue = Extract<RendererTreeNode, { tag: 'TextField' }>['value'];
-
-type RendererTextFieldProps = {
-  parent: ParentKind;
-  modifiers: TextFieldValue['modifiers'];
-  props: TextFieldValue['props'];
-  onAction: ActionHandler;
-};
-
-const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextFieldProps) => {
-  const inputId = useId();
-  const valueChangeAction = props.valueChangeAction;
-  return (
-    <div className="flex flex-col gap-1" style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}>
-      {props.label && <Label htmlFor={inputId}>{props.label}</Label>}
-      {/* Uncontrolled, as on iOS: a controlled value would revert each keystroke until the
-          product's next tree arrives, and a later `text` must not overwrite what was typed. */}
-      <Input
-        id={inputId}
-        defaultValue={props.text}
-        placeholder={props.placeholder}
-        disabled={props.enabled === false}
-        onChange={e => {
-          if (valueChangeAction) onAction(valueChangeAction, textEncoder.encode(e.target.value));
-        }}
-      />
-    </div>
-  );
-};
 
 /**
  * One node of a product-authored render tree, as host UI.

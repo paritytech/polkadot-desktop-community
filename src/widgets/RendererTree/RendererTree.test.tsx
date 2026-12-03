@@ -641,6 +641,41 @@ describe('RendererTree', () => {
       expect(input).toHaveValue('x');
     });
 
+    it('draws the field the mobile hosts draw', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: '', label: 'Amount', placeholder: 'DOT' })));
+      const input = screen.getByLabelText('Amount');
+      const label = screen.getByText('Amount');
+
+      expect(input).toHaveClass(
+        'h-11',
+        'px-4',
+        'rounded-xl',
+        'bg-ds-bg-surface-container',
+        'border',
+        'border-ds-stroke-primary',
+        'text-ds-fg-primary',
+        'placeholder:text-ds-fg-tertiary',
+      );
+      expect(input).toHaveAttribute('placeholder', 'DOT');
+      expect(input).toHaveStyle({ fontSize: '16px', lineHeight: '24px', fontWeight: '400' });
+      expect(label).toHaveClass('text-ds-fg-secondary');
+      expect(label).toHaveStyle({ fontSize: '12px', lineHeight: '16px' });
+      expect(label.nextElementSibling).toBe(input);
+    });
+
+    it("keeps a disabled field's text and takes no input", () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: 'draft', label: 'Amount', enabled: false })));
+      const input = screen.getByLabelText('Amount');
+
+      expect(input).toBeDisabled();
+      expect(input).toHaveValue('draft');
+      expect(input).toHaveClass('disabled:text-ds-fg-tertiary');
+    });
+
     it("keeps an unresolved image's space", async () => {
       const { sink, container } = renderWithSink();
 
