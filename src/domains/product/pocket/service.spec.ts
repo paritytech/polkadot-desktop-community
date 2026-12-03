@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+
+import { type WorkerExecutable } from '../product/manifest/types';
+
+import { pocketService } from './service';
+
+function makeWorker(overrides: Partial<WorkerExecutable> = {}): WorkerExecutable {
+  return {
+    kind: 'worker',
+    identifier: 'worker.game.dot',
+    contenthash: '0xworker',
+    appVersion: [1, 0, 0],
+    entrypoint: 'index.js',
+    includes: { chat: false, pocket: true },
+    ...overrides,
+  };
+}
+
+function card(id: string) {
+  return { id, title: `Card ${id}`, preview: 'preview.json' };
+}
+
+function workerWithCards(...cards: unknown[]): WorkerExecutable {
+  return makeWorker({ pocket: { cards } });
+}
+
+describe('pocketCardsOf', () => {
+  it('returns no cards for no worker', () => {
+    expect(pocketService.pocketCardsOf(null)).toEqual([]);
+  });
+
+  it('returns no cards when the worker does not include pocket, even with a valid section', () => {
+    const worker = makeWorker({ includes: { chat: false, pocket: false }, pocket: { cards: [card('loyalty')] } });
+
+    expect(pocketService.pocketCardsOf(worker)).toEqual([]);
+  });
+
+  it('returns no cards when the section is absent', () => {
+    expect(pocketService.pocketCardsOf(makeWorker())).toEqual([]);
+  });
+
+  it('returns the definitions of a valid section, keeping back and startsCovered', () => {
+    const worker = workerWithCards(card('loyalty'), { ...card('ticket'), back: 'back.json', startsCovered: true });
+
+    expect(pocketService.pocketCardsOf(worker)).toEqual([
+      card('loyalty'),
+      { ...card('ticket'), back: 'back.json', startsCovered: true },
+    ]);
+  });
+
+  it('returns no cards when one definition lacks a title', () => {
+    const worker = workerWithCards(card('loyalty'), { id: 'ticket', preview: 'preview.json' });
+
+    expect(pocketService.pocketCardsOf(worker)).toEqual([]);
+  });
+
+  it('returns no cards when back is empty', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards({ ...card('loyalty'), back: '' }))).toEqual([]);
+  });
+
+  it('returns no cards when startsCovered is not a boolean', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards({ ...card('loyalty'), startsCovered: 'yes' }))).toEqual([]);
+  });
+
+  it('returns no cards when cards is not an array', () => {
+    expect(pocketService.pocketCardsOf(makeWorker({ pocket: { cards: card('loyalty') } }))).toEqual([]);
+  });
+
+  it('trims and NFC-normalises ids', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card(' cafe\u0301 ')))).toEqual([
+      { ...card(' cafe\u0301 '), id: 'caf\u00E9' },
+    ]);
+  });
+
+  it('returns no cards for an id that is empty after trimming', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty'), card('   ')))).toEqual([]);
+  });
+
+  it('returns no cards for an id over 256 UTF-8 bytes', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('a'.repeat(257))))).toEqual([]);
+  });
+
+  it.each(['\u00AD', '\u200D', '\u2060', '\uFE0F', '\u00A0', '\u0007', '\u202E', '\u{E0041}'])(
+    'returns no cards for an id holding %j',
+    character => {
+      expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty'), card(`gift${character}card`)))).toEqual([]);
+    },
+  );
+
+  it('accepts an id with an ASCII space', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('gift card')))).toEqual([card('gift card')]);
+  });
+
+  it('accepts an id of exactly 256 bytes', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('a'.repeat(256))))).toEqual([card('a'.repeat(256))]);
+  });
+
+  it('returns no cards when two ids repeat after normalisation', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('caf\u00E9'), card('cafe\u0301')))).toEqual([]);
+  });
+});
+
+describe('parsePocketLink', () => {
+  const addLink = { action: 'add', productId: 'game.dot', cardId: 'loyalty' };
+
+  it.each(['polkadotapp://pocket/add?product=game.dot&card=loyalty', 'polkadot://pocket/add?product=game.dot&card=loyalty'])(
+    'reads %s as an add link',
+    url => {
+      expect(pocketService.parsePocketLink(url)).toEqual(addLink);
+    },
+  );
+
+  it('reads an upper-case host and a trailing slash as an add link', () => {
+    expect(pocketService.parsePocketLink('polkadotapp://POCKET/add/?product=game.dot&card=loyalty')).toEqual(addLink);
+  });
+
+  it('trims and NFC-normalises the card parameter', () => {
+    expect(pocketService.parsePocketLink('polkadotapp://pocket/add?product=game.dot&card=%20cafe%CC%81')).toEqual({
+      action: 'add',
+      productId: 'game.dot',
+      cardId: 'caf\u00E9',
+    });
+  });
+
+  it.each([
+    'polkadotapp://pocket',
+    'polkadotapp://pocket/open?product=game.dot&card=loyalty',
+    'polkadotapp://pocket/remove',
+    'polkadotapp://pocket/add?card=loyalty',
+    'polkadotapp://pocket/add?product=game.dot',
+  ])('reads %s as unsupported', url => {
+    expect(pocketService.parsePocketLink(url)).toEqual({ action: 'unsupported' });
+  });
+
+  it.each(['polkadot://game.dot/pocket/add', 'https://pocket/add', 'polkadotapp://pair?x=1', 'not a url'])(
+    'returns null for %s',
+    url => {
+      expect(pocketService.parsePocketLink(url)).toBeNull();
+    },
+  );
+});
+
+describe('normalizeCardId', () => {
+  it('trims the id', () => {
+    expect(pocketService.normalizeCardId(' loyalty ')).toBe('loyalty');
+  });
+
+  it('NFC-normalises the id', () => {
+    expect(pocketService.normalizeCardId('cafe\u0301')).toBe('caf\u00E9');
+  });
+
+  it('rejects an id holding an unsafe character', () => {
+    expect(pocketService.normalizeCardId('\u200D')).toBeNull();
+  });
+});

@@ -1,9 +1,11 @@
 import { errAsync, okAsync } from 'neverthrow';
+import { namehash } from 'viem';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { dotNsGateway } from '../dotns/gateway';
-import { MANIFEST_TEXT_RECORD_KEY } from '../product/manifest/constants';
-import { type AppExecutable, type WidgetExecutable } from '../product/manifest/types';
+import { dotNsService } from '../dotns/service';
+import { EXECUTABLE_TEXT_RECORD_KEY, MANIFEST_TEXT_RECORD_KEY } from '../product/manifest/constants';
+import { type AppExecutable, type WidgetExecutable, type WorkerExecutable } from '../product/manifest/types';
 import { type PersistedProduct, productDb } from '../product/repository';
 
 import { resolveProductUseCase } from './resolve';
@@ -37,6 +39,42 @@ function chainServesRootManifest(displayName: string) {
         ? JSON.stringify({ $v: 1, displayName, description: '', icon: { cid: 'abc', format: 'png' } })
         : null,
     ),
+  );
+}
+
+const WORKER_NODE = namehash(dotNsService.subnameOf('app.dot', 'worker'));
+const WORKER_CONTENTHASH = '0xworker';
+
+// A worker stored before the `pocket` field existed, at the contenthash the chain still serves.
+const storedWorker: WorkerExecutable = {
+  kind: 'worker',
+  identifier: 'worker.app.dot',
+  contenthash: WORKER_CONTENTHASH,
+  appVersion: [1, 0, 0],
+  entrypoint: 'index.js',
+  includes: { chat: false, pocket: false },
+};
+
+// Extends `chainServesRootManifest`: the worker subname also carries a resolver, the
+// stored contenthash and this worker manifest, so only the worker's manifest can differ.
+function chainServesWorkerManifest(pocket: unknown) {
+  const readRootText = vi.mocked(dotNsGateway.readText).getMockImplementation();
+  vi.mocked(dotNsGateway.readContentHashAt).mockImplementation((_env, _resolver, node) =>
+    Promise.resolve(node === WORKER_NODE ? WORKER_CONTENTHASH : null),
+  );
+  vi.mocked(dotNsGateway.readText).mockImplementation((env, resolver, node, key) =>
+    node === WORKER_NODE && key === EXECUTABLE_TEXT_RECORD_KEY
+      ? Promise.resolve(
+          JSON.stringify({
+            $v: 1,
+            kind: 'worker',
+            appVersion: [1, 0, 0],
+            entrypoint: 'index.js',
+            includes: { pocket: true },
+            pocket,
+          }),
+        )
+      : (readRootText?.(env, resolver, node, key) ?? Promise.resolve(null)),
   );
 }
 
@@ -125,6 +163,33 @@ describe('reconcileUnpinnedProducts', () => {
 
     expect(productDb.update).toHaveBeenCalledTimes(1);
     expect(productDb.update).toHaveBeenCalledWith('fresh.dot', expect.objectContaining({ displayName: 'New' }));
+  });
+
+  it('rewrites an unpinned row whose worker gains Pocket card definitions', async () => {
+    vi.mocked(productDb.getAll).mockReturnValue(okAsync([makeRecord({ executables: { worker: storedWorker } })]));
+    chainServesRootManifest('App');
+    chainServesWorkerManifest({ cards: [{ id: 'loyalty', title: 'Loyalty', preview: 'preview.json' }] });
+
+    await resolveProductUseCase.reconcileUnpinnedProducts();
+
+    expect(productDb.update).toHaveBeenCalledWith(
+      'app.dot',
+      expect.objectContaining({
+        executables: {
+          worker: expect.objectContaining({ contenthash: WORKER_CONTENTHASH, includes: { chat: false, pocket: true } }),
+        },
+      }),
+    );
+  });
+
+  it('does not write when only an invalid pocket section differs', async () => {
+    vi.mocked(productDb.getAll).mockReturnValue(okAsync([makeRecord({ executables: { worker: storedWorker } })]));
+    chainServesRootManifest('App');
+    chainServesWorkerManifest({ cards: [{ id: 'loyalty', preview: 'preview.json' }] });
+
+    await resolveProductUseCase.reconcileUnpinnedProducts();
+
+    expect(productDb.update).not.toHaveBeenCalled();
   });
 
   it('does nothing when the product list cannot be read', async () => {
