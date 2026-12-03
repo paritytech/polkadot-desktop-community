@@ -1241,6 +1241,24 @@
         "count": "{count, plural, one {# peer} other {# peers}}",
         "label": "{chain}: {peers} connected"
       }
+    },
+    "pocket": {
+      "addCard": {
+        "description": "Add this card from {product} to your Pocket?",
+        "add": "Add",
+        "cancel": "Cancel",
+        "added": "Card added to your Pocket",
+        "addFailed": "The card could not be added. Try again."
+      },
+      "link": {
+        "present": "This card is already in your Pocket",
+        "unknownProduct": "This Pocket link names a product that could not be found",
+        "noCards": "{product} has no Pocket cards",
+        "unknownCard": "{product} has no card named “{card}”",
+        "previewUnavailable": "The card's preview could not be loaded. Try the link again.",
+        "unsupported": "This Pocket link isn't supported",
+        "failed": "This Pocket link could not be opened. Try again."
+      }
     }
   },
   "widget": {
