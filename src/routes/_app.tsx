@@ -5,11 +5,12 @@ import { ConfirmationProvider, Web3SummitEndedScreen } from '@/shared/components
 import { useSideEffect } from '@/shared/di';
 import { useBodyLockTracer, useResetAppData, useScrollLockGuard } from '@/shared/hooks';
 import { clearAllOutboxRecords } from '@/domains/chat';
-import { dotNsService, dotNsUseCase, recordRecentProduct } from '@/domains/product';
+import { dotNsService, dotNsUseCase, pocketService, recordRecentProduct } from '@/domains/product';
 import { P2PChatBinding } from '@/aggregates/p2p-chat';
 import { truapiRuntimeUseCase, useLoggingOut } from '@/aggregates/truapi-runtime';
 import { AppShell } from '@/features/app-shell';
 import { Browser, openDotNsUrlSideEffect } from '@/features/browser';
+import { PocketLinkBinding, openPocketLinkSideEffect } from '@/features/pocket';
 import { TruapiPromptsBinding } from '@/features/product-runtime';
 import { UpdateCheckProvider } from '@/features/update-check';
 import { RemotePermissionPromptHost } from '@/widgets/Permission';
@@ -19,15 +20,32 @@ import { bootstrap } from '@/bootstrap';
 
 /**
  * Handles deeplink navigation from the Electron main process. The main process
- * sends the raw `polkadot://` URL via `protocol-open`; parse it and navigate
- * using typed TanStack Router params. `notifyDeepLinkReady` on mount flushes any
- * cold-start deeplink stored before the SPA mounted. No-op in the web build.
+ * sends the raw `polkadot://` or `polkadotapp://` URL via `protocol-open`. A
+ * Pocket link, under either scheme, goes to the Pocket; any other `polkadotapp:`
+ * URL is one desktop does not serve and is dropped; a `polkadot:` product URL is
+ * parsed and navigated to with typed TanStack Router params. `notifyDeepLinkReady`
+ * on mount flushes any cold-start deeplink stored before the SPA mounted. No-op in
+ * the web build.
  */
 const useDeepLinkNavigation = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
     const cleanup = window.App?.onProtocolOpen(url => {
+      const pocketLink = pocketService.parsePocketLink(url);
+
+      if (pocketLink) {
+        void openPocketLinkSideEffect.apply(pocketLink);
+
+        return;
+      }
+
+      if (url.startsWith('polkadotapp:')) {
+        console.warn('[deeplink] not a link desktop serves; dropped', url);
+
+        return;
+      }
+
       // Resolved per URL rather than captured: `notifyDeepLinkReady` below
       // flushes the cold-start deeplink the moment this effect runs, so any TLD
       // held in a ref would still be the fallback and would drop the URL on
@@ -108,6 +126,7 @@ const AppLayout = () => {
   return (
     <ConfirmationProvider>
       <TruapiPromptsBinding />
+      <PocketLinkBinding />
       {outcome.status === 'w3s-ended' ? (
         <Web3SummitEndedScreen />
       ) : (
