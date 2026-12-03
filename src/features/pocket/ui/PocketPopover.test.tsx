@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { of, throwError } from 'rxjs';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
@@ -10,7 +10,7 @@ import { type PersistedProduct, type PocketCardEntry, type WorkerExecutable, pro
 // eslint-disable-next-line boundaries/dependencies -- only to drive the read with `instead`; the barrel exports the hook, not the resource
 import { pocketCardsResource } from '@/domains/product/pocket/resource';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
-import { pocketPopoverOpen } from '../state/pocketPopover';
+import { pocketPopoverOpen, pocketPopoverTargetCard } from '../state/pocketPopover';
 
 import { PocketPopover } from './PocketPopover';
 
@@ -121,5 +121,70 @@ describe('PocketPopover', () => {
     await screen.findAllByText('Loyalty');
     expect(screen.getAllByTestId(TEST_IDS.pocketCard)).toHaveLength(1);
     expect(screen.queryByText('Your Pocket could not be loaded')).toBeNull();
+  });
+
+  it('scrolls the target card into view and clears the target', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    pocketCardsResource.instead(() => of([entryA, entryB]));
+    pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'ticket' });
+    await open();
+
+    await screen.findAllByText('Ticket');
+    const cards = screen.getAllByTestId(TEST_IDS.pocketCard);
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(scrollIntoView.mock.contexts[0]).toContainElement(cards[1]!);
+    expect(pocketPopoverTargetCard.get()).toBeNull();
+  });
+
+  it('scrolls to a target set while the popover is open', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    pocketCardsResource.instead(() => of([entryA, entryB]));
+    await open();
+    await screen.findAllByText('Ticket');
+
+    act(() => {
+      pocketPopoverTargetCard.set({ productId: entryB.productId, cardId: entryB.cardId });
+    });
+
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(pocketPopoverTargetCard.get()).toBeNull();
+  });
+
+  it('clears a target the collection does not hold, without scrolling', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    pocketCardsResource.instead(() => of([entryA]));
+    pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'gift' });
+    await open();
+
+    await screen.findAllByText('Loyalty');
+
+    expect(pocketPopoverTargetCard.get()).toBeNull();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('clears the target when the collection cannot be read, without scrolling', async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
+    pocketCardsResource.instead(() => throwError(() => new Error('db')));
+    pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'ticket' });
+    await open();
+
+    await screen.findByText('Your Pocket could not be loaded');
+
+    expect(pocketPopoverTargetCard.get()).toBeNull();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('clears the target when the popover closes', async () => {
+    pocketCardsResource.instead(() => NEVER);
+    pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'ticket' });
+    await open();
+
+    fireEvent.click(screen.getByRole('button', { name: 'open' }));
+
+    await waitFor(() => expect(screen.queryByTestId(TEST_IDS.pocketPopover)).toBeNull());
+    expect(pocketPopoverTargetCard.get()).toBeNull();
   });
 });
