@@ -16,7 +16,8 @@ const IDENTIFIER_UNSAFE_CHARACTER =
   // eslint-disable-next-line no-misleading-character-class -- the class matches each variation selector on its own, which is the point: an id holding one is rejected
   /[\u00AD\u200C\u200D\u2060-\u2064\uFE00-\uFE0F]|(?! )\p{White_Space}/u;
 
-const POCKET_LINK_PROTOCOLS = ['polkadotapp:', 'polkadot:'];
+const POCKET_APP_PROTOCOL = 'polkadotapp:';
+const POCKET_LINK_PROTOCOLS = [POCKET_APP_PROTOCOL, 'polkadot:'];
 // The RFC has `open` offer a card that is not in the collection, as `add` does. Opening a present card is not served.
 const POCKET_LINK_ADD_ACTIONS = ['add', 'open'];
 
@@ -111,8 +112,15 @@ function parsePocketLink(url: string): PocketLink | null {
   return { action: 'add', productId, cardId };
 }
 
+// `polkadotapp:` is the Pocket's scheme, so a URL under it that is not a Pocket link opens nothing and is dropped.
+// URL schemes are case-insensitive, as `parsePocketLink` already treats them.
+function isDroppedPolkadotAppUrl(url: string): boolean {
+  return trimWhiteSpace(url).toLowerCase().startsWith(POCKET_APP_PROTOCOL) && parsePocketLink(url) === null;
+}
+
 export const pocketService = {
   pocketCardsOf,
   parsePocketLink,
+  isDroppedPolkadotAppUrl,
   normalizeCardId,
 };

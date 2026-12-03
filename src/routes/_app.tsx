@@ -35,12 +35,15 @@ const useDeepLinkNavigation = () => {
       const pocketLink = pocketService.parsePocketLink(url);
 
       if (pocketLink) {
-        void openPocketLinkSideEffect.apply(pocketLink);
+        // No settled result means no handler took the link: the binding is mounted only while signed in.
+        void openPocketLinkSideEffect.apply(pocketLink).then(results => {
+          if (results.length === 0) console.warn('[pocket] no handler; link dropped', url);
+        });
 
         return;
       }
 
-      if (url.startsWith('polkadotapp:')) {
+      if (pocketService.isDroppedPolkadotAppUrl(url)) {
         console.warn('[deeplink] not a link desktop serves; dropped', url);
 
         return;

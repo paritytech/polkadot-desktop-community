@@ -188,6 +188,29 @@ describe('parsePocketLink', () => {
   );
 });
 
+describe('isDroppedPolkadotAppUrl', () => {
+  it.each([
+    'polkadotapp://game.dot/x',
+    'PolkadotApp://game.dot/x',
+    'POLKADOTAPP://game.dot/x',
+    '  PolkadotApp://game.dot/x',
+    'polkadotapp://pair?x=1',
+  ])('drops %s', url => {
+    expect(pocketService.isDroppedPolkadotAppUrl(url)).toBe(true);
+  });
+
+  it.each([
+    'polkadotapp://pocket/add?product=game.dot&card=loyalty',
+    'PolkadotApp://pocket/add?product=game.dot&card=loyalty',
+    'polkadotapp://pocket/remove',
+    'polkadot://game.dot/x',
+    'polkadot://pair?x=1',
+    'https://game.dot/x',
+  ])('keeps %s', url => {
+    expect(pocketService.isDroppedPolkadotAppUrl(url)).toBe(false);
+  });
+});
+
 describe('normalizeCardId', () => {
   it('trims the id', () => {
     expect(pocketService.normalizeCardId(' loyalty ')).toBe('loyalty');

@@ -66,7 +66,7 @@ export function createPassiveCallbacks(navigate: NavigateToProduct): PassiveCall
         }
 
         // The same rule as an OS-delivered link: `polkadotapp:` is the Pocket's scheme and opens no product.
-        if (url.startsWith('polkadotapp:')) {
+        if (pocketService.isDroppedPolkadotAppUrl(url)) {
           console.warn('[navigation] not a link desktop serves; dropped', url);
 
           return;
