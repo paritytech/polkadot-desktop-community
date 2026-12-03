@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { render, screen } from '@testing-library/react';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
@@ -46,7 +46,7 @@ const entryB: PocketCardEntry = { productId: 'game.dot', cardId: 'ticket', added
 const card: DashboardCard = { i: 'native:pocket:widget', x: 0, y: 0, w: 1, h: 4, payload: { kind: 'native:pocket' } };
 
 function renderWidget() {
-  render(
+  return render(
     <TranslationProvider locale="en">
       <PocketWidgetContent
         card={card}
@@ -98,5 +98,20 @@ describe('PocketWidgetContent', () => {
 
     expect(await screen.findByText('Your Pocket could not be loaded')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+  it('pulses while the collection is loading', () => {
+    pocketCardsResource.instead(() => NEVER);
+    const { container } = renderWidget();
+
+    expect(container.querySelector('.animate-widget-pulse')).not.toBeNull();
+  });
+
+  it('stops pulsing once the collection is read', async () => {
+    pocketCardsResource.instead(() => of([]));
+    const { container } = renderWidget();
+
+    await screen.findByText('Your Pocket is empty');
+
+    expect(container.querySelector('.animate-widget-pulse')).toBeNull();
   });
 });
