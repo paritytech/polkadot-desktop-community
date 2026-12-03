@@ -103,6 +103,8 @@ The product's worker may offer cards for the user's Pocket. The module is `pocke
 - **Collection link** — the Pocket link with no path (`polkadotapp://pocket`); it opens the Pocket and ignores its arguments.
 - **Preview** — the static face a definition's `preview` path names inside the worker archive.
 - **Offer** — a card the host has checked and is ready to show in the approval dialog.
+- **Side** — the front or the back of a card.
+- **Kept face** — the face the host stored for one side of one card (first the approved preview, then the newest face its product drew), drawn inert until a live face arrives.
 
 ### Reading a product (which hook?)
 
@@ -424,7 +426,7 @@ This domain owns:
   returns an aggregated `Product` struct (root manifest + executable manifests + optional owner).
 - **Catalog discovery** (`catalog/`) — listing published products by executable kind from the dotNS deployment of the active
   environment, mapping listings to preview `Product`s, and enriching stored products with catalog manifest fields.
-- **Pocket collection** (`pocket/`) — the cards the user added, keyed by product and card.
+- **Pocket collection** (`pocket/`) — the cards the user added, keyed by product and card, and their kept faces.
 - **Per-executable archive fetching** — pulling each kind's IPFS bundle (CAR archive or directory CID) via
   `@/domains/network/ipfs`, parsing it, and shipping the resulting `ProductArchive` to the main process for `polkadot://` serving.
 - **Sandbox construction and disposal** — `createProductWorker` factory, handler bindings, host-side event wiring. Lifecycle

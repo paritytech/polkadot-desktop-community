@@ -118,8 +118,16 @@ export { chainResolveResource } from './product/resource';
 
 // The user's Pocket collection: the cards a product offers and the user added.
 export type { PocketCardDefinition } from './pocket/schemas';
-export type { PocketCardEntry, PocketCardOffer, PocketCardOfferOutcome, PocketLink } from './pocket/types';
+export type {
+  PocketCardEntry,
+  PocketCardOffer,
+  PocketCardOfferOutcome,
+  PocketCardSide,
+  PocketFaceKey,
+  PocketFacePreviewResult,
+  PocketLink,
+} from './pocket/types';
 export { pocketService } from './pocket/service';
 export { pocketUseCase } from './$usecase/pocket';
-export { usePocketCards } from './pocket/hooks';
+export { useKeptPocketFace, usePocketCards } from './pocket/hooks';
 export { useAddPocketCard, useRemovePocketCard } from './$usecase/pocket.hooks';
