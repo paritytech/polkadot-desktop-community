@@ -74,13 +74,13 @@ describe('seedDefaultMainLayout', () => {
 
   it('does not seed an emptied board stored in Dexie', async () => {
     vi.restoreAllMocks();
-    await saveMainDashboard({ board: [], favorites: [] });
+    await saveMainDashboard({ board: [], favorites: ['x'] });
 
     const seeded = await cardsUseCase.seedDefaultMainLayout('browse.dot');
 
     expect(seeded).toBe(false);
     const main = await readMainDashboard();
-    expect(main._unsafeUnwrap()).toEqual({ board: [], favorites: [] });
+    expect(main._unsafeUnwrap()).toEqual({ board: [], favorites: ['x'] });
   });
 
   it('returns false when the write fails', async () => {
@@ -118,15 +118,6 @@ describe('addCardToLayout', () => {
 
     expect(result).toEqual({ ok: false });
     expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
-  });
-
-  it('keeps the favourites when a card is added', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([], ['x']));
-
-    const result = await cardsUseCase.addCardToLayout(widgetCard('app.dot'));
-
-    expect(result).toEqual({ ok: true });
-    expect(vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.favorites).toEqual(['x']);
   });
 });
 
@@ -247,6 +238,28 @@ describe.each(failingCalls)('%s', (_, call) => {
 
     expect(okOf(await call())).toBe(false);
     expect(dashboardLayoutDb.saveMain).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the stored favourites', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(
+      storedBoard([nativeCard('a', 0, 0), nativeCard('b', 2, 0)], ['x', 'y']),
+    );
+
+    expect(okOf(await call())).toBe(true);
+    expect(vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.favorites).toEqual(['x', 'y']);
+  });
+
+  // A row saved before the favourites left the board holds them in a folder card and has no list.
+  it('saves the items of a stored folder card as the favourites', async () => {
+    const folderCard: DashboardCard = { ...nativeCard('f', 1, 4), payload: { kind: 'folder', items: ['x'] } };
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(
+      okAsync({ cards: [nativeCard('a', 0, 0), nativeCard('b', 2, 0), folderCard] }),
+    );
+
+    expect(okOf(await call())).toBe(true);
+    const saved = vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0];
+    expect(saved?.favorites).toEqual(['x']);
+    expect(saved?.board.map(card => card.payload.kind)).not.toContain('folder');
   });
 });
 
