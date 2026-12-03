@@ -7,7 +7,6 @@ import {
   FrameBlockMediumIcon16,
   FrameBlockSmallIcon16,
   FrameBlockTallIcon16,
-  FrameBlockWideIcon16,
   LayoutDashboardIcon,
   TrashIcon,
 } from '@/shared/icons';
@@ -23,7 +22,6 @@ const WIDGET_SIZE_ICON: Record<WidgetSizeIconVariant, FC<SVGProps<SVGSVGElement>
   small: FrameBlockSmallIcon16,
   medium: FrameBlockMediumIcon16,
   large: FrameBlockTallIcon16,
-  horizontal: FrameBlockWideIcon16,
 };
 
 type WidgetMenuProps = {

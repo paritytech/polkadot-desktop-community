@@ -41,10 +41,10 @@ export const WidgetCardPreview = ({ variant }: { variant: WidgetSizeIconVariant 
         <rect x="84" y="11" width="80" height="6" rx="2" fill="rgba(0,0,0,0.08)" />
 
         <rect
-          x={variant === 'horizontal' ? 68 : 12}
-          y={variant === 'horizontal' ? 59 : 21}
-          width={variant === 'horizontal' ? 112 : 56}
-          height={variant === 'small' ? 28 : variant === 'medium' ? 56 : variant === 'large' ? 112 : 56}
+          x="12"
+          y="21"
+          width="56"
+          height={variant === 'small' ? 28 : variant === 'medium' ? 56 : 112}
           rx="4"
           fill="color-mix(in srgb, var(--fg-success) 8%, transparent)"
           stroke="var(--stroke-success)"

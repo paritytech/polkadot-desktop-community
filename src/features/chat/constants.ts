@@ -2,13 +2,11 @@ import { type DashboardCardLayoutRules, type WidgetSizeIconVariant } from '@/dom
 
 export const CHAT_CARD_KIND = 'native:chat';
 
-// Max chats shown per dashboard widget size. Chat declares small/medium/large;
-// `horizontal` is never used by chat but the map must be total over the union.
+// Max chats shown per dashboard widget size.
 export const CHAT_WIDGET_VISIBLE_COUNT: Record<WidgetSizeIconVariant, number> = {
   small: 2,
   medium: 4,
   large: 8,
-  horizontal: 4,
 };
 
 // Grid id of the chat dashboard *widget* card (`card.i`), distinct from the chat

@@ -2,16 +2,15 @@ import { type ResizeHandleAxis } from 'react-grid-layout';
 
 export type WidgetSizeKey = 'ICON' | 'HALF' | 'FULL';
 
-export type WidgetSizeIconVariant = 'small' | 'medium' | 'large' | 'horizontal';
+export type WidgetSizeIconVariant = 'small' | 'medium' | 'large';
 
 // The size hints a widget declares it supports, as fed into the dashboard grid.
-// `height` entries are size identifiers (NOT grid rows); `width` is optional and
-// only gates the horizontal variant. The product manifest produces a structurally
-// compatible shape, but this is the dashboard-layout-owned input contract — the
-// domain interprets these hints into its own `WidgetSizeIconVariant`s.
+// `height` lists size ids (1 small, 2 medium, 4 large), not grid rows. The product
+// manifest produces a structurally compatible shape, but this is the
+// dashboard-layout-owned input contract — the domain interprets these hints into
+// its own `WidgetSizeIconVariant`s.
 export type WidgetSizeHints = {
   height: number[];
-  width?: number;
 };
 
 // Layout rules govern resize/placement constraints for one card. Each card kind

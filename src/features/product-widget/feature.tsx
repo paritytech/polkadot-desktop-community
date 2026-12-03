@@ -39,7 +39,7 @@ const PRODUCT_WIDGET_FALLBACK_LAYOUT_RULES: DashboardCardLayoutRules = {
   maxH: 8,
   minW: 1,
   maxW: 2,
-  switchableSizes: ['small', 'medium', 'large', 'horizontal'],
+  switchableSizes: ['small', 'medium', 'large'],
   availableSizes: ['ICON', 'HALF', 'FULL'],
   defaultSize: 'ICON',
 };
