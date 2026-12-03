@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { electronProtocol } from '~config';
+import { deepLinkProtocols } from '~config';
 import { type BrowserWindow, app } from 'electron';
 
 // True once the renderer has signalled that it is mounted and ready to receive
@@ -12,8 +12,12 @@ let rendererReady = false;
 // is kept — the last one wins.
 let pendingDeepLinkRoute: string | null = null;
 
+function isDeepLink(url: string): boolean {
+  return deepLinkProtocols.some(protocol => url.startsWith(`${protocol}://`));
+}
+
 /**
- * Register the app as the default handler for the polkadot:// protocol.
+ * Register the app as the default handler for the polkadot:// and polkadotapp:// protocols.
  *
  * When the app is launched via `electron .` (defaultApp mode) we must pass
  * the current script path as the first argument so that Electron knows which
@@ -21,20 +25,22 @@ let pendingDeepLinkRoute: string | null = null;
  * development – in a packaged build `process.defaultApp` is undefined/false.
  */
 export function registerDeepLinkProtocol() {
-  if (!process.defaultApp) {
-    app.setAsDefaultProtocolClient(electronProtocol);
-  } else if (process.argv.length > 1) {
-    const part = process.argv[1] ?? '';
-    app.setAsDefaultProtocolClient(electronProtocol, process.execPath, [path.resolve(part)]);
+  for (const protocol of deepLinkProtocols) {
+    if (!process.defaultApp) {
+      app.setAsDefaultProtocolClient(protocol);
+    } else if (process.argv.length > 1) {
+      const part = process.argv[1] ?? '';
+      app.setAsDefaultProtocolClient(protocol, process.execPath, [path.resolve(part)]);
+    }
   }
 }
 
 /**
- * Scan an argv array for a polkadot:// URL and return it, or null if absent.
+ * Scan an argv array for a polkadot:// or polkadotapp:// URL and return it, or null if absent.
  * Used on Windows / Linux where the deep-link is forwarded as a CLI argument.
  */
 export function extractDeepLinkFromArgv(argv: string[]): string | null {
-  return argv.find(arg => arg.startsWith(`${electronProtocol}://`)) ?? null;
+  return argv.find(isDeepLink) ?? null;
 }
 
 /**
@@ -52,7 +58,7 @@ export function onRendererReady(mainWindow: BrowserWindow) {
 }
 
 /**
- * Validate that the URL is a polkadot:// deeplink and deliver it to the renderer.
+ * Validate that the URL is a polkadot:// or polkadotapp:// deeplink and deliver it to the renderer.
  *
  * The raw URL (e.g. `polkadot://example.dot/page1`) is sent as-is so the
  * renderer can parse it with `dotNsService.parseDotNsDomain`, which already
@@ -66,7 +72,7 @@ export function onRendererReady(mainWindow: BrowserWindow) {
  *   `protocol-open` IPC channel.
  */
 export function processDeepLink(url: string, mainWindow: BrowserWindow) {
-  if (!url.startsWith(`${electronProtocol}://`)) return;
+  if (!isDeepLink(url)) return;
 
   if (mainWindow.isDestroyed()) return;
 
@@ -111,7 +117,7 @@ export function setupDeepLinkHandlers(getMainWindow: () => BrowserWindow | null)
       processDeepLink(url, mainWindow);
     } else {
       // Window not created yet — store the raw URL directly.
-      if (url.startsWith(`${electronProtocol}://`)) pendingDeepLinkRoute = url;
+      if (isDeepLink(url)) pendingDeepLinkRoute = url;
     }
   });
 

@@ -3,7 +3,7 @@ import {
   assertPackagingIdentity,
   author,
   autoUpdateUrl,
-  electronProtocol,
+  deepLinkProtocols,
   folders,
   title,
   updateFeed,
@@ -32,7 +32,7 @@ export default {
 
   protocols: {
     name: title,
-    schemes: [electronProtocol],
+    schemes: deepLinkProtocols,
   },
 
   mac: {
@@ -58,7 +58,7 @@ export default {
     icon: `${folders.resources}/icons/icon.png`,
     category: 'Finance',
     target: ['AppImage'],
-    mimeTypes: [`x-scheme-handler/${electronProtocol}`],
+    mimeTypes: deepLinkProtocols.map(protocol => `x-scheme-handler/${protocol}`),
     desktop: {
       entry: {
         StartupWMClass: title,

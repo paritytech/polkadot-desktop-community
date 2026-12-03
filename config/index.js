@@ -8,6 +8,10 @@ export const name = NAME;
 export const version = VERSION;
 export const description = DESCRIPTION;
 export const electronProtocol = 'polkadot';
+// `polkadotapp` is the Polkadot app's own scheme, which products write for Pocket links (RFC pocket-modality § Adding a
+// card). Desktop registers it so those links open here.
+export const appLinkProtocol = 'polkadotapp';
+export const deepLinkProtocols = [electronProtocol, appLinkProtocol];
 
 // The identity a packaged build ships under — bundle id, display name, and the packaged `name`
 // Electron derives the user-data directory from — is deployment configuration, not something this
