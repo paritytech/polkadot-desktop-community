@@ -186,6 +186,10 @@ describe('normalizeCardId', () => {
     expect(pocketService.normalizeCardId('loyalty\u0085')).toBe('loyalty');
   });
 
+  it('trims an id with a long inner run of spaces in linear time', () => {
+    expect(pocketService.normalizeCardId(`a${' '.repeat(100_000)}b`)).toBeNull();
+  });
+
   it('keeps a leading U+FEFF, which is not White_Space, and so rejects the id', () => {
     expect(pocketService.normalizeCardId('\uFEFFloyalty')).toBeNull();
   });

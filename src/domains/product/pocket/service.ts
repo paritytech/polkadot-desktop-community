@@ -21,9 +21,19 @@ const POCKET_LINK_PROTOCOLS = ['polkadotapp:', 'polkadot:'];
 // The RFC has `open` offer a card that is not in the collection, as `add` does. Opening a present card is not served.
 const POCKET_LINK_ADD_ACTIONS = ['add', 'open'];
 
-// Rust's `str::trim` strips `White_Space`; `String.prototype.trim` also strips U+FEFF and keeps U+0085.
+const WHITE_SPACE = /\p{White_Space}/u;
+
+// Rust's `str::trim` strips `White_Space`; `String.prototype.trim` also strips U+FEFF and keeps U+0085. A walk from
+// both ends, not an anchored regex: `\p{White_Space}+$` backtracks quadratically over an inner whitespace run. Every
+// `White_Space` code point is in the BMP, so stepping by code unit steps by code point.
 function trimWhiteSpace(value: string): string {
-  return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+  let start = 0;
+  while (start < value.length && WHITE_SPACE.test(value.charAt(start))) start++;
+
+  let end = value.length;
+  while (end > start && WHITE_SPACE.test(value.charAt(end - 1))) end--;
+
+  return value.slice(start, end);
 }
 
 function utf8Length(value: string): number {
