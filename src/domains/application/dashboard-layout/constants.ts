@@ -17,8 +17,6 @@ export const WIDGET_VARIANT_GRID_SIZE: Record<WidgetSizeIconVariant, { w: number
   large: { w: 1, h: 8 },
 };
 
-// A widget's declared `height` hints are size identifiers, NOT grid rows: the
-// widget lists which sizes it supports.
 // The favourites folder grid is always 3 columns. Visible-icon caps per size
 // variant come straight from the no-scroll mockup (rows × 3): small 1 row,
 // medium 3 rows, large 5 rows. A favourite card is 92-123px tall (icon tile plus
@@ -33,6 +31,8 @@ export const MAX_VISIBLE_FAVORITES_BY_VARIANT: Record<WidgetSizeIconVariant, num
   large: 15,
 };
 
+// A widget's declared `height` hints are size identifiers, NOT grid rows: the
+// widget lists which sizes it supports.
 export const HEIGHT_HINT_TO_VARIANT: Record<number, WidgetSizeIconVariant> = {
   1: 'small',
   2: 'medium',

@@ -171,7 +171,6 @@ function resizeCard(cards: DashboardCard[], cardId: string, size: { w: number; h
   const current = cards.find(card => card.i === cardId);
   if (!current) return null;
 
-  // The requested width is narrowed: every card on the board is one column wide.
   const maxH = Math.min(current.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT);
   const h = Math.max(1, Math.min(size.h, maxH));
 
@@ -180,6 +179,7 @@ function resizeCard(cards: DashboardCard[], cardId: string, size: { w: number; h
   const resized: DashboardCard = {
     ...current,
     x: Math.max(0, Math.min(current.x, GRID_COLS - CARD_WIDTH)),
+    // The requested width is narrowed: every card on the board is one column wide.
     w: CARD_WIDTH,
     h,
     minH: h <= 1 ? 1 : Math.min(current.minH ?? h, h),

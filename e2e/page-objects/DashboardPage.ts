@@ -185,11 +185,20 @@ export class DashboardPage {
     return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
   }
 
-  /** True when the grid layout element is as wide as the grid's viewport, within 1 px. */
+  /**
+   * True when the grid layout element is as wide as the grid's viewport and the first card is one column wide, both
+   * within 1 px: (grid width - 5 * 8 px of margin and padding) / 4 columns.
+   */
   async gridLayoutFillsWidth(): Promise<boolean> {
     return this.grid.evaluate(el => {
       const layout = el.querySelector('.react-grid-layout');
-      return layout !== null && Math.abs(layout.getBoundingClientRect().width - el.clientWidth) <= 1;
+      const item = el.querySelector('.react-grid-item');
+      if (layout === null || item === null) return false;
+      const oneColumn = (el.clientWidth - 5 * 8) / 4;
+      return (
+        Math.abs(layout.getBoundingClientRect().width - el.clientWidth) <= 1 &&
+        Math.abs(item.getBoundingClientRect().width - oneColumn) <= 1
+      );
     });
   }
 

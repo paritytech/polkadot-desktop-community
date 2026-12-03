@@ -65,8 +65,8 @@ export class WidgetCardPage {
     await this.fullscreenButton.click({ timeout: DEFAULT_TIMEOUT });
   }
 
-  // Order by ascending height footprint (small h2 < medium h4 < large h8). A widget added as "Large" can shrink to whichever of these its
-  // manifest offers.
+  // Order by ascending height footprint (small h2 < medium h4 < large h8). A widget added as "Large" can shrink to
+  // whichever of these its manifest offers.
   private static readonly SMALLER_SIZE_PREFERENCE = ['Small', 'Medium'];
 
   /**

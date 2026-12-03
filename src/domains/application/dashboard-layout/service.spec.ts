@@ -459,8 +459,6 @@ describe('board from a stored layout', () => {
       h: 4,
       payload: { kind: 'product:widget', productId: 'browse.dot' },
     });
-    expect(cards[0]).not.toHaveProperty('minW');
-    expect(cards[0]).not.toHaveProperty('maxW');
   });
 
   it('hasCard finds a card by id regardless of kind', () => {

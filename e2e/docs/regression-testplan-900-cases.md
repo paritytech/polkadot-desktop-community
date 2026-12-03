@@ -4,12 +4,12 @@ Source: test plan 900, "Regression", on the project's Allure TestOps instance (`
 **270 cases, 14 modules.** This reference + the `e2e/features` suite are the source of truth for
 automation status (the former `regression-automation-plan.md` has been removed).
 
-Automation status as of 2026-12-03 — **188 of 270 linked** to automation via `@allure.id`:
+Automation status as of 2026-12-03 — **187 of 270 linked** to automation via `@allure.id`:
 
-- **`+` (172)** — linked and active (each verified green at least twice locally).
+- **`+` (171)** — linked and active (each verified green at least twice locally).
 - **`s` (16)** — linked but `@skip`: body/page-objects/testids are ready, held by an external blocker
   (mostly the paseo-next chat identity backend; a couple of sub-second-timing onboarding cases).
-- **`-` (82)** — not automated: genuinely HARD / manual-by-decision, app feature not yet implemented,
+- **`-` (83)** — not automated: genuinely HARD / manual-by-decision, app feature not yet implemented,
   or infra-blocked. See the relevant `.feature` file comments for the per-case reason.
 
 > **TC-2.1.4 / TC-2.1.5 were de-automated** when e2e sign-in moved off the signing bot: both drove the
