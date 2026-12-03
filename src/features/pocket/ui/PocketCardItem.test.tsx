@@ -2,7 +2,7 @@
 
 import { type ButtonProps } from '@parity/truapi';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NEVER, of, throwError } from 'rxjs';
+import { EMPTY, NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '@/shared/components';
@@ -10,10 +10,13 @@ import { TranslationProvider } from '@/shared/translation';
 import {
   type PersistedProduct,
   type PocketCardEntry,
+  type PocketFaceKey,
   type WorkerExecutable,
   pocketUseCase,
   productsResource,
 } from '@/domains/product';
+// eslint-disable-next-line boundaries/dependencies -- only to drive the read with `instead`; the barrel exports the hook, not the resource
+import { pocketFaceResource } from '@/domains/product/pocket/resource';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
 // eslint-disable-next-line boundaries/dependencies -- the renderer worker doubles live beside the widget spec that owns them; no barrel exposes test doubles
 import { OnScreenObserver, createProvider, registerInstance } from '@/widgets/ProductRenderedBody/mocks/productWorker';
@@ -60,12 +63,20 @@ const button = (props: ButtonProps): RendererTreeNode => ({
 });
 
 function renderCard(cardId: string) {
-  render(
+  return render(
     <TranslationProvider locale="en">
       <PocketCardItem entry={entryOf(cardId)} />
     </TranslationProvider>,
   );
 }
+
+type KeptFaces = { faces: RendererTreeNode[]; complete: boolean };
+
+let keptFaces = new Map<string, KeptFaces>();
+
+const keyOf = ({ productId, cardId, side }: PocketFaceKey) => JSON.stringify([productId, cardId, side]);
+
+const loyaltyFront: PocketFaceKey = { productId: 'game.dot', cardId: 'loyalty', side: 'front' };
 
 function setUp() {
   const fake = createProvider();
@@ -82,6 +93,19 @@ beforeEach(() => {
   vi.spyOn(truapiRuntimeUseCase, 'releaseWorker').mockResolvedValue(undefined);
   vi.spyOn(toast, 'error');
   productsResource.instead(() => of([product]));
+  keptFaces = new Map();
+  vi.spyOn(pocketUseCase, 'keepFaces').mockImplementation((key, faces) => {
+    const record: KeptFaces = { faces: [], complete: false };
+    keptFaces.set(keyOf(key), record);
+    faces.subscribe({
+      next: face => record.faces.push(face),
+      complete: () => {
+        record.complete = true;
+      },
+    });
+
+    return EMPTY;
+  });
 });
 
 afterEach(() => {
@@ -128,6 +152,99 @@ describe('PocketCardItem', () => {
 
     await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(2));
     expect(screen.queryByText('This card could not be drawn')).toBeNull();
+  });
+
+  it('shows the kept face while the live face has not drawn', async () => {
+    const { provider } = setUp();
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    expect(screen.getAllByText('Loyalty')).toHaveLength(1);
+  });
+
+  it('replaces the kept face with the live face', async () => {
+    const { provider, latest } = setUp();
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    await screen.findByText('Kept stamps');
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+
+    expect(await screen.findByText('Ten stamps')).toBeInTheDocument();
+    expect(screen.queryByText('Kept stamps')).toBeNull();
+  });
+
+  it('keeps the kept face after a failure and draws again from the corner retry', async () => {
+    const { provider, latest } = setUp();
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    await screen.findByText('Kept stamps');
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onError?.(new Error('render failed')));
+
+    expect(screen.getByText('Kept stamps')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(2));
+  });
+
+  it('keeps each drawn face', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+    await screen.findByText('Ten stamps');
+
+    expect(keptFaces.get(keyOf(loyaltyFront))?.faces).toEqual([text('Ten stamps')]);
+  });
+
+  it('completes the faces when the face unmounts', async () => {
+    const { provider, latest } = setUp();
+    const { unmount } = renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+    await screen.findByText('Ten stamps');
+    unmount();
+
+    expect(keptFaces.get(keyOf(loyaltyFront))?.complete).toBe(true);
+  });
+
+  it("shows the back's own kept face after turning", async () => {
+    const { provider } = setUp();
+    pocketFaceResource.instead(({ side }) => of(text(side === 'front' ? 'Kept front' : 'Kept back')));
+    renderCard('ticket');
+
+    await screen.findByText('Kept front');
+    await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Turn card' }));
+
+    expect(await screen.findByText('Kept back')).toBeInTheDocument();
+    expect(screen.queryByText('Kept front')).toBeNull();
+  });
+
+  it('shows the placeholder when the kept face cannot be read', async () => {
+    const { provider } = setUp();
+    pocketFaceResource.instead(() => throwError(() => new Error('db')));
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    expect(await screen.findAllByText('Loyalty')).toHaveLength(2);
+  });
+
+  it('ignores a press inside the kept face', async () => {
+    const { provider } = setUp();
+    pocketFaceResource.instead(() => of(button({ text: 'Redeem', clickAction: 'redeem' })));
+    renderCard('loyalty');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Redeem' }));
+
+    expect(provider.publishRendererAction).not.toHaveBeenCalled();
   });
 
   it('offers Turn only for a card that declares a back', async () => {

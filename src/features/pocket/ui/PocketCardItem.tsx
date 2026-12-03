@@ -2,17 +2,24 @@ import { type RenderContext } from '@parity/truapi';
 import { memo, useCallback, useMemo, useState } from 'react';
 
 import { Button, IconButton, Spinner, toast } from '@/shared/components';
-import { CaretsToAxisDashedHorizontalIcon, TrashIcon } from '@/shared/icons';
+import { CaretsToAxisDashedHorizontalIcon, RotateCwIcon, TrashIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { nonNullable } from '@/shared/utils';
-import { type PocketCardEntry, pocketService, useDisplayedProduct, useRemovePocketCard } from '@/domains/product';
+import {
+  type PocketCardEntry,
+  type PocketCardSide,
+  pocketService,
+  useDisplayedProduct,
+  useKeptPocketFace,
+  useRemovePocketCard,
+} from '@/domains/product';
 import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 import { type RenderStatus } from '@/widgets/RendererTree';
+import { useKeepFace } from '../hooks/useKeepFace';
 
 import { PocketCardFrame } from './PocketCardFrame';
-
-type Side = 'front' | 'back';
+import { PocketStaticFace } from './PocketStaticFace';
 
 type FaceStatus = 'pending' | RenderStatus['status'];
 
@@ -21,7 +28,7 @@ const EMPTY_PAYLOAD = new Uint8Array();
 type FaceProps = {
   productId: string;
   cardId: string;
-  side: Side;
+  side: PocketCardSide;
   title: string;
 };
 
@@ -29,13 +36,21 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
   const { t } = useTranslation();
   const [status, setStatus] = useState<FaceStatus>('pending');
   const [attempt, setAttempt] = useState(0);
+  const { data: kept } = useKeptPocketFace({ productId, cardId, side });
+  const keepFace = useKeepFace({ productId, cardId, side });
 
   const context = useMemo<RenderContext>(
     () => (side === 'front' ? { tag: 'PocketCard', value: { cardId } } : { tag: 'PocketCardBack', value: { cardId } }),
     [side, cardId],
   );
 
-  const handleStatusChange = useCallback((event: RenderStatus) => setStatus(event.status), []);
+  const handleStatusChange = useCallback(
+    (event: RenderStatus) => {
+      setStatus(event.status);
+      if (event.status === 'drawn') keepFace(event.node);
+    },
+    [keepFace],
+  );
 
   const handleRetry = () => {
     setAttempt(current => current + 1);
@@ -52,7 +67,19 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
         onStatusChange={handleStatusChange}
       />
       {/* The placeholder covers the body instead of replacing it: the body must be on screen to subscribe. */}
-      {status !== 'drawn' && (
+      {status !== 'drawn' && kept && (
+        <div className="absolute inset-0 bg-bg-surface-container">
+          <PocketStaticFace productId={productId} face={kept} />
+        </div>
+      )}
+      {status === 'failed' && kept && (
+        <div className="absolute end-2 top-2">
+          <IconButton size="sm" label={t('feature.pocket.card.retry')} onClick={handleRetry}>
+            <RotateCwIcon />
+          </IconButton>
+        </div>
+      )}
+      {status !== 'drawn' && !kept && (
         <div className="absolute inset-0 flex flex-col items-start gap-3 bg-bg-surface-container p-4">
           <span className="text-lg font-medium text-fg-secondary">{title}</span>
           {status === 'pending' ? (
@@ -98,7 +125,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
   const { t } = useTranslation();
   const { data: product, pending: productPending, error: productError } = useDisplayedProduct(entry.productId);
   const removeCard = useRemovePocketCard();
-  const [side, setSide] = useState<Side>('front');
+  const [side, setSide] = useState<PocketCardSide>('front');
   const [confirming, setConfirming] = useState(false);
 
   const definition = useMemo(
