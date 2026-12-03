@@ -32,8 +32,9 @@ function variantClassName(variant: ButtonVariant, enabled: boolean): string {
 
 // Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`: the 44 px height is `MainButtonStyle`'s (no
 // token), the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. A disabled button takes the
-// design system's disabled colours (`mainWhite44`, `mainDark44`) where `MainButtonStyle` keeps the enabled ones: with
-// no hover on desktop, nothing else would say the button is off. The label stays in the grid's one cell while loading,
+// iOS host's `MainButtonStyle` presets `mainWhite44` and `mainDark44` (host-rust-core
+// `PolkadotUI/Sources/Extensions/SwfitUI/MainButtonStyle.swift`) where the host keeps the enabled ones: with no hover
+// on desktop, nothing else would say the button is off. The label stays in the grid's one cell while loading,
 // hidden under the spinner, so the button keeps its width.
 export const RendererButton = ({ text, variant, enabled, loading, onPress }: Props) => (
   <button
