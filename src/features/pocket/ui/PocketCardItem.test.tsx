@@ -2,7 +2,7 @@
 
 import { type ButtonProps } from '@parity/truapi';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NEVER, Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '@/shared/components';
@@ -337,7 +337,26 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
 
     expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     expect(provider.render).not.toHaveBeenCalled();
+  });
+
+  it('hands the kept face over to the live face once its product loads', async () => {
+    const { provider, latest } = setUp();
+    const products = new Subject<PersistedProduct[]>();
+    productsResource.instead(() => products);
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    await screen.findByText('Kept stamps');
+    act(() => products.next([product]));
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    expect(screen.getByText('Kept stamps')).toBeInTheDocument();
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+
+    expect(await screen.findByText('Ten stamps')).toBeInTheDocument();
+    expect(screen.queryByText('Kept stamps')).toBeNull();
   });
 
   it('draws the kept face when its product read fails', async () => {
@@ -348,6 +367,7 @@ describe('PocketCardItem', () => {
 
     expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
     expect(screen.queryByText('This card could not be loaded')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 
   it('says a card its product no longer declares is unavailable even with a kept face', async () => {
@@ -366,6 +386,20 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
 
     expect(await screen.findByText('This card could not be loaded')).toBeInTheDocument();
+  });
+
+  it('keeps the spinner while its product loads and the kept face cannot be read', async () => {
+    const { provider } = setUp();
+    productsResource.instead(() => NEVER);
+    const readKeptFace = vi.fn(() => throwError(() => new Error('db')));
+    pocketFaceResource.instead(readKeptFace);
+    renderCard('loyalty');
+
+    await waitFor(() => expect(readKeptFace).toHaveBeenCalled());
+    expect(screen.getByText('loyalty')).toBeInTheDocument();
+    expect(screen.queryByText('Kept stamps')).toBeNull();
+    expect(screen.queryByText('This card could not be loaded')).toBeNull();
+    expect(provider.render).not.toHaveBeenCalled();
   });
 
   it('removes the card after the confirmation', async () => {
