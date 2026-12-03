@@ -509,20 +509,65 @@ describe('RendererTree', () => {
       act(() => sink.onNode(button({ text: 'Send' })));
 
       const control = screen.getByRole('button', { name: 'Send' });
-      expect(control).toHaveClass('text-chrome-on-primary');
+      expect(control).toHaveClass(
+        'h-11',
+        'rounded-xl',
+        'px-6',
+        'active:opacity-50',
+        'bg-ds-bg-action-primary',
+        'text-ds-fg-primary-inverted',
+      );
       expect(control.parentElement).toHaveStyle({ alignSelf: 'stretch' });
     });
 
-    it.each<[ButtonVariant, string]>([
-      ['Primary', 'text-chrome-on-primary'],
-      ['Secondary', 'bg-chrome-fill'],
-      ['Text', 'bg-transparent'],
-    ])('maps each button variant: %s', (variant, className) => {
+    it.each<[ButtonVariant, string[]]>([
+      ['Primary', ['bg-ds-bg-action-primary', 'text-ds-fg-primary-inverted']],
+      ['Secondary', ['bg-ds-bg-action-tertiary', 'text-ds-fg-primary']],
+      ['Text', ['bg-transparent', 'text-ds-fg-primary']],
+    ])('maps each button variant: %s', (variant, classes) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode(button({ text: 'Send', variant })));
 
-      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(className);
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(...classes);
+    });
+
+    it('draws a disabled button in its disabled colours and takes no press', () => {
+      const { sink, onAction } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send', variant: 'Primary', enabled: false, clickAction: 'send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toBeDisabled();
+      expect(control).toHaveClass('bg-ds-bg-action-tertiary', 'text-ds-fg-tertiary');
+      expect(control).not.toHaveClass('text-ds-fg-primary-inverted');
+
+      fireEvent.click(control);
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it('reports nothing when a button has no action', () => {
+      const { sink, onAction } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toBeEnabled();
+
+      fireEvent.click(control);
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it('labels the button in the body type', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' })));
+
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveStyle({
+        fontSize: '16px',
+        lineHeight: '24px',
+        fontWeight: '400',
+      });
     });
 
     it('lets a product size a button', () => {
@@ -555,6 +600,9 @@ describe('RendererTree', () => {
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toBeDisabled();
       expect(control.querySelector('svg')).toHaveClass('animate-spin');
+      expect(screen.getByText('Send')).toHaveClass('opacity-0');
+      expect(control).toHaveClass('text-ds-fg-primary-inverted');
+      expect(control).not.toHaveClass('text-ds-fg-tertiary');
 
       fireEvent.click(control);
       expect(onAction).not.toHaveBeenCalled();

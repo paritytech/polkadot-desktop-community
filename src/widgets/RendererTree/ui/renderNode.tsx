@@ -1,19 +1,18 @@
 import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
-import { Button, Input, Label } from '@/shared/components';
-import { LoaderCircleIcon } from '@/shared/icons';
+import { Input, Label } from '@/shared/components';
 import {
   ALIGN_TO_FLEX,
   ARRANGEMENT_TO_JUSTIFY,
   BLEND_MODE_CSS,
-  BUTTON_VARIANT,
   COLOR_TOKEN_CSS,
   CONTENT_ALIGNMENT,
   TYPOGRAPHY_STYLE,
 } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
+import { RendererButton } from './RendererButton';
 import { RendererImage } from './RendererImage';
 
 const px = (v: number | bigint) => `${Number(v)}px`;
@@ -279,7 +278,6 @@ export function renderNode(
 
     case 'Button': {
       const { modifiers, props } = node.value;
-      const variant = BUTTON_VARIANT[props.variant ?? 'Primary'];
       const clickAction = props.clickAction;
       // A frame takes the product's size and padding, so they wrap the control instead of
       // resizing it: the control keeps its own height, centred in a taller frame.
@@ -289,15 +287,13 @@ export function renderNode(
           className="grid items-center"
           style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}
         >
-          <Button
-            variant={variant}
-            horizontalSize="fill"
-            disabled={props.enabled === false || props.loading === true}
-            aria-label={props.loading ? props.text : undefined}
-            onClick={clickAction ? () => onAction(clickAction) : undefined}
-          >
-            {props.loading ? <LoaderCircleIcon className="animate-spin" /> : props.text}
-          </Button>
+          <RendererButton
+            text={props.text}
+            variant={props.variant ?? 'Primary'}
+            enabled={props.enabled !== false}
+            loading={props.loading === true}
+            onPress={clickAction ? () => onAction(clickAction) : undefined}
+          />
         </div>
       );
     }

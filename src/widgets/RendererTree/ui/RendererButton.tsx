@@ -1,0 +1,50 @@
+import { type ButtonVariant } from '@parity/truapi';
+
+import { LoaderCircleIcon } from '@/shared/icons';
+import { cnTw } from '@/shared/utils';
+import { TYPOGRAPHY_STYLE } from '../constants';
+
+type Props = {
+  text: string;
+  variant: ButtonVariant;
+  enabled: boolean;
+  loading: boolean;
+  onPress?: VoidFunction;
+};
+
+function variantClassName(variant: ButtonVariant, enabled: boolean): string {
+  switch (variant) {
+    case 'Primary':
+      return enabled
+        ? cnTw('bg-ds-bg-action-primary text-ds-fg-primary-inverted')
+        : cnTw('bg-ds-bg-action-tertiary text-ds-fg-tertiary');
+    case 'Secondary':
+      return cnTw('bg-ds-bg-action-tertiary', enabled ? 'text-ds-fg-primary' : 'text-ds-fg-tertiary');
+    case 'Text':
+      return cnTw('bg-transparent', enabled ? 'text-ds-fg-primary' : 'text-ds-fg-tertiary');
+    default: {
+      const unhandled: never = variant;
+
+      return unhandled;
+    }
+  }
+}
+
+// Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`: the 44 px height is `MainButtonStyle`'s (no
+// token), the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. A disabled button takes the
+// design system's disabled colours (`mainWhite44`, `mainDark44`) where `MainButtonStyle` keeps the enabled ones: with
+// no hover on desktop, nothing else would say the button is off. The label stays in the grid's one cell while loading,
+// hidden under the spinner, so the button keeps its width.
+export const RendererButton = ({ text, variant, enabled, loading, onPress }: Props) => (
+  <button
+    type="button"
+    disabled={!enabled || loading}
+    aria-label={loading ? text : undefined}
+    className={cnTw('grid h-11 w-full place-items-center rounded-xl px-6 active:opacity-50', variantClassName(variant, enabled))}
+    style={TYPOGRAPHY_STYLE.BodyLargeRegular}
+    onClick={onPress}
+  >
+    <span className={cnTw('col-start-1 row-start-1 text-center', loading && 'opacity-0')}>{text}</span>
+    {loading && <LoaderCircleIcon className="col-start-1 row-start-1 size-5 animate-spin" />}
+  </button>
+);
