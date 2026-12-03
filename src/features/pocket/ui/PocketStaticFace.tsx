@@ -7,7 +7,7 @@ type Props = {
   face: RendererTreeNode;
 };
 
-// A face drawn from a stored preview is inert: no worker sits behind it to receive the user's actions.
+// A face drawn from a stored tree is inert: no worker sits behind it to receive the user's actions.
 const ignoreAction: ActionHandler = () => {};
 
 export const PocketStaticFace = memo(({ productId, face }: Props) => {

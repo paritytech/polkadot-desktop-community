@@ -5,9 +5,9 @@ import {
   asyncScheduler,
   catchError,
   concatMap,
+  defer,
   distinctUntilChanged,
   firstValueFrom,
-  from,
   map,
   throttleTime,
 } from 'rxjs';
@@ -133,7 +133,7 @@ function keepFaces(key: PocketFaceKey, faces: Observable<RendererNode>): Observa
 }
 
 function write(key: PocketFaceKey, face: RendererNode): Observable<void> {
-  return from(pocketRepository.keepFace({ ...key, face: pocketService.encodeFace(face), keptAt: Date.now() })).pipe(
+  return defer(() => pocketRepository.keepFace({ ...key, face: pocketService.encodeFace(face), keptAt: Date.now() })).pipe(
     catchError((error: unknown) => {
       console.warn('[pocket] face write failed', { ...key, error });
 

@@ -32,6 +32,6 @@ export type PocketCardSide = 'front' | 'back';
 /** Which face of which card of which product: the key a kept face is stored under. */
 export type PocketFaceKey = { productId: string; cardId: string; side: PocketCardSide };
 
-/** The result of fetching and parsing a card's preview face: the face, or why there is none. */
+/** The result of fetching and parsing a face file: the face, or why there is none. */
 export type PocketFacePreviewResult =
   { status: 'parsed'; face: RendererNode } | { status: 'fetch-failed' } | { status: 'too-large' } | { status: 'invalid-face' };

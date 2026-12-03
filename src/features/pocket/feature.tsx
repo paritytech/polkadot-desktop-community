@@ -22,6 +22,7 @@ pocketFeature.inject(topBarCenterLeadingSlot, {
 });
 
 pocketFeature.inject(settingsDevelopmentNavSlot, {
+  order: 1,
   render: () => {
     const { t } = useTranslation();
 

@@ -127,7 +127,7 @@ dexie.version(16).stores({ dotnsNameLists: 'id' });
 // store has nothing to migrate.
 dexie.version(17).stores({ pocketCards: '[productId+cardId], productId' });
 // v18: additive store for the kept faces of Pocket cards, one row per product, card and side. Faces sit apart from
-// `pocketCards` so a face write does not wake observers of the collection. No `.upgrade()` - a brand-new store has
+// `pocketCards` so a face write does not wake observers of the collection. No `.upgrade()` — a brand-new store has
 // nothing to migrate.
 dexie.version(18).stores({ pocketFaces: '[productId+cardId+side], [productId+cardId]' });
 

@@ -224,7 +224,7 @@ describe('pocketUseCase.addCard', () => {
 
 describe('pocketUseCase.keepFaces', () => {
   // Call it after the test's last Dexie call: Dexie schedules its work with `setTimeout`.
-  function useFakeTimers() {
+  function fakeTimersAfterDexie() {
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'] });
   }
 
@@ -241,7 +241,7 @@ describe('pocketUseCase.keepFaces', () => {
   });
 
   it('writes at most every 2 s, the newest face', async () => {
-    useFakeTimers();
+    fakeTimersAfterDexie();
     const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockResolvedValue();
     const faces = new Subject<RendererNode>();
     const subscription = pocketUseCase.keepFaces(frontKey, faces).subscribe();
@@ -260,7 +260,7 @@ describe('pocketUseCase.keepFaces', () => {
   });
 
   it('writes the pending face once the faces complete', async () => {
-    useFakeTimers();
+    fakeTimersAfterDexie();
     const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockResolvedValue();
     const faces = new Subject<RendererNode>();
     let complete = false;
@@ -290,7 +290,7 @@ describe('pocketUseCase.keepFaces', () => {
   });
 
   it('goes on after a failed write', async () => {
-    useFakeTimers();
+    fakeTimersAfterDexie();
     const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockRejectedValueOnce(new Error('disk full')).mockResolvedValue();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const faces = new Subject<RendererNode>();
@@ -403,11 +403,12 @@ describe('pocketUseCase.previewFace', () => {
   });
 
   it('says a face file could not be fetched', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     const result = await pocketUseCase.previewFace(url, () => Promise.reject(new Error('offline')));
 
     expect(result).toEqual({ status: 'fetch-failed' });
+    expect(warn).toHaveBeenCalledWith('[pocket] face preview fetch failed', expect.objectContaining({ url }));
   });
 
   it('says a face file is too large', async () => {
