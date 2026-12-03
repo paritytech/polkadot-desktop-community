@@ -20,6 +20,7 @@ import { executableArchiveResource } from '../product/manifest/resource';
 import { type ExecutableContent, type WorkerExecutable } from '../product/manifest/types';
 import { type Product } from '../product/types';
 
+import { dotNsUseCase } from './dotns';
 import { pocketUseCase } from './pocket';
 import { resolveProductUseCase } from './resolve';
 
@@ -83,6 +84,7 @@ beforeEach(() => {
   pocketCardsResource.instead(() => pocketRepository.subscribeToAll());
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- only the ipfs URL is read here
   vi.spyOn(environmentUseCase, 'getActive').mockResolvedValue({ ipfsGatewayUrl: 'https://ipfs.test' } as never);
+  vi.spyOn(dotNsUseCase, 'getActiveTld').mockResolvedValue('.dot');
   vi.spyOn(resolveProductUseCase, 'resolveProduct').mockResolvedValue(product);
   executableArchiveResource.instead(() => archiveWith({ 'pocket/loyalty.json': FACE_JSON }));
 });
@@ -150,10 +152,34 @@ describe('pocketUseCase.offerCard', () => {
     });
   });
 
-  it('is present once the card is in the collection', async () => {
+  it('is present with the stored ids, without resolving the product', async () => {
     await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
 
-    expect(await pocketUseCase.offerCard(link)).toEqual({ status: 'present' });
+    expect(await pocketUseCase.offerCard(link)).toEqual({ status: 'present', productId: 'game.dot', cardId: 'loyalty' });
+    expect(resolveProductUseCase.resolveProduct).not.toHaveBeenCalled();
+  });
+
+  it.each(['game', 'Game.DOT'])('is present for the link product id %s', async productId => {
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
+
+    expect(await pocketUseCase.offerCard({ productId, cardId: 'loyalty' })).toEqual({
+      status: 'present',
+      productId: 'game.dot',
+      cardId: 'loyalty',
+    });
+  });
+
+  it('rejects when the TLD cannot be read', async () => {
+    vi.spyOn(dotNsUseCase, 'getActiveTld').mockRejectedValue(new Error('rpc down'));
+
+    await expect(pocketUseCase.offerCard(link)).rejects.toThrow('rpc down');
+    expect(resolveProductUseCase.resolveProduct).not.toHaveBeenCalled();
+  });
+
+  it('offers a card another product holds under the same id', async () => {
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
+
+    expect((await pocketUseCase.offerCard(link)).status).toBe('offered');
   });
 
   it('is preview-unavailable when the archive read resolves null', async () => {

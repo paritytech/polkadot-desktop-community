@@ -121,7 +121,7 @@ describe('PocketLinkBinding', () => {
   });
 
   it('shows an info toast and no dialog for a card already in the collection', async () => {
-    vi.mocked(pocketUseCase.offerCard).mockResolvedValue({ status: 'present' });
+    vi.mocked(pocketUseCase.offerCard).mockResolvedValue({ status: 'present', productId: 'game.dot', cardId: 'loyalty' });
     renderBinding();
     await openLink(addLink('loyalty'));
 

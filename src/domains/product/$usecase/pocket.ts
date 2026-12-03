@@ -13,6 +13,7 @@ import {
 } from 'rxjs';
 
 import { environmentUseCase } from '@/domains/application';
+import { dotNsService } from '../dotns/service';
 import { pocketGateway } from '../pocket/gateway';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
@@ -28,14 +29,25 @@ import { executableArchiveResource } from '../product/manifest/resource';
 import { manifestService } from '../product/manifest/service';
 import { type Product } from '../product/types';
 
+import { dotNsUseCase } from './dotns';
 import { resolveProductUseCase } from './resolve';
 
 // The core's `FACE_WRITE_INTERVAL` (host-rust-core, `rust/crates/truapi/src/pocket_cards.rs`): desktop keeps faces at
 // the native hosts' cadence.
 const FACE_WRITE_INTERVAL_MS = 2000;
 
-/** Checks an add link against the product's worker manifest and the collection, and decodes the card's preview face. */
+/**
+ * Checks an add link against the collection, then the product's worker manifest, and decodes the card's preview face.
+ * Presence is checked first, against the stored ids, so a card in the collection opens without resolving its product;
+ * the link's card id arrives screened by `pocketService.parsePocketLink`.
+ */
 async function offerCard(link: { productId: string; cardId: string }): Promise<PocketCardOfferOutcome> {
+  const productId = dotNsService.baseNameOf(link.productId, await dotNsUseCase.getActiveTld());
+  const collection = await firstValueFrom(pocketCardsResource.read$({}));
+  if (collection.some(entry => entry.productId === productId && entry.cardId === link.cardId)) {
+    return { status: 'present', productId, cardId: link.cardId };
+  }
+
   const product = await resolveProductUseCase.resolveProduct(link.productId).catch((error: unknown) => {
     console.warn('[pocket] product resolution failed', { productId: link.productId, error });
 
@@ -48,11 +60,6 @@ async function offerCard(link: { productId: string; cardId: string }): Promise<P
 
   const definition = pocketService.cardDefinitionOf(product.executables.worker ?? null, link.cardId);
   if (!definition) return { status: 'unknown-card', productName: product.displayName, cardId: link.cardId };
-
-  const collection = await firstValueFrom(pocketCardsResource.read$({}));
-  if (collection.some(entry => entry.productId === product.baseName && entry.cardId === definition.id)) {
-    return { status: 'present' };
-  }
 
   const face = await readPreview(product, definition.preview);
   if (!face) return { status: 'preview-unavailable' };

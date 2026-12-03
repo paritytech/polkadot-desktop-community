@@ -8,8 +8,9 @@ import { type PocketCardDefinition } from './schemas';
 export type PocketCardEntry = { productId: string; cardId: string; addedAt: number };
 
 /**
- * A parsed Pocket link: an add link naming one product's card, the bare link naming the collection, or a Pocket URL
- * the host cannot serve.
+ * A parsed Pocket link: an add or an open link naming one product's card, the bare link naming the collection, or a
+ * Pocket URL the host cannot serve. The RFC makes an add link and an open link act alike: a card in the collection is
+ * opened, and any other card is offered.
  */
 export type PocketLink =
   { action: 'add'; productId: string; cardId: string } | { action: 'collection' } | { action: 'unsupported' };
@@ -20,7 +21,7 @@ export type PocketCardOffer = { product: Product; definition: PocketCardDefiniti
 /** The result of offering a card from an add link: the offer itself, or why there is none. */
 export type PocketCardOfferOutcome =
   | { status: 'offered'; offer: PocketCardOffer }
-  | { status: 'present' }
+  | { status: 'present'; productId: string; cardId: string }
   | { status: 'unknown-product' }
   | { status: 'no-cards'; productName: string }
   | { status: 'unknown-card'; productName: string; cardId: string }
