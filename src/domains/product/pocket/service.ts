@@ -102,6 +102,8 @@ function parsePocketLink(url: string): PocketLink | null {
   if (!POCKET_LINK_PROTOCOLS.includes(parsed.protocol) || parsed.hostname.toLowerCase() !== 'pocket') return null;
 
   const action = trimSlashes(parsed.pathname);
+  // The RFC's `polkadotapp://pocket` opens the Pocket and ignores its arguments.
+  if (action === '') return { action: 'collection' };
   if (!POCKET_LINK_ADD_ACTIONS.includes(action)) return { action: 'unsupported' };
 
   const productId = (parsed.searchParams.get('product') ?? '').trim();

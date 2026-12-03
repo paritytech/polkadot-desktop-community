@@ -168,7 +168,6 @@ describe('parsePocketLink', () => {
   });
 
   it.each([
-    'polkadotapp://pocket',
     'polkadotapp://pocket/open?product=game.dot',
     'polkadotapp://pocket/remove',
     'polkadotapp://pocket/add?card=loyalty',
@@ -178,6 +177,18 @@ describe('parsePocketLink', () => {
     `polkadotapp://pocket/add?product=game.dot&card=${'a'.repeat(257)}`,
   ])('reads %s as unsupported', url => {
     expect(pocketService.parsePocketLink(url)).toEqual({ action: 'unsupported' });
+  });
+
+  it.each([
+    'polkadotapp://pocket',
+    'polkadotapp://pocket/',
+    'polkadotapp://POCKET',
+    'polkadot://pocket',
+    'polkadotapp://pocket?product=game.dot&card=loyalty',
+    'polkadot://pocket/',
+    'polkadot://pocket?product=game.dot&card=loyalty',
+  ])('reads %s as the collection link', url => {
+    expect(pocketService.parsePocketLink(url)).toEqual({ action: 'collection' });
   });
 
   it.each(['polkadot://game.dot/pocket/add', 'https://pocket/add', 'polkadotapp://pair?x=1', 'not a url'])(

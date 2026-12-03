@@ -5,6 +5,7 @@ import { useSideEffect } from '@/shared/di';
 import { useTranslation } from '@/shared/translation';
 import { type PocketLink, pocketUseCase } from '@/domains/product';
 import { openPocketLinkSideEffect } from '../di';
+import { pocketPopoverOpen } from '../state/pocketPopover';
 
 import { AddPocketCardDialog } from './AddPocketCardDialog';
 
@@ -24,6 +25,11 @@ export const PocketLinkBinding = () => {
     }
 
     latestLink.current += 1;
+    if (link.action === 'collection') {
+      pocketPopoverOpen.set(true);
+      return;
+    }
+
     const sequence = latestLink.current;
     const outcome = await pocketUseCase.offerCard(link);
     // A later link replaces an earlier one (design D5), so a slow older offer must not replace a newer dialog or toast.
