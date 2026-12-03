@@ -17,7 +17,9 @@ export const RoomFooterCard = ({ roomId, footer }: Props) => {
   );
 
   return (
-    <div data-testid={TEST_IDS.chatRoomFooterCard}>
+    // The tree scales with its container, which takes its width from here: at most the phone's 361 px, so a product
+    // draws 1:1 at most.
+    <div data-testid={TEST_IDS.chatRoomFooterCard} className="w-full max-w-90.25">
       <ProductRenderedBody productId={footer.productId} context={context} payload={footer.payload} />
     </div>
   );
