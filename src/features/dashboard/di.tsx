@@ -16,19 +16,14 @@ import { type Product } from '@/domains/product';
 import { type CardRenderProps, type DashboardCardMetadata, type FolderItemIconSize } from './types';
 import { type AddWidgetSidebarEntry } from './ui/add-widget/types';
 
-// Opening a favourites-folder icon that is a native entry (e.g. chat) has no
+// Opening a favourite tile that is a native entry (e.g. chat) has no
 // chain product to resolve — the owning feature handles the open by item id.
 export const openFavoriteItemSideEffect = createSideEffect<{ itemId: string }>({ name: 'openFavoriteItem' });
 
-// Opens the fullscreen Favorites SPA (the folder's "View more" tile). The dashboard
-// host owns the seam; the favourites feature registers the navigation handler, so
-// the folder card doesn't import the favourites route/tab machinery.
+// Opens the fullscreen Favorites SPA (the favourites row's "View more" tile). The
+// dashboard host owns the seam; the favourites feature registers the navigation
+// handler, so the row doesn't import the favourites route/tab machinery.
 export const openFavoritesSideEffect = createSideEffect<void>({ name: 'openFavorites' });
-
-// Opens the Add-to-Favorites dialog (the folder card's empty-state action). The
-// dashboard host owns the seam; the favourites feature registers the handler, so
-// the folder card doesn't reach into the favourites dialog itself.
-export const openAddToFavoritesSideEffect = createSideEffect<void>({ name: 'openAddToFavorites' });
 
 export const dashboardCardContentTransformer = createTransformer<CardRenderProps, ReactNode>({
   name: 'dashboardCardContent',
@@ -122,10 +117,9 @@ type AddableWidgetCardDefinition = {
 
 export type AddableDashboardCard = {
   kind: string;
-  // Entry **identity** id — the favourites-folder item id and the lookup key
+  // Entry **identity** id — the favourite's id and the lookup key
   // (`byGridId`, `isNativeAddableDashboardId`). Distinct from `kind` (the payload
-  // type): e.g. Favorites has kind `folder:favorites` but grid id `folder-favorites`,
-  // and Chat has kind `native:chat` / grid id `chat`.
+  // type): e.g. Chat has kind `native:chat` / grid id `chat`.
   gridId: string;
   // Grid id of the **placed widget card** (`card.i`). Defaults to `gridId`. Set
   // distinct only when an entry can coexist as a widget AND a favourite at once
@@ -141,12 +135,11 @@ export type AddableDashboardCard = {
   defaultLayoutRules?: DashboardCardLayoutRules;
   widgetCard: AddableWidgetCardDefinition;
   // When true, the entry can also be added as a 1×1 favourites icon — the Add
-  // Widget / AtD panels render an "Add to Favorites" button. The Favorites folder
-  // entry itself omits it (you can't favourite the favourites folder).
+  // Widget / AtD panels render an "Add to Favorites" button.
   supportsFavorites?: boolean;
-  // When true, tapping this entry's favourites-folder icon dispatches
+  // When true, tapping this entry's favourite tile dispatches
   // `openFavoriteItemSideEffect`. Set only when the owning feature registers an
-  // open handler — omit for widget-only addables (e.g. the Favorites folder).
+  // open handler — omit for widget-only addables.
   openFromFavorites?: boolean;
   createCard: () => { payload: DashboardCardPayload; gridSize: { w: number; h: number } };
 };

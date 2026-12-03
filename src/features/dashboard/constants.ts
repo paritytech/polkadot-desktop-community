@@ -4,13 +4,7 @@ import { type WidgetSizeIconVariant, WIDGET_VARIANT_GRID_SIZE } from '@/domains/
 import { type WidgetSize } from './types';
 
 // Re-export layout constants from domain
-export {
-  DEFAULT_RESIZE_HANDLES,
-  FAVORITES_FOLDER_ID,
-  FOLDER_DEFAULT_HEIGHT,
-  FOLDER_MIN_HEIGHT,
-  MAX_WIDGET_HEIGHT,
-} from '@/domains/application';
+export { DEFAULT_RESIZE_HANDLES, MAX_WIDGET_HEIGHT } from '@/domains/application';
 
 // Maps each widget-size variant to its grid dimensions (the canonical footprint
 // owned by the domain) and i18n label. Consumed by the widget menu and the

@@ -20,7 +20,7 @@ type Props = {
   // chrome. `null` hides the size menu (the card declares no switchable sizes).
   layoutRules: DashboardCardLayoutRules | null;
   // E2E hook identifying the concrete card kind rendering this chrome (e.g. a
-  // product widget vs the favorites folder). Optional — chrome is kind-agnostic.
+  // product widget vs a native widget). Optional — chrome is kind-agnostic.
   testId?: string;
   // When true, the whole block pulses (loading skeleton). The per-column
   // animation-delay creates a left-to-right wave across the grid.

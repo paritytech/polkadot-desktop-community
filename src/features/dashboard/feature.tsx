@@ -1,31 +1,16 @@
-import { FormattedMessage } from 'react-intl';
-
 import { createFeature } from '@/shared/feature';
-import { StarIcon } from '@/shared/icons';
-import { TEST_IDS } from '@/shared/test-ids';
-import { type DashboardCardLayoutRules, FAVORITES_FOLDER_ID, cardsUseCase, dashboardLayoutService } from '@/domains/application';
 import { DASHBOARD_TAB_ID } from '@/aggregates/browser-tabs';
 import { persistentSlot, topBarLeadingSlot } from '@/features/app-shell';
 import { tabContentSlot } from '@/features/browser';
 
 import { isNativeAddableDashboardId, lookupAddableDashboardCardByGridId } from './addableDashboardCards';
-import {
-  type AddableDashboardCard,
-  addToDashboardModalTransformer,
-  addWidgetPanelTransformer,
-  dashboardCardSDK,
-  folderItemContentTransformer,
-} from './di';
-import { buildNativeDashboardCard } from './nativeDashboardCards';
-import { type DashboardCardMetadata } from './types';
+import { addToDashboardModalTransformer, addWidgetPanelTransformer, folderItemContentTransformer } from './di';
 import { AddToDashboardDialogHost } from './ui/AddToDashboardDialogHost';
-import { DashboardCardChrome } from './ui/DashboardCardChrome';
 import { DashboardTabBinding } from './ui/DashboardTabBinding';
 import { DashboardTabContent } from './ui/DashboardTabContent';
 import { HomeButton } from './ui/HomeButton';
 import { NativeAddToDashboardModal } from './ui/NativeAddToDashboardModal';
 import { NativeAddWidgetPanelResolver } from './ui/add-widget/NativeAddWidgetPanelResolver';
-import { FolderCardContent } from './ui/cards/FolderCardContent';
 import { NativeFolderItemContent } from './ui/cards/NativeFolderItemContent';
 
 export const dashboardFeature = createFeature({
@@ -53,7 +38,7 @@ dashboardFeature.inject(addToDashboardModalTransformer, ({ targetId, onClose }) 
   return <NativeAddToDashboardModal entry={nativeEntry} isOpen onClose={onClose} />;
 });
 
-// The dashboard owns the native favourites-folder item content handler. Native
+// The dashboard owns the native favourite item content handler. Native
 // is claimed first — a native grid id never resolves to a chain product, so this
 // keeps the prior "skip the product round-trip for native entries" behavior
 // (chat's native entry rendering goes through the native handler). Content
@@ -70,85 +55,3 @@ dashboardFeature.inject(folderItemContentTransformer, ({ itemId, iconSize }) => 
 dashboardFeature.inject(addWidgetPanelTransformer, ({ entry, context }) =>
   entry.source === 'native' ? <NativeAddWidgetPanelResolver entry={entry.card} context={context} /> : null,
 );
-
-const FOLDER_LAYOUT_RULES: DashboardCardLayoutRules = {
-  minH: 2,
-  maxH: 8,
-  switchableSizes: ['small', 'medium', 'large'],
-};
-
-type FolderPayload = {
-  kind: 'folder';
-  items: string[];
-};
-
-const FOLDER_METADATA: DashboardCardMetadata = {
-  icon: <StarIcon className="size-4 text-fg-primary" />,
-  label: <FormattedMessage id="feature.dashboard.favorites.title" />,
-  removeLabel: <FormattedMessage id="feature.dashboard.favorites.removeFolder" />,
-};
-
-const FAVORITES_ADDABLE_KIND = 'folder:favorites';
-
-const favoritesAddableEntry: AddableDashboardCard = {
-  kind: FAVORITES_ADDABLE_KIND,
-  gridId: FAVORITES_FOLDER_ID,
-  displayNameKey: 'feature.dashboard.favorites.title',
-  descriptionKey: 'feature.dashboard.addWidget.cards.favorites.description',
-  icon: <StarIcon className="size-full" />,
-  defaultLayoutRules: FOLDER_LAYOUT_RULES,
-  widgetCard: {
-    titleKey: 'feature.dashboard.addWidget.cards.favorites.title',
-    descriptionKey: 'feature.dashboard.addWidget.cards.favorites.description',
-    previewVariant: 'small',
-    sizeVariants: ['small', 'medium', 'large'],
-  },
-  createCard: () => ({
-    payload: { kind: 'folder', items: [] },
-    gridSize: { w: 1, h: 2 },
-  }),
-};
-
-// Folder is implemented as a regular card kind, registered via the same SDK
-// every other native module uses.
-dashboardCardSDK(dashboardFeature, {
-  content: props => {
-    if (props.card.payload.kind !== 'folder') return null;
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
-    const folderPayload = props.card.payload as FolderPayload;
-    const maxVisibleItems = dashboardLayoutService.getMaxVisibleFavorites(props.height);
-    // The macro scales the app icon with the folder, so the domain's size variant
-    // (not a pixel value — that vocabulary stays out of the domain) picks it here.
-    const iconSize = dashboardLayoutService.getVariantFromHeight(props.height) === 'large' ? '64' : '44';
-    return (
-      <DashboardCardChrome
-        card={props.card}
-        width={props.width}
-        height={props.height}
-        layoutRules={FOLDER_LAYOUT_RULES}
-        testId={TEST_IDS.dashboardFavoritesFolder}
-        isMenuOpen={props.isMenuOpen}
-        onMenuOpenChange={open => props.onMenuOpenChange(props.menuId, open)}
-        onResizeCard={props.onResizeCard}
-        onRemoveCard={props.onRemoveCard}
-        onCleanupCards={props.onCleanupCards}
-      >
-        <FolderCardContent
-          cardId={props.card.i}
-          items={folderPayload.items}
-          maxVisibleItems={maxVisibleItems}
-          iconSize={iconSize}
-        />
-      </DashboardCardChrome>
-    );
-  },
-  metadata: payload => (payload.kind === 'folder' ? FOLDER_METADATA : null),
-  addable: entries => [...entries, favoritesAddableEntry],
-  // Plain handler — adding is a pure data op over the domain use case, no React.
-  // The Favorites folder can't itself be favourited (no 1×1 path), so it always
-  // places a widget card, even when empty.
-  add: request => {
-    if ('product' in request || request.kind !== FAVORITES_ADDABLE_KIND) return null;
-    return cardsUseCase.addCardToLayout(buildNativeDashboardCard(request.entry, request.size));
-  },
-});

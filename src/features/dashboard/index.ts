@@ -15,7 +15,6 @@ export {
   dashboardCardMetadataTransformer,
   dashboardCardSDK,
   folderItemContentTransformer,
-  openAddToFavoritesSideEffect,
   openFavoriteItemSideEffect,
   openFavoritesSideEffect,
 } from './di';
