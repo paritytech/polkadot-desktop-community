@@ -450,7 +450,7 @@ describe('RendererTree', () => {
       act(() => sink.onNode(text('hi')));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveClass('text-base');
+      expect(element).toHaveStyle({ fontSize: '16px', lineHeight: '24px', fontWeight: '400' });
       expect(element.style.color).toBe('var(--ds-fg-primary)');
     });
 
@@ -468,20 +468,39 @@ describe('RendererTree', () => {
       expect(screen.queryByRole('button')).toBeNull();
     });
 
-    it.each<[TypographyStyle, string[]]>([
-      ['HeadlineLarge', ['text-3xl', 'font-bold']],
-      ['TitleMediumRegular', ['text-lg']],
-      ['BodyLargeRegular', ['text-base']],
-      ['BodyMediumRegular', ['text-sm']],
-      ['BodySmallRegular', ['text-xs']],
-    ])('maps each typography style to its type step: %s', (style, classes) => {
+    it.each<[TypographyStyle, Record<string, string>]>([
+      ['HeadlineLarge', { fontSize: '32px', lineHeight: '40px', fontWeight: '700', letterSpacing: '-0.5px' }],
+      ['TitleMediumRegular', { fontSize: '16px', lineHeight: '24px', fontWeight: '600' }],
+      ['BodyLargeRegular', { fontSize: '16px', lineHeight: '24px', fontWeight: '400' }],
+      ['BodyMediumRegular', { fontSize: '14px', lineHeight: '20px', fontWeight: '400' }],
+      ['BodySmallRegular', { fontSize: '12px', lineHeight: '16px', fontWeight: '400' }],
+    ])("draws each typography style in the design system's type scale: %s", (style, expected) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode({ tag: 'Text', value: { modifiers: [], props: { style }, children: [textTree('hi')] } }));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveClass(...classes);
-      expect(element.style.fontSize).toBe('');
+      expect(element).toHaveStyle(expected);
+      expect(element.className).toBe('');
+    });
+
+    it('keeps the type scale beside the colour and modifiers', () => {
+      const { sink } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Text',
+          value: {
+            modifiers: [{ tag: 'Padding', value: { top: 8, end: 8 } }],
+            props: { style: 'BodySmallRegular', color: 'FgSecondary' },
+            children: [textTree('hi')],
+          },
+        }),
+      );
+
+      const element = screen.getByText('hi');
+      expect(element).toHaveStyle({ fontSize: '12px', lineHeight: '16px', padding: '8px' });
+      expect(element.style.color).toBe('var(--ds-fg-secondary)');
     });
 
     it('draws an unstyled button as primary, filling its width', () => {

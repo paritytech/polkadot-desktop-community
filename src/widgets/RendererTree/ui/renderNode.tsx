@@ -1,9 +1,8 @@
-import { type Dimensions, type Modifier, type Shape, type TypographyStyle } from '@parity/truapi';
+import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 
 import { Button, Input, Label } from '@/shared/components';
 import { LoaderCircleIcon } from '@/shared/icons';
-import { cnTw } from '@/shared/utils';
 import {
   ALIGN_TO_FLEX,
   ARRANGEMENT_TO_JUSTIFY,
@@ -11,6 +10,7 @@ import {
   BUTTON_VARIANT,
   COLOR_TOKEN_CSS,
   CONTENT_ALIGNMENT,
+  TYPOGRAPHY_STYLE,
 } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
@@ -33,26 +33,6 @@ function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
 // `end`/`start` and lets each optional side fall back to its opposite.
 function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
   return `${px(top)} ${px(end)} ${px(bottom ?? top)} ${px(start ?? end)}`;
-}
-
-function typographyClassName(style: TypographyStyle): string {
-  switch (style) {
-    case 'HeadlineLarge':
-      return cnTw('text-3xl font-bold');
-    case 'TitleMediumRegular':
-      return cnTw('text-lg');
-    case 'BodyLargeRegular':
-      return cnTw('text-base');
-    case 'BodyMediumRegular':
-      return cnTw('text-sm');
-    case 'BodySmallRegular':
-      return cnTw('text-xs');
-    default: {
-      const unhandled: never = style;
-
-      return unhandled;
-    }
-  }
 }
 
 type FoldedModifiers = { [M in Modifier as M['tag']]?: M['value'] };
@@ -201,9 +181,9 @@ const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextF
  * One node of a product-authored render tree, as host UI.
  *
  * The tree is a closed vocabulary — the product names layouts and tokens, never
- * markup, styles or URLs — so everything it can express is drawn from the host's
- * own design system here. That is what keeps a product's own drawing inside the
- * host's look and unable to reach past it.
+ * markup, styles or URLs — so everything it can express is drawn here with the
+ * design system's tokens and the widget's own controls. That keeps a product's
+ * drawing inside what the host lets it express.
  */
 export function renderNode(
   node: RendererTreeNode,
@@ -283,11 +263,15 @@ export function renderNode(
     case 'Text': {
       const { modifiers, props, children } = node.value;
       const typography = props.style ?? 'BodyLargeRegular';
-      const style: CSSProperties = { color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'], ...modifiersToStyle(modifiers, parent) };
+      const style: CSSProperties = {
+        ...TYPOGRAPHY_STYLE[typography],
+        color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'],
+        ...modifiersToStyle(modifiers, parent),
+      };
       // Only the text runs, as the iOS host draws a `Text`: a nested node has no stack to lay out in.
       const content = children.map(child => (child.tag === 'String' ? child.value.text : '')).join('');
       return (
-        <span key={key} className={typographyClassName(typography)} style={style}>
+        <span key={key} style={style}>
           {content}
         </span>
       );
