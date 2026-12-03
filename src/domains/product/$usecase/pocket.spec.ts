@@ -384,3 +384,41 @@ describe('pocketUseCase.watchProductCards', () => {
     subscription.unsubscribe();
   });
 });
+
+describe('pocketUseCase.previewFace', () => {
+  const url = 'http://localhost:4000/face.json';
+
+  function fetchedBytes(text: string) {
+    return () => Promise.resolve({ status: 'fetched' as const, bytes: new TextEncoder().encode(text) });
+  }
+
+  it('parses a face file', async () => {
+    const fetchFaceFile = vi.fn(fetchedBytes(FACE_JSON));
+
+    const result = await pocketUseCase.previewFace(url, fetchFaceFile);
+
+    expect(result.status).toBe('parsed');
+    expect(result.status === 'parsed' && result.face.tag).toBe('Text');
+    expect(fetchFaceFile).toHaveBeenCalledWith(url);
+  });
+
+  it('says a face file could not be fetched', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await pocketUseCase.previewFace(url, () => Promise.reject(new Error('offline')));
+
+    expect(result).toEqual({ status: 'fetch-failed' });
+  });
+
+  it('says a face file is too large', async () => {
+    const result = await pocketUseCase.previewFace(url, () => Promise.resolve({ status: 'too-large' as const }));
+
+    expect(result).toEqual({ status: 'too-large' });
+  });
+
+  it('says a file is not a face', async () => {
+    const result = await pocketUseCase.previewFace(url, fetchedBytes('{"tag":"Nope"}'));
+
+    expect(result).toEqual({ status: 'invalid-face' });
+  });
+});

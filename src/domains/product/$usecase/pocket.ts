@@ -13,10 +13,17 @@ import {
 } from 'rxjs';
 
 import { environmentUseCase } from '@/domains/application';
+import { pocketGateway } from '../pocket/gateway';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
 import { pocketService } from '../pocket/service';
-import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome, type PocketFaceKey } from '../pocket/types';
+import {
+  type PocketCardEntry,
+  type PocketCardOffer,
+  type PocketCardOfferOutcome,
+  type PocketFaceKey,
+  type PocketFacePreviewResult,
+} from '../pocket/types';
 import { executableArchiveResource } from '../product/manifest/resource';
 import { manifestService } from '../product/manifest/service';
 import { type Product } from '../product/types';
@@ -80,6 +87,24 @@ function parsePreviewFace(bytes: Uint8Array): RendererNode | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Fetches a face file from a URL and parses it, for the developer face preview: the face, or why there is none. A
+ * development tool that writes nothing: it touches neither the collection nor the kept faces.
+ */
+async function previewFace(url: string, fetchFaceFile = pocketGateway.fetchFaceFile): Promise<PocketFacePreviewResult> {
+  const fetched = await fetchFaceFile(url).catch((error: unknown) => {
+    console.warn('[pocket] face preview fetch failed', { url, error });
+
+    return null;
+  });
+  if (!fetched) return { status: 'fetch-failed' };
+  if (fetched.status === 'too-large') return fetched;
+
+  const face = parsePreviewFace(fetched.bytes);
+
+  return face ? { status: 'parsed', face } : { status: 'invalid-face' };
 }
 
 /**
@@ -149,6 +174,7 @@ export const pocketUseCase = {
   offerCard,
   addCard,
   keepFaces,
+  previewFace,
   removeCard,
   clearCollection,
   watchProductCards,
