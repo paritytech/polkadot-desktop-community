@@ -27,7 +27,6 @@ function catalogKey({ environment, kind }: Params): string {
   return `catalog:${catalogService.nameListIdOf(environment)}:${kind}`;
 }
 
-/** The listings the stored row holds, before any sync step. */
 async function showStored({ environment, tld, kind }: Params, emit: (snapshot: CatalogSnapshot) => void): Promise<void> {
   const row = await nameListRepository.get(catalogService.nameListIdOf(environment));
   emit({ listings: row ? catalogService.listingsOf(row, kind, tld) : [], syncing: true });

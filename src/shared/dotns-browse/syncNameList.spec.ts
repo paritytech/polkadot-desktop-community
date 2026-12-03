@@ -12,8 +12,8 @@ type NetworkParams = {
   stores?: Hex[];
   /** Each store's entries, by address. A store's entry count is its list's length. */
   entries?: Record<Hex, string[]>;
-  /** The labels with an executable of each kind. */
-  published?: Partial<Record<string, string[]>>;
+  /** The labels each kind lists: those with a contenthash on `<kind>.<label>`. */
+  listedBy?: Partial<Record<string, string[]>>;
   /** A store whose read rejects with `error`. */
   broken?: { address: Hex; error: Error };
   /** The most entries of a store one read takes. */
@@ -31,7 +31,7 @@ describe('syncNameList', () => {
     const reads = createFakeReads({
       stores,
       entries: Object.fromEntries(labels.map((label, index) => [store(index), [label]])),
-      published: { widget: widgets },
+      listedBy: { widget: widgets },
     });
     const save = createFakeSave();
 
@@ -53,7 +53,7 @@ describe('syncNameList', () => {
 
   it('checks the kind asked for only', async () => {
     // Given: a label with an app but no widget
-    const reads = createFakeReads({ stores: [store(0)], entries: { [store(0)]: ['alice'] }, published: { app: ['alice'] } });
+    const reads = createFakeReads({ stores: [store(0)], entries: { [store(0)]: ['alice'] }, listedBy: { app: ['alice'] } });
     const save = createFakeSave();
 
     // When
@@ -70,7 +70,7 @@ describe('syncNameList', () => {
     const reads = createFakeReads({
       stores: [store(0)],
       entries: { [store(0)]: labels },
-      published: { app: labels },
+      listedBy: { app: labels },
       perRead: 2,
     });
     const save = createFakeSave();
@@ -129,7 +129,7 @@ describe('syncNameList', () => {
       labels: ['alice', 'bob'],
       kinds: { widget: { listed: ['alice'], pending: [{ label: 'bob', checkedAt: NOW }] } },
     });
-    const reads = createFakeReads({ stores: [store(0)], entries: { [store(0)]: ['alice', 'bob'] }, published: { app: ['bob'] } });
+    const reads = createFakeReads({ stores: [store(0)], entries: { [store(0)]: ['alice', 'bob'] }, listedBy: { app: ['bob'] } });
     const save = createFakeSave();
 
     // When
@@ -162,8 +162,8 @@ describe('syncNameList', () => {
     expect(reads.readKindLabels.mock.calls.map(([, labels]) => labels)).toEqual([['bob']]);
   });
 
-  it('checks pending labels again after a day, listing one that published since and stamping the rest', async () => {
-    // Given: two labels last checked over a day ago, one of which has published a widget since
+  it('checks pending labels again after a day, listing one that gained a contenthash since and stamping the rest', async () => {
+    // Given: two labels last checked over a day ago, one of which gained a widget contenthash since
     const stored = createRecord({
       labels: ['carol', 'dave'],
       kinds: {
@@ -176,7 +176,7 @@ describe('syncNameList', () => {
         },
       },
     });
-    const reads = createFakeReads({ published: { widget: ['carol'] } });
+    const reads = createFakeReads({ listedBy: { widget: ['carol'] } });
     const save = createFakeSave();
 
     // When
@@ -192,7 +192,7 @@ describe('syncNameList', () => {
       labels: ['carol'],
       kinds: { app: { listed: [], pending: [{ label: 'carol', checkedAt: NOW - DAY_MS + 1000 }] } },
     });
-    const reads = createFakeReads({ published: { app: ['carol'] } });
+    const reads = createFakeReads({ listedBy: { app: ['carol'] } });
 
     // When
     await syncNameList({ kind: 'app', stored, reads, save: createFakeSave(), now: () => NOW });
@@ -242,7 +242,7 @@ describe('syncNameList', () => {
     const reads = createFakeReads({
       stores: labels.map((_, index) => store(index)),
       entries: Object.fromEntries(labels.map((label, index) => [store(index), [label]])),
-      published: { widget: labels },
+      listedBy: { widget: labels },
       broken: { address: store(16), error },
     });
     const save = createFakeSave();
@@ -291,7 +291,7 @@ describe('syncNameList', () => {
 function createFakeReads({
   stores = [],
   entries = {},
-  published = {},
+  listedBy = {},
   broken,
   perRead = Number.POSITIVE_INFINITY,
 }: NetworkParams) {
@@ -310,7 +310,7 @@ function createFakeReads({
       return Promise.resolve({ stores: moved, labels: [...labels] });
     }),
     readKindLabels: vi.fn<NameListReads['readKindLabels']>((kind, labels) =>
-      Promise.resolve(new Set(labels.filter(label => published[kind]?.includes(label)))),
+      Promise.resolve(new Set(labels.filter(label => listedBy[kind]?.includes(label)))),
     ),
   } satisfies NameListReads;
 }
