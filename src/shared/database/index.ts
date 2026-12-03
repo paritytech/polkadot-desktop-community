@@ -8,6 +8,7 @@ export {
   type DeclinedUpdateRow,
   type DotnsNameListRow,
   type PocketCardRow,
+  type PocketFaceRow,
   type ProductExecutableCacheRow,
   type ProductExecutableRow,
   type ProductPermissionsRow,

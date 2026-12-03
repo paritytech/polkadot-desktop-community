@@ -19,6 +19,7 @@ const TABLE_NAMES = [
   'lightClientStackDatabases',
   'dotnsNameLists',
   'pocketCards',
+  'pocketFaces',
 ] as const;
 
 const MIGRATION_DB_NAME = 'schema-spec-migration-test';
@@ -31,9 +32,9 @@ describe('unified database', () => {
     await Dexie.delete(MIGRATION_DB_NAME);
   });
 
-  it('opens at version 17 with all 10 tables', async () => {
+  it('opens at version 18 with all 11 tables', async () => {
     await appDatabase.open();
-    expect(appDatabase.verno).toBe(17);
+    expect(appDatabase.verno).toBe(18);
     expect(appDatabase.tables.map(t => t.name).sort()).toEqual([...TABLE_NAMES].sort());
   });
 

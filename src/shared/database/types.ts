@@ -139,6 +139,15 @@ export type PocketCardRow = {
   addedAt: number;
 };
 
+/** One kept face of one side of a card in the user's Pocket: `face` is the face's `RendererNode` SCALE-encoded, `keptAt` milliseconds since the epoch. */
+export type PocketFaceRow = {
+  productId: string;
+  cardId: string;
+  side: 'front' | 'back';
+  face: Uint8Array;
+  keptAt: number;
+};
+
 export type AppTableName =
   | 'products'
   | 'dashboardLayouts'
@@ -149,4 +158,5 @@ export type AppTableName =
   | 'themeSettings'
   | 'lightClientStackDatabases'
   | 'dotnsNameLists'
-  | 'pocketCards';
+  | 'pocketCards'
+  | 'pocketFaces';
