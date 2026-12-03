@@ -20,6 +20,7 @@ type ConfirmFn = <T = void>(id: string, render: ConfirmationRender<T>) => Promis
 
 type ConfirmationEntry = {
   id: string;
+  key: number;
   render: () => ReactNode;
   reject: (reason?: unknown) => void;
 };
@@ -33,12 +34,15 @@ const ConfirmationContext = createContext<ContextValue | null>(null);
 
 export const ConfirmationProvider = ({ children }: PropsWithChildren) => {
   const [entries, setEntries] = useState<ConfirmationEntry[]>([]);
+  const lastKey = useRef(0);
 
   const confirm = useCallback(<T,>(id: string, render: ConfirmationRender<T>): Promise<T> => {
     const { promise, resolve, reject } = promiseWithResolvers<T>();
+    lastKey.current += 1;
 
     const entry: ConfirmationEntry = {
       id,
+      key: lastKey.current,
       render: () => render({ resolve, reject }),
       reject,
     };
@@ -49,7 +53,7 @@ export const ConfirmationProvider = ({ children }: PropsWithChildren) => {
       return [...prev.filter(e => e.id !== id), entry];
     });
 
-    return promise.finally(() => setEntries(prev => prev.filter(e => e.id !== id)));
+    return promise.finally(() => setEntries(prev => prev.filter(e => e !== entry)));
   }, []);
 
   const dispose = useCallback((id: string) => {
@@ -67,7 +71,7 @@ export const ConfirmationProvider = ({ children }: PropsWithChildren) => {
     <ConfirmationContext.Provider value={value}>
       {children}
       {entries.map(entry => (
-        <Fragment key={entry.id}>{entry.render()}</Fragment>
+        <Fragment key={entry.key}>{entry.render()}</Fragment>
       ))}
     </ConfirmationContext.Provider>
   );
@@ -80,21 +84,24 @@ export const useConfirmation = () => {
   }
 
   const { confirm, dispose } = context;
-  const pendingIds = useRef(new Set<string>()).current;
+  const pendingCalls = useRef(new Map<string, Promise<unknown>>()).current;
 
   useEffect(
     () => () => {
-      for (const id of pendingIds) dispose(id);
-      pendingIds.clear();
+      for (const id of pendingCalls.keys()) dispose(id);
+      pendingCalls.clear();
     },
-    [dispose, pendingIds],
+    [dispose, pendingCalls],
   );
 
   return useCallback<ConfirmFn>(
     (id, render) => {
-      pendingIds.add(id);
-      return confirm(id, render).finally(() => pendingIds.delete(id));
+      const call = confirm(id, render).finally(() => {
+        if (pendingCalls.get(id) === call) pendingCalls.delete(id);
+      });
+      pendingCalls.set(id, call);
+      return call;
     },
-    [confirm, pendingIds],
+    [confirm, pendingCalls],
   );
 };
