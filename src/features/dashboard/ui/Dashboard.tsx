@@ -21,6 +21,7 @@ import { CardRenderer } from './CardRenderer';
 import { DashboardContextMenu } from './DashboardContextMenu';
 import { DashboardToolbar } from './DashboardToolbar';
 import { EmptyDashboardView } from './EmptyDashboardView';
+import { FavoritesRow } from './favorites/FavoritesRow';
 
 import { PageLoadingState } from '@/PageLoadingState';
 
@@ -95,6 +96,8 @@ export const Dashboard = () => {
     return (
       <DashboardContextMenu showCleanup={false} onAddWidget={openAddModal} onCleanup={cleanUpCards}>
         <div className="flex h-full min-h-0 flex-col">
+          <FavoritesRow />
+
           <div className="min-h-0 flex-1">
             <EmptyDashboardView onAddWidget={openAddModal} />
           </div>
@@ -110,6 +113,8 @@ export const Dashboard = () => {
   return (
     <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={cleanUpCards}>
       <div className="flex h-full min-h-0 flex-col">
+        <FavoritesRow />
+
         <div className="flex min-h-0 flex-1 flex-col">
           <DashboardGrid
             layout={cards}
