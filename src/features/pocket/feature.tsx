@@ -1,5 +1,9 @@
+import { Sidebar } from '@/shared/components';
 import { createFeature } from '@/shared/feature';
+import { WalletCardsIcon } from '@/shared/icons';
+import { useTranslation } from '@/shared/translation';
 import { topBarCenterLeadingSlot } from '@/features/app-shell';
+import { settingsDevelopmentNavSlot } from '@/features/settings';
 
 import { PocketHeaderButton } from './ui/PocketHeaderButton';
 
@@ -15,4 +19,16 @@ export const pocketFeature = createFeature({
 pocketFeature.inject(topBarCenterLeadingSlot, {
   order: 1,
   render: () => <PocketHeaderButton />,
+});
+
+pocketFeature.inject(settingsDevelopmentNavSlot, {
+  render: () => {
+    const { t } = useTranslation();
+
+    return (
+      <Sidebar.Item icon={<WalletCardsIcon />} to="/settings/development/pocket">
+        {t('feature.pocket.facePreview.navTitle')}
+      </Sidebar.Item>
+    );
+  },
 });

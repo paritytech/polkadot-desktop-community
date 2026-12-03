@@ -27,6 +27,7 @@ import { Route as AppSettingsNetworkRouteImport } from './routes/_app.settings.n
 import { Route as AppProductIdChar123RouteChar125RouteImport } from './routes/_app.product.$id.{-$route}'
 import { Route as AppSettingsDevelopmentCustomChainsRouteImport } from './routes/_app.settings.development.custom-chains'
 import { Route as AppSettingsDevelopmentNetworkRouteImport } from './routes/_app.settings.development.network'
+import { Route as AppSettingsDevelopmentPocketRouteImport } from './routes/_app.settings.development.pocket'
 import { Route as AppSettingsDevelopmentUpdateChannelRouteImport } from './routes/_app.settings.development.update-channel'
 import { Route as AppSettingsPrivacyAppsIndexRouteImport } from './routes/_app.settings.privacy.apps.index'
 import { Route as AppSettingsPrivacyAppsProductIdRouteImport } from './routes/_app.settings.privacy.apps.$productId'
@@ -126,6 +127,12 @@ const AppSettingsDevelopmentNetworkRoute =
     path: '/network',
     getParentRoute: () => AppSettingsDevelopmentRoute,
   } as any)
+const AppSettingsDevelopmentPocketRoute =
+  AppSettingsDevelopmentPocketRouteImport.update({
+    id: '/pocket',
+    path: '/pocket',
+    getParentRoute: () => AppSettingsDevelopmentRoute,
+  } as any)
 const AppSettingsDevelopmentUpdateChannelRoute =
   AppSettingsDevelopmentUpdateChannelRouteImport.update({
     id: '/update-channel',
@@ -175,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/product/$id/{-$route}': typeof AppProductIdChar123RouteChar125Route
   '/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
+  '/settings/development/pocket': typeof AppSettingsDevelopmentPocketRoute
   '/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
   '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
   '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
   '/product/$id/{-$route}': typeof AppProductIdChar123RouteChar125Route
   '/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
+  '/settings/development/pocket': typeof AppSettingsDevelopmentPocketRoute
   '/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
   '/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
   '/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
@@ -224,6 +233,7 @@ export interface FileRoutesById {
   '/_app/product/$id/{-$route}': typeof AppProductIdChar123RouteChar125Route
   '/_app/settings/development/custom-chains': typeof AppSettingsDevelopmentCustomChainsRoute
   '/_app/settings/development/network': typeof AppSettingsDevelopmentNetworkRoute
+  '/_app/settings/development/pocket': typeof AppSettingsDevelopmentPocketRoute
   '/_app/settings/development/update-channel': typeof AppSettingsDevelopmentUpdateChannelRoute
   '/_app/settings/privacy/apps/$productId': typeof AppSettingsPrivacyAppsProductIdRoute
   '/_app/settings/privacy/permissions/$permissionId': typeof AppSettingsPrivacyPermissionsPermissionIdRoute
@@ -250,6 +260,7 @@ export interface FileRouteTypes {
     | '/product/$id/{-$route}'
     | '/settings/development/custom-chains'
     | '/settings/development/network'
+    | '/settings/development/pocket'
     | '/settings/development/update-channel'
     | '/settings/privacy/apps/$productId'
     | '/settings/privacy/permissions/$permissionId'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/product/$id/{-$route}'
     | '/settings/development/custom-chains'
     | '/settings/development/network'
+    | '/settings/development/pocket'
     | '/settings/development/update-channel'
     | '/settings/privacy/apps/$productId'
     | '/settings/privacy/permissions/$permissionId'
@@ -298,6 +310,7 @@ export interface FileRouteTypes {
     | '/_app/product/$id/{-$route}'
     | '/_app/settings/development/custom-chains'
     | '/_app/settings/development/network'
+    | '/_app/settings/development/pocket'
     | '/_app/settings/development/update-channel'
     | '/_app/settings/privacy/apps/$productId'
     | '/_app/settings/privacy/permissions/$permissionId'
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsDevelopmentNetworkRouteImport
       parentRoute: typeof AppSettingsDevelopmentRoute
     }
+    '/_app/settings/development/pocket': {
+      id: '/_app/settings/development/pocket'
+      path: '/pocket'
+      fullPath: '/settings/development/pocket'
+      preLoaderRoute: typeof AppSettingsDevelopmentPocketRouteImport
+      parentRoute: typeof AppSettingsDevelopmentRoute
+    }
     '/_app/settings/development/update-channel': {
       id: '/_app/settings/development/update-channel'
       path: '/update-channel'
@@ -479,6 +499,7 @@ declare module '@tanstack/react-router' {
 interface AppSettingsDevelopmentRouteChildren {
   AppSettingsDevelopmentCustomChainsRoute: typeof AppSettingsDevelopmentCustomChainsRoute
   AppSettingsDevelopmentNetworkRoute: typeof AppSettingsDevelopmentNetworkRoute
+  AppSettingsDevelopmentPocketRoute: typeof AppSettingsDevelopmentPocketRoute
   AppSettingsDevelopmentUpdateChannelRoute: typeof AppSettingsDevelopmentUpdateChannelRoute
 }
 
@@ -487,6 +508,7 @@ const AppSettingsDevelopmentRouteChildren: AppSettingsDevelopmentRouteChildren =
     AppSettingsDevelopmentCustomChainsRoute:
       AppSettingsDevelopmentCustomChainsRoute,
     AppSettingsDevelopmentNetworkRoute: AppSettingsDevelopmentNetworkRoute,
+    AppSettingsDevelopmentPocketRoute: AppSettingsDevelopmentPocketRoute,
     AppSettingsDevelopmentUpdateChannelRoute:
       AppSettingsDevelopmentUpdateChannelRoute,
   }
