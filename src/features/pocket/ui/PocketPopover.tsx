@@ -31,7 +31,7 @@ export const PocketPopover = ({ children }: PropsWithChildren) => {
       <DismissOverlay open={open} testId={TEST_IDS.dismissOverlay} onDismiss={close} />
       <Popover.Trigger asChild>{children}</Popover.Trigger>
       <Popover.Content>
-        <Popover.Panel data-testid={TEST_IDS.pocketPopover}>
+        <Popover.Panel data-testid={TEST_IDS.pocketPopover} width="lg">
           <Popover.PanelScroll>
             <SurfaceHeader.Root inset="bar" sticky>
               <SurfaceHeader.Icon>

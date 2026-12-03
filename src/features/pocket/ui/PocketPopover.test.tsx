@@ -45,6 +45,12 @@ afterEach(() => {
 });
 
 describe('PocketPopover', () => {
+  it('opens wide enough for a phone-width card', async () => {
+    const popover = await open();
+
+    expect(popover).toHaveClass('w-96');
+  });
+
   it('opens from its trigger', async () => {
     const popover = await open();
 
