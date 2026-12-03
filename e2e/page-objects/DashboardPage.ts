@@ -180,9 +180,16 @@ export class DashboardPage {
     await remove.click();
   }
 
-  /** True when the grid's content overflows its viewport horizontally. */
-  async isGridHorizontallyScrollable(): Promise<boolean> {
-    return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
+  /**
+   * True when every card's right edge sits inside the grid: reads card positions, not `scrollWidth`, since the grid
+   * clips sideways (`overflow-x-hidden`).
+   */
+  async cardsFitGridWidth(): Promise<boolean> {
+    return this.grid.evaluate(el => {
+      const items = [...el.querySelectorAll('.react-grid-item')];
+      const gridRight = el.getBoundingClientRect().right;
+      return items.length > 0 && items.every(item => item.getBoundingClientRect().right <= gridRight + 1);
+    });
   }
 
   /**

@@ -31,10 +31,11 @@ Feature: Dashboard
 
   # Extra coverage with no TestOps case. A narrow window shrinks the columns
   # instead of scrolling the board sideways.
+  @narrow-window
   Scenario: The dashboard columns fill a narrow window
     When the user shrinks the window
-    Then the dashboard grid does not scroll horizontally
-    And the dashboard columns fill the grid width
+    Then the dashboard columns fill the grid width
+    And every dashboard card fits the grid width
 
   # Extra coverage with no TestOps case. Four stacked pages of one 4-row widget
   # each make a board twice the rows the visible height holds.

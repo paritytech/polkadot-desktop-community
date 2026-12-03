@@ -13,10 +13,12 @@ import { DashboardPage } from '../page-objects/DashboardPage';
 import { ProductWidgetModalPage } from '../page-objects/ProductWidgetModalPage';
 import { WidgetCardPage } from '../page-objects/WidgetCardPage';
 
-const { Given, When, Then } = createBdd(authenticatedTest);
+const { Given, When, Then, After } = createBdd(authenticatedTest);
 
 // A narrow window: the width is the 800px window minimum.
 const NARROW_WINDOW = { width: 800, height: 800 };
+
+let boundsBeforeNarrowWindow: { width: number; height: number } | null = null;
 
 // Seeds write via raw IndexedDB, which Dexie's liveQuery does NOT observe, so a
 // reload is required for the dashboard to re-read the seeded layout. The
@@ -77,15 +79,27 @@ Then('the empty dashboard state is shown', async ({ authenticatedApp }) => {
 });
 
 When('the user shrinks the window', async ({ authenticatedApp }) => {
-  await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
+  boundsBeforeNarrowWindow = await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
   await expect
     .poll(() => authenticatedApp.window.evaluate(() => window.innerWidth), { timeout: DEFAULT_TIMEOUT })
     .toBeLessThanOrEqual(NARROW_WINDOW.width);
 });
 
-Then('the dashboard grid does not scroll horizontally', async ({ authenticatedApp }) => {
+// The authenticated worker reuses one window across scenarios, so a narrowed window is restored after each one.
+After({ tags: '@narrow-window' }, async ({ authenticatedApp }) => {
+  const kept = boundsBeforeNarrowWindow;
+  if (kept === null) return;
+  await setWindowSize(authenticatedApp.app, kept);
+  boundsBeforeNarrowWindow = null;
+  await expect
+    .poll(() => authenticatedApp.window.evaluate(() => window.innerWidth), { timeout: DEFAULT_TIMEOUT })
+    .toBeGreaterThan(NARROW_WINDOW.width);
+});
+
+Then('every dashboard card fits the grid width', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  await expect.poll(() => dashboard.isGridHorizontallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(false);
+  // The cards' positions ease into place after a resize.
+  await expect.poll(() => dashboard.cardsFitGridWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });
 
 Then('the dashboard columns fill the grid width', async ({ authenticatedApp }) => {
