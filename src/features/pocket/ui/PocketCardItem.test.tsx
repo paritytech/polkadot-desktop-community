@@ -330,6 +330,44 @@ describe('PocketCardItem', () => {
     expect(provider.render).not.toHaveBeenCalled();
   });
 
+  it('draws the kept face while its product is still loading', async () => {
+    const { provider } = setUp();
+    productsResource.instead(() => NEVER);
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
+    expect(provider.render).not.toHaveBeenCalled();
+  });
+
+  it('draws the kept face when its product read fails', async () => {
+    setUp();
+    productsResource.instead(() => throwError(() => new Error('db')));
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
+    expect(screen.queryByText('This card could not be loaded')).toBeNull();
+  });
+
+  it('says a card its product no longer declares is unavailable even with a kept face', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('gone');
+
+    expect(await screen.findByText('This card is no longer available')).toBeInTheDocument();
+    expect(screen.queryByText('Kept stamps')).toBeNull();
+  });
+
+  it("keeps the product's placeholder when the kept face cannot be read", async () => {
+    setUp();
+    productsResource.instead(() => throwError(() => new Error('db')));
+    pocketFaceResource.instead(() => throwError(() => new Error('db')));
+    renderCard('loyalty');
+
+    expect(await screen.findByText('This card could not be loaded')).toBeInTheDocument();
+  });
+
   it('removes the card after the confirmation', async () => {
     setUp();
     const removeCard = vi.spyOn(pocketUseCase, 'removeCard').mockResolvedValue();

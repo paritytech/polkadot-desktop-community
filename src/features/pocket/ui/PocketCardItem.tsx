@@ -1,5 +1,6 @@
 import { type RenderContext } from '@parity/truapi';
-import { memo, useCallback, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Subject } from 'rxjs';
 
 import { Button, IconButton, Spinner, toast } from '@/shared/components';
 import { CaretsToAxisDashedHorizontalIcon, RotateCwIcon, TrashIcon } from '@/shared/icons';
@@ -9,14 +10,15 @@ import { nonNullable } from '@/shared/utils';
 import {
   type PocketCardEntry,
   type PocketCardSide,
+  type PocketFaceKey,
   pocketService,
+  pocketUseCase,
   useDisplayedProduct,
   useKeptPocketFace,
   useRemovePocketCard,
 } from '@/domains/product';
 import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
-import { type RenderStatus } from '@/widgets/RendererTree';
-import { useKeepFace } from '../hooks/useKeepFace';
+import { type RenderStatus, type RendererTreeNode } from '@/widgets/RendererTree';
 
 import { PocketCardFrame } from './PocketCardFrame';
 import { PocketStaticFace } from './PocketStaticFace';
@@ -37,7 +39,22 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
   const [status, setStatus] = useState<FaceStatus>('pending');
   const [attempt, setAttempt] = useState(0);
   const { data: kept } = useKeptPocketFace({ productId, cardId, side });
-  const keepFace = useKeepFace({ productId, cardId, side });
+  const faces = useRef<Subject<RendererTreeNode> | null>(null);
+
+  useEffect(() => {
+    const subject = new Subject<RendererTreeNode>();
+    faces.current = subject;
+    pocketUseCase.keepFaces({ productId, cardId, side }, subject).subscribe();
+
+    return () => {
+      faces.current = null;
+      // Completing rather than unsubscribing lets the write subscription finish, so the pending face is still written
+      // after the face unmounts.
+      subject.complete();
+    };
+  }, [productId, cardId, side]);
+
+  const keepFace = useCallback((face: RendererTreeNode) => faces.current?.next(face), []);
 
   const context = useMemo<RenderContext>(
     () => (side === 'front' ? { tag: 'PocketCard', value: { cardId } } : { tag: 'PocketCardBack', value: { cardId } }),
@@ -98,13 +115,18 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
   );
 };
 
-type FallbackProps = {
+type FallbackProps = PocketFaceKey & {
   pending: boolean;
   failed: boolean;
 };
 
-const FrameFallback = ({ pending, failed }: FallbackProps) => {
+const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackProps) => {
   const { t } = useTranslation();
+  const { data: kept } = useKeptPocketFace({ productId, cardId, side });
+
+  if ((pending || failed) && kept) {
+    return <PocketStaticFace productId={productId} face={kept} />;
+  }
 
   if (pending) {
     return (
@@ -182,7 +204,13 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
         {definition ? (
           <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} title={title} />
         ) : (
-          <FrameFallback pending={productPending} failed={nonNullable(productError)} />
+          <FrameFallback
+            productId={entry.productId}
+            cardId={entry.cardId}
+            side={side}
+            pending={productPending}
+            failed={nonNullable(productError)}
+          />
         )}
       </PocketCardFrame>
     </div>
