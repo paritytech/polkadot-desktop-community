@@ -508,6 +508,7 @@
         "add": "追加",
         "open": "開く",
         "noSupportedSizes": "このウィジェットには追加できるサイズがありません。",
+        "loadingSizes": "サイズを読み込み中…",
         "searchPlaceholder": "{tld} アドレスを入力してアプリを検索",
         "searchAriaLabel": "アプリを検索",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "サイズ",
         "sizeSmall": "小",
         "sizeMedium": "中",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "大",
         "cleanup": "ダッシュボードを整理",
         "reload": "ウィジェットを再読み込み",

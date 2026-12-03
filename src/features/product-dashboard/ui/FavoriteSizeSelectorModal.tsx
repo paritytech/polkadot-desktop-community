@@ -53,6 +53,7 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
     <AddToDashboardDialogShell isOpen={isOpen} onClose={onClose}>
       <AddWidgetModalProductPanel
         selectedProduct={displayProduct}
+        isProductPending={false}
         favoriteProductIds={favoriteProductIds}
         dashboardWidgetSize={dashboardWidgetSize}
         onSelectProduct={handleSelectProduct}

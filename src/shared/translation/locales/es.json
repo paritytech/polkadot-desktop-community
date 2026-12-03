@@ -508,6 +508,7 @@
         "add": "Añadir",
         "open": "Abrir",
         "noSupportedSizes": "El widget no tiene tamaños compatibles para añadirlo.",
+        "loadingSizes": "Cargando tamaños…",
         "searchPlaceholder": "Introduce una dirección {tld} para encontrar apps",
         "searchAriaLabel": "Buscar apps",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Tamaño",
         "sizeSmall": "Pequeño",
         "sizeMedium": "Mediano",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grande",
         "cleanup": "Limpiar el panel",
         "reload": "Recargar widget",

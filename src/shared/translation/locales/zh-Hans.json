@@ -508,6 +508,7 @@
         "add": "添加",
         "open": "打开",
         "noSupportedSizes": "该小组件没有可添加的支持尺寸。",
+        "loadingSizes": "正在加载尺寸…",
         "searchPlaceholder": "输入 {tld} 地址以查找应用",
         "searchAriaLabel": "搜索应用",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "尺寸",
         "sizeSmall": "小",
         "sizeMedium": "中",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "大",
         "cleanup": "整理仪表板",
         "reload": "重新加载小组件",

@@ -508,6 +508,7 @@
         "add": "Добавить",
         "open": "Открыть",
         "noSupportedSizes": "У виджета нет поддерживаемых размеров для добавления.",
+        "loadingSizes": "Загрузка размеров…",
         "searchPlaceholder": "Введите {tld}-адрес, чтобы найти приложения",
         "searchAriaLabel": "Поиск приложений",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Размер",
         "sizeSmall": "Маленький",
         "sizeMedium": "Средний",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Большой",
         "cleanup": "Очистить панель",
         "reload": "Перезагрузить виджет",

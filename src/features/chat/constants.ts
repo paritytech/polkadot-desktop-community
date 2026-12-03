@@ -6,6 +6,7 @@ export const CHAT_CARD_KIND = 'native:chat';
 export const CHAT_WIDGET_VISIBLE_COUNT: Record<WidgetSizeIconVariant, number> = {
   small: 2,
   medium: 4,
+  threeQuarters: 6,
   large: 8,
 };
 

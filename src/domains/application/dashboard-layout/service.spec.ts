@@ -53,7 +53,17 @@ const byId = (cards: DashboardCard[], id: string): DashboardCard => {
 
 describe('sizeHintsToVariants', () => {
   it('maps height hints to size variants', () => {
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2, 4] })).toEqual(['small', 'medium', 'large']);
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2, 3, 4] })).toEqual([
+      'small',
+      'medium',
+      'threeQuarters',
+      'large',
+    ]);
+  });
+
+  it('reads a hint past a screen as a screen', () => {
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [8] })).toEqual(['large']);
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [2, 400] })).toEqual(['medium', 'large']);
   });
 
   it('does not read a 0 height', () => {
@@ -62,23 +72,40 @@ describe('sizeHintsToVariants', () => {
 
   it('returns empty when no height maps to a size variant', () => {
     expect(dashboardLayoutService.sizeHintsToVariants({ height: [0] })).toEqual([]);
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [400] })).toEqual([]);
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [3] })).toEqual([]);
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [1.5, -1] })).toEqual([]);
   });
 });
 
-describe('sizeHintsToLayoutRules', () => {
-  it('derives the height bounds from the offered sizes', () => {
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [1, 2, 4] })).toEqual({
-      minH: 2,
-      maxH: 8,
-      switchableSizes: ['small', 'medium', 'large'],
+describe('sizeHintsToSupport', () => {
+  it('is pending while the hints are not loaded', () => {
+    expect(dashboardLayoutService.sizeHintsToSupport(null, true)).toEqual({ status: 'pending' });
+  });
+
+  it('offers loaded hints even while a refresh is pending', () => {
+    expect(dashboardLayoutService.sizeHintsToSupport({ height: [2, 3] }, true)).toEqual({
+      status: 'supported',
+      sizes: ['medium', 'threeQuarters'],
     });
   });
 
-  it('returns null for invalid hints', () => {
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [0] })).toBeNull();
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [3] })).toBeNull();
+  it('is unsupported without hints or with hints naming no size', () => {
+    expect(dashboardLayoutService.sizeHintsToSupport(null, false)).toEqual({ status: 'unsupported' });
+    expect(dashboardLayoutService.sizeHintsToSupport({ height: [0] }, false)).toEqual({ status: 'unsupported' });
+  });
+});
+
+describe('sizeSupportToLayoutRules', () => {
+  it('derives the height bounds from the offered sizes', () => {
+    expect(dashboardLayoutService.sizeSupportToLayoutRules({ status: 'supported', sizes: ['small', 'threeQuarters'] })).toEqual({
+      minH: 2,
+      maxH: 6,
+      switchableSizes: ['small', 'threeQuarters'],
+    });
+  });
+
+  it('locks a widget without supported sizes to its current size', () => {
+    expect(dashboardLayoutService.sizeSupportToLayoutRules({ status: 'pending' })).toEqual({ lockSizeToCurrent: true });
+    expect(dashboardLayoutService.sizeSupportToLayoutRules({ status: 'unsupported' })).toEqual({ lockSizeToCurrent: true });
   });
 });
 
@@ -86,6 +113,7 @@ describe('getVariantFromHeight', () => {
   it('maps card heights to size variants', () => {
     expect(dashboardLayoutService.getVariantFromHeight(2)).toBe('small');
     expect(dashboardLayoutService.getVariantFromHeight(4)).toBe('medium');
+    expect(dashboardLayoutService.getVariantFromHeight(6)).toBe('threeQuarters');
     expect(dashboardLayoutService.getVariantFromHeight(8)).toBe('large');
   });
 

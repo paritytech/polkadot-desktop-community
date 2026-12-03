@@ -508,6 +508,7 @@
         "add": "Ekle",
         "open": "Aç",
         "noSupportedSizes": "Widget'ın eklenebilecek desteklenen bir boyutu yok.",
+        "loadingSizes": "Boyutlar yükleniyor…",
         "searchPlaceholder": "Uygulamaları bulmak için {tld} adresi gir",
         "searchAriaLabel": "Uygulamalarda ara",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Boyut",
         "sizeSmall": "Küçük",
         "sizeMedium": "Orta",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Büyük",
         "cleanup": "Panoyu düzenle",
         "reload": "Widget'ı yeniden yükle",

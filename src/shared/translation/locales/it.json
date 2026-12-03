@@ -508,6 +508,7 @@
         "add": "Aggiungi",
         "open": "Apri",
         "noSupportedSizes": "Il widget non ha dimensioni supportate per l'aggiunta.",
+        "loadingSizes": "Caricamento delle dimensioni…",
         "searchPlaceholder": "Inserisci un indirizzo {tld} per trovare le app",
         "searchAriaLabel": "Cerca app",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Dimensione",
         "sizeSmall": "Piccolo",
         "sizeMedium": "Medio",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grande",
         "cleanup": "Riordina la dashboard",
         "reload": "Ricarica widget",

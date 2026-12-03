@@ -525,6 +525,7 @@
         "add": "Add",
         "open": "Open",
         "noSupportedSizes": "The widget doesn't have supported sizes for adding.",
+        "loadingSizes": "Loading sizes…",
         "searchPlaceholder": "Enter {tld} address to find apps",
         "searchAriaLabel": "Search apps",
         "cards": {
@@ -569,6 +570,7 @@
         "sizeLabel": "Size",
         "sizeSmall": "Small",
         "sizeMedium": "Medium",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Large",
         "cleanup": "Cleanup Dashboard",
         "reload": "Reload widget",

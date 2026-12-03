@@ -37,7 +37,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
   const { addContent } = useAddDashboardContent();
 
   const previewProduct = useMemo(() => catalogService.productPreviewFromListing(listing), [listing]);
-  const { data: resolvedProduct } = useDisplayedProduct(baseName);
+  const { data: resolvedProduct, pending: productPending } = useDisplayedProduct(baseName);
   const product = useMemo(() => {
     const base = resolvedProduct ?? previewProduct;
     return catalogService.enrichProductWithListing(base, listing);
@@ -58,6 +58,7 @@ export const ProductAddWidgetPanelResolver = ({ payload, context }: ProductAddWi
   return (
     <AddWidgetModalProductPanel
       selectedProduct={product}
+      isProductPending={productPending && !resolvedProduct}
       favoriteProductIds={favoriteProductIds}
       dashboardWidgetSize={dashboardWidgetSize}
       onSelectProduct={handleSelectProduct}

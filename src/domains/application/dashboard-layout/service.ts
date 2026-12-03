@@ -6,6 +6,7 @@ import {
   CARD_WIDTH,
   DEFAULT_RESIZE_HANDLES,
   HEIGHT_HINT_TO_VARIANT,
+  MAX_HEIGHT_HINT,
   MAX_WIDGET_HEIGHT,
   SIZE_VARIANT_ORDER,
   WIDGET_VARIANT_GRID_SIZE,
@@ -18,6 +19,7 @@ import {
   type StoredMainLayout,
   type WidgetSizeHints,
   type WidgetSizeIconVariant,
+  type WidgetSizeSupport,
 } from './types';
 
 type LayoutRect = { i: string; x: number; y: number; w: number; h: number };
@@ -43,42 +45,48 @@ function placedProductIds(main: MainDashboard): string[] {
 }
 
 // A widget's `height` hints are size identifiers, not grid rows: each one names
-// a size variant the widget supports. A manifest's `width` and a `0` height are
-// not read. Returns an empty array when no hint names a variant (e.g. pixel
-// values like `{ height: [400] }`); callers treat that as invalid and reject
-// the widget.
+// a size variant the widget supports, and a hint past a screen is a screen. A
+// manifest's `width` and a hint below 1 are not read. Returns an empty array
+// when no hint names a variant (e.g. `{ height: [0, 1.5] }`); callers treat that
+// as invalid and reject the widget.
 function sizeHintsToVariants(hints: WidgetSizeHints): WidgetSizeIconVariant[] {
   const variants = new Set<WidgetSizeIconVariant>();
 
   for (const height of hints.height) {
-    const variant = HEIGHT_HINT_TO_VARIANT[height];
+    const variant = HEIGHT_HINT_TO_VARIANT[Math.min(height, MAX_HEIGHT_HINT)];
     if (variant) variants.add(variant);
   }
 
   return SIZE_VARIANT_ORDER.filter(variant => variants.has(variant));
 }
 
-// Returns null when the hints are invalid (no supported variant) — the caller
-// falls back to its own default rules.
-function sizeHintsToLayoutRules(hints: WidgetSizeHints): DashboardCardLayoutRules | null {
-  const switchableSizes = sizeHintsToVariants(hints);
-  if (switchableSizes.length === 0) return null;
+// The one reading of a widget's sizes, shared by every place that offers them. Hints
+// already at hand win over `pending`, so a cached manifest offers its sizes at once.
+function sizeHintsToSupport(hints: Nullable<WidgetSizeHints>, pending: boolean): WidgetSizeSupport {
+  if (!hints && pending) return { status: 'pending' };
+
+  const sizes = hints ? sizeHintsToVariants(hints) : [];
+  return sizes.length === 0 ? { status: 'unsupported' } : { status: 'supported', sizes };
+}
+
+// A widget that is not `supported` keeps the size it was placed with: nothing
+// else is known about it yet, or nothing valid ever will be.
+function sizeSupportToLayoutRules(support: WidgetSizeSupport): DashboardCardLayoutRules {
+  if (support.status !== 'supported') return { lockSizeToCurrent: true };
 
   // The height bounds come from the footprints of the offered variants, so they
   // never exclude a size the menu lets the user pick.
-  const heights = switchableSizes.map(variant => WIDGET_VARIANT_GRID_SIZE[variant].h);
+  const heights = support.sizes.map(variant => WIDGET_VARIANT_GRID_SIZE[variant].h);
 
   return {
     minH: Math.min(...heights),
     maxH: Math.max(...heights),
-    switchableSizes,
+    switchableSizes: support.sizes,
   };
 }
 
 function getVariantFromHeight(h: number): WidgetSizeIconVariant {
-  if (h === 8) return 'large';
-  if (h === 4) return 'medium';
-  return 'small';
+  return SIZE_VARIANT_ORDER.find(variant => WIDGET_VARIANT_GRID_SIZE[variant].h === h) ?? 'small';
 }
 
 // How many favourite tiles the favourites row renders in `cap` slots holding `itemCount` favourites, and whether a
@@ -257,7 +265,8 @@ function defaultCards(productId: string): DashboardCard[] {
 
 export const dashboardLayoutService = {
   sizeHintsToVariants,
-  sizeHintsToLayoutRules,
+  sizeHintsToSupport,
+  sizeSupportToLayoutRules,
   getVariantFromHeight,
   getFavoritesDisplay,
   placedProductIds,

@@ -508,6 +508,7 @@
         "add": "추가",
         "open": "열기",
         "noSupportedSizes": "이 위젯은 추가할 수 있는 크기가 없습니다.",
+        "loadingSizes": "크기 불러오는 중…",
         "searchPlaceholder": "{tld} 주소를 입력해 앱을 찾으세요",
         "searchAriaLabel": "앱 검색",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "크기",
         "sizeSmall": "작게",
         "sizeMedium": "보통",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "크게",
         "cleanup": "대시보드 정리",
         "reload": "위젯 새로고침",

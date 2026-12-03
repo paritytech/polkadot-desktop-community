@@ -508,6 +508,7 @@
         "add": "Hinzufügen",
         "open": "Öffnen",
         "noSupportedSizes": "Das Widget hat keine unterstützten Größen zum Hinzufügen.",
+        "loadingSizes": "Größen werden geladen…",
         "searchPlaceholder": "{tld}-Adresse eingeben, um Apps zu finden",
         "searchAriaLabel": "Apps durchsuchen",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Größe",
         "sizeSmall": "Klein",
         "sizeMedium": "Mittel",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Groß",
         "cleanup": "Dashboard aufräumen",
         "reload": "Widget neu laden",

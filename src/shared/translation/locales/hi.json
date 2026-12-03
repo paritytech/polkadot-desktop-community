@@ -508,6 +508,7 @@
         "add": "जोड़ें",
         "open": "खोलें",
         "noSupportedSizes": "इस विजेट के लिए जोड़ने योग्य कोई समर्थित आकार नहीं है।",
+        "loadingSizes": "आकार लोड हो रहे हैं…",
         "searchPlaceholder": "ऐप्स ढूँढ़ने के लिए {tld} पता दर्ज करें",
         "searchAriaLabel": "ऐप्स खोजें",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "आकार",
         "sizeSmall": "छोटा",
         "sizeMedium": "मध्यम",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "बड़ा",
         "cleanup": "डैशबोर्ड साफ़ करें",
         "reload": "विजेट रीलोड करें",

@@ -508,6 +508,7 @@
         "add": "إضافة",
         "open": "فتح",
         "noSupportedSizes": "لا تتوفر لهذه الأداة أحجام مدعومة للإضافة.",
+        "loadingSizes": "جارٍ تحميل الأحجام…",
         "searchPlaceholder": "أدخل عنوان ‎{tld} للعثور على التطبيقات",
         "searchAriaLabel": "البحث عن تطبيقات",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "الحجم",
         "sizeSmall": "صغير",
         "sizeMedium": "متوسط",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "كبير",
         "cleanup": "تنظيم لوحة التحكم",
         "reload": "إعادة تحميل الأداة",

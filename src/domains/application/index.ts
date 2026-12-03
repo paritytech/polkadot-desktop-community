@@ -35,6 +35,7 @@ export type {
   WidgetSizeHints,
   WidgetSizeIconVariant,
   WidgetSizeKey,
+  WidgetSizeSupport,
 } from './dashboard-layout/types';
 export {
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,

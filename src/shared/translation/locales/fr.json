@@ -508,6 +508,7 @@
         "add": "Ajouter",
         "open": "Ouvrir",
         "noSupportedSizes": "Ce widget n'a pas de tailles compatibles pour l'ajout.",
+        "loadingSizes": "Chargement des tailles…",
         "searchPlaceholder": "Saisissez une adresse {tld} pour trouver des apps",
         "searchAriaLabel": "Rechercher des apps",
         "cards": {
@@ -552,6 +553,7 @@
         "sizeLabel": "Taille",
         "sizeSmall": "Petit",
         "sizeMedium": "Moyen",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grand",
         "cleanup": "Nettoyer le tableau de bord",
         "reload": "Recharger le widget",

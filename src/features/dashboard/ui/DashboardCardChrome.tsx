@@ -50,10 +50,11 @@ export const DashboardCardChrome = ({
   children,
 }: Props) => {
   const metadata = useTransformer(dashboardCardMetadataTransformer, card.payload);
-  // A size-locked card (invalid manifest, already placed) shows only its current
-  // size; otherwise show the manifest-declared sizes.
-  const isSizeLocked = layoutRules?.lockSizeToCurrent ?? false;
-  const switchableSizes = isSizeLocked ? [dashboardLayoutService.getVariantFromHeight(height)] : layoutRules?.switchableSizes;
+  // A size-locked card (sizes pending or unsupported) shows only its current size;
+  // otherwise show the manifest-declared sizes.
+  const switchableSizes = layoutRules?.lockSizeToCurrent
+    ? [dashboardLayoutService.getVariantFromHeight(height)]
+    : layoutRules?.switchableSizes;
 
   return (
     <div
@@ -73,7 +74,6 @@ export const DashboardCardChrome = ({
             <WidgetMenu
               sizes={switchableSizes}
               currentSize={{ w: width, h: height }}
-              isSizeLocked={isSizeLocked}
               removeLabel={metadata?.removeLabel ?? DEFAULT_REMOVE_LABEL}
               menuItems={<Slot id={dashboardCardMenuItemsSlot} props={{ payload: card.payload }} />}
               isOpen={isMenuOpen}
