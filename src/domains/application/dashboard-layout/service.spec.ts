@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAVORITES_FOLDER_ID, FOLDER_MIN_HEIGHT, MAX_WIDGET_HEIGHT, MAX_WIDGET_WIDTH } from './constants';
+import { FAVORITES_FOLDER_ID, FOLDER_MIN_HEIGHT, MAX_WIDGET_HEIGHT } from './constants';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard } from './types';
 
@@ -52,80 +52,45 @@ const byId = (cards: DashboardCard[], id: string): DashboardCard => {
 };
 
 describe('sizeHintsToVariants', () => {
-  it('maps heights to vertical variants, ignoring width', () => {
+  it('maps height hints to size variants', () => {
     expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2, 4] })).toEqual(['small', 'medium', 'large']);
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2, 4], width: 2 })).toEqual(['small', 'medium', 'large']);
   });
 
-  it('returns only declared sizes', () => {
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [2] })).toEqual(['medium']);
+  it('does not read a 0 height', () => {
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [0, 2] })).toEqual(['medium']);
   });
 
-  it('offers all four sizes only with height [0,1,2,4] and width 2', () => {
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [0, 1, 2, 4], width: 2 })).toEqual([
-      'small',
-      'medium',
-      'large',
-      'horizontal',
-    ]);
-  });
-
-  it('treats height 0 + width 2 as horizontal-only', () => {
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [0], width: 2 })).toEqual(['horizontal']);
-  });
-
-  it('does not add horizontal without both a 0 height and width 2', () => {
-    // 0 present but width missing/not 2
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [0, 1] })).toEqual(['small']);
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [0, 1], width: 1 })).toEqual(['small']);
-    // width 2 but no 0 in height
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [1, 2], width: 2 })).toEqual(['small', 'medium']);
-  });
-
-  it('returns empty for invalid (pixel) hints', () => {
-    expect(dashboardLayoutService.sizeHintsToVariants({ height: [400], width: 360 })).toEqual([]);
-  });
-
-  it('returns empty when no height maps and horizontal does not apply', () => {
+  it('returns empty when no height maps to a size variant', () => {
     expect(dashboardLayoutService.sizeHintsToVariants({ height: [0] })).toEqual([]);
+    expect(dashboardLayoutService.sizeHintsToVariants({ height: [400] })).toEqual([]);
     expect(dashboardLayoutService.sizeHintsToVariants({ height: [3] })).toEqual([]);
   });
 });
 
 describe('sizeHintsToLayoutRules', () => {
-  it('derives resize bounds from all four sizes', () => {
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [0, 1, 2, 4], width: 2 })).toEqual({
-      minH: 2,
-      maxH: 8,
-      minW: 1,
-      maxW: 2,
-      switchableSizes: ['small', 'medium', 'large', 'horizontal'],
-    });
-  });
-
-  it('keeps width 1 when horizontal is not offered', () => {
+  it('derives the height bounds from the offered sizes', () => {
     expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [1, 2, 4] })).toEqual({
       minH: 2,
       maxH: 8,
-      minW: 1,
-      maxW: 1,
       switchableSizes: ['small', 'medium', 'large'],
     });
   });
 
-  it('locks a horizontal-only widget to a 2x4 footprint', () => {
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [0], width: 2 })).toEqual({
-      minH: 4,
-      maxH: 4,
-      minW: 2,
-      maxW: 2,
-      switchableSizes: ['horizontal'],
-    });
+  it('returns null for invalid hints', () => {
+    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [0] })).toBeNull();
+    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [3] })).toBeNull();
+  });
+});
+
+describe('getVariantFromHeight', () => {
+  it('maps card heights to size variants', () => {
+    expect(dashboardLayoutService.getVariantFromHeight(2)).toBe('small');
+    expect(dashboardLayoutService.getVariantFromHeight(4)).toBe('medium');
+    expect(dashboardLayoutService.getVariantFromHeight(8)).toBe('large');
   });
 
-  it('returns null for invalid hints', () => {
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [400], width: 360 })).toBeNull();
-    expect(dashboardLayoutService.sizeHintsToLayoutRules({ height: [3] })).toBeNull();
+  it('falls back to small for an unknown height', () => {
+    expect(dashboardLayoutService.getVariantFromHeight(3)).toBe('small');
   });
 });
 
@@ -134,7 +99,6 @@ describe('getVariantFromGridSize', () => {
     expect(dashboardLayoutService.getVariantFromGridSize(1, 2)).toBe('small');
     expect(dashboardLayoutService.getVariantFromGridSize(1, 4)).toBe('medium');
     expect(dashboardLayoutService.getVariantFromGridSize(1, 8)).toBe('large');
-    expect(dashboardLayoutService.getVariantFromGridSize(2, 4)).toBe('horizontal');
   });
 
   it('falls back to small for unknown sizes', () => {
@@ -286,6 +250,12 @@ describe('board geometry', () => {
       expect(next).toHaveLength(21);
       expect(byId(next, 'new')).toMatchObject({ x: 0, y: 20 });
     });
+
+    it('narrows a wider card to one column', () => {
+      const next = dashboardLayoutService.placeCard([card('a', { x: 0, y: 0, h: 4 })], card('n', { x: 0, y: 0, w: 2, h: 4 }));
+
+      expect(byId(next, 'n')).toMatchObject({ w: 1, x: 1, y: 0 });
+    });
   });
 
   describe('resizeCard', () => {
@@ -308,20 +278,14 @@ describe('board geometry', () => {
       expect(byId(next!, 'b').y).toBe(4);
     });
 
-    it('pushes a neighbour down when a card widens over it', () => {
-      const next = dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0, h: 4 }), card('c', { x: 1, y: 0, h: 4 })], 'a', {
-        w: 2,
-        h: 4,
-      });
+    it('does not widen a card over its neighbour', () => {
+      const cards = [card('a', { x: 0, y: 0, h: 4 }), card('c', { x: 1, y: 0, h: 4 })];
 
-      expect(byId(next!, 'a').w).toBe(2);
-      expect(byId(next!, 'c').y).toBe(4);
-    });
+      const next = dashboardLayoutService.resizeCard(cards, 'a', { w: 2, h: 4 });
 
-    it('keeps a widened card inside the grid', () => {
-      const next = dashboardLayoutService.resizeCard([card('a', { x: 3, y: 0, w: 1, h: 4 })], 'a', { w: 2, h: 4 });
-
-      expect(byId(next!, 'a').x).toBe(2);
+      expect(next).toBe(cards);
+      expect(byId(next!, 'a').w).toBe(1);
+      expect(byId(next!, 'c')).toMatchObject({ x: 1, y: 0 });
     });
 
     it('clamps the height to the widget maximum', () => {
@@ -343,17 +307,17 @@ describe('board geometry', () => {
       expect(dashboardLayoutService.resizeCard([card('a', { x: 0, y: 0 })], 'missing', { w: 1, h: 4 })).toBeNull();
     });
 
-    it('lowers minH to the new height and raises maxW to the new width', () => {
-      const next = dashboardLayoutService.resizeCard([{ ...card('a', { x: 0, y: 0, h: 8 }), minH: 8, maxW: 1 }], 'a', {
+    it('lowers minH to the new height and keeps one column', () => {
+      const next = dashboardLayoutService.resizeCard([{ ...card('a', { x: 0, y: 0, h: 8 }), minH: 8 }], 'a', {
         w: 1,
         h: 4,
       });
 
-      expect(byId(next!, 'a')).toMatchObject({ h: 4, minH: 4, maxW: 1 });
+      expect(byId(next!, 'a')).toMatchObject({ h: 4, minH: 4, w: 1 });
 
-      const widened = dashboardLayoutService.resizeCard([card('b', { x: 0, y: 0, h: 4 })], 'b', { w: 2, h: 2 });
+      const narrowed = dashboardLayoutService.resizeCard([card('b', { x: 3, y: 0, h: 4 })], 'b', { w: 2, h: 2 });
 
-      expect(byId(widened!, 'b')).toMatchObject({ w: 2, h: 2, minH: 2, maxW: MAX_WIDGET_WIDTH });
+      expect(byId(narrowed!, 'b')).toMatchObject({ w: 1, h: 2, x: 3 });
     });
 
     it('does not store the card as fixed', () => {
@@ -475,10 +439,17 @@ describe('board from a stored layout', () => {
       expect(dashboardLayoutService.asFolder(folders[0]!)?.items).toEqual(['x', 'y', 'z']);
     });
 
-    it('clamps a card into the grid', () => {
+    it('narrows a stored card to one column', () => {
       const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 3, y: 0, w: 5 })] });
 
-      expect(byId(board, 'a')).toMatchObject({ w: MAX_WIDGET_WIDTH, x: 2 });
+      expect(byId(board, 'a')).toMatchObject({ w: 1, x: 3 });
+
+      const pair = dashboardLayoutService.boardFromStored({
+        cards: [card('h', { x: 2, y: 0, w: 2, h: 4 }), card('b', { x: 3, y: 0, h: 4 })],
+      });
+
+      expect(byId(pair, 'h')).toMatchObject({ w: 1, h: 4, x: 2, y: 0 });
+      expect(byId(pair, 'b')).toMatchObject({ x: 3, y: 0 });
     });
 
     it('packs the board', () => {
@@ -494,12 +465,14 @@ describe('board from a stored layout', () => {
     expect(cards).toHaveLength(1);
     expect(cards[0]).toMatchObject({
       i: 'browse.dot',
-      x: 1,
+      x: 0,
       y: 0,
-      w: 2,
+      w: 1,
       h: 4,
       payload: { kind: 'product:widget', productId: 'browse.dot' },
     });
+    expect(cards[0]).not.toHaveProperty('minW');
+    expect(cards[0]).not.toHaveProperty('maxW');
   });
 
   it('hasCard finds a card by id regardless of kind', () => {
@@ -511,9 +484,9 @@ describe('board from a stored layout', () => {
   });
 
   it('findCardSize returns the size of a card by id', () => {
-    const cards = [card('a', { x: 0, y: 0, w: 2, h: 8 })];
+    const cards = [card('a', { x: 0, y: 0, w: 1, h: 8 })];
 
-    expect(dashboardLayoutService.findCardSize(cards, 'a')).toEqual({ w: 2, h: 8 });
+    expect(dashboardLayoutService.findCardSize(cards, 'a')).toEqual({ w: 1, h: 8 });
     expect(dashboardLayoutService.findCardSize(cards, 'missing')).toBeNull();
   });
 });

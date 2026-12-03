@@ -3,14 +3,13 @@ import { verticalCompactor } from 'react-grid-layout/core';
 import { GRID_COLS } from '@/shared/components';
 
 import {
+  CARD_WIDTH,
   DEFAULT_RESIZE_HANDLES,
   FAVORITES_FOLDER_ID,
   FOLDER_MIN_HEIGHT,
   HEIGHT_HINT_TO_VARIANT,
-  HORIZONTAL_HEIGHT_MARKER,
   MAX_VISIBLE_FAVORITES_BY_VARIANT,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
   SIZE_VARIANT_ORDER,
   WIDGET_VARIANT_GRID_SIZE,
 } from './constants';
@@ -81,28 +80,17 @@ function placedProductIds(cards: DashboardCard[]): string[] {
   return [...ids];
 }
 
-// Maps a widget's declared size hints to the supported size variants, primarily
-// driven by `height`. `width` is optional and only gates horizontal. Returns an
-// empty array when the hints don't map to ANY valid variant (e.g. pixel values
-// like `{ height: [400], width: 360 }`) — callers treat that as invalid and
-// reject the widget.
-//
-//   { height: [1, 2, 4] }                  → ['small', 'medium', 'large'] (width ignored)
-//   { height: [0], width: 2 }              → ['horizontal']
-//   { height: [0, 1, 2, 4], width: 2 }     → all four sizes
-//
-// Horizontal requires BOTH a `0` in `height` and `width === 2`; width alone (or
-// a `0` without width 2) does not add it.
+// A widget's `height` hints are size identifiers, not grid rows: each one names
+// a size variant the widget supports. A manifest's `width` and a `0` height are
+// not read. Returns an empty array when no hint names a variant (e.g. pixel
+// values like `{ height: [400] }`); callers treat that as invalid and reject
+// the widget.
 function sizeHintsToVariants(hints: WidgetSizeHints): WidgetSizeIconVariant[] {
   const variants = new Set<WidgetSizeIconVariant>();
 
   for (const height of hints.height) {
     const variant = HEIGHT_HINT_TO_VARIANT[height];
     if (variant) variants.add(variant);
-  }
-
-  if (hints.height.includes(HORIZONTAL_HEIGHT_MARKER) && hints.width === MAX_WIDGET_WIDTH) {
-    variants.add('horizontal');
   }
 
   return SIZE_VARIANT_ORDER.filter(variant => variants.has(variant));
@@ -114,20 +102,21 @@ function sizeHintsToLayoutRules(hints: WidgetSizeHints): DashboardCardLayoutRule
   const switchableSizes = sizeHintsToVariants(hints);
   if (switchableSizes.length === 0) return null;
 
-  // Derive the resize bounds from the footprints of the offered variants, so the
-  // min/max envelope can never exclude a size the menu lets the user pick (e.g.
-  // offering `horizontal` (h=4) while `maxH` stayed at 2).
-  const sizes = switchableSizes.map(variant => WIDGET_VARIANT_GRID_SIZE[variant]);
-  const widths = sizes.map(size => size.w);
-  const heights = sizes.map(size => size.h);
+  // The height bounds come from the footprints of the offered variants, so they
+  // never exclude a size the menu lets the user pick.
+  const heights = switchableSizes.map(variant => WIDGET_VARIANT_GRID_SIZE[variant].h);
 
   return {
     minH: Math.min(...heights),
     maxH: Math.max(...heights),
-    minW: Math.min(...widths),
-    maxW: Math.max(...widths),
     switchableSizes,
   };
+}
+
+function getVariantFromHeight(h: number): WidgetSizeIconVariant {
+  if (h === 8) return 'large';
+  if (h === 4) return 'medium';
+  return 'small';
 }
 
 function getVariantFromGridSize(w: number, h: number): WidgetSizeIconVariant {
@@ -183,28 +172,25 @@ function firstFreeSpot(cards: readonly DashboardCard[], w: number, h: number): {
 }
 
 function placeCard(cards: DashboardCard[], card: DashboardCard): DashboardCard[] {
-  return packCards([...cards, { ...card, ...firstFreeSpot(cards, card.w, card.h) }]);
+  return packCards([...cards, { ...card, w: CARD_WIDTH, ...firstFreeSpot(cards, CARD_WIDTH, card.h) }]);
 }
 
 function resizeCard(cards: DashboardCard[], cardId: string, size: { w: number; h: number }): DashboardCard[] | null {
   const current = cards.find(card => card.i === cardId);
   if (!current) return null;
 
-  const minW = current.minW ?? 1;
-  const maxW = Math.min(current.maxW ?? MAX_WIDGET_WIDTH, MAX_WIDGET_WIDTH);
-  const w = Math.max(minW, Math.min(size.w, maxW));
+  // The requested width is narrowed: every card on the board is one column wide.
   const maxH = Math.min(current.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT);
   const h = Math.max(1, Math.min(size.h, maxH));
 
-  if (current.w === w && current.h === h) return cards;
+  if (current.w === CARD_WIDTH && current.h === h) return cards;
 
   const resized: DashboardCard = {
     ...current,
-    x: Math.max(0, Math.min(current.x, GRID_COLS - w)),
-    w,
+    x: Math.max(0, Math.min(current.x, GRID_COLS - CARD_WIDTH)),
+    w: CARD_WIDTH,
     h,
     minH: h <= 1 ? 1 : Math.min(current.minH ?? h, h),
-    maxW: Math.max(current.maxW ?? MAX_WIDGET_WIDTH, w),
   };
 
   // Fixed first, the resized card pushes its neighbours aside instead of being
@@ -285,12 +271,11 @@ function dropRepeatedIds(cards: DashboardCard[]): DashboardCard[] {
 }
 
 function clampBoardCard(card: DashboardCard): DashboardCard {
-  const w = Math.max(card.minW ?? 1, Math.min(card.w, card.maxW ?? MAX_WIDGET_WIDTH, MAX_WIDGET_WIDTH));
   const h = Math.max(card.minH ?? 1, Math.min(card.h, card.maxH ?? MAX_WIDGET_HEIGHT, MAX_WIDGET_HEIGHT));
-  const x = Math.max(0, Math.min(card.x, GRID_COLS - w));
+  const x = Math.max(0, Math.min(card.x, GRID_COLS - CARD_WIDTH));
   const y = Math.max(0, card.y);
-  if (card.x === x && card.y === y && card.w === w && card.h === h) return card;
-  return { ...card, x, y, w, h };
+  if (card.x === x && card.y === y && card.w === CARD_WIDTH && card.h === h) return card;
+  return { ...card, x, y, w: CARD_WIDTH, h };
 }
 
 function boardFromStored(stored: StoredMainLayout): DashboardCard[] {
@@ -318,12 +303,10 @@ function defaultCards(productId: string): DashboardCard[] {
   return [
     {
       i: productId,
-      x: 1,
+      x: 0,
       y: 0,
-      w: 2,
+      w: CARD_WIDTH,
       h: 4,
-      minW: 1,
-      maxW: MAX_WIDGET_WIDTH,
       minH: 4,
       maxH: MAX_WIDGET_HEIGHT,
       resizeHandles: [...DEFAULT_RESIZE_HANDLES],
@@ -335,6 +318,7 @@ function defaultCards(productId: string): DashboardCard[] {
 export const dashboardLayoutService = {
   sizeHintsToVariants,
   sizeHintsToLayoutRules,
+  getVariantFromHeight,
   getVariantFromGridSize,
   getMaxVisibleFavorites,
   getFavoritesDisplay,

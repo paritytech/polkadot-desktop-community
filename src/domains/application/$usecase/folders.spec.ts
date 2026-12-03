@@ -31,7 +31,7 @@ const widgetCard = (id: string): DashboardCard => ({
   i: id,
   x: 0,
   y: 0,
-  w: 2,
+  w: 1,
   h: 4,
   payload: { kind: 'product:widget', productId: id },
 });
@@ -101,7 +101,7 @@ describe('foldersUseCase.addToFavorites', () => {
     const result = await foldersUseCase.addToFavorites('browse.dot');
 
     expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([widgetCard('browse.dot'), seededFavouritesFolder(['browse.dot'], 2)]);
+    expect(savedCards()).toEqual([widgetCard('browse.dot'), seededFavouritesFolder(['browse.dot'], 1)]);
   });
 
   it('keeps a coexisting top-level product widget when the favourites folder already exists', async () => {

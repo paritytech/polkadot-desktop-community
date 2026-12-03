@@ -60,12 +60,10 @@ describe('seedDefaultMainLayout', () => {
     expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledWith([
       {
         i: 'browse.dot',
-        x: 1,
+        x: 0,
         y: 0,
-        w: 2,
+        w: 1,
         h: 4,
-        minW: 1,
-        maxW: 2,
         minH: 4,
         maxH: 8,
         resizeHandles: ['s'],
