@@ -128,6 +128,8 @@ describe('parsePocketLink', () => {
     'polkadotapp://pocket/remove',
     'polkadotapp://pocket/add?card=loyalty',
     'polkadotapp://pocket/add?product=game.dot',
+    'polkadotapp://pocket/add?product=game.dot&card=%E2%80%8D',
+    `polkadotapp://pocket/add?product=game.dot&card=${'a'.repeat(257)}`,
   ])('reads %s as unsupported', url => {
     expect(pocketService.parsePocketLink(url)).toEqual({ action: 'unsupported' });
   });

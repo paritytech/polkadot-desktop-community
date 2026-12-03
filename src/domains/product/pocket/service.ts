@@ -60,8 +60,9 @@ function parsePocketLink(url: string): PocketLink | null {
   if (action !== 'add') return { action: 'unsupported' };
 
   const productId = (parsed.searchParams.get('product') ?? '').trim();
-  const cardId = (parsed.searchParams.get('card') ?? '').trim().normalize('NFC');
-  if (productId === '' || cardId === '') return { action: 'unsupported' };
+  // The id can reach host copy, so it gets the same screen as a declared card id.
+  const cardId = normalizeCardId(parsed.searchParams.get('card') ?? '');
+  if (productId === '' || cardId === null) return { action: 'unsupported' };
 
   return { action: 'add', productId, cardId };
 }
