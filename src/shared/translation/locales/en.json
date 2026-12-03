@@ -1086,6 +1086,7 @@
       "scanWillAsk": "This will be asked of the products on this screen.",
       "scanWillAddPocketCard": "This will add a Pocket card from {productId}.",
       "scanPocketLinkUnsupported": "This Pocket link isn't supported.",
+      "scanWillOpenPocket": "This will open your Pocket.",
       "scanConfirm": "Continue",
       "scanCancel": "Cancel",
       "scanUnavailable": "This device has no camera available.",
@@ -1260,6 +1261,25 @@
         "previewUnavailable": "The card's preview could not be loaded. Try the link again.",
         "unsupported": "This Pocket link isn't supported",
         "failed": "This Pocket link could not be opened. Try again."
+      },
+      "popover": {
+        "title": "Pocket",
+        "emptyTitle": "Your Pocket is empty",
+        "emptyDescription": "Cards you add from products show up here.",
+        "loadFailed": "Your Pocket could not be loaded",
+        "retry": "Try again"
+      },
+      "card": {
+        "unavailable": "This card is no longer available",
+        "loadFailed": "This card could not be loaded",
+        "drawFailed": "This card could not be drawn",
+        "retry": "Try again",
+        "turn": "Turn card",
+        "remove": "Remove card",
+        "removeQuestion": "Remove from Pocket?",
+        "cancel": "Cancel",
+        "confirmRemove": "Remove",
+        "removeFailed": "The card could not be removed. Try again."
       }
     }
   },
