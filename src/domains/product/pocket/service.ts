@@ -10,12 +10,11 @@ const MAX_CARD_TITLE_BYTES = 256;
 
 // The core's `is_display_unsafe` and `is_identifier_unsafe` in `host-rust-core` `rust/crates/truapi/src/platform.rs`.
 // `@parity/truapi-host` 0.33 exports neither to web hosts, so these copies MUST follow those lists. A title is screened
-// by the display expression alone (`validate_chat_name`). Only the two applied together mirror the core's identifier
-// rule (`normalize_chat_identifier`), so the identifier expression MUST NOT be used alone.
+// by the display expression alone (`validate_chat_name`). An id is screened by both (`normalize_chat_identifier`).
 const DISPLAY_UNSAFE_CHARACTER = /[\p{Cc}\u061C\u200B\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/u;
 const IDENTIFIER_UNSAFE_CHARACTER =
   // eslint-disable-next-line no-misleading-character-class -- the class matches each variation selector on its own, which is the point: an id holding one is rejected
-  /[\u00AD\u200C\u200D\u2060-\u2064\uFE00-\uFE0F]|[^\S ]/u;
+  /[\u00AD\u200C\u200D\u2060-\u2064\uFE00-\uFE0F]|(?! )\p{White_Space}/u;
 
 const POCKET_LINK_PROTOCOLS = ['polkadotapp:', 'polkadot:'];
 // The RFC has `open` offer a card that is not in the collection, as `add` does. Opening a present card is not served.
@@ -32,6 +31,17 @@ function trimWhiteSpace(value: string): string {
 
   let end = value.length;
   while (end > start && WHITE_SPACE.test(value.charAt(end - 1))) end--;
+
+  return value.slice(start, end);
+}
+
+// A walk, not `replace(/^\/+|\/+$/g, '')`, which backtracks quadratically over an inner run of slashes.
+function trimSlashes(value: string): string {
+  let start = 0;
+  while (start < value.length && value.charAt(start) === '/') start++;
+
+  let end = value.length;
+  while (end > start && value.charAt(end - 1) === '/') end--;
 
   return value.slice(start, end);
 }
@@ -90,7 +100,7 @@ function parsePocketLink(url: string): PocketLink | null {
   // A non-special scheme keeps its host's case, so `POCKET` is lower-cased here.
   if (!POCKET_LINK_PROTOCOLS.includes(parsed.protocol) || parsed.hostname.toLowerCase() !== 'pocket') return null;
 
-  const action = parsed.pathname.replace(/^\/+|\/+$/g, '');
+  const action = trimSlashes(parsed.pathname);
   if (!POCKET_LINK_ADD_ACTIONS.includes(action)) return { action: 'unsupported' };
 
   const productId = (parsed.searchParams.get('product') ?? '').trim();

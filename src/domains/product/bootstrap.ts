@@ -109,14 +109,17 @@ export function bootstrapProduct(config: BootstrapProductConfig): void {
   bootstrapPocket();
 }
 
+// One handler object for the module's lifetime: the DI registry dedupes by identity, so a second `bootstrapPocket()` adds nothing.
+const clearPocketCollectionOnLogout = {
+  available: () => true,
+  body: () => pocketUseCase.clearCollection(),
+};
+
 // The collection belongs to the signed-in session. Registered as a handler rather than
 // called from `runV2Logout` directly: `application` may not import `product` (that closes
 // an import cycle), so the logout declares the seam and this domain plugs into it.
 export function bootstrapPocket(): void {
-  onUserLoggedOutSideEffect.registerHandler({
-    available: () => true,
-    body: () => pocketUseCase.clearCollection(),
-  });
+  onUserLoggedOutSideEffect.registerHandler(clearPocketCollectionOnLogout);
 }
 
 // Best-effort at bootstrap: a failed descriptor backfill must not abort host wiring, so

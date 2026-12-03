@@ -176,7 +176,11 @@ describe('reconcileUnpinnedProducts', () => {
       'app.dot',
       expect.objectContaining({
         executables: {
-          worker: expect.objectContaining({ contenthash: WORKER_CONTENTHASH, includes: { chat: false, pocket: true } }),
+          worker: expect.objectContaining({
+            contenthash: WORKER_CONTENTHASH,
+            includes: { chat: false, pocket: true },
+            pocket: { cards: [{ id: 'loyalty', title: 'Loyalty', preview: 'preview.json' }] },
+          }),
         },
       }),
     );

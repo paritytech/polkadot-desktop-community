@@ -204,9 +204,14 @@ describe('bootstrapPermissions — device permission gate', () => {
 });
 
 describe('bootstrapPocket', () => {
+  afterEach(() => {
+    onUserLoggedOutSideEffect.resetHandlers();
+  });
+
   it('empties the collection of every product when the user logs out', async () => {
     await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
     await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    bootstrapPocket();
     bootstrapPocket();
 
     await onUserLoggedOutSideEffect.apply();

@@ -149,9 +149,7 @@ describe('parseExecutableManifest', () => {
       entrypoint: 'index.js',
       includes: { pocket: true },
     });
-    expect(manifestService.parseExecutableManifest(raw, 'worker')).toMatchObject({
-      includes: { chat: false, pocket: true },
-    });
+    expect(manifestService.parseExecutableManifest(raw, 'worker')).toHaveProperty('includes', { chat: false, pocket: true });
   });
 
   it('keeps a malformed pocket section without failing the worker', () => {

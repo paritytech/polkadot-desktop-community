@@ -1,7 +1,7 @@
 import { RendererNode } from '@parity/truapi';
 import * as v from 'valibot';
 
-export const pocketCardDefinitionSchema = v.object({
+const pocketCardDefinitionSchema = v.object({
   id: v.string(),
   title: v.string(),
   preview: v.string(),
@@ -17,7 +17,7 @@ export type PocketCardDefinition = v.InferOutput<typeof pocketCardDefinitionSche
 
 // The encode/decode round trip rejects unknown tags and tokens, missing child lists and negative sizes.
 // It also coerces primitives, so a valid face comes back normalized rather than verbatim.
-export function parseCardFace(bytes: Uint8Array): RendererNode | null {
+export function parsePocketCardFace(bytes: Uint8Array): RendererNode | null {
   try {
     const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the codec's encoder is the validator: it throws on any value it cannot encode as a RendererNode

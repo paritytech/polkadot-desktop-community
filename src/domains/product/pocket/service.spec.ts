@@ -124,6 +124,24 @@ describe('pocketCardsOf', () => {
   it('returns no cards when one title is over 256 UTF-8 bytes', () => {
     expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty'), card('ticket', 'a'.repeat(257))))).toEqual([]);
   });
+
+  it('returns no cards when NFC pushes a title over 256 UTF-8 bytes', () => {
+    // U+0344 is 2 bytes and composes to U+0308 U+0301, which is 4.
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', '\u0344'.repeat(100))))).toEqual([]);
+  });
+
+  it('keeps a leading U+FEFF in a title, as Rust trim does, and then screens it out', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', '\uFEFFLoyalty')))).toEqual([]);
+  });
+
+  it('screens a title with a long inner run of spaces in linear time', () => {
+    const start = performance.now();
+    const cards = pocketService.pocketCardsOf(workerWithCards(card('loyalty', `a${' '.repeat(100_000)}b`)));
+    const elapsed = performance.now() - start;
+
+    expect(cards).toEqual([]);
+    expect(elapsed).toBeLessThan(500);
+  });
 });
 
 describe('parsePocketLink', () => {
@@ -156,6 +174,7 @@ describe('parsePocketLink', () => {
     'polkadotapp://pocket/add?card=loyalty',
     'polkadotapp://pocket/add?product=game.dot',
     'polkadotapp://pocket/add?product=game.dot&card=%E2%80%8D',
+    'polkadotapp://pocket/add?product=game.dot&card=gift%E2%80%AEcard',
     `polkadotapp://pocket/add?product=game.dot&card=${'a'.repeat(257)}`,
   ])('reads %s as unsupported', url => {
     expect(pocketService.parsePocketLink(url)).toEqual({ action: 'unsupported' });
@@ -192,7 +211,16 @@ describe('normalizeCardId', () => {
     const elapsed = performance.now() - start;
 
     expect(id).toBeNull();
-    // A quadratic trim takes about 4 s on this input and the linear one about 1 ms, so the bound has wide margin.
+    // A quadratic trim takes seconds on this input and the linear one about 1 ms, so the bound has wide margin.
+    expect(elapsed).toBeLessThan(500);
+  });
+
+  it('parses a link path with many inner slashes in linear time', () => {
+    const start = performance.now();
+    const link = pocketService.parsePocketLink(`polkadotapp://pocket/a${'/'.repeat(100_000)}b?product=game.dot&card=loyalty`);
+    const elapsed = performance.now() - start;
+
+    expect(link).toEqual({ action: 'unsupported' });
     expect(elapsed).toBeLessThan(500);
   });
 

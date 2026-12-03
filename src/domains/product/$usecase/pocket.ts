@@ -4,7 +4,7 @@ import { type Observable, distinctUntilChanged, firstValueFrom, map } from 'rxjs
 import { environmentUseCase } from '@/domains/application';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
-import { parseCardFace } from '../pocket/schemas';
+import { parsePocketCardFace } from '../pocket/schemas';
 import { pocketService } from '../pocket/service';
 import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome } from '../pocket/types';
 import { executableArchiveResource } from '../product/manifest/resource';
@@ -46,7 +46,7 @@ async function readPreview(product: Product, path: string): Promise<RendererNode
     const content = await firstValueFrom(executableArchiveResource.read$({ product, kind: 'worker', ipfsGatewayUrl }));
     const bytes = content ? manifestService.lookupArchiveFile(content.archive.files, path) : undefined;
 
-    return bytes ? parseCardFace(bytes) : null;
+    return bytes ? parsePocketCardFace(bytes) : null;
   } catch (error) {
     console.warn('[pocket] preview read failed', { productId: product.baseName, path, error });
 
