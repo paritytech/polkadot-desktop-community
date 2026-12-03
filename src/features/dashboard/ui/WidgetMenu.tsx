@@ -4,10 +4,10 @@ import { DropdownMenu } from '@/shared/components';
 import {
   CheckIcon,
   EllipsisIcon,
+  FrameBlockHighIcon16,
   FrameBlockMediumIcon16,
   FrameBlockSmallIcon16,
   FrameBlockTallIcon16,
-  FrameBlockWideIcon16,
   LayoutDashboardIcon,
   TrashIcon,
 } from '@/shared/icons';
@@ -22,14 +22,17 @@ import { WidgetTopbarAction } from './WidgetTopbarAction';
 const WIDGET_SIZE_ICON: Record<WidgetSizeIconVariant, FC<SVGProps<SVGSVGElement>>> = {
   small: FrameBlockSmallIcon16,
   medium: FrameBlockMediumIcon16,
+  threeQuarters: FrameBlockHighIcon16,
   large: FrameBlockTallIcon16,
-  horizontal: FrameBlockWideIcon16,
 };
+
+function isSameSize(a: WidgetSize, b: WidgetSize): boolean {
+  return a.w === b.w && a.h === b.h;
+}
 
 type WidgetMenuProps = {
   sizes: WidgetSizeIconVariant[];
   currentSize: WidgetSize;
-  isSizeLocked?: boolean;
   removeLabel: ReactNode;
   // Extra menu entries contributed by the card feature (e.g. Reload), rendered
   // just above the destructive Remove item.
@@ -44,7 +47,6 @@ type WidgetMenuProps = {
 export const WidgetMenu = ({
   sizes,
   currentSize,
-  isSizeLocked = false,
   removeLabel,
   menuItems,
   onResize,
@@ -61,9 +63,12 @@ export const WidgetMenu = ({
 
   const handleResize = (variant: WidgetSizeIconVariant) => () => onResize(WIDGET_SIZE_CONFIG[variant].size);
 
-  // Locked → still show the single current size (checked); otherwise only show
-  // the section when there's a real choice to make.
-  const showSizeSection = isSizeLocked ? sizes.length > 0 : sizes.length > 1;
+  // The widget's only size, already applied, is a value to show, not a choice: plain
+  // text, the same as in Add Widget. A lone size the card is not at stays pickable.
+  const [onlySize] = sizes;
+  const fixedSize =
+    sizes.length === 1 && onlySize && isSameSize(WIDGET_SIZE_CONFIG[onlySize].size, currentSize) ? onlySize : null;
+  const FixedSizeIcon = fixedSize ? WIDGET_SIZE_ICON[fixedSize] : null;
 
   return (
     <DropdownMenu.Root open={isOpen} onOpenChange={handleOpenChange}>
@@ -74,27 +79,29 @@ export const WidgetMenu = ({
       </DropdownMenu.Trigger>
       <DropdownMenu.Content align="end">
         <div className="w-52.5">
-          {showSizeSection ? (
+          {sizes.length > 0 ? (
             <>
               <DropdownMenu.Label>{t('feature.dashboard.widgetMenu.sizeLabel')}</DropdownMenu.Label>
 
-              {sizes.map(variant => {
-                const { size, labelKey } = WIDGET_SIZE_CONFIG[variant];
-                const isActive = currentSize.w === size.w && currentSize.h === size.h;
-                const SizeIcon = WIDGET_SIZE_ICON[variant];
+              {fixedSize && FixedSizeIcon ? (
+                <DropdownMenu.Text>
+                  <FixedSizeIcon className="size-4" />
+                  <span className="flex-1">{t(WIDGET_SIZE_CONFIG[fixedSize].labelKey)}</span>
+                </DropdownMenu.Text>
+              ) : (
+                sizes.map(variant => {
+                  const { size, labelKey } = WIDGET_SIZE_CONFIG[variant];
+                  const SizeIcon = WIDGET_SIZE_ICON[variant];
 
-                return (
-                  <DropdownMenu.Item
-                    key={variant}
-                    disabled={isSizeLocked}
-                    onClick={isSizeLocked ? undefined : handleResize(variant)}
-                  >
-                    <SizeIcon className="size-4" />
-                    <span className="flex-1">{t(labelKey)}</span>
-                    {isActive ? <CheckIcon className="size-4" /> : null}
-                  </DropdownMenu.Item>
-                );
-              })}
+                  return (
+                    <DropdownMenu.Item key={variant} onClick={handleResize(variant)}>
+                      <SizeIcon className="size-4" />
+                      <span className="flex-1">{t(labelKey)}</span>
+                      {isSameSize(size, currentSize) ? <CheckIcon className="size-4" /> : null}
+                    </DropdownMenu.Item>
+                  );
+                })
+              )}
             </>
           ) : null}
 

@@ -73,7 +73,6 @@
         "title": "Ничего не найдено",
         "description": "Попробуйте изменить запрос."
       },
-      "openFullscreenAria": "Открыть избранное",
       "addAria": "Добавить в избранное",
       "removeAria": "Удалить из избранного",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Панель",
       "toolbar": {
-        "ariaLabel": "Действия на панели",
-        "pagesLabel": "Страницы панели",
-        "switchToPage": "Перейти на страницу {number}"
+        "ariaLabel": "Действия на панели"
       },
       "menu": {
         "addToFavorites": "Добавить в избранное",
@@ -511,6 +508,7 @@
         "add": "Добавить",
         "open": "Открыть",
         "noSupportedSizes": "У виджета нет поддерживаемых размеров для добавления.",
+        "loadingSizes": "Загрузка размеров…",
         "searchPlaceholder": "Введите {tld}-адрес, чтобы найти приложения",
         "searchAriaLabel": "Поиск приложений",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Виджет чата",
             "description": "Быстрый доступ к вашим чатам"
-          },
-          "favorites": {
-            "title": "Избранное",
-            "description": "Папка для ярлыков любимых продуктов"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Удалить виджет"
       },
       "favorites": {
-        "title": "Избранное",
-        "removeFolder": "Удалить папку",
         "removeProduct": "Удалить виджет",
-        "empty": "Пока нет избранного",
-        "emptyPlaceholder": "Сохраняйте любимые приложения для быстрого доступа",
-        "browseApps": "Смотреть приложения",
         "viewMore": "Показать ещё"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Размер",
         "sizeSmall": "Маленький",
         "sizeMedium": "Средний",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Большой",
-        "sizeHorizontal": "Горизонтальный",
         "cleanup": "Очистить панель",
         "reload": "Перезагрузить виджет",
         "removeWidget": "Удалить виджет"

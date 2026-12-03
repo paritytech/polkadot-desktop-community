@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 
-import { type AppListing } from '@parity/browse-sdk';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type ComponentProps, type FC, type SVGProps } from 'react';
 import { IntlProvider, ReactIntlErrorCode } from 'react-intl';
-import { BehaviorSubject } from 'rxjs';
+import { type Observable, BehaviorSubject, NEVER, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Empty test catalog: ignore the expected missing-translation noise (formatjs#619), keep real errors.
@@ -12,43 +11,33 @@ const onIntlError: ComponentProps<typeof IntlProvider>['onError'] = err => {
   if (err.code !== ReactIntlErrorCode.MISSING_TRANSLATION) console.error(err);
 };
 
-// A catalog row as `browseService` actually reads it: the real
-// `productPreviewFromListing` builds the preview out of `manifest`, so a fixture
-// carrying only `label` was shaped to the old stand-in rather than to the type.
-const listing = (label: string): AppListing =>
-  ({
-    label,
-    manifest: { displayName: label.replace(/\.dot$/, ''), description: '', icon: { cid: '', format: 'png' } },
-  }) as unknown as AppListing;
+const listing = (baseName: string): CatalogListing => ({
+  baseName,
+  manifest: { $v: 1, displayName: baseName.replace(/\.dot$/, ''), description: '', icon: { cid: '', format: 'png' } },
+});
+
+const settled = (listings: CatalogListing[]): Observable<CatalogSnapshot> => of({ listings, syncing: false });
 
 import { StarIcon, StarOffIcon } from '@/shared/icons';
-import {
-  type MainDashboardLayoutSnapshot,
-  FAVORITES_FOLDER_ID,
-  foldersUseCase,
-  mainDashboardLayoutResource,
-} from '@/domains/application';
-import { publishedAppListingsResource } from '@/domains/product';
+import { type MainDashboard, favoritesUseCase, mainDashboardResource } from '@/domains/application';
+import { type CatalogListing, type CatalogSnapshot, catalogListingsResource } from '@/domains/product';
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
 
 const markupOf = (Icon: FC<SVGProps<SVGSVGElement>>) => render(<Icon />).container.querySelector('svg')?.innerHTML;
 
-// Both folder writes are use-case methods on a plain object, spied in place: the hooks
+// Both favourites writes are use-case methods on a plain object, spied in place: the hooks
 // the dialog calls are `useAction` wrappers over them, so the real hooks run.
-const addToFavorites = vi.spyOn(foldersUseCase, 'addToFavorites').mockResolvedValue({ ok: true });
-const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mockResolvedValue(true);
+const addToFavorites = vi.spyOn(favoritesUseCase, 'addToFavorites').mockResolvedValue({ ok: true });
+const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 
 // A subject rather than a fixed value: one test flips membership while the dialog
 // stays open, and the live subscription pushes that through without a rerender.
-const layout$ = new BehaviorSubject<MainDashboardLayoutSnapshot | null>(null);
+const main$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
 
-const snapshotWith = (ids: string[]): MainDashboardLayoutSnapshot => ({
-  pages: [[{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } }]],
-  activePageIndex: 0,
-});
+const favoritesOf = (ids: string[]): MainDashboard => ({ board: [], favorites: ids });
 
-const catalog = vi.fn(() => [listing('coinflip.dot'), listing('staking.dot')]);
+const catalog = vi.fn(() => settled([listing('coinflip.dot'), listing('staking.dot')]));
 
 const renderDialog = () =>
   render(
@@ -60,11 +49,11 @@ const renderDialog = () =>
 describe('AddToFavoritesDialog', () => {
   beforeEach(() => {
     addToFavorites.mockClear();
-    removeItemFromFolder.mockClear();
+    removeFromFavorites.mockClear();
     catalog.mockClear();
-    layout$.next(snapshotWith(['staking.dot']));
-    mainDashboardLayoutResource.instead(() => layout$);
-    publishedAppListingsResource.instead(catalog);
+    main$.next(favoritesOf(['staking.dot']));
+    mainDashboardResource.instead(() => main$);
+    catalogListingsResource.instead(catalog);
   });
 
   it('excludes already-favorite products from the list at open', async () => {
@@ -88,7 +77,7 @@ describe('AddToFavoritesDialog', () => {
 
   it('shows the action the toggle performs, not the current membership state', async () => {
     // Nothing favorite at open, so both products are listed and stay listed.
-    layout$.next(snapshotWith([]));
+    main$.next(favoritesOf([]));
     renderDialog();
     await screen.findByText('coinflip');
 
@@ -100,13 +89,13 @@ describe('AddToFavoritesDialog', () => {
     await waitFor(() => expect(glyphOf(0)).toBe(star));
 
     // Becomes a favorite while the dialog is open -> the button now removes -> crossed star.
-    await act(async () => layout$.next(snapshotWith(['coinflip.dot'])));
+    await act(async () => main$.next(favoritesOf(['coinflip.dot'])));
 
     await waitFor(() => expect(glyphOf(0)).toBe(starOff));
   });
 
   it('shows the loading spinner while the catalog is pending', async () => {
-    publishedAppListingsResource.instead(() => new Promise<AppListing[]>(() => {}));
+    catalogListingsResource.instead(() => NEVER);
     renderDialog();
     expect(await screen.findByTestId('add-to-favorites-loading')).toBeInTheDocument();
     expect(screen.queryByTestId('add-to-favorites-toggle')).not.toBeInTheDocument();
@@ -117,10 +106,10 @@ describe('AddToFavoritesDialog', () => {
     // the moment `refresh()` fires, while the state it produces lands a tick later —
     // outside the test, and outside `act`.
     const catalogRead = vi
-      .fn<() => Promise<AppListing[]>>()
-      .mockRejectedValueOnce(new Error('boom'))
-      .mockResolvedValue([listing('coinflip.dot')]);
-    publishedAppListingsResource.instead(catalogRead);
+      .fn<() => Observable<CatalogSnapshot>>()
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValue(settled([listing('coinflip.dot')]));
+    catalogListingsResource.instead(catalogRead);
     renderDialog();
 
     expect(await screen.findByTestId('add-to-favorites-error')).toBeInTheDocument();
@@ -132,7 +121,7 @@ describe('AddToFavoritesDialog', () => {
   });
 
   it('shows the "nothing to add" state when nothing is left to add', async () => {
-    publishedAppListingsResource.instead(() => []);
+    catalogListingsResource.instead(() => settled([]));
     renderDialog();
     expect(await screen.findByTestId('add-to-favorites-nothing-to-add')).toBeInTheDocument();
   });

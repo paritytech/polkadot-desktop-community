@@ -29,7 +29,7 @@ When('the user opens {string} in a new tab', async ({ authenticatedApp }, label:
  * FavoriteSizeSelectorModal as before.
  *
  * The modal (FavoriteSizeSelectorModal):
- *  - size labels: `Small` / `Medium` / `Large` / `Horizontal`
+ *  - size labels: `Small` / `Medium` / `Large`
  *    (`Large` = 1×8, replacing the old "Full"),
  *  - the per-card action is a text button labeled `Add` (or `Open` when the
  *    widget is already on the dashboard).

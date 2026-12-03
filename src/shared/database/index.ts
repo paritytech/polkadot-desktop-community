@@ -6,6 +6,7 @@ export {
   type DashboardLayoutItemRow,
   type DashboardLayoutRow,
   type DeclinedUpdateRow,
+  type DotnsNameListRow,
   type ProductExecutableCacheRow,
   type ProductExecutableRow,
   type ProductPermissionsRow,

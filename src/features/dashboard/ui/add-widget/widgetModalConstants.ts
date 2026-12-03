@@ -18,7 +18,7 @@ export const PLACEHOLDER_WIDGET_CARDS: WidgetCardDefinition[] = [
     titleKey: 'feature.dashboard.addWidget.cards.product.title',
     descriptionKey: 'feature.dashboard.addWidget.cards.product.description',
     previewVariant: 'small',
-    sizeVariants: ['small', 'medium', 'large', 'horizontal'],
+    sizeVariants: ['small', 'medium', 'large'],
   },
   {
     id: 'chat-widget',

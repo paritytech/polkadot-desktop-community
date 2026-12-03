@@ -50,7 +50,6 @@ const APP_DB_NAME = 'polkadot-desktop-app-v1';
 // instead of as three silently empty test assertions.
 const RECENTS_LS_KEY = `polkadot_${RECENT_PRODUCTS_STORAGE_KEY}_value`;
 
-const MAX_WIDGET_WIDTH = 4;
 const MAX_WIDGET_HEIGHT = 8;
 
 export type SeedProductSpec = {
@@ -91,8 +90,6 @@ type DashboardCardRecord = {
   y: number;
   w: number;
   h: number;
-  minW: number;
-  maxW: number;
   minH: number;
   maxH: number;
   resizeHandles: string[];
@@ -138,10 +135,8 @@ function buildWidgetCard(productId: string): DashboardCardRecord {
     i: productId,
     x: 0,
     y: 0,
-    w: 2,
+    w: 1,
     h: 4,
-    minW: 1,
-    maxW: MAX_WIDGET_WIDTH,
     minH: 4,
     maxH: MAX_WIDGET_HEIGHT,
     resizeHandles: ['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne'],
@@ -218,15 +213,16 @@ export async function seedRemoteUrlPermission(page: Page, productId: string, pat
   await page.evaluate(({ id, url }) => window.__grantRemoteUrlPermission?.(id, url), { id: productId, url: pattern });
 }
 
-/** Seed the main dashboard layout with a single product-widget card. */
+/** Seed the main board with a single product-widget card. */
 export async function seedDashboardWidget(page: Page, productId: string): Promise<void> {
   await waitForRenderer(page);
-  await idbPut(page, 'dashboardLayouts', [
-    { id: 'main', pages: [[buildWidgetCard(productId)]], activePageIndex: 0, updatedAt: Date.now() },
-  ]);
+  await idbPut(page, 'dashboardLayouts', [{ id: 'main', items: [buildWidgetCard(productId)], updatedAt: Date.now() }]);
 }
 
-/** Seed the main dashboard layout with one product-widget card per page (≥2 pages → pagination). */
+/**
+ * Seed a layout saved before the board: the legacy `pages` row, one product-widget card per page. The app reads it as
+ * one board, each page stacked below the previous one.
+ */
 export async function seedDashboardPages(page: Page, productIdsPerPage: string[]): Promise<void> {
   await waitForRenderer(page);
   const pages = productIdsPerPage.map(productId => [buildWidgetCard(productId)]);

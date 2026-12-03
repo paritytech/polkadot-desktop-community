@@ -6,16 +6,7 @@ export { ChatBubble } from './ChatBubble/ChatBubble';
 export { ConfirmationProvider, useConfirmation } from './Confirmation/Confirmation';
 export { CopyButton } from './CopyButton/CopyButton';
 export { DismissOverlay } from './DismissOverlay/DismissOverlay';
-export {
-  DASHBOARD_GRID_SNAP_Y_STEP,
-  DashboardGrid,
-  GRID_COLS,
-  GRID_MARGIN,
-  GRID_MAX_WIDTH,
-  GRID_MIN_WIDTH,
-  widgetSpanWidthCss,
-} from './DashboardGrid/DashboardGrid';
-export { layoutInteractionSession } from './DashboardGrid/layoutInteractionSession';
+export { DashboardGrid, GRID_COLS, GRID_MARGIN, widgetSpanWidthCss } from './DashboardGrid/DashboardGrid';
 export { ElectronSplashScreen } from './ElectronSplashScreen/ElectronSplashScreen';
 export { FallbackScreen } from './FallbackScreen/FallbackScreen';
 export { List } from './List/List';

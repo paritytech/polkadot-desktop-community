@@ -50,6 +50,9 @@ const DropdownMenuSeparator = (props: DropdownMenuSeparatorProps) => {
   );
 };
 
+// A row that shows a value instead of offering an action: a row's look, not focusable or selectable.
+const DropdownMenuText = ({ children }: PropsWithChildren) => <MenuRow interactive={false}>{children}</MenuRow>;
+
 // The menu surface's `p-1`, this `px-2` and the label's `px-1` start the text 16 px in, where a row's icon starts.
 const DropdownMenuLabel = ({ children }: PropsWithChildren) => (
   <DropdownMenuPrimitive.Label className="px-2 pt-2 pb-1">
@@ -67,5 +70,6 @@ export const DropdownMenu = {
   Content: DropdownMenuContent,
   Item: DropdownMenuItem,
   Label: DropdownMenuLabel,
+  Text: DropdownMenuText,
   Separator: DropdownMenuSeparator,
 };

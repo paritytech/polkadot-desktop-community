@@ -14,14 +14,14 @@ import { AddWidgetFavoritesButton, AddWidgetModalCard } from './widgetModalParts
 
 export type AddWidgetModalNativePanelFavorites = {
   ids: ReadonlySet<string>;
-  onAdd: (entry: AddableDashboardCard) => Promise<{ ok: boolean; pageIndex?: number }>;
+  onAdd: (entry: AddableDashboardCard) => Promise<{ ok: boolean }>;
 };
 
 export type AddWidgetModalNativePanelProps = {
   entry: AddableDashboardCard;
-  dashboardPages: DashboardCard[][];
-  onAddNativeCard: (entry: AddableDashboardCard, size: { w: number; h: number }) => Promise<{ ok: boolean; pageIndex?: number }>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  dashboardCards: DashboardCard[];
+  onAddNativeCard: (entry: AddableDashboardCard, size: { w: number; h: number }) => Promise<{ ok: boolean }>;
+  onViewDashboard: VoidFunction;
   // When set and `entry.supportsFavorites`, renders the 1×1 "Add to Favorites"
   // button. Both the Add Widget catalog modal and the AtD dialog pass this.
   favorites?: AddWidgetModalNativePanelFavorites;
@@ -29,9 +29,9 @@ export type AddWidgetModalNativePanelProps = {
 
 export const AddWidgetModalNativePanel = ({
   entry,
-  dashboardPages,
+  dashboardCards,
   onAddNativeCard,
-  onNavigateToDashboardPage,
+  onViewDashboard,
   favorites,
 }: AddWidgetModalNativePanelProps) => {
   const { t } = useTranslation();
@@ -40,12 +40,12 @@ export const AddWidgetModalNativePanel = ({
   // Detect the placed WIDGET card by its own grid id (`widgetGridId`, distinct
   // from the favourite/identity `gridId` for coexistence entries like chat).
   const widgetGridId = entry.widgetGridId ?? entry.gridId;
-  const dashboardPlacement = useMemo(
-    () => dashboardLayoutService.findCardPlacementById(dashboardPages, widgetGridId),
-    [dashboardPages, widgetGridId],
+  const dashboardCardSize = useMemo(
+    () => dashboardLayoutService.findCardSize(dashboardCards, widgetGridId),
+    [dashboardCards, widgetGridId],
   );
 
-  const isWidgetAlreadyOnDashboard = dashboardPlacement !== null;
+  const isWidgetAlreadyOnDashboard = dashboardCardSize !== null;
 
   // Render exactly the card the entry declares — keyed by its grid id — instead
   // of branching on hardcoded native kinds. A new addable feature works without
@@ -59,17 +59,17 @@ export const AddWidgetModalNativePanel = ({
     const targetCardId = widgetCards[0]?.id;
     if (!targetCardId) return;
 
-    if (dashboardPlacement) {
+    if (dashboardCardSize) {
       setSelectedVariants({
-        [targetCardId]: dashboardLayoutService.getVariantFromGridSize(dashboardPlacement.w, dashboardPlacement.h),
+        [targetCardId]: dashboardLayoutService.getVariantFromHeight(dashboardCardSize.h),
       });
       return;
     }
 
     setSelectedVariants({ [targetCardId]: widgetCards[0]?.sizeVariants[0] ?? 'small' });
-  }, [dashboardPlacement, widgetCards]);
+  }, [dashboardCardSize, widgetCards]);
 
-  const showSuccessToastWithView = useWidgetAddedToast(onNavigateToDashboardPage);
+  const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 
   const showFavorites = entry.supportsFavorites === true && favorites !== undefined;
   const isInFavorites = favorites?.ids.has(entry.gridId) ?? false;
@@ -83,15 +83,7 @@ export const AddWidgetModalNativePanel = ({
       return;
     }
 
-    showSuccessToastWithView(
-      t('feature.dashboard.addWidget.toast.addedToFavorites', { productName: t(entry.displayNameKey) }),
-      outcome.pageIndex,
-    );
-  };
-
-  const handleOpenWidget = () => {
-    if (!dashboardPlacement) return;
-    onNavigateToDashboardPage(dashboardPlacement.pageIndex);
+    showSuccessToastWithView(t('feature.dashboard.addWidget.toast.addedToFavorites', { productName: t(entry.displayNameKey) }));
   };
 
   const handleAddWidget = async (cardId: string) => {
@@ -112,7 +104,6 @@ export const AddWidgetModalNativePanel = ({
         widgetTitle: t(card.titleKey),
         sizeLabel: t(WIDGET_SIZE_CONFIG[variant].labelKey).toLowerCase(),
       }),
-      outcome.pageIndex,
     );
   };
 
@@ -146,7 +137,7 @@ export const AddWidgetModalNativePanel = ({
                     setSelectedVariants(prev => ({ ...prev, [card.id]: variant }));
                   }}
                   onAdd={() => handleAddWidget(card.id)}
-                  onOpen={handleOpenWidget}
+                  onOpen={onViewDashboard}
                 />
               );
             })}

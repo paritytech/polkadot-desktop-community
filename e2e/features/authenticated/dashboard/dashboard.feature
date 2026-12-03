@@ -20,22 +20,29 @@ Feature: Dashboard
     When the user returns to the dashboard via the home button
     Then the dashboard is shown
 
-  # A two-page dashboard layout is seeded directly (each page one widget card),
-  # so the toolbar renders two page-indicator dots and selecting the second dot
-  # activates page two. Seeding sidesteps the manual "fill a page with 8+ heavy
-  # widgets / cross-page drag" path that left this case manual before.
-  @allure.id:14708
-  Scenario: TC-3.1.4 Pagination dots switch dashboard pages
+  # Extra coverage with no TestOps case: case 14708 described page dots the board
+  # no longer has. A layout saved before the board (two pages, one widget card
+  # each) is seeded directly and opens as one board, the second page stacked
+  # below the first.
+  Scenario: A saved paged dashboard opens as one board
     Given a two-page dashboard is seeded
-    Then the dashboard shows 2 page indicator dots
-    And dashboard page 1 is active
-    When the user selects dashboard page 2
-    Then dashboard page 2 is active
+    Then the dashboard shows 2 product widgets
+    And the second page's widget sits below the first page's widget
 
-  @allure.id:14709
-  Scenario: TC-3.1.5 Dashboard scrolls horizontally on a small window width
+  # Extra coverage with no TestOps case. A narrow window shrinks the columns
+  # instead of scrolling the board sideways.
+  @narrow-window
+  Scenario: The dashboard columns fill a narrow window
     When the user shrinks the window
-    Then the dashboard grid scrolls horizontally
+    Then the dashboard columns fill the grid width
+    And every dashboard card fits the grid width
+
+  # Extra coverage with no TestOps case. Four stacked pages of one 4-row widget
+  # each make a board twice the rows the visible height holds.
+  Scenario: The dashboard scrolls vertically when its cards are taller than the window
+    Given a four-page dashboard is seeded
+    Then the dashboard grid scrolls vertically
+    And the dashboard toolbar is visible
 
   @allure.id:14711
   Scenario: TC-3.2.1 Open the Add Widget modal from the toolbar
@@ -54,8 +61,8 @@ Feature: Dashboard
   @allure.id:14713
   Scenario: TC-3.2.3 Search filters the Add Widget product list
     When the user opens the Add Widget modal
-    And the user searches the Add Widget catalog for "Favorites"
-    Then the Add Widget catalog lists a matching entry "Favorites"
+    And the user searches the Add Widget catalog for "Chat"
+    Then the Add Widget catalog lists a matching entry "Chat"
     When the user searches the Add Widget catalog for "zzzqqxno"
     Then the Add Widget catalog shows no results
 
@@ -70,12 +77,12 @@ Feature: Dashboard
     Then a product widget appears on the dashboard
 
   @allure.id:14715
-  Scenario: TC-3.2.5 Adding a product to Favorites places a 1x1 icon
+  Scenario: TC-3.2.5 Adding a product to Favorites shows its icon in the favorites row
     Given the user opens "host-playground" in a new tab
     When the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    Then a favorites folder with an icon appears on the dashboard
+    Then a favorite icon appears in the favorites row
 
   # @skip: blocked by the deployment, not by the app — see the note in
   # `products/product-actions.feature` (no widget-capable product is published on
@@ -128,7 +135,7 @@ Feature: Dashboard
     Then the app navigates to the product fullscreen route
 
   @allure.id:14721
-  Scenario: TC-3.3.4 1x1 product shortcut card opens product fullscreen
+  Scenario: TC-3.3.4 A favorite in the favorites row opens the product fullscreen
     Given the user removes all dashboard widgets
     And the user opens "host-playground" in a new tab
     And the user opens the product actions menu
@@ -163,26 +170,26 @@ Feature: Dashboard
     When the user removes the product widget via its card menu
     Then no product widget remains on the dashboard
 
-  # --- 3.4 Favorites Folder ---------------------------------------------------
+  # --- 3.4 Favorites row ------------------------------------------------------
 
   @allure.id:14726
-  Scenario: TC-3.4.1 Favorites folder appears once a favorite is added
+  Scenario: TC-3.4.1 The favorites row appears once a favorite is added
     Given the user removes all dashboard widgets
-    And the dashboard has no favorites folder
+    And the dashboard has no favorites row
     When the user opens "host-playground" in a new tab
     And the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    Then a favorites folder with an icon appears on the dashboard
+    Then a favorite icon appears in the favorites row
 
   @allure.id:14727
-  Scenario: TC-3.4.2 Remove folder keeps the page open
+  Scenario: TC-3.4.2 Removing a favorite from the row keeps the dashboard open
     Given the user removes all dashboard widgets
     And the user opens "host-playground" in a new tab
     And the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    And a favorites folder with an icon appears on the dashboard
-    When the user removes the favorites folder via its card menu
-    Then the favorites folder is removed
+    And a favorite icon appears in the favorites row
+    When the user removes the favorite from the favorites row
+    Then the favorites row is gone
     And the dashboard is shown

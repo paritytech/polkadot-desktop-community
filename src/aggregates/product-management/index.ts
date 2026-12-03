@@ -1,7 +1,7 @@
 // Cross-domain product-management orchestration — the seam that keeps the
 // `product` and `application` domains from importing each other. It composes
 // each domain's own use cases (product commitment/lifecycle + dashboard
-// cards/folders) into the coherent "add to dashboard" / "forget product" flows
+// cards/favourites) into the coherent "add to dashboard" / "forget product" flows
 // consumed across features.
 //
 // Note: this aggregate is pure orchestration and owns no runtime `state/` yet.

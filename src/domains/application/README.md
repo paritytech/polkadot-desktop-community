@@ -112,20 +112,30 @@ trust boundary, and an unknown palette must not reach the UI kit.
 
 ### Dashboard layout
 
-- **DashboardLayout** — Persistent record describing what cards (products, folders) appear on the home dashboard, their
-  positions, and per-widget sizes. Backed by Dexie (`dashboardLayoutDb`).
-- **DashboardCard** / **FolderCardPayload** — The card-payload union the layout stores. Folders are first-class cards whose
-  `items` array is the single placement for their children: index _n_ is cell _n_. There is no per-child coordinate, so a
-  child can only be moved relative to its siblings, and every surface rendering the folder (the dashboard widget, the
-  fullscreen SPA) reads and writes that one order via `foldersUseCase.reorderFolderItems`.
-- **Widget size** — A `(width, height)` pair from the constrained grid (`MAX_WIDGET_WIDTH`, `MAX_GRID_ROWS`,
-  `ALLOWED_WIDGET_HEIGHTS`). Variants like `WidgetSizeIconVariant` drive icon-only fallbacks at small sizes.
-- **Widget size hints** (`WidgetSizeHints`) — the set of sizes a widget declares it supports, as `{ height, width? }`.
-  `dashboardLayoutService.sizeHintsToVariants` / `sizeHintsToLayoutRules` interpret these into this domain's variants and
-  resize bounds. This is the dashboard's own input contract — the product manifest happens to produce a compatible shape, but
-  the `manifest` concept itself stays in `@/domains/product`; features bridge the two.
-- **Cards / folders use cases** — Cross-source flows in `$usecase/cards.ts` and `$usecase/folders.ts` (add, resize,
-  remove, favorite, reorder) — they compose the layout repository and the dashboard-layout service.
+- **Board** — The main dashboard's one arrangement of cards: `GRID_COLS` columns, no row limit, every card packed upward.
+- **Pack** — Move every card up until it touches another card or the top edge, so the board has no gaps above a card.
+  Every change to the board and every read of it leaves the board packed.
+- **Stored main row** (`DashboardLayoutRow`, read as `StoredMainLayout`) — The persisted record of the main dashboard,
+  read as a board and a list: what cards appear on the home dashboard, their positions and per-widget sizes, and the
+  favourites (`favorites`) beside them. Backed by Dexie (`dashboardLayoutDb`). A row saved before the board carries its
+  cards in several groups; reading stacks them into one board. A row saved before the favourites list carries them in
+  folder cards; reading lifts their items into the list.
+- **Favourites** — The ordered list of favourite ids (product base names and native ids) beside the board. Its order is
+  the one the dashboard's favourites row and the Favorites SPA read and write through
+  `favoritesUseCase.reorderFavorites`.
+- **DashboardCard** — A placed card on the board. Its payload is opaque: `kind` selects the handlers that render it, and
+  the domain stores the rest verbatim.
+- **Widget size** — A card's `{ w, h }` footprint on the board; `w` is always `CARD_WIDTH` (the domain narrows any wider
+  card it reads, places or resizes) and `h` is one of the size variants `WidgetSizeIconVariant` (small, medium, large: 2, 4
+  and 8 rows).
+- **Widget size hints** (`WidgetSizeHints`) — the set of sizes a widget declares it supports, as `{ height }` of size ids 1, 2
+  and 4. A manifest's `width` and a `0` height are not read. `dashboardLayoutService.sizeHintsToVariants` / `sizeHintsToLayoutRules` interpret these into this domain's
+  variants and resize bounds. This is the dashboard's own input contract — the product manifest happens to produce a
+  compatible shape, but the `manifest` concept itself stays in `@/domains/product`; features bridge the two.
+- **Cards / favourites use cases** — Cross-source flows (add, resize, remove, arrange, clean up, favorite, reorder) that read
+  the dashboard through `readMainDashboard`, change it with the dashboard-layout service and write it through
+  `saveMainDashboard`.
+  Every layout write goes through these use cases.
 
 ## Scope
 

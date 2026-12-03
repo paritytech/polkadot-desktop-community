@@ -3,9 +3,8 @@ import {
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,
   DEFAULT_RESIZE_HANDLES,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
   cardsUseCase,
-  foldersUseCase,
+  favoritesUseCase,
 } from '@/domains/application';
 import { type Product, commitmentUseCase, dotNsService, dotNsUseCase, lifecycleUseCase } from '@/domains/product';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
@@ -22,8 +21,6 @@ function buildProductWidgetCard(baseName: string, gridSize: { w: number; h: numb
     y: 0,
     w: gridSize.w,
     h: gridSize.h,
-    minW: 1,
-    maxW: MAX_WIDGET_WIDTH,
     minH: WIDGET_MIN_HEIGHT,
     maxH: MAX_WIDGET_HEIGHT,
     resizeHandles: [...DEFAULT_RESIZE_HANDLES],
@@ -31,7 +28,7 @@ function buildProductWidgetCard(baseName: string, gridSize: { w: number; h: numb
   };
 }
 
-// A 1×1 placement is a favorites-folder icon; anything larger is a dashboard widget.
+// A 1×1 placement is a favourite; anything larger is a dashboard widget.
 const isFavoriteSize = (gridSize: { w: number; h: number }) => gridSize.w === 1 && gridSize.h === 1;
 
 // First-run initialization — a new user gets the default dashboard. Called once
@@ -54,11 +51,8 @@ async function ensureDefaultDashboard(): Promise<void> {
 // used by every dashboard add/favorite flow. `commitResolvedProduct` is
 // idempotent — it persists a transient product and no-ops an installed one — so
 // we always commit first, then place (favorite for 1×1, widget otherwise),
-// falling back to a resize when the widget is already on a page.
-async function addProductToDashboard(
-  product: Product,
-  gridSize: { w: number; h: number },
-): Promise<{ ok: boolean; pageIndex?: number }> {
+// falling back to a resize when the widget is already on the dashboard.
+async function addProductToDashboard(product: Product, gridSize: { w: number; h: number }): Promise<{ ok: boolean }> {
   const saved = await commitmentUseCase.commitResolvedProduct(product);
   if (!saved) return { ok: false };
 
@@ -68,8 +62,8 @@ async function addProductToDashboard(
   return cardsUseCase.resizeCardToGridSize(saved.baseName, gridSize);
 }
 
-function placeOnDashboard(baseName: string, gridSize: { w: number; h: number }): Promise<{ ok: boolean; pageIndex?: number }> {
-  if (isFavoriteSize(gridSize)) return foldersUseCase.addToFavorites(baseName);
+function placeOnDashboard(baseName: string, gridSize: { w: number; h: number }): Promise<{ ok: boolean }> {
+  if (isFavoriteSize(gridSize)) return favoritesUseCase.addToFavorites(baseName);
   return cardsUseCase.addCardToLayout(buildProductWidgetCard(baseName, gridSize));
 }
 
@@ -91,12 +85,12 @@ async function clearCoreProductState(productId: string): Promise<void> {
 }
 
 // Detach the product from the dashboard, then tear down all product-owned state.
-// Favorites removal wins when the product lives in the folder; otherwise it is a
+// Favourites removal wins when the product is a favourite; otherwise it is a
 // top-level card. The core clears its own state; the product-internal purge is
 // delegated to the product domain.
 async function forgetProduct(productId: string): Promise<boolean> {
-  const removedFromFolder = await foldersUseCase.removeItemFromFolder(productId);
-  if (!removedFromFolder) {
+  const removedFromFavorites = await favoritesUseCase.removeFromFavorites(productId);
+  if (!removedFromFavorites) {
     await cardsUseCase.removeCardFromLayout(productId);
   }
 

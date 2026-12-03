@@ -12,13 +12,13 @@ type Props = {
 };
 
 // Favorites toggle shown for products without a widget executable, where there
-// is no widget to place on the dashboard. Adding stores the product as a 1×1
-// icon in the Favorites folder; the label flips to "Remove" once it is there.
+// is no widget to place on the dashboard. Adding stores the product in the
+// favourites; the label flips to "Remove" once it is there.
 //
 // Adding goes through `addProductToDashboard` at size 1×1 rather than
 // `addToFavorites` directly: the product may still be transient
-// (browsed but not committed), and the folder grid renders only persisted
-// products — so the icon must be committed before its id is filed into the folder.
+// (browsed but not committed), and the favourites row renders only persisted
+// products — so the icon must be committed before its id is added to the favourites.
 export const AddToFavoritesMenuItem = ({ product, closeMenu }: Props) => {
   const { t } = useTranslation();
   const { data: favoriteProductIds } = useFavoriteProductIds();

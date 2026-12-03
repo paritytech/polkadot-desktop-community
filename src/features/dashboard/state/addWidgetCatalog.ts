@@ -36,9 +36,7 @@ export function clearAddWidgetCatalogSource(key: string): void {
 }
 
 // Whether the Add-Widget modal is open. Catalog providers gate their (sometimes
-// network-backed) reads on this so a closed modal does no work — preserving the
-// prior `usePublishedWidgetListings(isOpen)` behavior now that the modal no longer
-// owns the product hook directly.
+// network-backed) reads on this so a closed modal does no work.
 export const addWidgetModalOpen = createState<boolean>(false);
 
 export function useAddWidgetModalOpen(): boolean {

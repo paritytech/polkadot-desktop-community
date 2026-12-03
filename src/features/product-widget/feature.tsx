@@ -6,12 +6,7 @@ import { createFeature } from '@/shared/feature';
 import { Maximize2Icon, RotateCwIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import {
-  type DashboardCardLayoutRules,
-  type DashboardCardPayload,
-  type WidgetSizeHints,
-  dashboardLayoutService,
-} from '@/domains/application';
+import { type DashboardCardPayload, dashboardLayoutService } from '@/domains/application';
 import { productService, useDisplayedProduct, useExecutableArchive, usePersistedProductById } from '@/domains/product';
 import { onProductRefreshRequestedSideEffect } from '@/aggregates/product-loading';
 import { type CardRenderProps, DashboardCardChrome, WidgetTopbarAction, dashboardCardSDK } from '@/features/dashboard';
@@ -34,28 +29,6 @@ function productIdOf(payload: DashboardCardPayload): string | null {
   return (payload as ProductWidgetPayload).productId;
 }
 
-const PRODUCT_WIDGET_FALLBACK_LAYOUT_RULES: DashboardCardLayoutRules = {
-  minH: 4,
-  maxH: 8,
-  minW: 1,
-  maxW: 2,
-  switchableSizes: ['small', 'medium', 'large', 'horizontal'],
-  availableSizes: ['ICON', 'HALF', 'FULL'],
-  defaultSize: 'ICON',
-};
-
-function productWidgetLayoutRules(dimensions: WidgetSizeHints | undefined): DashboardCardLayoutRules {
-  if (!dimensions) return PRODUCT_WIDGET_FALLBACK_LAYOUT_RULES;
-
-  const rules = dashboardLayoutService.sizeHintsToLayoutRules(dimensions);
-  // Invalid manifest dimensions: the widget can no longer be added, but one may
-  // already be on the dashboard — lock it to its current size (the header menu
-  // shows only that size, non-switchable).
-  if (!rules) return { ...PRODUCT_WIDGET_FALLBACK_LAYOUT_RULES, lockSizeToCurrent: true };
-
-  return rules;
-}
-
 const ProductWidgetContent = (props: CardRenderProps) => {
   const productId = productIdOf(props.card.payload);
   // Resolve committed-or-chain so the size menu reflects the manifest even for
@@ -66,6 +39,7 @@ const ProductWidgetContent = (props: CardRenderProps) => {
   // pulses on `isLoading`, and the body receives `product`/`content` as props.
   const { data: content, pending: archivePending } = useExecutableArchive(product ? { product, kind: 'widget' } : null);
   const isLoading = productPending || (Boolean(product) && archivePending);
+  const sizeSupport = dashboardLayoutService.sizeHintsToSupport(product?.executables.widget?.dimensions, productPending);
 
   if (productId === null) return null;
   if (props.height === 1) return <ProductShortcutCard productId={productId} />;
@@ -75,7 +49,7 @@ const ProductWidgetContent = (props: CardRenderProps) => {
       card={props.card}
       width={props.width}
       height={props.height}
-      layoutRules={productWidgetLayoutRules(product?.executables.widget?.dimensions)}
+      layoutRules={dashboardLayoutService.sizeSupportToLayoutRules(sizeSupport)}
       testId={TEST_IDS.dashboardProductWidget}
       isLoading={isLoading}
       isMenuOpen={props.isMenuOpen}

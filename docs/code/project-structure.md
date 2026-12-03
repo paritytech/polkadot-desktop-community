@@ -532,6 +532,10 @@ per-file `?jsx` imports of the brand marks and graphics under `@/shared/assets/i
   re-exports the illustrations and two of the brand marks.
 - `@/shared/logger` — `silenceDebugConsole`, the app-level switch that mutes `console.debug` in production builds
   (called once from `src/index.tsx`).
+- `@/shared/dotns-browse` — `createDotnsBrowser`, a port of dot.li's dotNS name list: it reads the dotNS contracts' raw
+  storage over a chain follow, keeps a resumable list of every label, and sorts the labels by a kind (a subname label such
+  as `widget`) and reads their text records. The kinds and the record keys are the caller's; the product domain's
+  `catalog/` passes its executable kinds and the manifest key.
 - `@/shared/statement-store` — `signAndSubmitStatement`, the domain-agnostic app-policy submit-with-retry wrapper over the
   `@novasamatech/statement-store` library (adapter injected). Shared so gateways/resources/use cases may all consume it without a
   gateway→use-case inversion.

@@ -107,10 +107,10 @@ export {
   XIcon,
 } from 'lucide-react';
 
+export { default as FrameBlockHighIcon16 } from './images/frame-block-high.svg?jsx';
 export { default as FrameBlockMediumIcon16 } from './images/frame-block-medium.svg?jsx';
 export { default as FrameBlockSmallIcon16 } from './images/frame-block-small.svg?jsx';
 export { default as FrameBlockTallIcon16 } from './images/frame-block-tall.svg?jsx';
-export { default as FrameBlockWideIcon16 } from './images/frame-block-wide.svg?jsx';
 export { default as MonitorDownOffIcon16 } from './images/monitor-down-off.svg?jsx';
 export { default as SettingsIcon16 } from './images/settings.svg?jsx';
 export { default as SmartphoneOffIcon16 } from './images/smartphone-off.svg?jsx';

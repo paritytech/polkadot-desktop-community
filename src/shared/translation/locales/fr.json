@@ -73,7 +73,6 @@
         "title": "Aucun résultat",
         "description": "Essayez d'ajuster votre recherche."
       },
-      "openFullscreenAria": "Ouvrir les favoris",
       "addAria": "Ajouter aux favoris",
       "removeAria": "Retirer des favoris",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Tableau de bord",
       "toolbar": {
-        "ariaLabel": "Actions du tableau de bord",
-        "pagesLabel": "Pages du tableau de bord",
-        "switchToPage": "Passer à la page {number}"
+        "ariaLabel": "Actions du tableau de bord"
       },
       "menu": {
         "addToFavorites": "Ajouter aux favoris",
@@ -511,6 +508,7 @@
         "add": "Ajouter",
         "open": "Ouvrir",
         "noSupportedSizes": "Ce widget n'a pas de tailles compatibles pour l'ajout.",
+        "loadingSizes": "Chargement des tailles…",
         "searchPlaceholder": "Saisissez une adresse {tld} pour trouver des apps",
         "searchAriaLabel": "Rechercher des apps",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Widget de chat",
             "description": "Accès rapide à vos chats"
-          },
-          "favorites": {
-            "title": "Favoris",
-            "description": "Dossier pour vos raccourcis de produits favoris"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Supprimer le widget"
       },
       "favorites": {
-        "title": "Favoris",
-        "removeFolder": "Retirer le dossier",
         "removeProduct": "Retirer le widget",
-        "empty": "Aucun favori pour l'instant",
-        "emptyPlaceholder": "Enregistrez vos apps préférées pour y accéder rapidement",
-        "browseApps": "Parcourir les apps",
         "viewMore": "Voir plus"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Taille",
         "sizeSmall": "Petit",
         "sizeMedium": "Moyen",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grand",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Nettoyer le tableau de bord",
         "reload": "Recharger le widget",
         "removeWidget": "Retirer le widget"

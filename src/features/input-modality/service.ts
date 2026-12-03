@@ -27,7 +27,7 @@ function hasPreview(attachment: DraftAttachment): boolean {
 /**
  * The dashboard's contribution to the context set.
  *
- * A favourites folder's items are a bare string list mixing product base names
+ * The favourites are a bare string list mixing product base names
  * with native surface ids (`chat`), and the dashboard domain cannot tell them
  * apart. Intersecting with the installed products is what the row actually means
  * — placed on the dashboard AND a product — and a native id was never installed.

@@ -9,7 +9,7 @@ import { useTranslation } from '@/shared/translation';
 import { useSettingsHistoryTracker } from '../hooks/useSettingsHistoryTracker';
 import { settingsDevelopmentNavSlot, settingsPreferencesNavSlot, settingsPrivacyNavSlot } from '../slots';
 
-// Match the side menu to a single widget column so it resizes in the same proportions as widgets.
+// The side menu is one board column wide and stops at 240 px so a narrow window keeps it legible.
 const sideMenuStyle = { width: widgetSpanWidthCss(1) };
 
 export const SettingsPage = memo(() => {

@@ -14,8 +14,7 @@ export {
   dashboardCardMenuItemsSlot,
   dashboardCardMetadataTransformer,
   dashboardCardSDK,
-  folderItemContentTransformer,
-  openAddToFavoritesSideEffect,
+  favoriteItemContentTransformer,
   openFavoriteItemSideEffect,
   openFavoritesSideEffect,
 } from './di';
@@ -27,7 +26,7 @@ export { DashboardCardChrome } from './ui/DashboardCardChrome';
 export { ShortcutIcon } from './ui/ShortcutIcon';
 export { WidgetMenu } from './ui/WidgetMenu';
 export { WidgetTopbarAction } from './ui/WidgetTopbarAction';
-export type { CardRenderProps, DashboardCardMetadata, FolderItemIconSize, WidgetSize } from './types';
+export type { CardRenderProps, DashboardCardMetadata, WidgetSize } from './types';
 
 // Generic dashboard host seams a content provider (e.g. `product-dashboard`)
 // fills from outside. The host owns these; providers register handlers / read
@@ -42,4 +41,4 @@ export { useWidgetAddedToast } from './ui/add-widget/useWidgetAddedToast';
 export { AddWidgetFavoritesButton, AddWidgetModalCard } from './ui/add-widget/widgetModalParts';
 export { AddWidgetSidebarIcon } from './ui/add-widget/AddWidgetSidebarIcon';
 export type { AddWidgetModalCardCopy } from './ui/add-widget/types';
-export { FolderItemCell } from './ui/folder/FolderItemCell';
+export { FavoriteTile } from './ui/favorites/FavoriteTile';

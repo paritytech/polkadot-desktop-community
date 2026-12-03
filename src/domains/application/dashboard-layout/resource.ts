@@ -1,36 +1,39 @@
 import { type ResultAsync } from 'neverthrow';
-import { of } from 'rxjs';
+import { map, of } from 'rxjs';
 
 import { createStreamResource } from '@/shared/resource';
 
+import { EMPTY_MAIN } from './constants';
 import { dashboardLayoutDb } from './repository';
-import { type MainDashboardLayoutSnapshot } from './types';
-import { type DashboardCard, type DashboardLayout } from './types';
+import { dashboardLayoutService } from './service';
+import { type MainDashboard } from './types';
 
-// Live snapshot of the main dashboard layout. A single liveQuery subscription
-// (shareReplay + refCount) backs every consumer — the dashboard grid, the
-// favorites menu, anything that reads the layout — instead of each opening its
-// own subscription to the same row. Hooks bind here via `useRead`; the
-// `dashboardLayouts` table is never touched from a hook directly.
-export const mainDashboardLayoutResource = createStreamResource({
+// The main dashboard, live: a row saved before the board has its pages stacked
+// into one, every board read is normalised and packed, and the favourites of a
+// row saved before they left the board are lifted out of its folder cards. No
+// row reads as an empty board with no favourites.
+export const mainDashboardResource = createStreamResource({
   key: () => 'main',
 })
-  .subscribe<MainDashboardLayoutSnapshot | null>(() => dashboardLayoutDb.subscribeToMain())
-  .mock(() => of(null))
-  .cache<MainDashboardLayoutSnapshot | null>({
-    initial: null,
-    map: (_, snapshot) => snapshot,
+  .subscribe<MainDashboard>(() =>
+    dashboardLayoutDb
+      .subscribeToMainStored()
+      .pipe(map(stored => (stored ? dashboardLayoutService.mainFromStored(stored) : EMPTY_MAIN))),
+  )
+  .mock(() => of(EMPTY_MAIN))
+  .cache<MainDashboard>({
+    initial: EMPTY_MAIN,
+    map: (_, main) => main,
   })
   .build();
 
-// Writes to the main layout. Co-located with the resource so every access to
-// the `dashboardLayouts` table flows through this module; the resource's
-// liveQuery re-emits after each write, keeping readers in sync. Consumed by
-// hooks (and use cases) — never by reaching into `repository.ts` from a hook.
-export function saveMainLayout(pages: DashboardCard[][], activePageIndex?: number): ResultAsync<DashboardLayout, Error> {
-  return dashboardLayoutDb.saveMainPages(pages, activePageIndex);
+// A use case reads the row fresh from the table, not from the live cache: a
+// read-modify-write on the cached value would drop a write that has landed but
+// not yet re-emitted. `null` means no row was ever stored, unlike an emptied board.
+export function readMainDashboard(): ResultAsync<MainDashboard | null, Error> {
+  return dashboardLayoutDb.getMainStored().map(stored => (stored ? dashboardLayoutService.mainFromStored(stored) : null));
 }
 
-export function saveMainActivePage(activePageIndex: number): ResultAsync<number, Error> {
-  return dashboardLayoutDb.saveMainActivePageIndex(activePageIndex);
+export function saveMainDashboard(main: MainDashboard): ResultAsync<void, Error> {
+  return dashboardLayoutDb.saveMain(main);
 }

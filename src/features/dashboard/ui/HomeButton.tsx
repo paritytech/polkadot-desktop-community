@@ -4,18 +4,11 @@ import { IconButton } from '@/shared/components';
 import { HouseIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { useSetMainActivePage } from '@/domains/application';
 import { dashboardUseCase } from '@/aggregates/browser-tabs';
 
 export const HomeButton = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const setMainActivePage = useSetMainActivePage();
-
-  const handleClick = () => {
-    setMainActivePage(0);
-    dashboardUseCase.selectDashboardTab();
-  };
 
   return (
     <div className="ms-2 me-1">
@@ -23,7 +16,7 @@ export const HomeButton = () => {
         label={t('feature.dashboard.home')}
         data-testid={TEST_IDS.homeButton}
         onClick={() => {
-          handleClick();
+          dashboardUseCase.selectDashboardTab();
           void navigate({ to: '/dashboard' });
         }}
       >

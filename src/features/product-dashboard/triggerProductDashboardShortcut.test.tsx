@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Toaster } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
-import { foldersUseCase } from '@/domains/application';
+import { favoritesUseCase } from '@/domains/application';
 import { resolveProductUseCase } from '@/domains/product';
 import { productManagementUseCase } from '@/aggregates/product-management';
 import { getAddToDashboardDialogTarget } from '@/features/dashboard';
@@ -15,8 +15,8 @@ import { triggerProductDashboardShortcut } from './triggerProductDashboardShortc
 // The shortcut composes three use cases, all plain objects spied in place: no chain
 // resolve, no layout write — the routing decision is the only real code on the path.
 const resolveProductMock = vi.spyOn(resolveProductUseCase, 'resolveProduct');
-const isIconInFavoritesMock = vi.spyOn(foldersUseCase, 'isIconInFavorites').mockResolvedValue(false);
-const removeIconMock = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mockResolvedValue(true);
+const isInFavoritesMock = vi.spyOn(favoritesUseCase, 'isInFavorites').mockResolvedValue(false);
+const removeIconMock = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 const addProductToDashboardMock = vi.spyOn(productManagementUseCase, 'addProductToDashboard').mockResolvedValue({ ok: true });
 
 const t = (id: string) => id;
@@ -24,7 +24,7 @@ const t = (id: string) => id;
 describe('triggerProductDashboardShortcut', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    isIconInFavoritesMock.mockResolvedValue(false);
+    isInFavoritesMock.mockResolvedValue(false);
     render(
       <TranslationProvider>
         <Toaster />
@@ -46,14 +46,14 @@ describe('triggerProductDashboardShortcut', () => {
 
     await triggerProductDashboardShortcut('app.dot', t);
 
-    expect(isIconInFavoritesMock).toHaveBeenCalledWith('app.dot');
+    expect(isInFavoritesMock).toHaveBeenCalledWith('app.dot');
     expect(addProductToDashboardMock).toHaveBeenCalledWith(expect.objectContaining({ baseName: 'app.dot' }), { w: 1, h: 1 });
     await screen.findByText('feature.dashboard.menu.toast.addedToFavorites');
   });
 
   it('removes a non-widget product from favorites when it is already there', async () => {
     resolveProductMock.mockResolvedValue({ baseName: 'app.dot', displayName: 'App', executables: {} } as never);
-    isIconInFavoritesMock.mockResolvedValue(true);
+    isInFavoritesMock.mockResolvedValue(true);
 
     await triggerProductDashboardShortcut('app.dot', t);
 

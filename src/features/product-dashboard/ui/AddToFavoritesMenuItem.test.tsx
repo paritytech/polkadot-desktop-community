@@ -8,17 +8,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DropdownMenu } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
-import { FAVORITES_FOLDER_ID, foldersUseCase, mainDashboardLayoutResource } from '@/domains/application';
+import { favoritesUseCase, mainDashboardResource } from '@/domains/application';
 import { type Product, resolveProductUseCase } from '@/domains/product';
 import { productManagementUseCase } from '@/aggregates/product-management';
 
 const seedFavorites = (items: string[]) => {
-  mainDashboardLayoutResource.instead(() =>
-    of({
-      pages: [[{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items } }]],
-      activePageIndex: 0,
-    }),
-  );
+  mainDashboardResource.instead(() => of({ board: [], favorites: items }));
 };
 
 import { AddToFavoritesMenuItem } from './AddToFavoritesMenuItem';
@@ -30,8 +25,8 @@ const makeProduct = (baseName: string) => ({ baseName, displayName: 'My App', ex
 // The shortcut composes three use cases, all plain objects spied in place: no chain
 // resolve, no layout write — the toggle's routing decision is what these cases observe.
 const resolveProduct = vi.spyOn(resolveProductUseCase, 'resolveProduct');
-const isIconInFavorites = vi.spyOn(foldersUseCase, 'isIconInFavorites');
-const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mockResolvedValue(true);
+const isInFavorites = vi.spyOn(favoritesUseCase, 'isInFavorites');
+const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 const addProductToDashboard = vi.spyOn(productManagementUseCase, 'addProductToDashboard').mockResolvedValue({ ok: true });
 
 // The item is a Radix `DropdownMenu.Item`, which only renders inside an open menu; a
@@ -59,7 +54,7 @@ describe('AddToFavoritesMenuItem', () => {
     vi.clearAllMocks();
     seedFavorites([]);
     resolveProduct.mockResolvedValue(makeProduct('app.dot'));
-    isIconInFavorites.mockResolvedValue(false);
+    isInFavorites.mockResolvedValue(false);
   });
 
   it('delegates add/remove to the shared dashboard shortcut handler', async () => {
@@ -71,18 +66,18 @@ describe('AddToFavoritesMenuItem', () => {
     await waitFor(() =>
       expect(addProductToDashboard).toHaveBeenCalledWith(expect.objectContaining({ baseName: 'app.dot' }), { w: 1, h: 1 }),
     );
-    expect(removeItemFromFolder).not.toHaveBeenCalled();
+    expect(removeFromFavorites).not.toHaveBeenCalled();
   });
 
   it('delegates remove to the shared dashboard shortcut handler when already a favorite', async () => {
     seedFavorites(['app.dot']);
-    isIconInFavorites.mockResolvedValue(true);
+    isInFavorites.mockResolvedValue(true);
     const user = userEvent.setup();
     renderItem('app.dot');
 
     await user.click(await screen.findByText('Remove from Favorites'));
 
-    await waitFor(() => expect(removeItemFromFolder).toHaveBeenCalledWith('app.dot'));
+    await waitFor(() => expect(removeFromFavorites).toHaveBeenCalledWith('app.dot'));
     expect(addProductToDashboard).not.toHaveBeenCalled();
   });
 });

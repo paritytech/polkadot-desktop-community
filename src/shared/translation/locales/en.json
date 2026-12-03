@@ -73,7 +73,6 @@
         "title": "No results",
         "description": "Try to adjust your search."
       },
-      "openFullscreenAria": "Open Favorites",
       "addAria": "Add to Favorites",
       "removeAria": "Remove from Favorites",
       "addDialog": {
@@ -500,9 +499,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Dashboard actions",
-        "pagesLabel": "Dashboard pages",
-        "switchToPage": "Switch to page {number}"
+        "ariaLabel": "Dashboard actions"
       },
       "menu": {
         "addToFavorites": "Add to Favorites",
@@ -528,6 +525,7 @@
         "add": "Add",
         "open": "Open",
         "noSupportedSizes": "The widget doesn't have supported sizes for adding.",
+        "loadingSizes": "Loading sizes…",
         "searchPlaceholder": "Enter {tld} address to find apps",
         "searchAriaLabel": "Search apps",
         "cards": {
@@ -538,10 +536,6 @@
           "chat": {
             "title": "Chat widget",
             "description": "Quick access to your chats"
-          },
-          "favorites": {
-            "title": "Favorites",
-            "description": "Folder for your favorite product shortcuts"
           }
         },
         "toast": {
@@ -565,12 +559,7 @@
         "deleteWidget": "Delete widget"
       },
       "favorites": {
-        "title": "Favorites",
-        "removeFolder": "Remove Folder",
         "removeProduct": "Remove",
-        "empty": "No favorites yet",
-        "emptyPlaceholder": "Save your favorite apps for quick access",
-        "browseApps": "Browse Apps",
         "viewMore": "View more"
       },
       "empty": {
@@ -581,8 +570,8 @@
         "sizeLabel": "Size",
         "sizeSmall": "Small",
         "sizeMedium": "Medium",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Large",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Cleanup Dashboard",
         "reload": "Reload widget",
         "removeWidget": "Remove Widget"

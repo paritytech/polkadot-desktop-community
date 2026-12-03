@@ -20,7 +20,7 @@ type Props = {
   // chrome. `null` hides the size menu (the card declares no switchable sizes).
   layoutRules: DashboardCardLayoutRules | null;
   // E2E hook identifying the concrete card kind rendering this chrome (e.g. a
-  // product widget vs the favorites folder). Optional — chrome is kind-agnostic.
+  // product widget vs a native widget). Optional — chrome is kind-agnostic.
   testId?: string;
   // When true, the whole block pulses (loading skeleton). The per-column
   // animation-delay creates a left-to-right wave across the grid.
@@ -50,11 +50,10 @@ export const DashboardCardChrome = ({
   children,
 }: Props) => {
   const metadata = useTransformer(dashboardCardMetadataTransformer, card.payload);
-  // A size-locked card (invalid manifest, already placed) shows only its current
-  // size; otherwise show the manifest-declared sizes.
-  const isSizeLocked = layoutRules?.lockSizeToCurrent ?? false;
-  const switchableSizes = isSizeLocked
-    ? [dashboardLayoutService.getVariantFromGridSize(width, height)]
+  // A size-locked card (sizes pending or unsupported) shows only its current size;
+  // otherwise show the manifest-declared sizes.
+  const switchableSizes = layoutRules?.lockSizeToCurrent
+    ? [dashboardLayoutService.getVariantFromHeight(height)]
     : layoutRules?.switchableSizes;
 
   return (
@@ -75,7 +74,6 @@ export const DashboardCardChrome = ({
             <WidgetMenu
               sizes={switchableSizes}
               currentSize={{ w: width, h: height }}
-              isSizeLocked={isSizeLocked}
               removeLabel={metadata?.removeLabel ?? DEFAULT_REMOVE_LABEL}
               menuItems={<Slot id={dashboardCardMenuItemsSlot} props={{ payload: card.payload }} />}
               isOpen={isMenuOpen}

@@ -73,7 +73,6 @@
         "title": "Sonuç yok",
         "description": "Aramanı değiştirmeyi dene."
       },
-      "openFullscreenAria": "Favorileri aç",
       "addAria": "Favorilere ekle",
       "removeAria": "Favorilerden çıkar",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Pano",
       "toolbar": {
-        "ariaLabel": "Pano işlemleri",
-        "pagesLabel": "Pano sayfaları",
-        "switchToPage": "{number}. sayfaya geç"
+        "ariaLabel": "Pano işlemleri"
       },
       "menu": {
         "addToFavorites": "Favorilere ekle",
@@ -511,6 +508,7 @@
         "add": "Ekle",
         "open": "Aç",
         "noSupportedSizes": "Widget'ın eklenebilecek desteklenen bir boyutu yok.",
+        "loadingSizes": "Boyutlar yükleniyor…",
         "searchPlaceholder": "Uygulamaları bulmak için {tld} adresi gir",
         "searchAriaLabel": "Uygulamalarda ara",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Sohbet widget'ı",
             "description": "Sohbetlerine hızlı erişim"
-          },
-          "favorites": {
-            "title": "Favoriler",
-            "description": "Favori ürün kısayolların için klasör"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Widget'ı sil"
       },
       "favorites": {
-        "title": "Favoriler",
-        "removeFolder": "Klasörü kaldır",
         "removeProduct": "Widget'ı kaldır",
-        "empty": "Henüz favori yok",
-        "emptyPlaceholder": "Favori uygulamalarını kaydet, hızlıca eriş",
-        "browseApps": "Uygulamalara göz at",
         "viewMore": "Daha fazla göster"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Boyut",
         "sizeSmall": "Küçük",
         "sizeMedium": "Orta",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Büyük",
-        "sizeHorizontal": "Yatay",
         "cleanup": "Panoyu düzenle",
         "reload": "Widget'ı yeniden yükle",
         "removeWidget": "Widget'ı kaldır"

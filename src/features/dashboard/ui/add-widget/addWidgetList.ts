@@ -47,8 +47,8 @@ export function filterSidebarEntries(entries: AddWidgetSidebarEntry[], query: st
       return haystack.includes(normalizedQuery);
     }
 
-    const { label, id, searchText } = entry.entry;
-    const haystack = `${label} ${id} ${searchText ?? ''}`.toLowerCase();
+    const { label, id, caption } = entry.entry;
+    const haystack = `${label} ${id} ${caption ?? ''}`.toLowerCase();
     return haystack.includes(normalizedQuery);
   });
 }

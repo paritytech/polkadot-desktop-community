@@ -34,8 +34,8 @@ Feature: Product actions menu
     Then the open product content remains visible after settling
 
   # @skip: no widget-capable product is published on the nightly (Paseo Next V2)
-  # deployment — the Add Widget catalog holds only the native Chat and Favorites
-  # entries, and `coinflipgame03` (a PreviewNet-era `.dot` name) does not resolve
+  # deployment — the Add Widget catalog holds only the native Chat entry,
+  # and `coinflipgame03` (a PreviewNet-era `.dot` name) does not resolve
   # there at all. Verified by driving the real app: `coinflipgame03.paseo`,
   # `dotns-search.paseo` and `test-dapp-01.paseo` all render "Can't find product",
   # while `host-playground.paseo` loads and offers "Add to Favorites" — it carries

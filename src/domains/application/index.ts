@@ -28,41 +28,27 @@ export { type Web3SummitGateMode, web3SummitGateModeSchema } from './web3summit-
 export { onUserLoggedOutSideEffect, sessionUseCase } from './$usecase/session';
 
 export type {
-  ContentCardPayload,
   DashboardCard,
   DashboardCardLayoutRules,
   DashboardCardPayload,
-  DashboardLayout,
-  FolderCardPayload,
-  MainDashboardLayoutSnapshot,
+  MainDashboard,
   WidgetSizeHints,
   WidgetSizeIconVariant,
   WidgetSizeKey,
+  WidgetSizeSupport,
 } from './dashboard-layout/types';
 export {
-  ALLOWED_WIDGET_HEIGHTS,
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,
   DEFAULT_RESIZE_HANDLES,
-  FAVORITES_FOLDER_ID,
-  FAVORITES_GRID_COLS,
-  FOLDER_DEFAULT_HEIGHT,
-  FOLDER_MIN_HEIGHT,
-  MAX_GRID_ROWS,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
   WIDGET_VARIANT_GRID_SIZE,
 } from './dashboard-layout/constants';
 export { dashboardLayoutService } from './dashboard-layout/service';
-export {
-  useDashboardLayouts,
-  useDashboardProductIds,
-  useFavoriteProductIds,
-  useSetMainActivePage,
-} from './dashboard-layout/hooks';
+export { useDashboardCards, useDashboardProductIds, useFavoriteProductIds } from './dashboard-layout/hooks';
 
 export { cardsUseCase } from './$usecase/cards';
-export { foldersUseCase } from './$usecase/folders';
-export { useAddCard, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
-export { useAddToFavorites, useRemoveFolder, useRemoveItemFromFolder } from './$usecase/folders.hooks';
-export { mainDashboardLayoutResource } from './dashboard-layout/resource';
+export { favoritesUseCase } from './$usecase/favorites';
+export { useAddCard, useArrangeCards, useCleanUpCards, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
+export { useAddToFavorites, useRemoveFromFavorites } from './$usecase/favorites.hooks';
+export { mainDashboardResource } from './dashboard-layout/resource';
 export { environmentResource } from './environment/resource';

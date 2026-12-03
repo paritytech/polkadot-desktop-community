@@ -109,19 +109,18 @@ export class DashboardPage {
     return this.page.getByTestId(TEST_IDS.dashboardProductWidget);
   }
 
-  get favoritesFolder() {
-    return this.page.getByTestId(TEST_IDS.dashboardFavoritesFolder);
+  get favoritesRow() {
+    return this.page.getByTestId(TEST_IDS.dashboardFavoritesRow);
   }
 
   get favoriteIcons() {
-    return this.page.getByTestId(TEST_IDS.dashboardFavoriteIcon);
+    return this.favoritesRow.getByTestId(TEST_IDS.dashboardFavoriteIcon);
   }
 
   /**
-   * A brand-new user is seeded a single default product widget
-   * (`ensureDefaultDashboard` → `DEFAULT_DASHBOARD_PAGES`), so the dashboard is
-   * not empty on first run. Remove every top-level widget via its card menu to
-   * reach the empty state.
+   * A brand-new user is seeded a single default product widget (`ensureDefaultDashboard`),
+   * so the dashboard is not empty on first run. Remove every top-level widget via its
+   * card menu to reach the empty state.
    */
   async removeAllWidgets() {
     // The card ••• menu trigger is opacity-0 until hover, but still hit-testable;
@@ -147,43 +146,90 @@ export class DashboardPage {
     await expect(this.productWidgets.first()).toBeVisible({ timeout: LONG_TIMEOUT });
   }
 
-  async expectFavoritesFolderWithIcon() {
-    await expect(this.favoritesFolder).toBeVisible({ timeout: LONG_TIMEOUT });
+  async expectFavoriteInRow() {
+    await expect(this.favoritesRow).toBeVisible({ timeout: LONG_TIMEOUT });
     await expect(this.favoriteIcons.first()).toBeVisible({ timeout: LONG_TIMEOUT });
   }
 
-  async expectFavoritesFolderAbsent() {
-    await expect(this.favoritesFolder).toHaveCount(0, { timeout: DEFAULT_TIMEOUT });
+  /** The row renders nothing without favourites, so its absence is a count of 0. */
+  async expectNoFavoritesRow() {
+    await expect(this.favoritesRow).toHaveCount(0, { timeout: DEFAULT_TIMEOUT });
   }
 
-  async expectFavoritesFolderHidden() {
-    await expect(this.favoritesFolder).toBeHidden({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Open the product fullscreen by clicking its 1×1 favorites-folder icon. */
+  /** Open the product fullscreen by clicking its icon in the favorites row. */
   async openFirstFavoriteIcon() {
     await expect(this.favoriteIcons.first()).toBeVisible({ timeout: LONG_TIMEOUT });
     await this.favoriteIcons.first().click();
   }
 
-  /**
-   * Remove the favorites folder via its card ••• menu. The folder card uses the
-   * same `WidgetMenu` as product cards (its remove item is labelled "Remove
-   * Folder"), so the shared menu-trigger / remove testids apply.
-   */
-  async removeFavoritesFolder() {
-    const trigger = this.favoritesFolder.getByTestId(TEST_IDS.dashboardWidgetMenuTrigger);
-    await expect(trigger).toBeAttached({ timeout: LONG_TIMEOUT });
-    await trigger.click({ force: true, timeout: DEFAULT_TIMEOUT });
+  /** Remove the first favourite through its tile's ••• menu, which shows on hover. */
+  async removeFirstFavorite() {
+    const icon = this.favoriteIcons.first();
+    await expect(icon).toBeVisible({ timeout: LONG_TIMEOUT });
+    await icon.hover();
 
-    const remove = this.page.getByTestId(TEST_IDS.dashboardWidgetMenuRemove);
+    const trigger = this.favoritesRow.getByTestId(TEST_IDS.dashboardFavoriteMenuTrigger).first();
+    await expect(trigger).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await trigger.click();
+
+    const remove = this.page.getByTestId(TEST_IDS.dashboardFavoriteRemove);
     await expect(remove).toBeVisible({ timeout: DEFAULT_TIMEOUT });
     await remove.click();
   }
 
-  /** True when the grid's content overflows its viewport horizontally. */
-  async isGridHorizontallyScrollable(): Promise<boolean> {
-    return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
+  /**
+   * True when every card's right edge sits inside the grid: reads card positions, not `scrollWidth`, since the grid
+   * clips sideways (`overflow-x-hidden`).
+   */
+  async cardsFitGridWidth(): Promise<boolean> {
+    return this.grid.evaluate(el => {
+      const items = [...el.querySelectorAll('.react-grid-item')];
+      const gridRight = el.getBoundingClientRect().right;
+      return items.length > 0 && items.every(item => item.getBoundingClientRect().right <= gridRight + 1);
+    });
+  }
+
+  /**
+   * True when the grid layout element is as wide as the grid's viewport and the first card is one column wide, both
+   * within 1 px: (grid width - 5 * 8 px of margin and padding) / 4 columns.
+   */
+  async gridLayoutFillsWidth(): Promise<boolean> {
+    return this.grid.evaluate(el => {
+      const layout = el.querySelector('.react-grid-layout');
+      const item = el.querySelector('.react-grid-item');
+      if (layout === null || item === null) return false;
+      const oneColumn = (el.clientWidth - 5 * 8) / 4;
+      return (
+        Math.abs(layout.getBoundingClientRect().width - el.clientWidth) <= 1 &&
+        Math.abs(item.getBoundingClientRect().width - oneColumn) <= 1
+      );
+    });
+  }
+
+  /**
+   * Turn the mouse wheel down over the grid, as a user scrolls, and report whether the grid moved. Setting `scrollTop`
+   * from script would not prove it: a box with `overflow: hidden` accepts that too, while it ignores the wheel.
+   */
+  async scrollGridDownByWheel(): Promise<boolean> {
+    await this.grid.hover({ timeout: DEFAULT_TIMEOUT });
+    await this.page.mouse.wheel(0, 400);
+    return this.grid.evaluate(el => el.scrollTop > 0);
+  }
+
+  async expectToolbarInViewport() {
+    await expect(this.addWidgetButton).toBeInViewport({ timeout: DEFAULT_TIMEOUT });
+  }
+
+  async expectProductWidgetCount(count: number) {
+    await expect(this.productWidgets).toHaveCount(count, { timeout: LONG_TIMEOUT });
+  }
+
+  /** True when the nth (0-based) product widget starts at or below the bottom of the `aboveIndex`th one. */
+  async isProductWidgetBelow(index: number, aboveIndex: number): Promise<boolean> {
+    const lower = await this.productWidgets.nth(index).boundingBox();
+    const upper = await this.productWidgets.nth(aboveIndex).boundingBox();
+    if (!lower || !upper) return false;
+    return lower.y >= upper.y + upper.height;
   }
 
   /** The "Domain not found" body a product widget renders when its executable can't resolve. */
@@ -193,25 +239,5 @@ export class DashboardPage {
 
   async expectWidgetNotFound() {
     await expect(this.productWidgetNotFound.first()).toBeVisible({ timeout: LONG_TIMEOUT });
-  }
-
-  // --- Dashboard pagination (page indicator dots) ---
-
-  get paginationTabs() {
-    return this.page.getByTestId(TEST_IDS.dashboardPaginationTab);
-  }
-
-  async expectPaginationTabCount(count: number) {
-    await expect(this.paginationTabs).toHaveCount(count, { timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Click the nth (0-based) page indicator dot. */
-  async selectPage(index: number) {
-    await this.paginationTabs.nth(index).click({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Assert the nth page indicator dot is the active one (aria-selected=true). */
-  async expectPageActive(index: number) {
-    await expect(this.paginationTabs.nth(index)).toHaveAttribute('aria-selected', 'true', { timeout: DEFAULT_TIMEOUT });
   }
 }

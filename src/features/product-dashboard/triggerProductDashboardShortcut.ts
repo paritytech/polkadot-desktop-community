@@ -1,5 +1,5 @@
 import { toast } from '@/shared/components';
-import { foldersUseCase } from '@/domains/application';
+import { favoritesUseCase } from '@/domains/application';
 import { productService, resolveProductUseCase } from '@/domains/product';
 import { productManagementUseCase } from '@/aggregates/product-management';
 import { openAddToDashboardDialog } from '@/features/dashboard';
@@ -17,10 +17,10 @@ export async function triggerProductDashboardShortcut(productId: string, t: Tran
   }
 
   const productName = product.displayName;
-  const isFavorite = await foldersUseCase.isIconInFavorites(productId);
+  const isFavorite = await favoritesUseCase.isInFavorites(productId);
 
   if (isFavorite) {
-    const removed = await foldersUseCase.removeItemFromFolder(productId);
+    const removed = await favoritesUseCase.removeFromFavorites(productId);
     if (removed) {
       toast.success({ title: t('feature.dashboard.menu.toast.removedFromFavorites', { productName }) });
     }

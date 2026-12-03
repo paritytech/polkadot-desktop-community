@@ -73,7 +73,6 @@
         "title": "Nessun risultato",
         "description": "Prova a modificare la ricerca."
       },
-      "openFullscreenAria": "Apri Preferiti",
       "addAria": "Aggiungi ai preferiti",
       "removeAria": "Rimuovi dai preferiti",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Azioni della dashboard",
-        "pagesLabel": "Pagine della dashboard",
-        "switchToPage": "Passa alla pagina {number}"
+        "ariaLabel": "Azioni della dashboard"
       },
       "menu": {
         "addToFavorites": "Aggiungi ai preferiti",
@@ -511,6 +508,7 @@
         "add": "Aggiungi",
         "open": "Apri",
         "noSupportedSizes": "Il widget non ha dimensioni supportate per l'aggiunta.",
+        "loadingSizes": "Caricamento delle dimensioni…",
         "searchPlaceholder": "Inserisci un indirizzo {tld} per trovare le app",
         "searchAriaLabel": "Cerca app",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Widget chat",
             "description": "Accesso rapido alle tue chat"
-          },
-          "favorites": {
-            "title": "Preferiti",
-            "description": "Cartella per le scorciatoie dei tuoi prodotti preferiti"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Elimina widget"
       },
       "favorites": {
-        "title": "Preferiti",
-        "removeFolder": "Rimuovi cartella",
         "removeProduct": "Rimuovi widget",
-        "empty": "Ancora nessun preferito",
-        "emptyPlaceholder": "Salva le tue app preferite per accedervi rapidamente",
-        "browseApps": "Esplora le app",
         "viewMore": "Mostra altro"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Dimensione",
         "sizeSmall": "Piccolo",
         "sizeMedium": "Medio",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grande",
-        "sizeHorizontal": "Orizzontale",
         "cleanup": "Riordina la dashboard",
         "reload": "Ricarica widget",
         "removeWidget": "Rimuovi widget"

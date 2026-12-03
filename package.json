@@ -107,7 +107,6 @@
     "@novasamatech/sdk-statement": "0.6.0",
     "@novasamatech/statement-store": "0.13.0",
     "@novasamatech/storage-adapter": "0.13.0",
-    "@parity/browse-sdk": "0.1.0",
     "@parity/truapi": "0.33.0",
     "@parity/truapi-host": "0.33.0",
     "@parity/truapi-provider": "0.6.0",

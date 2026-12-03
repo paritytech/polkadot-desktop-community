@@ -17,91 +17,83 @@ import { getProductWidgetCardCopy } from './productWidgetCardCopy';
 
 export type AddWidgetModalProductPanelProps = {
   selectedProduct: Product;
+  /** True while the chain product, and so its widget manifest, is still loading: `selectedProduct` is the catalog preview. */
+  isProductPending: boolean;
   favoriteProductIds: ReadonlySet<string>;
-  /** Grid size and page of this product's widget on the dashboard, when present. */
-  dashboardWidgetPlacement?: { w: number; h: number; pageIndex: number } | null;
-  onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean; pageIndex?: number }>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  /** Grid size of this product's widget on the board, when present. */
+  dashboardWidgetSize?: { w: number; h: number } | null;
+  onSelectProduct: (product: Product, size: { w: number; h: number }) => Promise<{ ok: boolean }>;
+  onViewDashboard: VoidFunction;
 };
 
 export const AddWidgetModalProductPanel = ({
   selectedProduct,
+  isProductPending,
   favoriteProductIds,
-  dashboardWidgetPlacement = null,
+  dashboardWidgetSize = null,
   onSelectProduct,
-  onNavigateToDashboardPage,
+  onViewDashboard,
 }: AddWidgetModalProductPanelProps) => {
   const { t } = useTranslation();
 
   const [selectedVariants, setSelectedVariants] = useState<Record<string, WidgetSizeIconVariant>>({});
 
-  const isWidgetAlreadyOnDashboard = dashboardWidgetPlacement !== null;
+  const isWidgetAlreadyOnDashboard = dashboardWidgetSize !== null;
 
-  // `hasSupportedSizes: false` → manifest declares no supported sizes; the card
-  // still renders but its size picker + Add button become an info block (and the
-  // developer hint is logged below). `null` → nothing to render.
+  // An `unsupported` card still renders, but its size picker + Add button become an
+  // info block (and the developer hint is logged below). `null` → nothing to render.
   const widgetCard = useMemo(() => {
     const isChat = selectedProduct.baseName === 'chat';
     const placeholder = PLACEHOLDER_WIDGET_CARDS.find(card => card.id === (isChat ? 'chat-widget' : 'product-widget'));
     if (!placeholder) return null;
 
-    if (isChat) return { card: placeholder, hasSupportedSizes: true };
+    if (isChat) return { card: placeholder, sizeStatus: 'supported' as const };
 
-    const dimensions = selectedProduct.executables.widget?.dimensions;
-    if (!dimensions) return { card: placeholder, hasSupportedSizes: true };
-
-    const sizeVariants = dashboardLayoutService.sizeHintsToVariants(dimensions);
-    if (sizeVariants.length === 0) return { card: placeholder, hasSupportedSizes: false };
+    const support = dashboardLayoutService.sizeHintsToSupport(selectedProduct.executables.widget?.dimensions, isProductPending);
+    if (support.status !== 'supported') return { card: placeholder, sizeStatus: support.status };
 
     // Always offer every size declared in the manifest. When the widget is
     // already on the dashboard the current size is highlighted (see the effect
     // below) and switching is disabled, but all sizes stay visible.
     return {
-      card: { ...placeholder, sizeVariants, previewVariant: sizeVariants[0] ?? placeholder.previewVariant },
-      hasSupportedSizes: true,
+      card: { ...placeholder, sizeVariants: support.sizes, previewVariant: support.sizes[0] ?? placeholder.previewVariant },
+      sizeStatus: support.status,
     };
-  }, [selectedProduct]);
+  }, [selectedProduct, isProductPending]);
 
   useEffect(() => {
-    if (widgetCard && !widgetCard.hasSupportedSizes) {
+    if (widgetCard?.sizeStatus === 'unsupported') {
       console.error(
-        `The widget doesn't have any supported sizes for adding. If you're developer of this widget please declare: "height": [1] for small, "height": [2] for medium, "height": [4] for large, and "height": [0] && "width": 2 for horizontal in the Manifest widget dimensions.`,
+        `The widget doesn't have any supported sizes for adding. If you're developer of this widget please declare its heights in quarters of the screen in the Manifest widget dimensions: "height": [1] for small, [2] for medium, [3] for 3/4, [4] or more for large.`,
         selectedProduct.baseName,
       );
     }
   }, [widgetCard, selectedProduct.baseName]);
 
   useEffect(() => {
-    if (!widgetCard || !widgetCard.hasSupportedSizes) return;
+    if (widgetCard?.sizeStatus !== 'supported') return;
 
     const { card } = widgetCard;
 
     // Already on the dashboard → preselect (highlight) the current size; otherwise
     // default to the first supported size.
-    if (dashboardWidgetPlacement) {
-      const placementVariant = dashboardLayoutService.getVariantFromGridSize(
-        dashboardWidgetPlacement.w,
-        dashboardWidgetPlacement.h,
-      );
-      const selected = card.sizeVariants.includes(placementVariant) ? placementVariant : (card.sizeVariants[0] ?? 'small');
+    if (dashboardWidgetSize) {
+      const dashboardSizeVariant = dashboardLayoutService.getVariantFromHeight(dashboardWidgetSize.h);
+      const selected = card.sizeVariants.includes(dashboardSizeVariant)
+        ? dashboardSizeVariant
+        : (card.sizeVariants[0] ?? 'small');
       setSelectedVariants({ [card.id]: selected });
       return;
     }
 
     setSelectedVariants({ [card.id]: card.sizeVariants[0] ?? 'small' });
-  }, [widgetCard, dashboardWidgetPlacement]);
+  }, [widgetCard, dashboardWidgetSize]);
 
   const isProductInFavorites = useMemo(() => {
     return favoriteProductIds.has(selectedProduct.baseName);
   }, [selectedProduct.baseName, favoriteProductIds]);
 
-  const showSuccessToastWithView = useWidgetAddedToast(onNavigateToDashboardPage);
-
-  const handleOpenWidget = () => {
-    if (!dashboardWidgetPlacement) return;
-
-    onNavigateToDashboardPage(dashboardWidgetPlacement.pageIndex);
-  };
+  const showSuccessToastWithView = useWidgetAddedToast(onViewDashboard);
 
   // Prefer the product the panel already resolved through the 60s-cached chain
   // resolver (`useDisplayedProduct`); only hit the chain directly when it hasn't
@@ -141,7 +133,6 @@ export const AddWidgetModalProductPanel = ({
         widgetTitle: selectedProduct.displayName,
         sizeLabel: t(WIDGET_SIZE_CONFIG[variant].labelKey).toLowerCase(),
       }),
-      outcome.pageIndex,
     );
   };
 
@@ -156,12 +147,11 @@ export const AddWidgetModalProductPanel = ({
 
     showSuccessToastWithView(
       t('feature.dashboard.addWidget.toast.addedToFavorites', { productName: selectedProduct.displayName }),
-      outcome.pageIndex,
     );
   };
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-chrome-surface">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ProductDialogHeader product={selectedProduct} icon={undefined} />
 
       <div className="flex shrink-0 justify-start pt-8 pb-4">
@@ -175,7 +165,7 @@ export const AddWidgetModalProductPanel = ({
               <AddWidgetModalCard
                 key={widgetCard.card.id}
                 card={widgetCard.card}
-                hasSupportedSizes={widgetCard.hasSupportedSizes}
+                sizeStatus={widgetCard.sizeStatus}
                 copy={
                   widgetCard.card.id === 'product-widget'
                     ? getProductWidgetCardCopy(selectedProduct, widgetCard.card.descriptionKey, t)
@@ -187,7 +177,7 @@ export const AddWidgetModalProductPanel = ({
                   setSelectedVariants(prev => ({ ...prev, [widgetCard.card.id]: variant }));
                 }}
                 onAdd={() => handleAddWidget(widgetCard.card.id)}
-                onOpen={handleOpenWidget}
+                onOpen={onViewDashboard}
               />
             ) : null}
           </div>

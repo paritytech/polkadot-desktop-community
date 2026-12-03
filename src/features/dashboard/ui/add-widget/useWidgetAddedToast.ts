@@ -2,24 +2,18 @@ import { toast } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 
 /**
- * Success toast shared by the add-widget panels. When the widget lands on a
- * known dashboard page, the toast offers a "View" action that navigates there;
- * otherwise it falls back to a plain success toast.
+ * Success toast shared by the add-widget panels. The toast offers a "View"
+ * action that shows the board.
  */
-export const useWidgetAddedToast = (onNavigateToDashboardPage: (pageIndex: number) => void) => {
+export const useWidgetAddedToast = (onViewDashboard: VoidFunction) => {
   const { t } = useTranslation();
 
-  return (title: string, pageIndex?: number) => {
-    if (pageIndex === undefined) {
-      toast.success({ title });
-      return;
-    }
-
+  return (title: string) => {
     toast.success({
       title,
       action: {
         label: t('feature.dashboard.addWidget.toast.viewAction'),
-        onClick: () => onNavigateToDashboardPage(pageIndex),
+        onClick: onViewDashboard,
       },
     });
   };

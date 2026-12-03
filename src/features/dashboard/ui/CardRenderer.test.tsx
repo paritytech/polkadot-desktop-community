@@ -34,7 +34,6 @@ const makeProps = (overrides: Partial<ComponentProps<typeof CardRenderer>> = {})
   card,
   menuId: `card:${card.i}`,
   isMenuOpen: false,
-  isActivePage: true,
   onMenuOpenChange: vi.fn(),
   onResizeCard: vi.fn(),
   onRemoveCard: vi.fn(),
@@ -58,44 +57,17 @@ describe('CardRenderer', () => {
     expect(received).toHaveLength(1);
   });
 
-  it('binds resize and remove to its card on the active page', () => {
+  it('binds resize and remove to its card', () => {
     const received = recordHandler();
     const props = makeProps();
 
     render(<CardRenderer {...props} />);
     const rendered = lastReceived(received);
-    rendered.onResizeCard({ w: 2, h: 4 });
+    rendered.onResizeCard({ w: 1, h: 4 });
     rendered.onRemoveCard();
 
-    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 2, h: 4 });
+    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 1, h: 4 });
     expect(props.onRemoveCard).toHaveBeenCalledWith(card);
-  });
-
-  it('reaches its props once its page becomes active', () => {
-    const received = recordHandler();
-    const props = makeProps({ isActivePage: false });
-
-    const { rerender } = render(<CardRenderer {...props} />);
-    rerender(<CardRenderer {...props} isActivePage />);
-    const rendered = lastReceived(received);
-    rendered.onResizeCard({ w: 2, h: 4 });
-    rendered.onRemoveCard();
-
-    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 2, h: 4 });
-    expect(props.onRemoveCard).toHaveBeenCalledWith(card);
-  });
-
-  it('does nothing for a card on another page', () => {
-    const received = recordHandler();
-    const props = makeProps({ isActivePage: false });
-
-    render(<CardRenderer {...props} />);
-    const rendered = lastReceived(received);
-    rendered.onResizeCard({ w: 2, h: 4 });
-    rendered.onRemoveCard();
-
-    expect(props.onResizeCard).not.toHaveBeenCalled();
-    expect(props.onRemoveCard).not.toHaveBeenCalled();
   });
 
   it("passes the card's size", () => {

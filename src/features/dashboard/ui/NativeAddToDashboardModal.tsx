@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
-import { useDashboardLayouts, useFavoriteProductIds } from '@/domains/application';
+import { useDashboardCards, useFavoriteProductIds } from '@/domains/application';
 import { type AddableDashboardCard } from '../di';
 import { useAddDashboardContent } from '../hooks/useAddDashboardContent';
 
@@ -11,7 +11,7 @@ import { AddWidgetModalNativePanel } from './add-widget/AddWidgetModalNativePane
 type NativeAddToDashboardModalProps = {
   entry: AddableDashboardCard;
   isOpen: boolean;
-  onClose: () => void;
+  onClose: VoidFunction;
 };
 
 // AtD dialog branch for a native addable entry (e.g. chat) that has no chain
@@ -19,7 +19,7 @@ type NativeAddToDashboardModalProps = {
 // uniform add dispatch (shared with the catalog modal in `Dashboard`).
 export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddToDashboardModalProps) => {
   const navigate = useNavigate();
-  const { pages } = useDashboardLayouts();
+  const { data: cards } = useDashboardCards();
   const { data: favoriteProductIds } = useFavoriteProductIds();
   const { addContent } = useAddDashboardContent();
 
@@ -33,22 +33,19 @@ export const NativeAddToDashboardModal = ({ entry, isOpen, onClose }: NativeAddT
     [addContent],
   );
 
-  const handleNavigateToDashboardPage = useCallback(
-    (pageIndex: number) => {
-      onClose();
-      navigate({ to: '/dashboard', search: { page: pageIndex } });
-    },
-    [navigate, onClose],
-  );
+  const handleViewDashboard = useCallback(() => {
+    onClose();
+    navigate({ to: '/dashboard' });
+  }, [navigate, onClose]);
 
   return (
     <AddToDashboardDialogShell isOpen={isOpen} onClose={onClose}>
       <AddWidgetModalNativePanel
         entry={entry}
-        dashboardPages={pages}
+        dashboardCards={cards}
         favorites={{ ids: favoriteProductIds, onAdd: handleAddNativeToFavorites }}
         onAddNativeCard={handleAddNativeCard}
-        onNavigateToDashboardPage={handleNavigateToDashboardPage}
+        onViewDashboard={handleViewDashboard}
       />
     </AddToDashboardDialogShell>
   );

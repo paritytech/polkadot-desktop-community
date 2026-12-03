@@ -13,35 +13,28 @@ import {
 // genericising the variant to `unknown` would only force casts for no gain.
 import { type Product } from '@/domains/product';
 
-import { type CardRenderProps, type DashboardCardMetadata, type FolderItemIconSize } from './types';
+import { type CardRenderProps, type DashboardCardMetadata } from './types';
 import { type AddWidgetSidebarEntry } from './ui/add-widget/types';
 
-// Opening a favourites-folder icon that is a native entry (e.g. chat) has no
+// Opening a favourite tile that is a native entry (e.g. chat) has no
 // chain product to resolve — the owning feature handles the open by item id.
 export const openFavoriteItemSideEffect = createSideEffect<{ itemId: string }>({ name: 'openFavoriteItem' });
 
-// Opens the fullscreen Favorites SPA (the folder's "View more" tile). The dashboard
-// host owns the seam; the favourites feature registers the navigation handler, so
-// the folder card doesn't import the favourites route/tab machinery.
+// Opens the fullscreen Favorites SPA (the favourites row's "View more" tile). The
+// dashboard host owns the seam; the favourites feature registers the navigation
+// handler, so the row doesn't import the favourites route/tab machinery.
 export const openFavoritesSideEffect = createSideEffect<void>({ name: 'openFavorites' });
-
-// Opens the Add-to-Favorites dialog (the folder card's empty-state action). The
-// dashboard host owns the seam; the favourites feature registers the handler, so
-// the folder card doesn't reach into the favourites dialog itself.
-export const openAddToFavoritesSideEffect = createSideEffect<void>({ name: 'openAddToFavorites' });
 
 export const dashboardCardContentTransformer = createTransformer<CardRenderProps, ReactNode>({
   name: 'dashboardCardContent',
 });
 
-// Resolves the icon+label cell rendered for one favourites-folder item. Each
-// content provider registers a handler that claims its own ids (returns a
-// hook-bound node) and returns `null` for everyone else, so the folder renders
-// "the one cell for this item" without the host importing product/native code.
-// The folder still owns the grid layout, positions, drag, and remove menu —
-// only the per-item icon+label CONTENT is provider-supplied.
-export const folderItemContentTransformer = createTransformer<{ itemId: string; iconSize: FolderItemIconSize }, ReactNode>({
-  name: 'folderItemContent',
+// Resolves the tile content rendered for one favourite of the favourites row.
+// Each content provider registers a handler that claims its own ids (returns a
+// hook-bound node) and returns `null` for everyone else, so the row renders
+// "the one tile for this item" without the host importing product/native code.
+export const favoriteItemContentTransformer = createTransformer<{ itemId: string }, ReactNode>({
+  name: 'favoriteItemContent',
 });
 
 // Resolves the Add-to-Dashboard modal content for a dialog target. Each content
@@ -70,8 +63,8 @@ export type AddWidgetContributedEntry = {
   // Already-resolved display name. Contributed entries hold a concrete string
   // (external manifest, etc.); the modal does not translate them.
   label: string;
-  // Extra haystack tokens for the modal's central search, beyond `label`/`id`.
-  searchText?: string;
+  // The line under `label` in the sidebar that tells same-named entries apart, e.g. a product's dotNS address.
+  caption?: string;
   renderIcon: () => ReactNode;
   // Opaque per-entry data the provider's `addWidgetPanelTransformer` handler reads.
   payload: unknown;
@@ -80,9 +73,9 @@ export type AddWidgetContributedEntry = {
 // Context the Add-Widget modal threads into a resolved panel: the same callbacks
 // and dashboard state every panel needs, regardless of content kind.
 export type AddWidgetPanelContext = {
-  dashboardPages: DashboardCard[][];
+  dashboardCards: DashboardCard[];
   favoriteProductIds: ReadonlySet<string>;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onViewDashboard: VoidFunction;
 };
 
 // Resolves the Add-Widget panel for the selected sidebar entry. Each content
@@ -122,15 +115,13 @@ type AddableWidgetCardDefinition = {
 
 export type AddableDashboardCard = {
   kind: string;
-  // Entry **identity** id — the favourites-folder item id and the lookup key
+  // Entry **identity** id — the favourite's id and the lookup key
   // (`byGridId`, `isNativeAddableDashboardId`). Distinct from `kind` (the payload
-  // type): e.g. Favorites has kind `folder:favorites` but grid id `folder-favorites`,
-  // and Chat has kind `native:chat` / grid id `chat`.
+  // type): e.g. Chat has kind `native:chat` / grid id `chat`.
   gridId: string;
-  // Grid id of the **placed widget card** (`card.i`). Defaults to `gridId`. Set
-  // distinct only when an entry can coexist as a widget AND a favourite at once
-  // (e.g. chat): the favourites add strips the top-level card sharing the
-  // favourite id, so the widget needs its own id to survive favouriting.
+  // Grid id of the **placed widget card** (`card.i`). Defaults to `gridId`. The
+  // widget card and the favourite are separate records, so an entry can be both
+  // at once (e.g. chat) under distinct ids.
   widgetGridId?: string;
   // i18n keys (not literals): entries are declared at module load, outside React,
   // so the sidebar label and panel header are translated at render time. Keeping
@@ -140,13 +131,12 @@ export type AddableDashboardCard = {
   icon?: ReactNode;
   defaultLayoutRules?: DashboardCardLayoutRules;
   widgetCard: AddableWidgetCardDefinition;
-  // When true, the entry can also be added as a 1×1 favourites icon — the Add
-  // Widget / AtD panels render an "Add to Favorites" button. The Favorites folder
-  // entry itself omits it (you can't favourite the favourites folder).
+  // When true, the entry can also be added to the favourites — the Add Widget /
+  // AtD panels render an "Add to Favorites" button.
   supportsFavorites?: boolean;
-  // When true, tapping this entry's favourites-folder icon dispatches
+  // When true, tapping this entry's favourite tile dispatches
   // `openFavoriteItemSideEffect`. Set only when the owning feature registers an
-  // open handler — omit for widget-only addables (e.g. the Favorites folder).
+  // open handler — omit for widget-only addables.
   openFromFavorites?: boolean;
   createCard: () => { payload: DashboardCardPayload; gridSize: { w: number; h: number } };
 };
@@ -168,7 +158,7 @@ export type DashboardAddRequest =
   | { kind: string; size: { w: number; h: number }; entry: AddableDashboardCard }
   | { kind: 'product:widget'; size: { w: number; h: number }; product: Product };
 
-export type DashboardAddOutcome = { ok: boolean; pageIndex?: number };
+export type DashboardAddOutcome = { ok: boolean };
 
 // Uniform add dispatch keyed by content `kind`. Each content provider registers
 // exactly one handler that resolves its own kind (returns a Promise) and returns
@@ -189,7 +179,7 @@ export const dashboardCardSDK = createSDK({
     addable: addableDashboardCardsPipeline,
     add: dashboardCardAddTransformer,
     open: openFavoriteItemSideEffect,
-    folderItemContent: folderItemContentTransformer,
+    favoriteItemContent: favoriteItemContentTransformer,
     addWidgetPanel: addWidgetPanelTransformer,
     addToDashboardModal: addToDashboardModalTransformer,
   },

@@ -12,12 +12,7 @@ const onIntlError: ComponentProps<typeof IntlProvider>['onError'] = err => {
 };
 
 const seedFavorites = (ids: string[]) => {
-  mainDashboardLayoutResource.instead(() =>
-    of({
-      pages: [[{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } }]],
-      activePageIndex: 0,
-    }),
-  );
+  mainDashboardResource.instead(() => of({ board: [], favorites: ids }));
 
   const records = ids.map(id => ({
     baseName: id,
@@ -33,16 +28,16 @@ const seedFavorites = (ids: string[]) => {
   productsResource.instead(() => of(records));
 };
 
-import { FAVORITES_FOLDER_ID, foldersUseCase, mainDashboardLayoutResource } from '@/domains/application';
+import { favoritesUseCase, mainDashboardResource } from '@/domains/application';
 import { type PersistedProduct, productsResource } from '@/domains/product';
 import { openFavoriteItemSideEffect } from '@/features/dashboard';
 import { addToFavoritesDialogOpen } from '../state/addToFavoritesDialog';
 
 import { FavoritesFullscreen } from './FavoritesFullscreen';
 
-// The folder write is a use-case method on a plain object, spied in place: the hook is a
+// The favourites write is a use-case method on a plain object, spied in place: the hook is a
 // `useAction` wrapper over it, so the real hook runs and the spy sees the item id.
-const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mockResolvedValue(true);
+const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 
 const renderPage = () =>
   render(
@@ -57,7 +52,7 @@ const openFavoriteItem = vi.fn();
 
 describe('FavoritesFullscreen', () => {
   beforeEach(() => {
-    removeItemFromFolder.mockClear();
+    removeFromFavorites.mockClear();
     openFavoriteItem.mockClear();
     openFavoriteItemSideEffect.registerHandler({ available: () => true, body: openFavoriteItem });
     seedFavorites(['coinflip', 'staking']);
@@ -83,7 +78,7 @@ describe('FavoritesFullscreen', () => {
   it('removes a product from favorites', () => {
     renderPage();
     screen.getAllByTestId('favorites-card-remove')[0]!.click();
-    expect(removeItemFromFolder).toHaveBeenCalledWith('coinflip');
+    expect(removeFromFavorites).toHaveBeenCalledWith('coinflip');
   });
 
   it('filters the grid by the search query', () => {

@@ -13,11 +13,12 @@ import { DashboardPage } from '../page-objects/DashboardPage';
 import { ProductWidgetModalPage } from '../page-objects/ProductWidgetModalPage';
 import { WidgetCardPage } from '../page-objects/WidgetCardPage';
 
-const { Given, When, Then } = createBdd(authenticatedTest);
+const { Given, When, Then, After } = createBdd(authenticatedTest);
 
-// A narrow window: width clamps to the 800px window minimum, well under the
-// dashboard grid's 1366px min-width, so the grid is forced to overflow.
+// A narrow window: the width is the 800px window minimum.
 const NARROW_WINDOW = { width: 800, height: 800 };
+
+let boundsBeforeNarrowWindow: { width: number; height: number } | null = null;
 
 // Seeds write via raw IndexedDB, which Dexie's liveQuery does NOT observe, so a
 // reload is required for the dashboard to re-read the seeded layout. The
@@ -78,12 +79,32 @@ Then('the empty dashboard state is shown', async ({ authenticatedApp }) => {
 });
 
 When('the user shrinks the window', async ({ authenticatedApp }) => {
-  await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
+  boundsBeforeNarrowWindow = await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
+  await expect
+    .poll(() => authenticatedApp.window.evaluate(() => window.innerWidth), { timeout: DEFAULT_TIMEOUT })
+    .toBeLessThanOrEqual(NARROW_WINDOW.width);
 });
 
-Then('the dashboard grid scrolls horizontally', async ({ authenticatedApp }) => {
+// The authenticated worker reuses one window across scenarios, so a narrowed window is restored after each one.
+After({ tags: '@narrow-window' }, async ({ authenticatedApp }) => {
+  const kept = boundsBeforeNarrowWindow;
+  if (kept === null) return;
+  await setWindowSize(authenticatedApp.app, kept);
+  boundsBeforeNarrowWindow = null;
+  await expect
+    .poll(() => authenticatedApp.window.evaluate(() => window.innerWidth), { timeout: DEFAULT_TIMEOUT })
+    .toBeGreaterThan(NARROW_WINDOW.width);
+});
+
+Then('every dashboard card fits the grid width', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  await expect.poll(() => dashboard.isGridHorizontallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+  // The cards' positions ease into place after a resize.
+  await expect.poll(() => dashboard.cardsFitGridWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+});
+
+Then('the dashboard columns fill the grid width', async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  await expect.poll(() => dashboard.gridLayoutFillsWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });
 
 // --- 3.2 Add Widgets & Favorites --------------------------------------------
@@ -127,8 +148,8 @@ Then('a product widget appears on the dashboard', async ({ authenticatedApp }) =
   await new DashboardPage(authenticatedApp.window).expectProductWidgetVisible();
 });
 
-Then('a favorites folder with an icon appears on the dashboard', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderWithIcon();
+Then('a favorite icon appears in the favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectFavoriteInRow();
 });
 
 Then('re-opening the add-to-dashboard modal shows Open for the widget', async ({ authenticatedApp }) => {
@@ -219,18 +240,19 @@ Then('no product widget remains on the dashboard', async ({ authenticatedApp }) 
   await new WidgetCardPage(authenticatedApp.window).expectGone();
 });
 
-// --- 3.4 Favorites Folder ----------------------------------------------------
+// --- 3.4 Favorites row -------------------------------------------------------
 
-Given('the dashboard has no favorites folder', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderAbsent();
+// The per-test reset wipes `dashboardLayouts`, so a test starts with no favourites.
+Given('the dashboard has no favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectNoFavoritesRow();
 });
 
-When('the user removes the favorites folder via its card menu', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).removeFavoritesFolder();
+When('the user removes the favorite from the favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).removeFirstFavorite();
 });
 
-Then('the favorites folder is removed', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderHidden();
+Then('the favorites row is gone', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectNoFavoritesRow();
 });
 
 // --- 5.2.2 Widget not-found (seeded) -----------------------------------------
@@ -250,28 +272,43 @@ Then('the product widget shows the not-found state', async ({ authenticatedApp }
   await new DashboardPage(authenticatedApp.window).expectWidgetNotFound();
 });
 
-// --- 3.1.4 Pagination (seeded multi-page layout) -----------------------------
+// --- Board (seeded layout saved before the board) ----------------------------
 
-// Two pages, each holding one widget card, so the toolbar renders two page dots.
+// One product widget card per page, the products seeded with no widget
+// executable so no card waits on a webview.
+async function seedPagedDashboard(page: Page, pageCount: number) {
+  const productIds = Array.from({ length: pageCount }, (_, index) => `page-${index + 1}-widget-xyz.dot`);
+  await seedProducts(
+    page,
+    productIds.map(baseName => ({ baseName, withWidget: false })),
+  );
+  await seedDashboardPages(page, productIds);
+  await reloadAuthenticatedDashboard(page);
+}
+
 Given('a two-page dashboard is seeded', async ({ authenticatedApp }) => {
-  const pageOne = 'page-one-widget-xyz.dot';
-  const pageTwo = 'page-two-widget-xyz.dot';
-  await seedProducts(authenticatedApp.window, [
-    { baseName: pageOne, withWidget: false },
-    { baseName: pageTwo, withWidget: false },
-  ]);
-  await seedDashboardPages(authenticatedApp.window, [pageOne, pageTwo]);
-  await reloadAuthenticatedDashboard(authenticatedApp.window);
+  await seedPagedDashboard(authenticatedApp.window, 2);
 });
 
-Then('the dashboard shows {int} page indicator dots', async ({ authenticatedApp }, count: number) => {
-  await new DashboardPage(authenticatedApp.window).expectPaginationTabCount(count);
+Given('a four-page dashboard is seeded', async ({ authenticatedApp }) => {
+  await seedPagedDashboard(authenticatedApp.window, 4);
 });
 
-When('the user selects dashboard page {int}', async ({ authenticatedApp }, page: number) => {
-  await new DashboardPage(authenticatedApp.window).selectPage(page - 1);
+Then('the dashboard shows {int} product widgets', async ({ authenticatedApp }, count: number) => {
+  await new DashboardPage(authenticatedApp.window).expectProductWidgetCount(count);
 });
 
-Then('dashboard page {int} is active', async ({ authenticatedApp }, page: number) => {
-  await new DashboardPage(authenticatedApp.window).expectPageActive(page - 1);
+Then("the second page's widget sits below the first page's widget", async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  await expect.poll(() => dashboard.isProductWidgetBelow(1, 0), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+});
+
+Then('the dashboard grid scrolls vertically', async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  // Each poll turns the wheel again, so a wheel that lands before the seeded board has laid out is retried.
+  await expect.poll(() => dashboard.scrollGridDownByWheel(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+});
+
+Then('the dashboard toolbar is visible', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectToolbarInViewport();
 });

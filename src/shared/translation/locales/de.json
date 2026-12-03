@@ -73,7 +73,6 @@
         "title": "Keine Ergebnisse",
         "description": "Passe deine Suche an."
       },
-      "openFullscreenAria": "Favoriten öffnen",
       "addAria": "Zu Favoriten hinzufügen",
       "removeAria": "Aus Favoriten entfernen",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Dashboard",
       "toolbar": {
-        "ariaLabel": "Dashboard-Aktionen",
-        "pagesLabel": "Dashboard-Seiten",
-        "switchToPage": "Zu Seite {number} wechseln"
+        "ariaLabel": "Dashboard-Aktionen"
       },
       "menu": {
         "addToFavorites": "Zu Favoriten hinzufügen",
@@ -511,6 +508,7 @@
         "add": "Hinzufügen",
         "open": "Öffnen",
         "noSupportedSizes": "Das Widget hat keine unterstützten Größen zum Hinzufügen.",
+        "loadingSizes": "Größen werden geladen…",
         "searchPlaceholder": "{tld}-Adresse eingeben, um Apps zu finden",
         "searchAriaLabel": "Apps durchsuchen",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Chat-Widget",
             "description": "Schnellzugriff auf deine Chats"
-          },
-          "favorites": {
-            "title": "Favoriten",
-            "description": "Ordner für deine Lieblings-Produktverknüpfungen"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Widget löschen"
       },
       "favorites": {
-        "title": "Favoriten",
-        "removeFolder": "Ordner entfernen",
         "removeProduct": "Widget entfernen",
-        "empty": "Noch keine Favoriten",
-        "emptyPlaceholder": "Speichere deine Lieblings-Apps für den schnellen Zugriff",
-        "browseApps": "Apps durchsuchen",
         "viewMore": "Mehr anzeigen"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Größe",
         "sizeSmall": "Klein",
         "sizeMedium": "Mittel",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Groß",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Dashboard aufräumen",
         "reload": "Widget neu laden",
         "removeWidget": "Widget entfernen"

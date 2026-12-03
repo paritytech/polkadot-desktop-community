@@ -137,23 +137,22 @@ export const TEST_IDS = {
   // Dashboard Toolbar
   dashboardEditModeToggle: 'dashboard-edit-mode-toggle',
   dashboardAddWidgetButton: 'dashboard-add-widget-button',
-  dashboardPaginationTab: 'dashboard-pagination-tab',
-  dashboardPager: 'dashboard-pager',
 
   // Dashboard layout & cards
   dashboardGrid: 'dashboard-grid',
   dashboardEmptyState: 'dashboard-empty-state',
   dashboardEmptyStateAddWidget: 'dashboard-empty-state-add-widget',
   dashboardProductWidget: 'dashboard-product-widget',
-  dashboardFavoritesFolder: 'dashboard-favorites-folder',
   dashboardFavoriteIcon: 'dashboard-favorite-icon',
   dashboardFavoritesViewMore: 'dashboard-favorites-view-more',
+  dashboardFavoritesRow: 'dashboard-favorites-row',
+  dashboardFavoriteMenuTrigger: 'dashboard-favorite-menu-trigger',
+  dashboardFavoriteRemove: 'dashboard-favorite-remove',
   dashboardWidgetMenuTrigger: 'dashboard-widget-menu-trigger',
   dashboardWidgetMenuRemove: 'dashboard-widget-menu-remove',
   dashboardWidgetFullscreenButton: 'dashboard-widget-fullscreen-button',
 
   // Favorites (fullscreen SPA)
-  favoritesWidgetFullscreenButton: 'favorites-widget-fullscreen-button',
   favoritesFullscreen: 'favorites-fullscreen',
   favoritesSearchInput: 'favorites-search-input',
   favoritesCard: 'favorites-card',

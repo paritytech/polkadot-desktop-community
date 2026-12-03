@@ -73,7 +73,6 @@
         "title": "لا توجد نتائج",
         "description": "حاول تعديل بحثك."
       },
-      "openFullscreenAria": "فتح المفضلة",
       "addAria": "إضافة إلى المفضلة",
       "removeAria": "إزالة من المفضلة",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "لوحة التحكم",
       "toolbar": {
-        "ariaLabel": "إجراءات لوحة التحكم",
-        "pagesLabel": "صفحات لوحة التحكم",
-        "switchToPage": "الانتقال إلى الصفحة {number}"
+        "ariaLabel": "إجراءات لوحة التحكم"
       },
       "menu": {
         "addToFavorites": "إضافة إلى المفضلة",
@@ -511,6 +508,7 @@
         "add": "إضافة",
         "open": "فتح",
         "noSupportedSizes": "لا تتوفر لهذه الأداة أحجام مدعومة للإضافة.",
+        "loadingSizes": "جارٍ تحميل الأحجام…",
         "searchPlaceholder": "أدخل عنوان ‎{tld} للعثور على التطبيقات",
         "searchAriaLabel": "البحث عن تطبيقات",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "أداة الدردشة",
             "description": "وصول سريع إلى دردشاتك"
-          },
-          "favorites": {
-            "title": "المفضلة",
-            "description": "مجلد لاختصارات منتجاتك المفضلة"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "حذف الأداة"
       },
       "favorites": {
-        "title": "المفضلة",
-        "removeFolder": "إزالة المجلد",
         "removeProduct": "إزالة الأداة",
-        "empty": "لا توجد مفضلات بعد",
-        "emptyPlaceholder": "احفظ تطبيقاتك المفضلة للوصول السريع إليها",
-        "browseApps": "تصفّح التطبيقات",
         "viewMore": "عرض المزيد"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "الحجم",
         "sizeSmall": "صغير",
         "sizeMedium": "متوسط",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "كبير",
-        "sizeHorizontal": "أفقي",
         "cleanup": "تنظيم لوحة التحكم",
         "reload": "إعادة تحميل الأداة",
         "removeWidget": "إزالة الأداة"

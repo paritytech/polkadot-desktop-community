@@ -73,7 +73,6 @@
         "title": "Sin resultados",
         "description": "Prueba a ajustar tu búsqueda."
       },
-      "openFullscreenAria": "Abrir Favoritos",
       "addAria": "Añadir a Favoritos",
       "removeAria": "Quitar de Favoritos",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "Panel",
       "toolbar": {
-        "ariaLabel": "Acciones del panel",
-        "pagesLabel": "Páginas del panel",
-        "switchToPage": "Cambiar a la página {number}"
+        "ariaLabel": "Acciones del panel"
       },
       "menu": {
         "addToFavorites": "Añadir a Favoritos",
@@ -511,6 +508,7 @@
         "add": "Añadir",
         "open": "Abrir",
         "noSupportedSizes": "El widget no tiene tamaños compatibles para añadirlo.",
+        "loadingSizes": "Cargando tamaños…",
         "searchPlaceholder": "Introduce una dirección {tld} para encontrar apps",
         "searchAriaLabel": "Buscar apps",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "Widget de chat",
             "description": "Acceso rápido a tus chats"
-          },
-          "favorites": {
-            "title": "Favoritos",
-            "description": "Carpeta para tus accesos directos favoritos"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "Eliminar widget"
       },
       "favorites": {
-        "title": "Favoritos",
-        "removeFolder": "Quitar carpeta",
         "removeProduct": "Quitar widget",
-        "empty": "Todavía no hay favoritos",
-        "emptyPlaceholder": "Guarda tus apps favoritas para acceder rápido",
-        "browseApps": "Explorar apps",
         "viewMore": "Ver más"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "Tamaño",
         "sizeSmall": "Pequeño",
         "sizeMedium": "Mediano",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "Grande",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Limpiar el panel",
         "reload": "Recargar widget",
         "removeWidget": "Quitar widget"

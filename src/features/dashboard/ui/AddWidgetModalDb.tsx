@@ -23,11 +23,11 @@ import {
 import { type AddWidgetSidebarEntry } from './add-widget/types';
 
 type AddWidgetModalDbProps = {
-  dashboardPages: DashboardCard[][];
+  dashboardCards: DashboardCard[];
   favoriteProductIds: ReadonlySet<string>;
   isOpen: boolean;
-  onClose: () => void;
-  onNavigateToDashboardPage: (pageIndex: number) => void;
+  onClose: VoidFunction;
+  onViewDashboard: VoidFunction;
 };
 
 const SidebarItemIcon = ({ entry }: { entry: AddWidgetSidebarEntry }) => {
@@ -43,11 +43,13 @@ const SidebarItemIcon = ({ entry }: { entry: AddWidgetSidebarEntry }) => {
 const SidebarItem = ({
   entry,
   label,
+  caption,
   isSelected,
   onClick,
 }: {
   entry: AddWidgetSidebarEntry;
   label: string;
+  caption?: string;
   isSelected: boolean;
   onClick: () => void;
 }) => {
@@ -57,14 +59,17 @@ const SidebarItem = ({
       data-testid={TEST_IDS.addWidgetSidebarItem}
       aria-pressed={isSelected}
       className={cnTw(
-        'flex h-control w-full items-center rounded-md px-3 text-start transition-colors',
+        'flex min-h-12 w-full items-center rounded-md px-3 py-2 text-start transition-colors',
         isSelected ? 'bg-bg-selection-container-hover' : 'hover:bg-bg-selection-container-hover',
       )}
       onClick={onClick}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
         <SidebarItemIcon entry={entry} />
-        <span className="truncate text-sm font-normal text-fg-primary">{label}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-normal text-fg-primary">{label}</span>
+          {caption ? <span className="truncate text-xs text-fg-secondary">{caption}</span> : null}
+        </span>
       </div>
     </button>
   );
@@ -80,11 +85,11 @@ const SelectedEntryPanel = ({ entry, context }: { entry: AddWidgetSidebarEntry; 
 };
 
 export const AddWidgetModalDb = ({
-  dashboardPages,
+  dashboardCards,
   favoriteProductIds,
   isOpen,
   onClose,
-  onNavigateToDashboardPage,
+  onViewDashboard,
 }: AddWidgetModalDbProps) => {
   const { t } = useTranslation();
   const titleId = useId();
@@ -96,7 +101,7 @@ export const AddWidgetModalDb = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   // Drive the shared open-state so catalog providers (e.g. published listings) only
-  // load while the modal is open, preserving the prior `usePublishedWidgetListings(isOpen)`.
+  // load while the modal is open.
   useEffect(() => {
     addWidgetModalOpen.set(isOpen);
   }, [isOpen]);
@@ -152,8 +157,8 @@ export const AddWidgetModalDb = ({
   };
 
   const panelContext = useMemo<AddWidgetPanelContext>(
-    () => ({ dashboardPages, favoriteProductIds, onNavigateToDashboardPage }),
-    [dashboardPages, favoriteProductIds, onNavigateToDashboardPage],
+    () => ({ dashboardCards, favoriteProductIds, onViewDashboard }),
+    [dashboardCards, favoriteProductIds, onViewDashboard],
   );
 
   return (
@@ -197,6 +202,7 @@ export const AddWidgetModalDb = ({
                           key={entry.id}
                           entry={entry}
                           label={getEntryLabel(entry)}
+                          caption={entry.source === 'contributed' ? entry.entry.caption : undefined}
                           isSelected={selectedEntryId === entry.id}
                           onClick={() => setSelectedEntryId(entry.id)}
                         />

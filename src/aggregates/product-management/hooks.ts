@@ -6,7 +6,7 @@ import { productManagementUseCase } from './productManagementUseCase';
 
 // The use case method is already a stable reference and returns the Promise the
 // add-widget panel's `onSelectProduct` expects. No `useAction` here: the caller
-// consumes the returned `{ ok, pageIndex }` inline and owns its own toasts.
+// consumes the returned `{ ok }` inline and owns its own toasts.
 export const useAddProductToDashboard = () => productManagementUseCase.addProductToDashboard;
 
 export const useForgetProduct = () => {

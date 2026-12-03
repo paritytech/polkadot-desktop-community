@@ -14,8 +14,8 @@ import {
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
-import { useAddToFavorites, useFavoriteProductIds, useRemoveItemFromFolder } from '@/domains/application';
-import { browseService, dotNsService, useDotNsTld, usePublishedAppListings } from '@/domains/product';
+import { useAddToFavorites, useFavoriteProductIds, useRemoveFromFavorites } from '@/domains/application';
+import { catalogService, dotNsService, useCatalogListings, useDotNsTld } from '@/domains/product';
 import { favoritesService } from '../service';
 
 import { FavoriteProductCard } from './FavoriteProductCard';
@@ -26,16 +26,16 @@ type Props = {
 };
 
 // The "Add to Favorites" dialog (macro node 1533-17054): a searchable grid of the
-// published SPA (`app`-modality) catalog — the same browse source the Add-Widget
-// modal uses, filtered to SPA instead of widget. Each card carries a favorite
+// published SPA (`app` kind) catalog — the same catalog the Add-Widget modal
+// uses, for the `app` kind instead of `widget`. Each card carries a favorite
 // toggle (add / remove); membership is read live so the toggle reflects state.
 export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
   const { t } = useTranslation();
-  // Gated on `isOpen` so the browse-chain listing only loads while the dialog is up.
-  const { data: listings, pending, error, refresh } = usePublishedAppListings(isOpen);
+  // Gated on `isOpen` so the catalog only syncs while the dialog is up.
+  const { data: listings, pending, error, refresh } = useCatalogListings('app', isOpen);
   const { data: favoriteIds, pending: favoritesPending } = useFavoriteProductIds();
   const { addToFavorites } = useAddToFavorites();
-  const { removeItemFromFolder } = useRemoveItemFromFolder();
+  const { removeFromFavorites } = useRemoveFromFavorites();
   const [query, setQuery] = useState('');
 
   // Snapshot the already-favorite ids the moment the dialog opens. The list shows
@@ -60,9 +60,9 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
   const products = useMemo(
     () =>
       listings
-        .map(listing => browseService.productPreviewFromListing(listing, browseService.listingBaseName(listing, tld)))
+        .map(listing => catalogService.productPreviewFromListing(listing))
         .filter(product => !excludedAtOpen.has(product.baseName)),
-    [listings, excludedAtOpen, tld],
+    [listings, excludedAtOpen],
   );
 
   const visibleProducts = useMemo(
@@ -73,7 +73,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
   const hasQuery = query.trim().length > 0;
 
   const toggle = (baseName: string) => {
-    if (favoriteIds.has(baseName)) removeItemFromFolder(baseName);
+    if (favoriteIds.has(baseName)) removeFromFavorites(baseName);
     else addToFavorites(baseName);
   };
 

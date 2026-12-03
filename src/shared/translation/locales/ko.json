@@ -73,7 +73,6 @@
         "title": "결과 없음",
         "description": "검색어를 변경해 보세요."
       },
-      "openFullscreenAria": "즐겨찾기 열기",
       "addAria": "즐겨찾기에 추가",
       "removeAria": "즐겨찾기에서 제거",
       "addDialog": {
@@ -483,9 +482,7 @@
     "dashboard": {
       "title": "대시보드",
       "toolbar": {
-        "ariaLabel": "대시보드 작업",
-        "pagesLabel": "대시보드 페이지",
-        "switchToPage": "{number} 페이지로 전환"
+        "ariaLabel": "대시보드 작업"
       },
       "menu": {
         "addToFavorites": "즐겨찾기에 추가",
@@ -511,6 +508,7 @@
         "add": "추가",
         "open": "열기",
         "noSupportedSizes": "이 위젯은 추가할 수 있는 크기가 없습니다.",
+        "loadingSizes": "크기 불러오는 중…",
         "searchPlaceholder": "{tld} 주소를 입력해 앱을 찾으세요",
         "searchAriaLabel": "앱 검색",
         "cards": {
@@ -521,10 +519,6 @@
           "chat": {
             "title": "채팅 위젯",
             "description": "채팅에 빠르게 접근하세요"
-          },
-          "favorites": {
-            "title": "즐겨찾기",
-            "description": "자주 쓰는 제품 바로가기를 모아두는 폴더"
           }
         },
         "toast": {
@@ -548,12 +542,7 @@
         "deleteWidget": "위젯 삭제"
       },
       "favorites": {
-        "title": "즐겨찾기",
-        "removeFolder": "폴더 제거",
         "removeProduct": "위젯 제거",
-        "empty": "아직 즐겨찾기가 없습니다",
-        "emptyPlaceholder": "자주 쓰는 앱을 저장해 빠르게 접근하세요",
-        "browseApps": "앱 둘러보기",
         "viewMore": "더 보기"
       },
       "empty": {
@@ -564,8 +553,8 @@
         "sizeLabel": "크기",
         "sizeSmall": "작게",
         "sizeMedium": "보통",
+        "sizeThreeQuarters": "3/4",
         "sizeLarge": "크게",
-        "sizeHorizontal": "가로",
         "cleanup": "대시보드 정리",
         "reload": "위젯 새로고침",
         "removeWidget": "위젯 제거"
