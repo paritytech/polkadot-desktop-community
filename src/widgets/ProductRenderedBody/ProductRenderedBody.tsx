@@ -5,12 +5,13 @@ import * as v from 'valibot';
 
 import { hexString } from '@/shared/types';
 import { useProductWorkerInstance, useWorkerDemand } from '@/aggregates/product-workers';
-import { type ActionHandler, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
+import { type ActionHandler, type RenderStatus, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
 
 type Props = {
   productId: string;
   context: RenderContext;
   payload: Uint8Array;
+  onStatusChange?: (status: RenderStatus) => void;
 };
 
 const NO_SUBSCRIPTION = () => {};
@@ -33,7 +34,7 @@ const NO_SUBSCRIPTION = () => {};
  * all: without it there is no running worker to ask, and the core's render reference can
  * keep a worker alive but cannot start one.
  */
-export const ProductRenderedBody = memo(({ productId, context, payload }: Props) => {
+export const ProductRenderedBody = memo(({ productId, context, payload, onStatusChange }: Props) => {
   useWorkerDemand(productId);
   const instance = useProductWorkerInstance(productId);
 
@@ -76,5 +77,5 @@ export const ProductRenderedBody = memo(({ productId, context, payload }: Props)
     [instance, context, productId],
   );
 
-  return <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} />;
+  return <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} onStatusChange={onStatusChange} />;
 });

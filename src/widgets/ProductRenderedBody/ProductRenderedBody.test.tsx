@@ -185,6 +185,19 @@ describe('ProductRenderedBody', () => {
     expect(screen.queryByText('hello')).toBeNull();
   });
 
+  it("reports the body's render status", () => {
+    const onStatusChange = vi.fn();
+    const { provider, sink } = createProvider();
+    registerInstance(provider);
+    render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} onStatusChange={onStatusChange} />);
+
+    act(() => sink().onUpdate(text('hi')));
+    expect(onStatusChange).toHaveBeenLastCalledWith('drawn');
+
+    act(() => sink().onError?.(new Error('render failed')));
+    expect(onStatusChange).toHaveBeenLastCalledWith('failed');
+  });
+
   it('draws nothing without a worker', () => {
     const { container } = render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} />);
 
