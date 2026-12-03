@@ -1,35 +1,20 @@
-import { useCallback } from 'react';
-
 import { Button, Dialog, SurfaceHeader, toast } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
 import { type PocketCardOffer, useAddPocketCard } from '@/domains/product';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
-import { type ActionHandler, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
 
 import { PocketCardFrame } from './PocketCardFrame';
+import { PocketStaticFace } from './PocketStaticFace';
 
 type Props = {
   offer: PocketCardOffer;
   onClose: VoidFunction;
 };
 
-// A face drawn from a stored preview is inert: no worker sits behind it to receive the user's actions.
-const ignoreAction: ActionHandler = () => {};
-
 export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
   const { t } = useTranslation();
   const header = useProductHeaderProps({ product: offer.product });
   const addCard = useAddPocketCard();
-  const { face } = offer;
-
-  const subscribe = useCallback<SubscribeToNode>(
-    sink => {
-      sink.onNode(face);
-      return () => {};
-    },
-    [face],
-  );
-
   const handleAdd = () => {
     addCard.run(offer).subscribe({
       complete: () => {
@@ -59,7 +44,7 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
           </Dialog.Description>
         </SurfaceHeader.Root>
         <PocketCardFrame>
-          <RendererTree productId={offer.product.baseName} subscribe={subscribe} onAction={ignoreAction} />
+          <PocketStaticFace productId={offer.product.baseName} face={offer.face} />
         </PocketCardFrame>
         <Dialog.Footer>
           <Button horizontalSize="fill" disabled={addCard.pending} onClick={onClose}>
