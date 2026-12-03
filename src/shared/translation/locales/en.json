@@ -1261,6 +1261,12 @@
         "unsupported": "This Pocket link isn't supported",
         "failed": "This Pocket link could not be opened. Try again."
       },
+      "widget": {
+        "title": "Pocket",
+        "description": "Cards from your products",
+        "cardTitle": "Pocket widget",
+        "cardDescription": "Your Pocket cards on the dashboard"
+      },
       "popover": {
         "title": "Pocket",
         "emptyTitle": "Your Pocket is empty",
