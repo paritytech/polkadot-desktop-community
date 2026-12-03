@@ -12,7 +12,7 @@ export const FavoritesRow = () => {
   if (ids.length === 0) return null;
 
   return (
-    <div data-testid={TEST_IDS.dashboardFavoritesRow} className="w-full shrink-0 px-4 pt-16 pb-8">
+    <div data-testid={TEST_IDS.dashboardFavoritesRow} className="w-full shrink-0 px-4 pt-6 pb-5">
       <FavoritesLine ids={ids} />
     </div>
   );

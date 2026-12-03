@@ -20,7 +20,7 @@ export const SettingsPage = memo(() => {
     <div className="flex size-full h-full gap-2 p-2">
       <aside
         style={sideMenuStyle}
-        className="chrome-rim flex min-w-60 shrink-0 flex-col overflow-hidden rounded-surface bg-chrome-surface"
+        className="chrome-rim flex shrink-0 flex-col overflow-hidden rounded-surface bg-chrome-surface"
       >
         <div className="flex min-h-0 flex-1 scroll-below-header-12 flex-col overflow-y-auto">
           <SurfaceHeader.Root inset="bar" sticky>

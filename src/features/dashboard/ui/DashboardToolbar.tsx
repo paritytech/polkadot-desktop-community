@@ -20,6 +20,7 @@ export const DashboardToolbar = ({ onAddWidget }: DashboardToolbarProps) => {
       <Button
         type="button"
         size="sm"
+        variant="ghost"
         aria-label={addWidgetLabel}
         data-testid={TEST_IDS.dashboardAddWidgetButton}
         icon={<Grid2x2PlusIcon className="-scale-y-100" />}

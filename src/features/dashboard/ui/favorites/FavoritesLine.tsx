@@ -10,7 +10,7 @@ import {
 import { SortableContext, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { useRef, useState } from 'react';
 
-import { DropdownMenu, IconButton } from '@/shared/components';
+import { ContextMenu, DropdownMenu, IconButton } from '@/shared/components';
 import { useElementSize } from '@/shared/hooks';
 import { ArrowUpRightIcon, EllipsisIcon, TrashIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
@@ -54,45 +54,58 @@ const FavoriteItem = ({ itemId, isDragging, isMenuOpen, onMenuOpenChange, onOpen
   };
 
   return (
-    <div className="group/favorite relative">
-      <button
-        type="button"
-        data-testid={TEST_IDS.dashboardFavoriteIcon}
-        className="flex pressable cursor-pointer rounded-xl focus-visible:ring-4 focus-visible:ring-stroke-tertiary/35 focus-visible:ring-offset-0 focus-visible:outline-none"
-        onClick={handleOpen}
-      >
-        <FavoriteItemContent itemId={itemId} />
-      </button>
+    <ContextMenu.Root>
+      <ContextMenu.Trigger asChild>
+        <div className="group/favorite relative">
+          <button
+            type="button"
+            data-testid={TEST_IDS.dashboardFavoriteIcon}
+            className="flex pressable cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
+            data-no-app-focus
+            onClick={handleOpen}
+          >
+            <FavoriteItemContent itemId={itemId} />
+          </button>
 
-      <DropdownMenu.Root open={isMenuOpen} onOpenChange={open => onMenuOpenChange(itemId, open)}>
-        <span
-          className={cnTw(
-            'absolute end-1 top-0 flex transition-opacity motion-reduce:transition-none',
-            isMenuOpen && 'opacity-100',
-            !isMenuOpen && (isDragging ? 'opacity-0' : 'opacity-0 group-hover/favorite:opacity-100 focus-within:opacity-100'),
-          )}
-        >
-          <DropdownMenu.Trigger asChild>
-            <IconButton
-              size="sm"
-              variant="raised"
-              label={t('common.action.moreDetails')}
-              data-testid={TEST_IDS.dashboardFavoriteMenuTrigger}
+          <DropdownMenu.Root open={isMenuOpen} onOpenChange={open => onMenuOpenChange(itemId, open)}>
+            <span
+              className={cnTw(
+                'absolute end-1 top-0 flex transition-opacity motion-reduce:transition-none',
+                isMenuOpen && 'opacity-100',
+                !isMenuOpen && (isDragging ? 'opacity-0' : 'opacity-0 group-hover/favorite:opacity-100 focus-within:opacity-100'),
+              )}
             >
-              <EllipsisIcon />
-            </IconButton>
-          </DropdownMenu.Trigger>
-        </span>
-        <DropdownMenu.Content align="end">
-          <div className="w-52.5">
-            <DropdownMenu.Item variant="danger" data-testid={TEST_IDS.dashboardFavoriteRemove} onSelect={handleRemove}>
-              <TrashIcon className="size-4" />
-              <span className="flex-1">{t('feature.dashboard.favorites.removeProduct')}</span>
-            </DropdownMenu.Item>
-          </div>
-        </DropdownMenu.Content>
-      </DropdownMenu.Root>
-    </div>
+              <DropdownMenu.Trigger asChild>
+                <IconButton
+                  size="sm"
+                  variant="raised"
+                  label={t('common.action.moreDetails')}
+                  data-testid={TEST_IDS.dashboardFavoriteMenuTrigger}
+                >
+                  <EllipsisIcon />
+                </IconButton>
+              </DropdownMenu.Trigger>
+            </span>
+            <DropdownMenu.Content align="end">
+              <div className="w-52.5">
+                <DropdownMenu.Item variant="danger" data-testid={TEST_IDS.dashboardFavoriteRemove} onSelect={handleRemove}>
+                  <TrashIcon className="size-4" />
+                  <span className="flex-1">{t('feature.dashboard.favorites.removeProduct')}</span>
+                </DropdownMenu.Item>
+              </div>
+            </DropdownMenu.Content>
+          </DropdownMenu.Root>
+        </div>
+      </ContextMenu.Trigger>
+      <ContextMenu.Content>
+        <div className="w-52.5">
+          <ContextMenu.Item variant="danger" data-testid={TEST_IDS.dashboardFavoriteRemove} onSelect={handleRemove}>
+            <TrashIcon className="size-4" />
+            <span className="flex-1">{t('feature.dashboard.favorites.removeProduct')}</span>
+          </ContextMenu.Item>
+        </div>
+      </ContextMenu.Content>
+    </ContextMenu.Root>
   );
 };
 
@@ -108,7 +121,8 @@ const ViewMoreTile = () => {
     <button
       type="button"
       data-testid={TEST_IDS.dashboardFavoritesViewMore}
-      className="flex w-24 pressable cursor-pointer flex-col items-center gap-2 rounded-xl focus-visible:ring-4 focus-visible:ring-stroke-tertiary/35 focus-visible:ring-offset-0 focus-visible:outline-none"
+      className="flex w-24 pressable cursor-pointer flex-col items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
+      data-no-app-focus
       onClick={handleOpen}
     >
       <span className="flex size-11 items-center justify-center">

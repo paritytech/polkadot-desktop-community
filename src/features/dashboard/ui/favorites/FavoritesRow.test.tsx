@@ -138,4 +138,21 @@ describe('FavoritesRow', () => {
 
     expect(removeFromFavorites).toHaveBeenCalledWith('a');
   });
+
+  it('removes a favourite from its context menu', async () => {
+    const user = userEvent.setup();
+    const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
+    setLineWidth(1280);
+    serveFavorites(['a', 'b']);
+
+    renderRow();
+
+    const [, secondTile] = await screen.findAllByTestId(TEST_IDS.dashboardFavoriteIcon);
+    if (!secondTile) throw new Error('no second favourite tile rendered');
+    await user.pointer({ keys: '[MouseRight]', target: secondTile });
+    await screen.findByRole('menu');
+    await user.click(screen.getByTestId(TEST_IDS.dashboardFavoriteRemove));
+
+    expect(removeFromFavorites).toHaveBeenCalledWith('b');
+  });
 });

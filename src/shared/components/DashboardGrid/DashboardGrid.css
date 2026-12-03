@@ -29,6 +29,89 @@
   transition-property: transform;
 }
 
+/*
+ * Each edge of the scroller fades while there is more content past it. The fade depths are driven by the
+ * scroller's own scroll timelines: an axis with nothing to scroll has an inactive timeline, so its edges
+ * keep the 0px initial value and stay sharp.
+ */
+@property --dashboard-fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --dashboard-fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --dashboard-fade-left {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --dashboard-fade-right {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes dashboard-fade-top {
+  to {
+    --dashboard-fade-top: 32px;
+  }
+}
+
+@keyframes dashboard-fade-bottom {
+  from {
+    --dashboard-fade-bottom: 32px;
+  }
+}
+
+@keyframes dashboard-fade-left {
+  to {
+    --dashboard-fade-left: 32px;
+  }
+}
+
+@keyframes dashboard-fade-right {
+  from {
+    --dashboard-fade-right: 32px;
+  }
+}
+
+.dashboard-grid-scroller {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--dashboard-fade-top),
+      #000 calc(100% - var(--dashboard-fade-bottom)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--dashboard-fade-left),
+      #000 calc(100% - var(--dashboard-fade-right)),
+      transparent
+    );
+  mask-composite: intersect;
+  animation:
+    dashboard-fade-top linear both,
+    dashboard-fade-bottom linear both,
+    dashboard-fade-left linear both,
+    dashboard-fade-right linear both;
+  animation-timeline: scroll(self y), scroll(self y), scroll(self x), scroll(self x);
+  animation-range:
+    0 32px,
+    calc(100% - 32px) 100%,
+    0 32px,
+    calc(100% - 32px) 100%;
+}
+
 /* Electron <webview> captures pointer events; host may never receive mouseup and drag never completes. */
 .react-grid-layout:has(.react-grid-item.react-draggable-dragging) webview {
   pointer-events: none;

@@ -13,18 +13,23 @@ export const GRID_COLS = 4;
 // grid can size themselves to whole widget columns.
 export const GRID_MARGIN = 8;
 
+// The widgets' width bounds (px); the `min-w-300` and `max-w-378` classes on the grid MUST change with them.
+const GRID_MIN_WIDTH = 1200;
+const GRID_MAX_WIDTH = 1512;
+
 /**
  * CSS width of a widget spanning `span` grid columns, returned as a `calc(...)` string. Single source of
  * truth for surfaces that must line up with widget columns (e.g. the settings and chat side menus).
  *
- * The grid spans the full width of `main`, which spans the viewport (the header is a separate top
- * row, there is no left rail), so one column is a quarter of `100vw` less the margins. It is sized
- * against `100vw`, not `100%`, on purpose: consuming surfaces wrap the menu in their own padding
- * (e.g. `p-2`), which would shrink a `100%` base and desync the column width — `100vw` keeps the
- * base identical to the grid's regardless of that padding.
+ * The grid is the viewport's width clamped to its bounds (`main` spans the viewport: the header is a
+ * separate top row, there is no left rail), so one column is a quarter of that clamp less the margins.
+ * It is sized against `100vw`, not `100%`, on purpose: consuming surfaces wrap the menu in their own
+ * padding (e.g. `p-2`), which would shrink a `100%` base and desync the column width — `100vw` keeps
+ * the base identical to the grid's regardless of that padding.
  */
 export function widgetSpanWidthCss(span: number): string {
-  const columns = `(100vw - ${GRID_MARGIN * (GRID_COLS + 1)}px) / ${GRID_COLS} * ${span}`;
+  const gridWidth = `clamp(${GRID_MIN_WIDTH}px, 100vw, ${GRID_MAX_WIDTH}px)`;
+  const columns = `(${gridWidth} - ${GRID_MARGIN * (GRID_COLS + 1)}px) / ${GRID_COLS} * ${span}`;
   const gutters = GRID_MARGIN * (span - 1);
 
   return gutters > 0 ? `calc(${columns} + ${gutters}px)` : `calc(${columns})`;
@@ -115,12 +120,12 @@ export const DashboardGrid = ({
     <div
       ref={outerRef}
       data-testid={TEST_IDS.dashboardGrid}
-      className="scrollbar-hidden flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
+      className="dashboard-grid-scroller scrollbar-hidden flex min-h-0 flex-1 flex-col overflow-auto"
     >
       <div ref={headerRef} className="w-full shrink-0">
         {header}
       </div>
-      <div ref={containerRef} className="relative w-full shrink-0">
+      <div ref={containerRef} className="relative mx-auto w-full max-w-378 min-w-300 shrink-0">
         {mounted && containerHeight !== null && (
           <ResponsiveGridLayout
             className="layout"
