@@ -1,5 +1,5 @@
 import { type RenderContext } from '@parity/truapi';
-import { memo, useMemo, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 
 import { Button, IconButton, Spinner, toast } from '@/shared/components';
 import { CaretsToAxisDashedHorizontalIcon, TrashIcon } from '@/shared/icons';
@@ -14,7 +14,7 @@ import { PocketCardFrame } from './PocketCardFrame';
 
 type Side = 'front' | 'back';
 
-type FaceStatus = 'pending' | RenderStatus;
+type FaceStatus = 'pending' | RenderStatus['status'];
 
 const EMPTY_PAYLOAD = new Uint8Array();
 
@@ -35,6 +35,8 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
     [side, cardId],
   );
 
+  const handleStatusChange = useCallback((event: RenderStatus) => setStatus(event.status), []);
+
   const handleRetry = () => {
     setAttempt(current => current + 1);
     setStatus('pending');
@@ -47,7 +49,7 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
         productId={productId}
         context={context}
         payload={EMPTY_PAYLOAD}
-        onStatusChange={setStatus}
+        onStatusChange={handleStatusChange}
       />
       {/* The placeholder covers the body instead of replacing it: the body must be on screen to subscribe. */}
       {status !== 'drawn' && (

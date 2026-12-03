@@ -133,10 +133,10 @@ describe('ProductRenderedBody', () => {
     render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} onStatusChange={onStatusChange} />);
 
     act(() => latest().sink.onUpdate(text('hi')));
-    expect(onStatusChange).toHaveBeenLastCalledWith('drawn');
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'drawn', node: text('hi') });
 
     act(() => latest().sink.onError?.(new Error('render failed')));
-    expect(onStatusChange).toHaveBeenLastCalledWith('failed');
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'failed' });
   });
 
   it('draws nothing without a worker', () => {

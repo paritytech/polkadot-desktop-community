@@ -166,7 +166,16 @@ describe('RendererTree', () => {
 
     act(() => sink.onNode(text('hi')));
 
-    expect(onStatusChange).toHaveBeenLastCalledWith('drawn');
+    expect(onStatusChange).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'drawn' }));
+  });
+
+  it('reports the tree it drew', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'drawn', node: text('hi') });
   });
 
   it('reports failed when the render fails', () => {
@@ -176,7 +185,7 @@ describe('RendererTree', () => {
     act(() => sink.onNode(text('hi')));
     act(() => sink.onError());
 
-    expect(onStatusChange).toHaveBeenLastCalledWith('failed');
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'failed' });
     expect(screen.queryByText('hi')).not.toBeInTheDocument();
   });
 
@@ -189,7 +198,7 @@ describe('RendererTree', () => {
     act(() => unmount());
 
     expect(teardown).toHaveBeenCalledTimes(1);
-    expect(onStatusChange.mock.calls).toEqual([['drawn']]);
+    expect(onStatusChange.mock.calls).toEqual([[{ status: 'drawn', node: expect.anything() }]]);
   });
 
   describe('layout', () => {

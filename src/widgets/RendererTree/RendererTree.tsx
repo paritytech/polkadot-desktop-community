@@ -45,11 +45,11 @@ export const RendererTree = ({ productId, subscribe, onAction, onStatusChange }:
     return subscribe({
       onNode: next => {
         setNode(next);
-        getOnStatusChange()?.('drawn');
+        getOnStatusChange()?.({ status: 'drawn', node: next });
       },
       onError: () => {
         setNode(null);
-        getOnStatusChange()?.('failed');
+        getOnStatusChange()?.({ status: 'failed' });
       },
     });
   }, [isVisible, subscribe, getOnStatusChange]);
