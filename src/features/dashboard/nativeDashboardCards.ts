@@ -12,8 +12,6 @@ export const buildNativeDashboardCard = (entry: AddableDashboardCard, size: { w:
     y: 0,
     w: size.w,
     h: size.h,
-    minW: rules?.minW ?? gridSize.w,
-    maxW: rules?.maxW ?? 1,
     minH: rules?.minH ?? gridSize.h,
     maxH: rules?.maxH ?? 8,
     payload: payload satisfies DashboardCardPayload,

@@ -4,7 +4,6 @@ import { type WidgetSizeIconVariant } from './types';
 
 // Layout grid constants
 export const DEFAULT_RESIZE_HANDLES: ResizeHandleAxis[] = ['s'];
-export const MAX_WIDGET_WIDTH = 2;
 export const MAX_WIDGET_HEIGHT = 8;
 // Every card on the board is one column wide.
 export const CARD_WIDTH = 1;

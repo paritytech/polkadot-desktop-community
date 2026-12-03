@@ -63,10 +63,10 @@ describe('CardRenderer', () => {
 
     render(<CardRenderer {...props} />);
     const rendered = lastReceived(received);
-    rendered.onResizeCard({ w: 2, h: 4 });
+    rendered.onResizeCard({ w: 1, h: 4 });
     rendered.onRemoveCard();
 
-    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 2, h: 4 });
+    expect(props.onResizeCard).toHaveBeenCalledWith(card, { w: 1, h: 4 });
     expect(props.onRemoveCard).toHaveBeenCalledWith(card);
   });
 

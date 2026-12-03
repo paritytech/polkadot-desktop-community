@@ -20,8 +20,6 @@ function createFavoritesFolder(itemId: string): DashboardCard {
     y: 0,
     w: 1,
     h: FOLDER_DEFAULT_HEIGHT,
-    minW: 1,
-    maxW: 1,
     minH: FOLDER_MIN_HEIGHT,
     maxH: MAX_WIDGET_HEIGHT,
     resizeHandles: [...DEFAULT_RESIZE_HANDLES],

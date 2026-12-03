@@ -244,7 +244,6 @@ function mergeFolders(cards: DashboardCard[]): DashboardCard[] {
         i: FAVORITES_FOLDER_ID,
         h: Math.max(card.h, FOLDER_MIN_HEIGHT),
         minH: FOLDER_MIN_HEIGHT,
-        maxW: 1,
         payload: { ...folder, items },
       },
     ];

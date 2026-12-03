@@ -91,9 +91,9 @@ describe('addProductToDashboard', () => {
     vi.mocked(cardsUseCase.addCardToLayout).mockResolvedValue({ ok: false });
     vi.mocked(cardsUseCase.resizeCardToGridSize).mockResolvedValue({ ok: true });
 
-    const result = await productManagementUseCase.addProductToDashboard(product, { w: 2, h: 4 });
+    const result = await productManagementUseCase.addProductToDashboard(product, { w: 1, h: 4 });
 
-    expect(cardsUseCase.resizeCardToGridSize).toHaveBeenCalledWith('app.dot', { w: 2, h: 4 });
+    expect(cardsUseCase.resizeCardToGridSize).toHaveBeenCalledWith('app.dot', { w: 1, h: 4 });
     expect(result).toEqual({ ok: true });
   });
 

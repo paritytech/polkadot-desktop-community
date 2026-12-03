@@ -423,7 +423,7 @@ describe('board from a stored layout', () => {
 
       const folders = board.filter(item => dashboardLayoutService.isFolderCard(item));
       expect(folders).toHaveLength(1);
-      expect(folders[0]).toMatchObject({ i: FAVORITES_FOLDER_ID, h: FOLDER_MIN_HEIGHT, minH: FOLDER_MIN_HEIGHT, maxW: 1 });
+      expect(folders[0]).toMatchObject({ i: FAVORITES_FOLDER_ID, h: FOLDER_MIN_HEIGHT, minH: FOLDER_MIN_HEIGHT });
       expect(dashboardLayoutService.asFolder(folders[0]!)?.items).toEqual(['x', 'y', 'z']);
     });
 

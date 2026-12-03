@@ -14,7 +14,6 @@ const favouritesFolder = (items: string[]): DashboardCard => ({
   w: 1,
   h: 4,
   minH: 2,
-  maxW: 1,
   payload: { kind: 'folder', items },
 });
 
@@ -44,8 +43,6 @@ const seededFavouritesFolder = (items: string[], x: number): DashboardCard => ({
   y: 0,
   w: 1,
   h: 4,
-  minW: 1,
-  maxW: 1,
   minH: 2,
   maxH: 8,
   resizeHandles: ['s'],

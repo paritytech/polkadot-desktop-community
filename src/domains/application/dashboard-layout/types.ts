@@ -20,8 +20,6 @@ export type WidgetSizeHints = {
 export type DashboardCardLayoutRules = {
   minH?: number;
   maxH?: number;
-  minW?: number;
-  maxW?: number;
   // The sizes this card can be switched to. Empty/undefined means the card is
   // not size-switchable.
   switchableSizes?: WidgetSizeIconVariant[];
@@ -64,8 +62,6 @@ export type DashboardCard = {
   y: number;
   w: number;
   h: number;
-  minW?: number;
-  maxW?: number;
   minH?: number;
   maxH?: number;
   resizeHandles?: ResizeHandleAxis[];

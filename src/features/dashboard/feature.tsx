@@ -74,8 +74,6 @@ dashboardFeature.inject(addWidgetPanelTransformer, ({ entry, context }) =>
 const FOLDER_LAYOUT_RULES: DashboardCardLayoutRules = {
   minH: 2,
   maxH: 8,
-  minW: 1,
-  maxW: 1,
   switchableSizes: ['small', 'medium', 'large'],
 };
 

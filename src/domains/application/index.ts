@@ -45,7 +45,6 @@ export {
   FOLDER_DEFAULT_HEIGHT,
   FOLDER_MIN_HEIGHT,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
   WIDGET_VARIANT_GRID_SIZE,
 } from './dashboard-layout/constants';
 export { dashboardLayoutService } from './dashboard-layout/service';

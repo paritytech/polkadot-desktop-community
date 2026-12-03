@@ -3,7 +3,6 @@ import {
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,
   DEFAULT_RESIZE_HANDLES,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
   cardsUseCase,
   foldersUseCase,
 } from '@/domains/application';
@@ -22,8 +21,6 @@ function buildProductWidgetCard(baseName: string, gridSize: { w: number; h: numb
     y: 0,
     w: gridSize.w,
     h: gridSize.h,
-    minW: 1,
-    maxW: MAX_WIDGET_WIDTH,
     minH: WIDGET_MIN_HEIGHT,
     maxH: MAX_WIDGET_HEIGHT,
     resizeHandles: [...DEFAULT_RESIZE_HANDLES],

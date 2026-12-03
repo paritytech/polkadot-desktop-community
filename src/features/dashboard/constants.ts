@@ -10,7 +10,6 @@ export {
   FOLDER_DEFAULT_HEIGHT,
   FOLDER_MIN_HEIGHT,
   MAX_WIDGET_HEIGHT,
-  MAX_WIDGET_WIDTH,
 } from '@/domains/application';
 
 // Maps each widget-size variant to its grid dimensions (the canonical footprint

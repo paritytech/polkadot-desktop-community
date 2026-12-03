@@ -58,8 +58,6 @@ function legacyToCard(item: LegacyLayoutItem): DashboardCard {
     y: item.y,
     w: item.w,
     h: item.h,
-    minW: item.minW,
-    maxW: item.maxW,
     minH: item.minH,
     maxH: item.maxH,
     resizeHandles: item.resizeHandles?.filter(isResizeHandleAxis),

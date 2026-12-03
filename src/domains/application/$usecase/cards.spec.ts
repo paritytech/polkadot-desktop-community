@@ -33,7 +33,6 @@ const favouritesFolder = (items: string[]): DashboardCard => ({
   w: 1,
   h: 4,
   minH: 2,
-  maxW: 1,
   payload: { kind: 'folder', items },
 });
 

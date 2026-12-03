@@ -37,8 +37,6 @@ function productIdOf(payload: DashboardCardPayload): string | null {
 const PRODUCT_WIDGET_FALLBACK_LAYOUT_RULES: DashboardCardLayoutRules = {
   minH: 4,
   maxH: 8,
-  minW: 1,
-  maxW: 2,
   switchableSizes: ['small', 'medium', 'large'],
   availableSizes: ['ICON', 'HALF', 'FULL'],
   defaultSize: 'ICON',
