@@ -88,7 +88,7 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
       />
       {/* The kept face and the placeholder cover the body instead of replacing it: the body must be on screen to subscribe. */}
       {status !== 'drawn' && kept && (
-        <div className="absolute inset-0 bg-bg-surface-container">
+        <div className="absolute inset-0 bg-ds-bg-surface-container">
           <PocketStaticFace productId={productId} face={kept} />
         </div>
       )}
