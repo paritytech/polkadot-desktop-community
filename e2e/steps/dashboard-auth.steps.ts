@@ -15,8 +15,7 @@ import { WidgetCardPage } from '../page-objects/WidgetCardPage';
 
 const { Given, When, Then } = createBdd(authenticatedTest);
 
-// A narrow window: width clamps to the 800px window minimum, well under the
-// dashboard grid's 1366px min-width, so the grid is forced to overflow.
+// A narrow window: the width is the 800px window minimum.
 const NARROW_WINDOW = { width: 800, height: 800 };
 
 // Seeds write via raw IndexedDB, which Dexie's liveQuery does NOT observe, so a
@@ -81,9 +80,14 @@ When('the user shrinks the window', async ({ authenticatedApp }) => {
   await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
 });
 
-Then('the dashboard grid scrolls horizontally', async ({ authenticatedApp }) => {
+Then('the dashboard grid does not scroll horizontally', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  await expect.poll(() => dashboard.isGridHorizontallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+  await expect.poll(() => dashboard.isGridHorizontallyScrollable(), { timeout: DEFAULT_TIMEOUT }).toBe(false);
+});
+
+Then('the dashboard columns fill the grid width', async ({ authenticatedApp }) => {
+  const dashboard = new DashboardPage(authenticatedApp.window);
+  await expect.poll(() => dashboard.gridLayoutFillsWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });
 
 // --- 3.2 Add Widgets & Favorites --------------------------------------------

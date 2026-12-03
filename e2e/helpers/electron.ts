@@ -201,8 +201,7 @@ export async function setFullScreen(app: ElectronApplication, fullscreen: boolea
 /**
  * Resize the main window to a fixed content size. Returns the original bounds so
  * a test can restore them afterwards. Width clamps to the window's `minWidth`
- * (800px, see `config/index.js`), which is still below the dashboard grid's
- * 1366px min-width — so a small target reliably forces horizontal overflow.
+ * (800px, see `config/index.js`).
  */
 export async function setWindowSize(
   app: ElectronApplication,

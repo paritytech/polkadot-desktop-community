@@ -185,6 +185,14 @@ export class DashboardPage {
     return this.grid.evaluate(el => el.scrollWidth > el.clientWidth);
   }
 
+  /** True when the grid layout element is as wide as the grid's viewport, within 1 px. */
+  async gridLayoutFillsWidth(): Promise<boolean> {
+    return this.grid.evaluate(el => {
+      const layout = el.querySelector('.react-grid-layout');
+      return layout !== null && Math.abs(layout.getBoundingClientRect().width - el.clientWidth) <= 1;
+    });
+  }
+
   /**
    * Turn the mouse wheel down over the grid, as a user scrolls, and report whether the grid moved. Setting `scrollTop`
    * from script would not prove it: a box with `overflow: hidden` accepts that too, while it ignores the wheel.

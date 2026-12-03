@@ -29,10 +29,12 @@ Feature: Dashboard
     Then the dashboard shows 2 product widgets
     And the second page's widget sits below the first page's widget
 
-  @allure.id:14709
-  Scenario: TC-3.1.5 Dashboard scrolls horizontally on a small window width
+  # Extra coverage with no TestOps case. A narrow window shrinks the columns
+  # instead of scrolling the board sideways.
+  Scenario: The dashboard columns fill a narrow window
     When the user shrinks the window
-    Then the dashboard grid scrolls horizontally
+    Then the dashboard grid does not scroll horizontally
+    And the dashboard columns fill the grid width
 
   # Extra coverage with no TestOps case. Four stacked pages of one 4-row widget
   # each make a board twice the rows the visible height holds.
