@@ -78,6 +78,9 @@ Then('the empty dashboard state is shown', async ({ authenticatedApp }) => {
 
 When('the user shrinks the window', async ({ authenticatedApp }) => {
   await setWindowSize(authenticatedApp.app, NARROW_WINDOW);
+  await expect
+    .poll(() => authenticatedApp.window.evaluate(() => window.innerWidth), { timeout: DEFAULT_TIMEOUT })
+    .toBeLessThanOrEqual(NARROW_WINDOW.width);
 });
 
 Then('the dashboard grid does not scroll horizontally', async ({ authenticatedApp }) => {
