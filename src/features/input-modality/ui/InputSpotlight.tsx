@@ -16,10 +16,12 @@ import {
   dotNsService,
   dotNsUseCase,
   forgetRecentProduct,
+  pocketService,
   useDisplayedProduct,
   useDotNsTld,
 } from '@/domains/product';
 import { openDotNsUrlSideEffect } from '@/features/browser';
+import { openPocketLinkSideEffect } from '@/features/pocket';
 import { useDropdownNavigation } from '../hooks/useDropdownNavigation';
 import { useFilteredProducts } from '../hooks/useFilteredProducts';
 import { inputModalityService } from '../service';
@@ -317,9 +319,21 @@ const InputSpotlightSurface = () => {
    * one. Anything else becomes the query it is, carrying `scanned` with it:
    * RFC-0027 § Provenance, satisfying the gate says the host may proceed, never
    * that the user authored it.
+   *
+   * A Pocket link is the exception: it goes to the Pocket add flow, which shows
+   * its own preview and asks the user, and the spotlight closes behind it.
    */
   const onScanned = (text: string) => {
     setScanning(false);
+
+    const pocketLink = pocketService.parsePocketLink(text);
+
+    if (pocketLink !== null) {
+      void openPocketLinkSideEffect.apply(pocketLink);
+      setOpen(false);
+
+      return;
+    }
 
     void resolveTld().then(tld => {
       if (!mounted()) return;

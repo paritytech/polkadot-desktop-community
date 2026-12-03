@@ -5,7 +5,7 @@ import { Button } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { routingUseCase } from '@/domains/input-routing';
-import { useDotNsTld } from '@/domains/product';
+import { pocketService, useDotNsTld } from '@/domains/product';
 
 type Props = {
   onDecoded: (text: string) => void;
@@ -162,6 +162,20 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
   const { t } = useTranslation();
   const { data: tld } = useDotNsTld();
   const routed = routingUseCase.resolveInput(decoded, tld);
+  const pocketLink = pocketService.parsePocketLink(decoded);
+
+  let consequence: string;
+
+  if (pocketLink === null) {
+    consequence =
+      routed.type === 'query'
+        ? t('feature.inputModality.scanWillAsk')
+        : t('feature.inputModality.scanWillOpen', { productId: routed.productId });
+  } else if (pocketLink.action === 'add') {
+    consequence = t('feature.inputModality.scanWillAddPocketCard', { productId: pocketLink.productId });
+  } else {
+    consequence = t('feature.inputModality.scanPocketLinkUnsupported');
+  }
 
   return (
     // Opaque, not translucent: the string underneath has to be read exactly, and
@@ -170,11 +184,7 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
     <div className="chrome-rim flex w-full flex-col gap-3 rounded-surface bg-chrome-surface p-5 shadow-chrome-pop">
       <span className="text-xs text-fg-secondary">{t('feature.inputModality.scanPrompt')}</span>
       <span className="font-mono text-sm break-all text-fg-primary">{decoded}</span>
-      <span className="text-sm text-fg-secondary">
-        {routed.type === 'query'
-          ? t('feature.inputModality.scanWillAsk')
-          : t('feature.inputModality.scanWillOpen', { productId: routed.productId })}
-      </span>
+      <span className="text-sm text-fg-secondary">{consequence}</span>
     </div>
   );
 };

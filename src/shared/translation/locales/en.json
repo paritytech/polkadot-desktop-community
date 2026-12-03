@@ -1084,6 +1084,8 @@
       "scanPrompt": "Scanned code",
       "scanWillOpen": "This will open {productId}.",
       "scanWillAsk": "This will be asked of the products on this screen.",
+      "scanWillAddPocketCard": "This will add a Pocket card from {productId}.",
+      "scanPocketLinkUnsupported": "This Pocket link isn't supported.",
       "scanConfirm": "Continue",
       "scanCancel": "Cancel",
       "scanUnavailable": "This device has no camera available.",
