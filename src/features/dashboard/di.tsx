@@ -65,6 +65,8 @@ export type AddWidgetContributedEntry = {
   label: string;
   // The line under `label` in the sidebar that tells same-named entries apart, e.g. a product's dotNS address.
   caption?: string;
+  // Listed only while the search matches it, never in the default list: for entries the user has not met yet.
+  searchOnly?: boolean;
   renderIcon: () => ReactNode;
   // Opaque per-entry data the provider's `addWidgetPanelTransformer` handler reads.
   payload: unknown;

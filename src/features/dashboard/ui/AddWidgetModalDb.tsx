@@ -133,6 +133,9 @@ export const AddWidgetModalDb = ({
   }, [addableCards, contributedEntries, t]);
 
   const filteredEntries = useMemo(() => filterSidebarEntries(sidebarEntries, searchQuery, t), [sidebarEntries, searchQuery, t]);
+  // The catalog's load only shows while searching: only a search lists the entries it is still finding.
+  const isSearching = searchQuery.trim() !== '';
+  const showCatalogPending = isSearching && catalogPending;
 
   // Resolve against the full list, not the filtered one: a search that hides the
   // current selection must not invalidate it. Otherwise the auto-select effect
@@ -191,7 +194,7 @@ export const AddWidgetModalDb = ({
             />
 
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              {catalogError ? (
+              {isSearching && catalogError ? (
                 <p className="px-3 py-4 text-sm text-fg-secondary">{t('feature.dashboard.addWidget.loadFailed')}</p>
               ) : (
                 <>
@@ -208,14 +211,14 @@ export const AddWidgetModalDb = ({
                         />
                       ))}
                     </div>
-                  ) : catalogPending ? null : (
+                  ) : showCatalogPending ? null : (
                     <p className="px-3 py-4 text-sm text-fg-secondary" data-testid={TEST_IDS.addWidgetNoResults}>
-                      {searchQuery.trim()
+                      {isSearching
                         ? t('feature.dashboard.addWidget.noSearchResults')
                         : t('feature.dashboard.addWidget.noWidgetsAvailable')}
                     </p>
                   )}
-                  {catalogPending ? <AddWidgetSidebarCatalogLoading centered={filteredEntries.length === 0} /> : null}
+                  {showCatalogPending ? <AddWidgetSidebarCatalogLoading centered={filteredEntries.length === 0} /> : null}
                 </>
               )}
             </div>

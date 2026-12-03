@@ -39,7 +39,7 @@ export function mergeAddWidgetSidebarEntries(
 
 export function filterSidebarEntries(entries: AddWidgetSidebarEntry[], query: string, t: TranslateFn): AddWidgetSidebarEntry[] {
   const normalizedQuery = query.trim().toLowerCase();
-  if (!normalizedQuery) return entries;
+  if (!normalizedQuery) return entries.filter(entry => entry.source === 'native' || !entry.entry.searchOnly);
 
   return entries.filter(entry => {
     if (entry.source === 'native') {

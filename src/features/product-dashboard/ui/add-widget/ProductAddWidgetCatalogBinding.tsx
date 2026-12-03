@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 
-import { type CatalogListing, useCatalogListings, useProductIcon } from '@/domains/product';
+import { type CatalogListing, useCatalogListings, usePersistedProducts, useProductIcon } from '@/domains/product';
 import {
   type AddWidgetContributedEntry,
   AddWidgetSidebarIcon,
@@ -28,6 +28,8 @@ const PublishedSidebarItemIcon = ({ listing }: { listing: CatalogListing }) => {
 export const ProductAddWidgetCatalogBinding = () => {
   const isOpen = useAddWidgetModalOpen();
   const { data: listings, pending, syncing, error } = useCatalogListings('widget', isOpen);
+  const { data: products = [] } = usePersistedProducts();
+  const committedBaseNames = useMemo(() => new Set(products.map(product => product.baseName)), [products]);
 
   const entries = useMemo<AddWidgetContributedEntry[]>(
     () =>
@@ -36,10 +38,12 @@ export const ProductAddWidgetCatalogBinding = () => {
         id: listing.baseName,
         label: listing.manifest.displayName,
         caption: listing.baseName,
+        // The default list holds the products the user already has; the rest of dotNS is found by search.
+        searchOnly: !committedBaseNames.has(listing.baseName),
         renderIcon: () => <PublishedSidebarItemIcon listing={listing} />,
         payload: { baseName: listing.baseName, listing },
       })),
-    [listings],
+    [listings, committedBaseNames],
   );
 
   useEffect(() => {

@@ -102,4 +102,38 @@ describe('AddWidgetModalDb', () => {
       clearAddWidgetCatalogSource('test');
     }
   });
+
+  it('lists a search-only entry only while the search matches it', async () => {
+    const user = userEvent.setup();
+    addableDashboardCardsPipeline.registerHandler({ available: () => true, body: value => value.concat(nativeEntry) });
+    publishAddWidgetCatalogSource('test', {
+      entries: [
+        {
+          kind: 'test:widget',
+          id: 'w1',
+          label: 'Weather',
+          caption: 'weather.paseo',
+          searchOnly: true,
+          renderIcon: () => null,
+          payload: null,
+        },
+      ],
+      pending: true,
+      error: false,
+    });
+
+    try {
+      renderCatalog();
+
+      await waitFor(() => expect(screen.getAllByTestId(TEST_IDS.addWidgetSidebarItem)).toHaveLength(1));
+      expect(screen.queryByText('Weather')).toBeNull();
+      expect(screen.queryByRole('status')).toBeNull();
+
+      await user.type(screen.getByRole('searchbox'), 'weather');
+
+      expect(await screen.findByText('weather.paseo')).toBeInTheDocument();
+    } finally {
+      clearAddWidgetCatalogSource('test');
+    }
+  });
 });
