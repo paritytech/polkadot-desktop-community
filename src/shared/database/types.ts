@@ -50,6 +50,8 @@ export type DashboardLayoutRow = {
   // Written before the board; read only to stack legacy layouts.
   pages?: DashboardLayoutItemRow[][];
   items?: DashboardLayoutItemRow[];
+  // Written once the favourites left the board; a row saved before holds them in its folder cards.
+  favorites?: string[];
   updatedAt: number;
 };
 

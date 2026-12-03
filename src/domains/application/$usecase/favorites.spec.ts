@@ -1,30 +1,10 @@
 import { errAsync, okAsync } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FAVORITES_FOLDER_ID } from '../dashboard-layout/constants';
 import { dashboardLayoutDb } from '../dashboard-layout/repository';
 import { type DashboardCard } from '../dashboard-layout/types';
 
 import { favoritesUseCase } from './favorites';
-
-const favouritesFolder = (items: string[]): DashboardCard => ({
-  i: FAVORITES_FOLDER_ID,
-  x: 0,
-  y: 0,
-  w: 1,
-  h: 4,
-  minH: 2,
-  payload: { kind: 'folder', items },
-});
-
-const nativeCard = (id: string, x: number): DashboardCard => ({
-  i: id,
-  x,
-  y: 0,
-  w: 1,
-  h: 4,
-  payload: { kind: `native:${id}` },
-});
 
 const widgetCard = (id: string): DashboardCard => ({
   i: id,
@@ -35,142 +15,118 @@ const widgetCard = (id: string): DashboardCard => ({
   payload: { kind: 'product:widget', productId: id },
 });
 
-// Spelled out rather than built from the production constants: asking the code
-// under test for the expectation would pass whatever it produced.
-const seededFavouritesFolder = (items: string[], x: number): DashboardCard => ({
-  i: FAVORITES_FOLDER_ID,
-  x,
-  y: 0,
-  w: 1,
-  h: 4,
-  minH: 2,
-  maxH: 8,
-  resizeHandles: ['s'],
-  payload: { kind: 'folder', items },
-});
-
-const storedBoard = (cards: DashboardCard[]) => okAsync({ cards });
-const savedCards = () => vi.mocked(dashboardLayoutDb.saveMainCards).mock.calls[0]?.[0];
+const storedRow = (cards: DashboardCard[], favorites: string[]) => okAsync({ cards, favorites });
+const savedMain = () => vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0];
 
 // The repository is a plain object, so its reads and writes are spied in place:
 // nothing reaches Dexie, and the use case is the only real code on the path.
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(dashboardLayoutDb, 'getMainStored').mockReturnValue(storedBoard([]));
-  vi.spyOn(dashboardLayoutDb, 'saveMainCards').mockReturnValue(okAsync(undefined));
+  vi.spyOn(dashboardLayoutDb, 'getMainStored').mockReturnValue(storedRow([], []));
+  vi.spyOn(dashboardLayoutDb, 'saveMain').mockReturnValue(okAsync(undefined));
 });
 
 describe('favoritesUseCase.addToFavorites', () => {
-  it('creates the favourites folder and adds the icon when none exists', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([]));
-
+  it('adds the item to an empty list', async () => {
     const result = await favoritesUseCase.addToFavorites('chat');
 
     expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([seededFavouritesFolder(['chat'], 0)]);
+    expect(savedMain()).toEqual({ board: [], favorites: ['chat'] });
   });
 
-  it('creates the favourites folder on a board with no row', async () => {
+  it('starts the list on a dashboard with no row', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(okAsync(null));
 
-    const result = await favoritesUseCase.addToFavorites('chat');
+    const result = await favoritesUseCase.addToFavorites('x');
 
     expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([seededFavouritesFolder(['chat'], 0)]);
+    expect(savedMain()).toEqual({ board: [], favorites: ['x'] });
   });
 
-  it('rejects adding an icon already in favourites without saving', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['chat'])]));
+  it('rejects an item already in the list without saving', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([], ['chat']));
 
     const result = await favoritesUseCase.addToFavorites('chat');
 
     expect(result).toEqual({ ok: false });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
-  // A product's standalone widget and its favourites membership are independent
-  // placements (mirror of removeFromFavorites's coexistence guarantee). Adding
-  // to favourites must NOT sweep a coexisting top-level product widget — the bug
-  // that made `browse.dot` (the default seeded widget) vanish from the dashboard.
-  it('keeps a coexisting top-level product widget when seeding the favourites folder', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([widgetCard('browse.dot')]));
+  // A product's widget on the board and its place in the favourites are independent:
+  // favouriting the default seeded widget must not take it off the board.
+  it('keeps the board', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([widgetCard('browse.dot')], ['a']));
 
     const result = await favoritesUseCase.addToFavorites('browse.dot');
 
     expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([widgetCard('browse.dot'), seededFavouritesFolder(['browse.dot'], 1)]);
-  });
-
-  it('keeps a coexisting top-level product widget when the favourites folder already exists', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(
-      storedBoard([{ ...widgetCard('browse.dot'), x: 1 }, favouritesFolder(['a'])]),
-    );
-
-    const result = await favoritesUseCase.addToFavorites('browse.dot');
-
-    expect(result).toEqual({ ok: true });
-    expect(savedCards()).toEqual([{ ...widgetCard('browse.dot'), x: 1 }, favouritesFolder(['a', 'browse.dot'])]);
+    expect(savedMain()).toEqual({ board: [widgetCard('browse.dot')], favorites: ['a', 'browse.dot'] });
   });
 });
 
 describe('favoritesUseCase.isInFavorites', () => {
-  it('reports whether the favourites folder holds the icon', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['chat'])]));
+  it('reports whether the list holds the item', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([], ['chat']));
 
     expect(await favoritesUseCase.isInFavorites('chat')).toBe(true);
     expect(await favoritesUseCase.isInFavorites('other')).toBe(false);
   });
 
-  it('reports false on a board with no row', async () => {
+  it('reports false on a dashboard with no row', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(okAsync(null));
+
+    expect(await favoritesUseCase.isInFavorites('chat')).toBe(false);
+  });
+
+  it('reports false when the read fails', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
 
     expect(await favoritesUseCase.isInFavorites('chat')).toBe(false);
   });
 });
 
-describe('favoritesUseCase.reorderFavorites', () => {
-  it('reorders the given ids in place, keeping other items in their slots', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['chat', 'a', 'b'])]));
-
-    const ok = await favoritesUseCase.reorderFavorites(['b', 'a']);
-
-    expect(ok).toBe(true);
-    // 'chat' (outside the reordered subset) stays in slot 0; 'a'/'b' swap.
-    expect(savedCards()).toEqual([favouritesFolder(['chat', 'b', 'a'])]);
-  });
-
-  it('does not save when the resulting order is unchanged', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['a', 'b', 'c'])]));
-
-    const ok = await favoritesUseCase.reorderFavorites(['a', 'b', 'c']);
-
-    expect(ok).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
-  });
-});
-
 describe('favoritesUseCase.removeFromFavorites', () => {
-  it('removes only the favourites icon when a native widget of the same id coexists', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['chat']), nativeCard('chat', 1)]));
+  it('removes the item and keeps the board', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([widgetCard('chat')], ['a', 'chat']));
 
     const removed = await favoritesUseCase.removeFromFavorites('chat');
 
     expect(removed).toBe(true);
-    expect(savedCards()).toEqual([favouritesFolder([]), nativeCard('chat', 1)]);
+    expect(savedMain()).toEqual({ board: [widgetCard('chat')], favorites: ['a'] });
   });
 
-  it('returns false for an item no folder holds without saving', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['a'])]));
+  it('returns false for an item not in the list without saving', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([], ['a']));
 
     const removed = await favoritesUseCase.removeFromFavorites('chat');
 
     expect(removed).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 });
 
-// Each call changes the board below, so only the failing read, write or missing
-// row can turn the result into a failure.
+describe('favoritesUseCase.reorderFavorites', () => {
+  it('moves only the given ids, into the slots they hold', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([widgetCard('w')], ['a', 'b', 'c']));
+
+    const ok = await favoritesUseCase.reorderFavorites(['c', 'a']);
+
+    expect(ok).toBe(true);
+    // 'b' is outside the reordered subset, so it keeps slot 1; 'a' and 'c' swap.
+    expect(savedMain()).toEqual({ board: [widgetCard('w')], favorites: ['c', 'b', 'a'] });
+  });
+
+  it('does not save an unchanged order', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([], ['a', 'b', 'c']));
+
+    const ok = await favoritesUseCase.reorderFavorites(['a', 'b', 'c']);
+
+    expect(ok).toBe(false);
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
+  });
+});
+
+// Each call changes the list below, so only the failing read or write can turn the result into a failure.
 const writingCalls: [string, () => Promise<boolean | { ok: boolean }>][] = [
   ['addToFavorites', () => favoritesUseCase.addToFavorites('chat')],
   ['removeFromFavorites', () => favoritesUseCase.removeFromFavorites('a')],
@@ -184,35 +140,29 @@ describe.each(writingCalls)('%s', (_, call) => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
 
     expect(okOf(await call())).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
   it('fails when the write fails', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['a', 'b'])]));
-    vi.mocked(dashboardLayoutDb.saveMainCards).mockReturnValue(errAsync(new Error('db')));
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedRow([], ['a', 'b']));
+    vi.mocked(dashboardLayoutDb.saveMain).mockReturnValue(errAsync(new Error('db')));
 
     expect(okOf(await call())).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledTimes(1);
+    expect(dashboardLayoutDb.saveMain).toHaveBeenCalledTimes(1);
   });
 });
 
-// With no row there is no folder to change; only adding to favourites creates one.
+// With no row there is no list to change; only adding to favourites starts one.
 const noRowCalls: [string, () => Promise<boolean>][] = [
   ['removeFromFavorites', () => favoritesUseCase.removeFromFavorites('a')],
   ['reorderFavorites', () => favoritesUseCase.reorderFavorites(['b', 'a'])],
 ];
 
 describe.each(noRowCalls)('%s', (_, call) => {
-  it('fails without writing on a board with no row', async () => {
+  it('fails without writing on a dashboard with no row', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(okAsync(null));
 
     expect(await call()).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
-});
-
-it('isInFavorites reports false when the read fails', async () => {
-  vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
-
-  expect(await favoritesUseCase.isInFavorites('chat')).toBe(false);
 });

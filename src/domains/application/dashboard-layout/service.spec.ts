@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAVORITES_FOLDER_ID, FOLDER_MIN_HEIGHT, MAX_WIDGET_HEIGHT } from './constants';
+import { FAVORITES_FOLDER_ID, MAX_WIDGET_HEIGHT } from './constants';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard, type StoredMainLayout } from './types';
 
@@ -123,59 +123,33 @@ describe('getFavoritesDisplay', () => {
 });
 
 describe('placedProductIds', () => {
-  it('collects widgets and folder items across the board', () => {
-    const cards = [widget('wallet'), favoritesFolder(['notes', 'gallery']), widget('governance')];
+  it('lists the widgets in board order, then the favourites', () => {
+    const main = { board: [widget('wallet'), widget('governance')], favorites: ['notes', 'gallery'] };
 
-    expect(dashboardLayoutService.placedProductIds(cards)).toEqual(['wallet', 'notes', 'gallery', 'governance']);
+    expect(dashboardLayoutService.placedProductIds(main)).toEqual(['wallet', 'governance', 'notes', 'gallery']);
   });
 
   it('skips a placed card that is not a product', () => {
     // `native:chat` and friends are real placed cards whose `i` is not a product
     // identifier. Emitting one would put a non-product id on the wire.
-    expect(dashboardLayoutService.placedProductIds([nativeCard('chat'), widget('wallet')])).toEqual(['wallet']);
+    expect(dashboardLayoutService.placedProductIds({ board: [nativeCard('chat'), widget('wallet')], favorites: [] })).toEqual([
+      'wallet',
+    ]);
   });
 
   it('still emits a favourited native id, which the caller must filter', () => {
-    // A folder's `items` is a bare string list mixing product base names with
-    // native grid ids, so this layer cannot tell them apart. `useInputContext`
-    // intersects with the installed products; this pins that boundary.
-    expect(dashboardLayoutService.placedProductIds([favoritesFolder(['chat', 'wallet'])])).toEqual(['chat', 'wallet']);
+    // The favourites are a bare string list mixing product base names with native
+    // ids, so this layer cannot tell them apart. `useInputContext` intersects with
+    // the installed products; this pins that boundary.
+    expect(dashboardLayoutService.placedProductIds({ board: [], favorites: ['chat', 'wallet'] })).toEqual(['chat', 'wallet']);
   });
 
-  it('deduplicates a product that is both placed and favorited', () => {
-    expect(dashboardLayoutService.placedProductIds([widget('wallet'), favoritesFolder(['wallet'])])).toEqual(['wallet']);
+  it('lists a product both placed and favourited once', () => {
+    expect(dashboardLayoutService.placedProductIds({ board: [widget('wallet')], favorites: ['wallet'] })).toEqual(['wallet']);
   });
 
   it('returns nothing for an empty dashboard', () => {
-    expect(dashboardLayoutService.placedProductIds([])).toEqual([]);
-  });
-});
-
-describe('favoriteProductIds', () => {
-  it('reads the items of the favourites folder', () => {
-    const cards = [widget('wallet'), favoritesFolder(['notes', 'gallery'])];
-
-    expect(dashboardLayoutService.favoriteProductIds(cards)).toEqual(new Set(['notes', 'gallery']));
-  });
-
-  it('is empty when the board has no favourites folder', () => {
-    expect(dashboardLayoutService.favoriteProductIds([widget('wallet')])).toEqual(new Set());
-  });
-
-  it('ignores a user folder', () => {
-    expect(dashboardLayoutService.favoriteProductIds([userFolder('work', ['notes'])])).toEqual(new Set());
-  });
-});
-
-describe('findFavoritesFolder', () => {
-  it('returns the favourites card', () => {
-    const favourites = favoritesFolder(['notes']);
-
-    expect(dashboardLayoutService.findFavoritesFolder([widget('wallet'), favourites])).toBe(favourites);
-  });
-
-  it('returns null when the board has none', () => {
-    expect(dashboardLayoutService.findFavoritesFolder([widget('wallet'), userFolder('work', [])])).toBeNull();
+    expect(dashboardLayoutService.placedProductIds({ board: [], favorites: [] })).toEqual([]);
   });
 });
 
@@ -377,77 +351,42 @@ describe('board geometry', () => {
 });
 
 describe('board from a stored layout', () => {
-  describe('boardFromStored', () => {
+  describe('mainFromStored', () => {
     it('stacks legacy pages, each below the pages before it', () => {
-      const board = dashboardLayoutService.boardFromStored({
+      const board = dashboardLayoutService.mainFromStored({
         legacyPages: [[card('p1', { x: 0, y: 0, w: 2, h: 4 })], [card('p2', { x: 0, y: 0, w: 2, h: 4 })]],
-      });
+      }).board;
 
       expect(byId(board, 'p1').y).toBe(0);
       expect(byId(board, 'p2').y).toBe(4);
     });
 
     it('reads a card id held by two legacy pages as one card', () => {
-      const board = dashboardLayoutService.boardFromStored({
+      const board = dashboardLayoutService.mainFromStored({
         legacyPages: [[card('a', { x: 0, y: 0, w: 2, h: 4 })], [card('a', { x: 0, y: 0, w: 2, h: 4 })]],
-      });
+      }).board;
 
       expect(board).toHaveLength(1);
       expect(byId(board, 'a').y).toBe(0);
     });
 
     it('gives an empty legacy page no height', () => {
-      const board = dashboardLayoutService.boardFromStored({ legacyPages: [[], [card('p2', { x: 0, y: 0, w: 2, h: 4 })]] });
+      const board = dashboardLayoutService.mainFromStored({ legacyPages: [[], [card('p2', { x: 0, y: 0, w: 2, h: 4 })]] }).board;
 
       expect(byId(board, 'p2').y).toBe(0);
     });
 
     it('measures a legacy page by its tallest card', () => {
-      const board = dashboardLayoutService.boardFromStored({
+      const board = dashboardLayoutService.mainFromStored({
         legacyPages: [
           [card('x', { x: 0, y: 0, w: 1, h: 2 }), card('y', { x: 1, y: 0, w: 1, h: 8 })],
           [card('z', { x: 1, y: 0, w: 1, h: 4 })],
         ],
-      });
+      }).board;
 
       expect(byId(board, 'z').y).toBe(8);
     });
 
-    it('merges every folder into the favourites folder', () => {
-      const board = dashboardLayoutService.boardFromStored({
-        cards: [
-          { ...userFolder('a', ['x', 'y']), h: 1 },
-          { ...userFolder('b', ['y', 'z']), x: 1 },
-        ],
-      });
-
-      const folders = board.filter(item => dashboardLayoutService.isFolderCard(item));
-      expect(folders).toHaveLength(1);
-      expect(folders[0]).toMatchObject({ i: FAVORITES_FOLDER_ID, h: FOLDER_MIN_HEIGHT, minH: FOLDER_MIN_HEIGHT });
-      expect(dashboardLayoutService.asFolder(folders[0]!)?.items).toEqual(['x', 'y', 'z']);
-    });
-
-    it('narrows a stored card to one column', () => {
-      const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 3, y: 0, w: 5 })] });
-
-      expect(byId(board, 'a')).toMatchObject({ w: 1, x: 3 });
-
-      const pair = dashboardLayoutService.boardFromStored({
-        cards: [card('h', { x: 2, y: 0, w: 2, h: 4 }), card('b', { x: 3, y: 0, h: 4 })],
-      });
-
-      expect(byId(pair, 'h')).toMatchObject({ w: 1, h: 4, x: 2, y: 0 });
-      expect(byId(pair, 'b')).toMatchObject({ x: 3, y: 0 });
-    });
-
-    it('packs the board', () => {
-      const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 0, y: 40 })] });
-
-      expect(byId(board, 'a').y).toBe(0);
-    });
-  });
-
-  describe('mainFromStored', () => {
     it('lifts the folder items into the favourites', () => {
       const main = dashboardLayoutService.mainFromStored({ cards: [widget('a.dot'), favoritesFolder(['x.dot', 'chat'])] });
 

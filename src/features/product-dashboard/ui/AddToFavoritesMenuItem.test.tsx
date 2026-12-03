@@ -8,14 +8,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DropdownMenu } from '@/shared/components';
 import { TranslationProvider } from '@/shared/translation';
-import { FAVORITES_FOLDER_ID, dashboardBoardResource, favoritesUseCase } from '@/domains/application';
+import { favoritesUseCase, mainDashboardResource } from '@/domains/application';
 import { type Product, resolveProductUseCase } from '@/domains/product';
 import { productManagementUseCase } from '@/aggregates/product-management';
 
 const seedFavorites = (items: string[]) => {
-  dashboardBoardResource.instead(() =>
-    of([{ i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items } }]),
-  );
+  mainDashboardResource.instead(() => of({ board: [], favorites: items }));
 };
 
 import { AddToFavoritesMenuItem } from './AddToFavoritesMenuItem';

@@ -3,9 +3,8 @@ import 'fake-indexeddb/auto';
 import { errAsync, okAsync } from 'neverthrow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FAVORITES_FOLDER_ID } from '../dashboard-layout/constants';
 import { dashboardLayoutDb } from '../dashboard-layout/repository';
-import { readMainBoard, saveMainBoard } from '../dashboard-layout/resource';
+import { readMainDashboard, saveMainDashboard } from '../dashboard-layout/resource';
 import { type DashboardCard } from '../dashboard-layout/types';
 
 import { cardsUseCase } from './cards';
@@ -26,25 +25,15 @@ const widgetCard = (productId: string): DashboardCard => ({
   h: 4,
   payload: { kind: 'product:widget', productId },
 });
-const favouritesFolder = (items: string[]): DashboardCard => ({
-  i: FAVORITES_FOLDER_ID,
-  x: 0,
-  y: 0,
-  w: 1,
-  h: 4,
-  minH: 2,
-  payload: { kind: 'folder', items },
-});
-
-const storedBoard = (cards: DashboardCard[]) => okAsync({ cards });
-const savedCards = () => vi.mocked(dashboardLayoutDb.saveMainCards).mock.calls[0]?.[0];
+const storedBoard = (cards: DashboardCard[], favorites: string[] = []) => okAsync({ cards, favorites });
+const savedCards = () => vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.board;
 
 // The repository is a plain object, so its reads and writes are spied in place:
 // nothing reaches Dexie, and the use case is the only real code on the path.
 beforeEach(() => {
   vi.clearAllMocks();
   vi.spyOn(dashboardLayoutDb, 'getMainStored').mockReturnValue(storedBoard([]));
-  vi.spyOn(dashboardLayoutDb, 'saveMainCards').mockReturnValue(okAsync(undefined));
+  vi.spyOn(dashboardLayoutDb, 'saveMain').mockReturnValue(okAsync(undefined));
 });
 
 describe('seedDefaultMainLayout', () => {
@@ -56,19 +45,22 @@ describe('seedDefaultMainLayout', () => {
     expect(seeded).toBe(true);
     // Spelled out rather than compared against `dashboardLayoutService.defaultCards`:
     // asking the production helper for the expectation would pass whatever it returned.
-    expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledWith([
-      {
-        i: 'browse.dot',
-        x: 0,
-        y: 0,
-        w: 1,
-        h: 4,
-        minH: 4,
-        maxH: 8,
-        resizeHandles: ['s'],
-        payload: { kind: 'product:widget', productId: 'browse.dot' },
-      },
-    ]);
+    expect(dashboardLayoutDb.saveMain).toHaveBeenCalledWith({
+      board: [
+        {
+          i: 'browse.dot',
+          x: 0,
+          y: 0,
+          w: 1,
+          h: 4,
+          minH: 4,
+          maxH: 8,
+          resizeHandles: ['s'],
+          payload: { kind: 'product:widget', productId: 'browse.dot' },
+        },
+      ],
+      favorites: [],
+    });
   });
 
   it('does not seed an emptied board', async () => {
@@ -77,23 +69,23 @@ describe('seedDefaultMainLayout', () => {
     const seeded = await cardsUseCase.seedDefaultMainLayout('browse.dot');
 
     expect(seeded).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
   it('does not seed an emptied board stored in Dexie', async () => {
     vi.restoreAllMocks();
-    await saveMainBoard([]);
+    await saveMainDashboard({ board: [], favorites: [] });
 
     const seeded = await cardsUseCase.seedDefaultMainLayout('browse.dot');
 
     expect(seeded).toBe(false);
-    const board = await readMainBoard();
-    expect(board._unsafeUnwrap()).toEqual([]);
+    const main = await readMainDashboard();
+    expect(main._unsafeUnwrap()).toEqual({ board: [], favorites: [] });
   });
 
   it('returns false when the write fails', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(okAsync(null));
-    vi.mocked(dashboardLayoutDb.saveMainCards).mockReturnValue(errAsync(new Error('db')));
+    vi.mocked(dashboardLayoutDb.saveMain).mockReturnValue(errAsync(new Error('db')));
 
     expect(await cardsUseCase.seedDefaultMainLayout('browse.dot')).toBe(false);
   });
@@ -106,7 +98,7 @@ describe('addCardToLayout', () => {
     const result = await cardsUseCase.addCardToLayout(nativeCard('c', 0, 0));
 
     expect(result).toEqual({ ok: true });
-    expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledTimes(1);
+    expect(dashboardLayoutDb.saveMain).toHaveBeenCalledTimes(1);
     expect(savedCards()).toEqual([nativeCard('a', 0, 0), nativeCard('b', 1, 0), nativeCard('c', 2, 0)]);
   });
 
@@ -125,16 +117,16 @@ describe('addCardToLayout', () => {
     const result = await cardsUseCase.addCardToLayout(widgetCard('app.dot'));
 
     expect(result).toEqual({ ok: false });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
-  it('rejects the id of a folder without saving', async () => {
-    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([favouritesFolder(['app.dot'])]));
+  it('keeps the favourites when a card is added', async () => {
+    vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([], ['x']));
 
-    const result = await cardsUseCase.addCardToLayout({ ...widgetCard('app.dot'), i: FAVORITES_FOLDER_ID });
+    const result = await cardsUseCase.addCardToLayout(widgetCard('app.dot'));
 
-    expect(result).toEqual({ ok: false });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(result).toEqual({ ok: true });
+    expect(vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.favorites).toEqual(['x']);
   });
 });
 
@@ -154,7 +146,7 @@ describe('removeCardFromLayout', () => {
     const removed = await cardsUseCase.removeCardFromLayout('missing');
 
     expect(removed).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 });
 
@@ -165,7 +157,7 @@ describe('resizeCardToGridSize', () => {
     const result = await cardsUseCase.resizeCardToGridSize('a', { w: 1, h: 8 });
 
     expect(result).toEqual({ ok: true });
-    expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledTimes(1);
+    expect(dashboardLayoutDb.saveMain).toHaveBeenCalledTimes(1);
     expect(savedCards()?.[0]).toMatchObject({ i: 'a', w: 1, h: 8 });
   });
 
@@ -175,7 +167,7 @@ describe('resizeCardToGridSize', () => {
     const result = await cardsUseCase.resizeCardToGridSize('a', { w: 1, h: 4 });
 
     expect(result).toEqual({ ok: true });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
   it('returns not ok for an unknown id', async () => {
@@ -184,7 +176,7 @@ describe('resizeCardToGridSize', () => {
     const result = await cardsUseCase.resizeCardToGridSize('missing', { w: 1, h: 8 });
 
     expect(result).toEqual({ ok: false });
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 });
 
@@ -207,7 +199,7 @@ describe('arrangeCards', () => {
     ]);
 
     expect(arranged).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 });
 
@@ -225,7 +217,7 @@ describe('cleanUpCards', () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([nativeCard('a', 0, 0), nativeCard('b', 1, 0)]));
 
     expect(await cardsUseCase.cleanUpCards()).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 });
 
@@ -246,15 +238,15 @@ describe.each(failingCalls)('%s', (_, call) => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
 
     expect(okOf(await call())).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+    expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
   });
 
   it('fails when the write fails', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(storedBoard([nativeCard('a', 0, 0), nativeCard('b', 2, 0)]));
-    vi.mocked(dashboardLayoutDb.saveMainCards).mockReturnValue(errAsync(new Error('db')));
+    vi.mocked(dashboardLayoutDb.saveMain).mockReturnValue(errAsync(new Error('db')));
 
     expect(okOf(await call())).toBe(false);
-    expect(dashboardLayoutDb.saveMainCards).toHaveBeenCalledTimes(1);
+    expect(dashboardLayoutDb.saveMain).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -262,5 +254,5 @@ it('seedDefaultMainLayout fails without writing when the read fails', async () =
   vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
 
   expect(await cardsUseCase.seedDefaultMainLayout('browse.dot')).toBe(false);
-  expect(dashboardLayoutDb.saveMainCards).not.toHaveBeenCalled();
+  expect(dashboardLayoutDb.saveMain).not.toHaveBeenCalled();
 });

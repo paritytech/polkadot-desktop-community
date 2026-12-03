@@ -1,100 +1,56 @@
-import {
-  DEFAULT_RESIZE_HANDLES,
-  FAVORITES_FOLDER_ID,
-  FOLDER_DEFAULT_HEIGHT,
-  FOLDER_MIN_HEIGHT,
-  MAX_WIDGET_HEIGHT,
-} from '../dashboard-layout/constants';
-import { readMainBoard, saveMainBoard } from '../dashboard-layout/resource';
-import { dashboardLayoutService } from '../dashboard-layout/service';
-import { type DashboardCard } from '../dashboard-layout/types';
+import { readMainDashboard, saveMainDashboard } from '../dashboard-layout/resource';
+import { type MainDashboard } from '../dashboard-layout/types';
 
-function findFolderById(cards: DashboardCard[], folderId: string): DashboardCard | null {
-  return cards.find(card => dashboardLayoutService.isFolderCard(card) && card.i === folderId) ?? null;
-}
+const EMPTY_MAIN: MainDashboard = { board: [], favorites: [] };
 
-function createFavoritesFolder(itemId: string): DashboardCard {
-  return {
-    i: FAVORITES_FOLDER_ID,
-    x: 0,
-    y: 0,
-    w: 1,
-    h: FOLDER_DEFAULT_HEIGHT,
-    minH: FOLDER_MIN_HEIGHT,
-    maxH: MAX_WIDGET_HEIGHT,
-    resizeHandles: [...DEFAULT_RESIZE_HANDLES],
-    payload: { kind: 'folder', items: [itemId] },
-  };
-}
-
-// Adds an item to the favourites folder's items, placing the folder card if it
-// does not yet exist. Rejects when the item is already in the folder.
+// Appends an item to the favourites. Rejects an item already in the list. The
+// board is saved as read: a product's widget on the board and its place in the
+// favourites are independent, so favouriting one never takes its widget away.
 async function addToFavorites(itemId: string): Promise<{ ok: boolean }> {
-  const board = await readMainBoard();
-  if (board.isErr()) return { ok: false };
-  const cards = board.value ?? [];
+  const read = await readMainDashboard();
+  if (read.isErr()) return { ok: false };
+  const main = read.value ?? EMPTY_MAIN;
 
-  const existing = findFolderById(cards, FAVORITES_FOLDER_ID);
-  const folder = existing ? dashboardLayoutService.asFolder(existing) : null;
-  if (folder?.items.includes(itemId)) return { ok: false };
+  if (main.favorites.includes(itemId)) return { ok: false };
 
-  // Adding to a folder mutates folder `items` only — it must NOT sweep a
-  // coexisting top-level card of the same id. A product's standalone widget and
-  // its favourites membership are independent placements (symmetric with
-  // `removeFromFavorites`); stripping here made `browse.dot` — the default
-  // seeded widget whose card id equals its productId — vanish from the dashboard.
-  const next = folder
-    ? cards.map(card => (card === existing ? { ...card, payload: { ...folder, items: [...folder.items, itemId] } } : card))
-    : dashboardLayoutService.placeCard(cards, createFavoritesFolder(itemId));
-
-  const saveResult = await saveMainBoard(next);
+  const saveResult = await saveMainDashboard({ ...main, favorites: [...main.favorites, itemId] });
   return { ok: saveResult.isOk() };
 }
 
-async function isInFavorites(iconId: string): Promise<boolean> {
-  const board = await readMainBoard();
-  if (board.isErr() || !board.value) return false;
-  return dashboardLayoutService.favoriteProductIds(board.value).has(iconId);
+async function isInFavorites(itemId: string): Promise<boolean> {
+  const read = await readMainDashboard();
+  if (read.isErr() || !read.value) return false;
+  return read.value.favorites.includes(itemId);
 }
 
 async function removeFromFavorites(itemId: string): Promise<boolean> {
-  const board = await readMainBoard();
-  if (board.isErr() || !board.value) return false;
+  const read = await readMainDashboard();
+  if (read.isErr() || !read.value) return false;
+  const main = read.value;
 
-  let changed = false;
-  const next = board.value.map(card => {
-    const folder = dashboardLayoutService.asFolder(card);
-    if (!folder || !folder.items.includes(itemId)) return card;
-    changed = true;
-    return { ...card, payload: { ...folder, items: folder.items.filter(id => id !== itemId) } };
-  });
+  if (!main.favorites.includes(itemId)) return false;
 
-  if (!changed) return false;
-  const saveResult = await saveMainBoard(next);
+  const saveResult = await saveMainDashboard({ ...main, favorites: main.favorites.filter(id => id !== itemId) });
   return saveResult.isOk();
 }
 
-// Reorders a folder's `items` to match `orderedItemIds`. Only the ids present in
-// `orderedItemIds` are reordered — in place, into the slots those ids currently
-// occupy — so items outside the subset (native favourites, a search-hidden set,
-// the overflow beyond a widget's visible cap) keep their slots. `items` order is
-// the folder's only placement, so this is the single write both the Favorites SPA
-// and the Favorites widget use for drag-and-drop.
-async function reorderFavorites(orderedItemIds: string[]): Promise<boolean> {
-  const board = await readMainBoard();
-  if (board.isErr() || !board.value) return false;
+// Reorders the favourites to match `orderedIds`. Only the ids present in
+// `orderedIds` are reordered — in place, into the slots those ids currently
+// occupy — so the ids outside the subset (a search-hidden set, the overflow
+// behind "View more") keep their slots. The list order is the favourites' only
+// placement, so this is the single write both the Favorites SPA and the
+// dashboard use for drag-and-drop.
+async function reorderFavorites(orderedIds: string[]): Promise<boolean> {
+  const read = await readMainDashboard();
+  if (read.isErr() || !read.value) return false;
+  const main = read.value;
 
-  const existing = findFolderById(board.value, FAVORITES_FOLDER_ID);
-  const folder = existing ? dashboardLayoutService.asFolder(existing) : null;
-  if (!folder) return false;
-
-  const orderedSet = new Set(orderedItemIds);
+  const orderedSet = new Set(orderedIds);
   let cursor = 0;
-  const nextItems = folder.items.map(id => (orderedSet.has(id) ? (orderedItemIds[cursor++] ?? id) : id));
-  if (nextItems.every((id, index) => id === folder.items[index])) return false;
+  const next = main.favorites.map(id => (orderedSet.has(id) ? (orderedIds[cursor++] ?? id) : id));
+  if (next.every((id, index) => id === main.favorites[index])) return false;
 
-  const next = board.value.map(card => (card === existing ? { ...card, payload: { ...folder, items: nextItems } } : card));
-  const saveResult = await saveMainBoard(next);
+  const saveResult = await saveMainDashboard({ ...main, favorites: next });
   return saveResult.isOk();
 }
 

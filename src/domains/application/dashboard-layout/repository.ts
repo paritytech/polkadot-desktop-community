@@ -6,7 +6,7 @@ import { type DashboardLayoutItemRow, type DashboardLayoutRow, database, streamT
 import { toError } from '@/shared/utils';
 
 import { parseDashboardCardPayload } from './schemas';
-import { type DashboardCard, type DashboardCardPayload, type StoredMainLayout } from './types';
+import { type DashboardCard, type DashboardCardPayload, type MainDashboard, type StoredMainLayout } from './types';
 
 // Legacy on-disk shapes — pre-card-refactor. Read-only converters below
 // hydrate them into `DashboardCard`s on every read; new writes always use the
@@ -19,11 +19,11 @@ type StoredLayout = DashboardLayoutRow;
 
 const table = database.dashboardLayouts;
 
-// Legacy 1×1 product-icon rows pre-date the favourites folder. They are no
-// longer a recognised top-level card kind: a stored card whose payload kind is
+// Legacy 1×1 product-icon rows pre-date the favourites. They are no longer a
+// recognised top-level card kind: a stored card whose payload kind is
 // `product:icon` is migrated out on read (dropped here) so it never surfaces as
-// a ghost top-level card. Its membership now lives only in the favourites
-// folder, which persists independently.
+// a ghost top-level card. Its membership now lives only in the favourites list,
+// which persists independently.
 const LEGACY_PRODUCT_ICON_KIND = 'product:icon';
 
 function isLegacyProductIconRow(item: LegacyLayoutItem): boolean {
@@ -71,8 +71,10 @@ function rowsToCards(rows: LegacyLayoutItem[]): DashboardCard[] {
 
 function resolveStored(layout: StoredLayout | undefined): StoredMainLayout | null {
   if (!layout) return null;
-  if (layout.pages && layout.pages.length > 0) return { legacyPages: layout.pages.map(rowsToCards) };
-  return { cards: rowsToCards(layout.items ?? []) };
+  if (layout.pages && layout.pages.length > 0) {
+    return { legacyPages: layout.pages.map(rowsToCards), favorites: layout.favorites };
+  }
+  return { cards: rowsToCards(layout.items ?? []), favorites: layout.favorites };
 }
 
 export const dashboardLayoutDb = {
@@ -84,9 +86,9 @@ export const dashboardLayoutDb = {
     return streamTable(table, t => t.get('main')).pipe(map(resolveStored));
   },
 
-  saveMainCards(cards: DashboardCard[]): ResultAsync<void, Error> {
+  saveMain(main: MainDashboard): ResultAsync<void, Error> {
     return ResultAsync.fromPromise(
-      table.put({ id: 'main', items: cards, updatedAt: Date.now() }).then(() => undefined),
+      table.put({ id: 'main', items: main.board, favorites: main.favorites, updatedAt: Date.now() }).then(() => undefined),
       toError,
     );
   },

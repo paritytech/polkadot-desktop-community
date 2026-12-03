@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
-import { type DashboardCard, cardsUseCase, dashboardBoardResource } from '@/domains/application';
+import { type DashboardCard, cardsUseCase, mainDashboardResource } from '@/domains/application';
 
 import { Dashboard } from './Dashboard';
 
@@ -29,7 +29,7 @@ describe('Dashboard', () => {
   it('shows the empty state and logs the error when the board read fails', async () => {
     const readError = new Error('read failed');
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    dashboardBoardResource.instead(() => throwError(() => readError));
+    mainDashboardResource.instead(() => throwError(() => readError));
 
     renderDashboard();
 
@@ -38,7 +38,7 @@ describe('Dashboard', () => {
   });
 
   it('renders the board as one grid', async () => {
-    dashboardBoardResource.instead(() => of([widgetCard]));
+    mainDashboardResource.instead(() => of({ board: [widgetCard], favorites: [] }));
 
     renderDashboard();
 
@@ -47,7 +47,7 @@ describe('Dashboard', () => {
 
   it('cleans up the board from the context menu', async () => {
     const cleanUpCards = vi.spyOn(cardsUseCase, 'cleanUpCards').mockResolvedValue(true);
-    dashboardBoardResource.instead(() => of([widgetCard]));
+    mainDashboardResource.instead(() => of({ board: [widgetCard], favorites: [] }));
 
     renderDashboard();
 

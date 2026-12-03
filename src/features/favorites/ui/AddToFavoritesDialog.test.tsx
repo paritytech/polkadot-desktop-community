@@ -22,25 +22,23 @@ const listing = (label: string): AppListing =>
   }) as unknown as AppListing;
 
 import { StarIcon, StarOffIcon } from '@/shared/icons';
-import { type DashboardCard, FAVORITES_FOLDER_ID, dashboardBoardResource, favoritesUseCase } from '@/domains/application';
+import { type MainDashboard, favoritesUseCase, mainDashboardResource } from '@/domains/application';
 import { publishedAppListingsResource } from '@/domains/product';
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
 
 const markupOf = (Icon: FC<SVGProps<SVGSVGElement>>) => render(<Icon />).container.querySelector('svg')?.innerHTML;
 
-// Both folder writes are use-case methods on a plain object, spied in place: the hooks
+// Both favourites writes are use-case methods on a plain object, spied in place: the hooks
 // the dialog calls are `useAction` wrappers over them, so the real hooks run.
 const addToFavorites = vi.spyOn(favoritesUseCase, 'addToFavorites').mockResolvedValue({ ok: true });
 const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 
 // A subject rather than a fixed value: one test flips membership while the dialog
 // stays open, and the live subscription pushes that through without a rerender.
-const layout$ = new BehaviorSubject<DashboardCard[]>([]);
+const layout$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
 
-const boardWith = (ids: string[]): DashboardCard[] => [
-  { i: FAVORITES_FOLDER_ID, x: 0, y: 0, w: 1, h: 1, payload: { kind: 'folder' as const, items: ids } },
-];
+const boardWith = (ids: string[]): MainDashboard => ({ board: [], favorites: ids });
 
 const catalog = vi.fn(() => [listing('coinflip.dot'), listing('staking.dot')]);
 
@@ -57,7 +55,7 @@ describe('AddToFavoritesDialog', () => {
     removeFromFavorites.mockClear();
     catalog.mockClear();
     layout$.next(boardWith(['staking.dot']));
-    dashboardBoardResource.instead(() => layout$);
+    mainDashboardResource.instead(() => layout$);
     publishedAppListingsResource.instead(catalog);
   });
 

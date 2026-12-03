@@ -5,8 +5,6 @@ import { GRID_COLS } from '@/shared/components';
 import {
   CARD_WIDTH,
   DEFAULT_RESIZE_HANDLES,
-  FAVORITES_FOLDER_ID,
-  FOLDER_MIN_HEIGHT,
   HEIGHT_HINT_TO_VARIANT,
   MAX_VISIBLE_FAVORITES_BY_VARIANT,
   MAX_WIDGET_HEIGHT,
@@ -33,52 +31,18 @@ function isFolderPayload(payload: DashboardCardPayload): payload is FolderCardPa
   return payload.kind === 'folder' && Array.isArray(payload.items);
 }
 
-function asFolder(card: DashboardCard): FolderCardPayload | null {
-  return isFolderPayload(card.payload) ? card.payload : null;
-}
-
-// Folder is the one structural card kind the dashboard domain owns; every other
-// card holds an opaque content payload the domain never interprets.
-function isFolderCard(card: DashboardCard): card is DashboardCard & { payload: FolderCardPayload } {
-  return isFolderPayload(card.payload);
-}
-
 function gridRectsOverlap(ax: number, ay: number, aw: number, ah: number, b: LayoutRect): boolean {
   return ax + aw > b.x && b.x + b.w > ax && ay + ah > b.y && b.y + b.h > ay;
 }
 
-function findFavoritesFolder(cards: DashboardCard[]): DashboardCard | null {
-  return cards.find(card => isFolderCard(card) && card.i === FAVORITES_FOLDER_ID) ?? null;
-}
-
-// Base names of the products currently living in the Favorites folder. The
-// folder's `items` are the single source of truth for "is this a favorite",
-// so reads across the app derive membership from here rather than tracking it
-// separately.
-function favoriteProductIds(cards: DashboardCard[]): Set<string> {
-  const found = findFavoritesFolder(cards);
-  const folder = found ? asFolder(found) : null;
-  return new Set(folder?.items);
-}
-
-// Every product the user placed on the dashboard, folder contents included. A
-// product may be both placed and favorited, so the result is deduplicated while
-// preserving first-seen order. Only `product:widget` cards name a product — a
+// Every product on the dashboard: the product widgets of the board in board order,
+// then the favourites, each once. Only `product:widget` cards name a product — a
 // native card's `i` is a surface id, and emitting it would put a non-product
-// identifier on the wire. Folder `items` is a bare string list that mixes both,
+// identifier on the wire. The favourites are a bare string list that mixes both,
 // so callers still have to intersect the result with the products they know.
-function placedProductIds(cards: DashboardCard[]): string[] {
-  const ids = new Set<string>();
-  for (const item of cards) {
-    if (isFolderCard(item)) {
-      for (const productId of item.payload.items) ids.add(productId);
-      continue;
-    }
-    if (item.payload.kind !== 'product:widget') continue;
-    ids.add(item.i);
-  }
-
-  return [...ids];
+function placedProductIds(main: MainDashboard): string[] {
+  const widgetIds = main.board.filter(card => card.payload.kind === 'product:widget').map(card => card.i);
+  return [...new Set([...widgetIds, ...main.favorites])];
 }
 
 // A widget's `height` hints are size identifiers, not grid rows: each one names
@@ -229,28 +193,6 @@ function stackLegacyPages(pages: DashboardCard[][]): DashboardCard[] {
   return cards;
 }
 
-// The board holds one folder, the favourites: the first folder takes every
-// folder's items and the others are dropped.
-function mergeFolders(cards: DashboardCard[]): DashboardCard[] {
-  const items = [...new Set(cards.flatMap(card => asFolder(card)?.items ?? []))];
-  let kept = false;
-  return cards.flatMap(card => {
-    const folder = asFolder(card);
-    if (!folder) return [card];
-    if (kept) return [];
-    kept = true;
-    return [
-      {
-        ...card,
-        i: FAVORITES_FOLDER_ID,
-        h: Math.max(card.h, FOLDER_MIN_HEIGHT),
-        minH: FOLDER_MIN_HEIGHT,
-        payload: { ...folder, items },
-      },
-    ];
-  });
-}
-
 // Stacked legacy pages can hold the same card id twice; `packCards` keys on `i`, so a
 // repeat would overlap the card it repeats.
 function dropRepeatedIds(cards: DashboardCard[]): DashboardCard[] {
@@ -268,11 +210,6 @@ function clampBoardCard(card: DashboardCard): DashboardCard {
   const y = Math.max(0, card.y);
   if (card.x === x && card.y === y && card.w === CARD_WIDTH && card.h === h) return card;
   return { ...card, x, y, w: CARD_WIDTH, h };
-}
-
-function boardFromStored(stored: StoredMainLayout): DashboardCard[] {
-  const cards = 'cards' in stored ? stored.cards : stackLegacyPages(stored.legacyPages);
-  return packCards(mergeFolders(dropRepeatedIds(cards)).map(clampBoardCard));
 }
 
 // The list is a persisted blob read back, so it may hold anything: only strings are kept, each once, in order.
@@ -331,18 +268,13 @@ export const dashboardLayoutService = {
   getVariantFromHeight,
   getMaxVisibleFavorites,
   getFavoritesDisplay,
-  asFolder,
-  isFolderCard,
   placedProductIds,
-  findFavoritesFolder,
-  favoriteProductIds,
   packCards,
   placeCard,
   resizeCard,
   removeCard,
   arrangeCards,
   cleanUpCards,
-  boardFromStored,
   mainFromStored,
   defaultCards,
   hasCard,
