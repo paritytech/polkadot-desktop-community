@@ -254,3 +254,36 @@ describe('normalizeCardId', () => {
     expect(pocketService.normalizeCardId('\uFEFFloyalty')).toBeNull();
   });
 });
+
+describe('inCollectionOrder', () => {
+  it('orders the cards by when they were added, oldest first', () => {
+    const entries = [
+      { productId: 'a.dot', cardId: 'c', addedAt: 3 },
+      { productId: 'a.dot', cardId: 'a', addedAt: 1 },
+      { productId: 'a.dot', cardId: 'b', addedAt: 2 },
+    ];
+
+    expect(pocketService.inCollectionOrder(entries).map(entry => entry.cardId)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('keeps the given order for cards added at the same time', () => {
+    const entries = [
+      { productId: 'a.dot', cardId: 'x', addedAt: 1 },
+      { productId: 'b.dot', cardId: 'y', addedAt: 1 },
+      { productId: 'a.dot', cardId: 'z', addedAt: 1 },
+    ];
+
+    expect(pocketService.inCollectionOrder(entries).map(entry => entry.cardId)).toEqual(['x', 'y', 'z']);
+  });
+
+  it('leaves its input untouched', () => {
+    const entries = [
+      { productId: 'a.dot', cardId: 'b', addedAt: 2 },
+      { productId: 'a.dot', cardId: 'a', addedAt: 1 },
+    ];
+
+    pocketService.inCollectionOrder(entries);
+
+    expect(entries.map(entry => entry.cardId)).toEqual(['b', 'a']);
+  });
+});

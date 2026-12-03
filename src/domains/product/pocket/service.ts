@@ -3,7 +3,7 @@ import * as v from 'valibot';
 import { type WorkerExecutable } from '../product/manifest/types';
 
 import { type PocketCardDefinition, pocketSectionSchema } from './schemas';
-import { type PocketLink } from './types';
+import { type PocketCardEntry, type PocketLink } from './types';
 
 const MAX_CARD_ID_BYTES = 256;
 const MAX_CARD_TITLE_BYTES = 256;
@@ -126,9 +126,15 @@ function isDroppedPolkadotAppUrl(url: string): boolean {
   return protocol === POCKET_APP_PROTOCOL && parsePocketLink(url) === null;
 }
 
+// The order the native hosts stack cards in.
+function inCollectionOrder(entries: PocketCardEntry[]): PocketCardEntry[] {
+  return entries.toSorted((left, right) => left.addedAt - right.addedAt);
+}
+
 export const pocketService = {
   pocketCardsOf,
   parsePocketLink,
   isDroppedPolkadotAppUrl,
   normalizeCardId,
+  inCollectionOrder,
 };
