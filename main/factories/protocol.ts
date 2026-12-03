@@ -60,9 +60,10 @@ export function onRendererReady(mainWindow: BrowserWindow) {
 /**
  * Validate that the URL is a polkadot:// or polkadotapp:// deeplink and deliver it to the renderer.
  *
- * The raw URL (e.g. `polkadot://example.dot/page1`) is sent as-is so the
- * renderer can parse it with `dotNsService.parseDotNsDomain`, which already
- * knows the exact pathname format expected by the router params.
+ * The raw URL (e.g. `polkadot://example.dot/page1`) is sent as-is. The renderer
+ * first reads it as a Pocket link (`pocketService.parsePocketLink`); any other
+ * `polkadotapp:` URL is dropped, and the rest go to `dotNsService.parseDotNsDomain`,
+ * which already knows the exact pathname format expected by the router params.
  *
  * Strategy:
  * - If the renderer has not yet signalled ready (cold start — React not mounted,

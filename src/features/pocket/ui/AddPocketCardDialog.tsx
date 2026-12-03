@@ -34,7 +34,8 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
         toast.success({ title: t('feature.pocket.addCard.added') });
         onClose();
       },
-      error: () => {
+      error: (error: unknown) => {
+        console.warn('[pocket] add failed', { error });
         toast.error({ title: t('feature.pocket.addCard.addFailed') });
       },
     });
@@ -44,10 +45,10 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
     <Dialog.Root
       open
       onOpenChange={open => {
-        if (!open) onClose();
+        if (!open && !addCard.pending) onClose();
       }}
     >
-      <Dialog.Content>
+      <Dialog.Content onInteractOutside={event => event.preventDefault()}>
         <ProductHeader {...header} />
         <SurfaceHeader.Root>
           <Dialog.Title>{offer.definition.title}</Dialog.Title>
@@ -57,12 +58,12 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
         </SurfaceHeader.Root>
         <div
           data-fixed-theme="berlin-dark"
-          className="w-full rounded-lg border border-stroke-primary bg-bg-surface-main p-3 text-fg-primary"
+          className="w-full rounded-lg border border-stroke-primary bg-bg-surface-main p-3 text-fg-primary scheme-dark"
         >
           <RendererTree productId={offer.product.baseName} subscribe={subscribe} onAction={ignoreAction} />
         </div>
         <Dialog.Footer>
-          <Button horizontalSize="fill" onClick={onClose}>
+          <Button horizontalSize="fill" disabled={addCard.pending} onClick={onClose}>
             {t('feature.pocket.addCard.cancel')}
           </Button>
           <Button variant="primary" horizontalSize="fill" disabled={addCard.pending} onClick={handleAdd}>

@@ -320,8 +320,8 @@ const InputSpotlightSurface = () => {
    * RFC-0027 § Provenance, satisfying the gate says the host may proceed, never
    * that the user authored it.
    *
-   * A Pocket link is the exception: it goes to the Pocket add flow, which shows
-   * its own preview and asks the user, and the spotlight closes behind it.
+   * A Pocket link is the exception: it goes to the Pocket link handler, and the
+   * spotlight closes behind it.
    */
   const onScanned = (text: string) => {
     setScanning(false);

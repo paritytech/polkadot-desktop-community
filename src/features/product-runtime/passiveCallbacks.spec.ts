@@ -85,6 +85,18 @@ describe('navigation callback', () => {
       expect(navigateMock).not.toHaveBeenCalled();
       expect(openExternal).not.toHaveBeenCalled();
     });
+
+    it('drops a polkadotapp: url that is not a Pocket link', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = { current: createPassiveCallbacks(navigateMock) };
+
+      await result.current.navigation.navigateTo('polkadotapp://game.dot/page');
+
+      expect(openPocketLink).not.toHaveBeenCalled();
+      expect(navigateMock).not.toHaveBeenCalled();
+      expect(openExternal).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
   });
 });
 

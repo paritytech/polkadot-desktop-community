@@ -126,7 +126,6 @@ const AppLayout = () => {
   return (
     <ConfirmationProvider>
       <TruapiPromptsBinding />
-      <PocketLinkBinding />
       {outcome.status === 'w3s-ended' ? (
         <Web3SummitEndedScreen />
       ) : (
@@ -137,6 +136,7 @@ const AppLayout = () => {
             ) : (
               <>
                 <P2PChatBinding />
+                <PocketLinkBinding />
                 <AppShell>
                   <div className="h-full w-full" style={{ display: isProductRoute ? 'none' : undefined }}>
                     <Outlet />

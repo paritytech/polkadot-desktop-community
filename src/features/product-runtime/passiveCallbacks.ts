@@ -65,6 +65,13 @@ export function createPassiveCallbacks(navigate: NavigateToProduct): PassiveCall
           return;
         }
 
+        // The same rule as an OS-delivered link: `polkadotapp:` is the Pocket's scheme and opens no product.
+        if (url.startsWith('polkadotapp:')) {
+          console.warn('[navigation] not a link desktop serves; dropped', url);
+
+          return;
+        }
+
         // Resolved per call rather than captured: the TLD follows the active
         // network, and a stale one silently sends every in-app target to the
         // browser. A non-null parse is already a validated navigation target

@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import { toast, useConfirmation } from '@/shared/components';
 import { useSideEffect } from '@/shared/di';
 import { useTranslation } from '@/shared/translation';
@@ -13,6 +15,7 @@ import { AddPocketCardDialog } from './AddPocketCardDialog';
 export const PocketLinkBinding = () => {
   const { t } = useTranslation();
   const confirm = useConfirmation();
+  const latestLink = useRef(0);
 
   const openLink = async (link: PocketLink) => {
     if (link.action === 'unsupported') {
@@ -20,12 +23,16 @@ export const PocketLinkBinding = () => {
       return;
     }
 
+    latestLink.current += 1;
+    const sequence = latestLink.current;
     const outcome = await pocketUseCase.offerCard(link);
+    // A later link replaces an earlier one (design D5), so a slow older offer must not replace a newer dialog or toast.
+    if (sequence !== latestLink.current) return;
 
     switch (outcome.status) {
       case 'offered':
         // One fixed id: a second add link replaces the open dialog, and `useConfirmation` rejects the replaced one,
-        // so its late `resolve` (a write that finishes after a cancel or a replacement) settles nothing.
+        // so its late `resolve` (a write that finishes after a replacement) settles nothing: an already-settled promise ignores a late `resolve`.
         void confirm<void>('pocket-add-card', ({ resolve }) => (
           <AddPocketCardDialog offer={outcome.offer} onClose={() => resolve()} />
         )).catch(() => {});

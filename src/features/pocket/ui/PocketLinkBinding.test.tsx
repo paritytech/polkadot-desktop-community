@@ -98,9 +98,8 @@ describe('PocketLinkBinding', () => {
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Loyalty')).toBeInTheDocument();
-    expect(await screen.findByText('Loyalty face')).toBeInTheDocument();
-    expect(screen.getByText('Loyalty face').closest("[data-fixed-theme='berlin-dark']")).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toContainElement(screen.getByText('Loyalty face').closest('[data-fixed-theme]'));
+    const drawn = await screen.findByText('Loyalty face');
+    expect(screen.getByRole('dialog')).toContainElement(drawn.closest("[data-fixed-theme='berlin-dark']"));
     expect(pocketUseCase.offerCard).toHaveBeenCalledWith(addLink('loyalty'));
   });
 
@@ -212,25 +211,57 @@ describe('PocketLinkBinding', () => {
     expect(screen.getByText('Gift')).toBeInTheDocument();
   });
 
-  it('keeps a later dialog open when a cancelled dialog’s write finishes', async () => {
+  it('disables Cancel and ignores Escape while the write is pending, then closes when it finishes', async () => {
     const write = deferred();
     vi.mocked(pocketUseCase.addCard).mockReturnValueOnce(write.promise);
     renderBinding();
     await openLink(addLink('loyalty'));
     fireEvent.click(await screen.findByRole('button', { name: 'Add' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-    vi.mocked(pocketUseCase.offerCard).mockResolvedValue({ status: 'offered', offer: gift });
-    await openLink(addLink('gift'));
-    expect(await screen.findByText('Gift')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Cancel' })).toBeDisabled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await act(async () => {
       write.resolve();
       await write.promise;
     });
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(toast.success).toHaveBeenCalledWith({ title: 'Card added to your Pocket' });
+  });
+
+  it('logs the cause when the write fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = new Error('dexie');
+    vi.mocked(pocketUseCase.addCard).mockRejectedValue(error);
+    renderBinding();
+    await openLink(addLink('loyalty'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add' }));
+
+    await waitFor(() => expect(warn).toHaveBeenCalledWith('[pocket] add failed', { error }));
+  });
+
+  it('keeps the newer dialog when an older link resolves after it', async () => {
+    const slowOffer = deferred();
+    vi.mocked(pocketUseCase.offerCard).mockImplementation(async link => {
+      if (link.cardId === 'loyalty') {
+        await slowOffer.promise;
+        return { status: 'offered', offer: loyalty };
+      }
+      return { status: 'offered', offer: gift };
+    });
+    renderBinding();
+    const first = openPocketLinkSideEffect.apply(addLink('loyalty'));
+    await openLink(addLink('gift'));
+    expect(await screen.findByText('Gift')).toBeInTheDocument();
+
+    await act(async () => {
+      slowOffer.resolve();
+      await first;
+    });
+
     expect(screen.getByText('Gift')).toBeInTheDocument();
+    expect(screen.queryByText('Loyalty')).not.toBeInTheDocument();
   });
 });
