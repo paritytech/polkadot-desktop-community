@@ -5,7 +5,7 @@ import {
   addToDashboardModalTransformer,
   addWidgetPanelTransformer,
   dashboardCardAddTransformer,
-  folderItemContentTransformer,
+  favoriteItemContentTransformer,
   isNativeAddableDashboardId,
 } from '@/features/dashboard';
 import { productActionsMenuItemsSlot } from '@/features/product-actions-menu';
@@ -16,7 +16,7 @@ import { ProductDashboardShortcutBinding } from './ui/ProductDashboardShortcutBi
 import { ProductFavoriteOpenBinding } from './ui/ProductFavoriteOpenBinding';
 import { ProductAddWidgetCatalogBinding } from './ui/add-widget/ProductAddWidgetCatalogBinding';
 import { ProductAddWidgetPanelResolver, isProductAddWidgetPanelPayload } from './ui/add-widget/ProductAddWidgetPanelResolver';
-import { ProductFolderItemContent } from './ui/cards/ProductFolderItemContent';
+import { ProductFavoriteItemContent } from './ui/cards/ProductFavoriteItemContent';
 
 // Integrates the product domain with the dashboard host. The dashboard exposes
 // content-agnostic DI seams; this feature fills the product slice of each one
@@ -60,7 +60,7 @@ productDashboardFeature.inject(addToDashboardModalTransformer, ({ targetId, onCl
 
 // Product favourites-folder item content — claims every non-native id (the
 // dashboard host claims native ids), returning a hook-bound cell.
-productDashboardFeature.inject(folderItemContentTransformer, ({ itemId, iconSize }) => {
+productDashboardFeature.inject(favoriteItemContentTransformer, ({ itemId }) => {
   if (isNativeAddableDashboardId(itemId)) return null;
-  return <ProductFolderItemContent itemId={itemId} iconSize={iconSize} />;
+  return <ProductFavoriteItemContent itemId={itemId} />;
 });

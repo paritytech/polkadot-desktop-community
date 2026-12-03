@@ -13,7 +13,7 @@ import {
 // genericising the variant to `unknown` would only force casts for no gain.
 import { type Product } from '@/domains/product';
 
-import { type CardRenderProps, type DashboardCardMetadata, type FolderItemIconSize } from './types';
+import { type CardRenderProps, type DashboardCardMetadata } from './types';
 import { type AddWidgetSidebarEntry } from './ui/add-widget/types';
 
 // Opening a favourite tile that is a native entry (e.g. chat) has no
@@ -29,14 +29,12 @@ export const dashboardCardContentTransformer = createTransformer<CardRenderProps
   name: 'dashboardCardContent',
 });
 
-// Resolves the icon+label cell rendered for one favourites-folder item. Each
-// content provider registers a handler that claims its own ids (returns a
-// hook-bound node) and returns `null` for everyone else, so the folder renders
-// "the one cell for this item" without the host importing product/native code.
-// The folder still owns the grid layout, positions, drag, and remove menu —
-// only the per-item icon+label CONTENT is provider-supplied.
-export const folderItemContentTransformer = createTransformer<{ itemId: string; iconSize: FolderItemIconSize }, ReactNode>({
-  name: 'folderItemContent',
+// Resolves the tile content rendered for one favourite of the favourites row.
+// Each content provider registers a handler that claims its own ids (returns a
+// hook-bound node) and returns `null` for everyone else, so the row renders
+// "the one tile for this item" without the host importing product/native code.
+export const favoriteItemContentTransformer = createTransformer<{ itemId: string }, ReactNode>({
+  name: 'favoriteItemContent',
 });
 
 // Resolves the Add-to-Dashboard modal content for a dialog target. Each content
@@ -182,7 +180,7 @@ export const dashboardCardSDK = createSDK({
     addable: addableDashboardCardsPipeline,
     add: dashboardCardAddTransformer,
     open: openFavoriteItemSideEffect,
-    folderItemContent: folderItemContentTransformer,
+    favoriteItemContent: favoriteItemContentTransformer,
     addWidgetPanel: addWidgetPanelTransformer,
     addToDashboardModal: addToDashboardModalTransformer,
   },

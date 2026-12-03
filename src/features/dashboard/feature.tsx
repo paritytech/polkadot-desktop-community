@@ -4,14 +4,14 @@ import { persistentSlot, topBarLeadingSlot } from '@/features/app-shell';
 import { tabContentSlot } from '@/features/browser';
 
 import { isNativeAddableDashboardId, lookupAddableDashboardCardByGridId } from './addableDashboardCards';
-import { addToDashboardModalTransformer, addWidgetPanelTransformer, folderItemContentTransformer } from './di';
+import { addToDashboardModalTransformer, addWidgetPanelTransformer, favoriteItemContentTransformer } from './di';
 import { AddToDashboardDialogHost } from './ui/AddToDashboardDialogHost';
 import { DashboardTabBinding } from './ui/DashboardTabBinding';
 import { DashboardTabContent } from './ui/DashboardTabContent';
 import { HomeButton } from './ui/HomeButton';
 import { NativeAddToDashboardModal } from './ui/NativeAddToDashboardModal';
 import { NativeAddWidgetPanelResolver } from './ui/add-widget/NativeAddWidgetPanelResolver';
-import { NativeFolderItemContent } from './ui/cards/NativeFolderItemContent';
+import { NativeFavoriteItemContent } from './ui/favorites/NativeFavoriteItemContent';
 
 export const dashboardFeature = createFeature({
   name: 'application/dashboard',
@@ -43,9 +43,9 @@ dashboardFeature.inject(addToDashboardModalTransformer, ({ targetId, onClose }) 
 // keeps the prior "skip the product round-trip for native entries" behavior
 // (chat's native entry rendering goes through the native handler). Content
 // providers claim every non-native id with their own handler.
-dashboardFeature.inject(folderItemContentTransformer, ({ itemId, iconSize }) => {
+dashboardFeature.inject(favoriteItemContentTransformer, ({ itemId }) => {
   if (!isNativeAddableDashboardId(itemId)) return null;
-  return <NativeFolderItemContent itemId={itemId} iconSize={iconSize} />;
+  return <NativeFavoriteItemContent itemId={itemId} />;
 });
 
 // The dashboard owns the native Add-Widget panel handler — native entries route
