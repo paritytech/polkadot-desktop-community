@@ -3,7 +3,7 @@
 import { type ButtonProps, type HostRendererActionSubscribeItem, type ProductRendererRenderRequest } from '@parity/truapi';
 import { type RenderSink } from '@parity/truapi-host';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '@/shared/components';
@@ -241,6 +241,17 @@ describe('PocketCardItem', () => {
     renderCard('gone');
 
     expect(await screen.findByText('This card is no longer available')).toBeInTheDocument();
+    expect(provider.render).not.toHaveBeenCalled();
+  });
+
+  it('draws no face and names the card by its id while its product is still loading', async () => {
+    const { provider } = setUp();
+    productsResource.instead(() => NEVER);
+    renderCard('loyalty');
+
+    expect(await screen.findByText('loyalty')).toBeInTheDocument();
+    expect(screen.queryByText('This card is no longer available')).toBeNull();
+    expect(screen.queryByText('This card could not be loaded')).toBeNull();
     expect(provider.render).not.toHaveBeenCalled();
   });
 
