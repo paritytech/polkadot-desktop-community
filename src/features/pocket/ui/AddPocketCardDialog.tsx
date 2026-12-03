@@ -6,6 +6,8 @@ import { type PocketCardOffer, useAddPocketCard } from '@/domains/product';
 import { ProductHeader, useProductHeaderProps } from '@/widgets/ProductHeader';
 import { type ActionHandler, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
 
+import { PocketCardFrame } from './PocketCardFrame';
+
 type Props = {
   offer: PocketCardOffer;
   onClose: VoidFunction;
@@ -56,12 +58,9 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
             {t('feature.pocket.addCard.description', { product: offer.product.displayName })}
           </Dialog.Description>
         </SurfaceHeader.Root>
-        <div
-          data-fixed-theme="berlin-dark"
-          className="w-full rounded-lg border border-stroke-primary bg-bg-surface-main p-3 text-fg-primary scheme-dark"
-        >
+        <PocketCardFrame>
           <RendererTree productId={offer.product.baseName} subscribe={subscribe} onAction={ignoreAction} />
-        </div>
+        </PocketCardFrame>
         <Dialog.Footer>
           <Button horizontalSize="fill" disabled={addCard.pending} onClick={onClose}>
             {t('feature.pocket.addCard.cancel')}
