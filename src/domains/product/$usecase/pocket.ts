@@ -1,16 +1,31 @@
 import { RendererNode } from '@parity/truapi';
-import { type Observable, distinctUntilChanged, firstValueFrom, map } from 'rxjs';
+import {
+  type Observable,
+  EMPTY,
+  asyncScheduler,
+  catchError,
+  concatMap,
+  distinctUntilChanged,
+  firstValueFrom,
+  from,
+  map,
+  throttleTime,
+} from 'rxjs';
 
 import { environmentUseCase } from '@/domains/application';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
 import { pocketService } from '../pocket/service';
-import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome } from '../pocket/types';
+import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome, type PocketFaceKey } from '../pocket/types';
 import { executableArchiveResource } from '../product/manifest/resource';
 import { manifestService } from '../product/manifest/service';
 import { type Product } from '../product/types';
 
 import { resolveProductUseCase } from './resolve';
+
+// The core's `FACE_WRITE_INTERVAL` (host-rust-core, `rust/crates/truapi/src/pocket_cards.rs`): desktop keeps faces at
+// the native hosts' cadence.
+const FACE_WRITE_INTERVAL_MS = 2000;
 
 /** Checks an add link against the product's worker manifest and the collection, and decodes the card's preview face. */
 async function offerCard(link: { productId: string; cardId: string }): Promise<PocketCardOfferOutcome> {
@@ -70,13 +85,42 @@ function parsePreviewFace(bytes: Uint8Array): RendererNode | null {
 /**
  * Adds an offered card to the collection. The offer is the invariant's proof: only `offerCard` produces a
  * `PocketCardOffer`, after checking that the product's worker manifest declares the card, so no product is resolved
- * again here. A card already in the collection keeps its original `addedAt`.
+ * again here. The approved face is kept as the card's front. A card already in the collection keeps its original
+ * `addedAt` and its kept faces.
  */
 async function addCard(offer: PocketCardOffer): Promise<void> {
-  await pocketRepository.addCard({ productId: offer.product.baseName, cardId: offer.definition.id, addedAt: Date.now() });
+  await pocketRepository.addCard(
+    { productId: offer.product.baseName, cardId: offer.definition.id, addedAt: Date.now() },
+    pocketService.encodeFace(offer.face),
+  );
 }
 
-/** Removes a card from the collection. The id is normalised as stored ids are; an id no card can have writes nothing. */
+/**
+ * Keeps the faces drawn for one side of a card: the first face at once, then at most one write every 2 s with the
+ * newest face, and the pending face once `faces` completes. A face for a card not in the collection writes nothing. A
+ * failed write is logged and the next face is written as usual. The observable completes after the last write.
+ */
+function keepFaces(key: PocketFaceKey, faces: Observable<RendererNode>): Observable<void> {
+  return faces.pipe(
+    throttleTime(FACE_WRITE_INTERVAL_MS, asyncScheduler, { leading: true, trailing: true }),
+    concatMap(face => write(key, face)),
+  );
+}
+
+function write(key: PocketFaceKey, face: RendererNode): Observable<void> {
+  return from(pocketRepository.keepFace({ ...key, face: pocketService.encodeFace(face), keptAt: Date.now() })).pipe(
+    catchError((error: unknown) => {
+      console.warn('[pocket] face write failed', { ...key, error });
+
+      return EMPTY;
+    }),
+  );
+}
+
+/**
+ * Removes a card from the collection, and its kept faces with it. The id is normalised as stored ids are; an id no card
+ * can have writes nothing.
+ */
 async function removeCard(params: { productId: string; cardId: string }): Promise<void> {
   const cardId = pocketService.normalizeCardId(params.cardId);
   if (cardId === null) return;
@@ -84,7 +128,7 @@ async function removeCard(params: { productId: string; cardId: string }): Promis
   await pocketRepository.removeCard(params.productId, cardId);
 }
 
-/** Empties the whole collection, for the logout: the collection belongs to the signed-in session. */
+/** Empties the whole collection and every card's kept faces, for the logout: the collection belongs to the signed-in session. */
 async function clearCollection(): Promise<void> {
   await pocketRepository.clearAll();
 }
@@ -104,6 +148,7 @@ function sameCardIds(previous: PocketCardEntry[], next: PocketCardEntry[]): bool
 export const pocketUseCase = {
   offerCard,
   addCard,
+  keepFaces,
   removeCard,
   clearCollection,
   watchProductCards,

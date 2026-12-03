@@ -209,13 +209,14 @@ describe('bootstrapPocket', () => {
   });
 
   it('empties the collection of every product when the user logs out', async () => {
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
-    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 }, new Uint8Array());
     bootstrapPocket();
     bootstrapPocket();
 
     await onUserLoggedOutSideEffect.apply();
 
     expect(await database.pocketCards.count()).toBe(0);
+    expect(await database.pocketFaces.count()).toBe(0);
   });
 });

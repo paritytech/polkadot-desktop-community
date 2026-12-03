@@ -1,13 +1,21 @@
 import 'fake-indexeddb/auto';
 
-import { filter, firstValueFrom } from 'rxjs';
+import { type RendererNode } from '@parity/truapi';
+import { Subject, filter, firstValueFrom, lastValueFrom, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { database } from '@/shared/database';
 import { environmentUseCase } from '@/domains/application';
 import { pocketRepository } from '../pocket/repository';
 import { pocketCardsResource } from '../pocket/resource';
-import { type PocketCardEntry, type PocketCardOffer, type PocketCardOfferOutcome } from '../pocket/types';
+import { pocketService } from '../pocket/service';
+import {
+  type PocketCardEntry,
+  type PocketCardOffer,
+  type PocketCardOfferOutcome,
+  type PocketCardSide,
+  type PocketFaceKey,
+} from '../pocket/types';
 import { executableArchiveResource } from '../product/manifest/resource';
 import { type ExecutableContent, type WorkerExecutable } from '../product/manifest/types';
 import { type Product } from '../product/types';
@@ -55,6 +63,22 @@ function offerOf(outcome: PocketCardOfferOutcome): PocketCardOffer {
 
 const link = { productId: 'game.dot', cardId: 'loyalty' };
 
+const frontKey: PocketFaceKey = { productId: 'game.dot', cardId: 'loyalty', side: 'front' };
+
+function textFace(text: string): RendererNode {
+  return { tag: 'Text', value: { modifiers: [], props: {}, children: [{ tag: 'String', value: { text } }] } };
+}
+
+async function keptFace(side: PocketCardSide): Promise<RendererNode | null | undefined> {
+  const row = await database.pocketFaces.get(['game.dot', 'loyalty', side]);
+
+  return row ? pocketService.decodeFace(row.face) : undefined;
+}
+
+function keptRow(face: RendererNode) {
+  return { ...frontKey, face: pocketService.encodeFace(face), keptAt: expect.any(Number) };
+}
+
 beforeEach(() => {
   pocketCardsResource.instead(() => pocketRepository.subscribeToAll());
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- only the ipfs URL is read here
@@ -64,7 +88,9 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   await database.pocketCards.clear();
+  await database.pocketFaces.clear();
   vi.restoreAllMocks();
 });
 
@@ -125,7 +151,7 @@ describe('pocketUseCase.offerCard', () => {
   });
 
   it('is present once the card is in the collection', async () => {
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
 
     expect(await pocketUseCase.offerCard(link)).toEqual({ status: 'present' });
   });
@@ -175,6 +201,111 @@ describe('pocketUseCase.addCard', () => {
 
     expect(await database.pocketCards.toArray()).toEqual([{ productId: 'game.dot', cardId: 'loyalty', addedAt: 1000 }]);
   });
+
+  it('keeps the approved face as the front', async () => {
+    const offer = offerOf(await pocketUseCase.offerCard(link));
+
+    await pocketUseCase.addCard(offer);
+
+    expect(await keptFace('front')).toEqual(offer.face);
+  });
+
+  it('keeps the faces of a card already in the collection', async () => {
+    const offer = offerOf(await pocketUseCase.offerCard(link));
+    const drawn = textFace('Ten stamps');
+
+    await pocketUseCase.addCard(offer);
+    await lastValueFrom(pocketUseCase.keepFaces(frontKey, of(drawn)), { defaultValue: undefined });
+    await pocketUseCase.addCard(offer);
+
+    expect(await keptFace('front')).toEqual(drawn);
+  });
+});
+
+describe('pocketUseCase.keepFaces', () => {
+  // Call it after the test's last Dexie call: Dexie schedules its work with `setTimeout`.
+  function useFakeTimers() {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'] });
+  }
+
+  it('writes the first face at once', async () => {
+    await pocketUseCase.addCard(offerOf(await pocketUseCase.offerCard(link)));
+    const faces = new Subject<RendererNode>();
+    const subscription = pocketUseCase.keepFaces(frontKey, faces).subscribe();
+    const drawn = textFace('Ten stamps');
+
+    faces.next(drawn);
+
+    await vi.waitFor(async () => expect(await keptFace('front')).toEqual(drawn));
+    subscription.unsubscribe();
+  });
+
+  it('writes at most every 2 s, the newest face', async () => {
+    useFakeTimers();
+    const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockResolvedValue();
+    const faces = new Subject<RendererNode>();
+    const subscription = pocketUseCase.keepFaces(frontKey, faces).subscribe();
+    const [a, b, c] = [textFace('A'), textFace('B'), textFace('C')];
+
+    faces.next(a);
+    faces.next(b);
+    faces.next(c);
+
+    expect(keepFace.mock.calls).toEqual([[keptRow(a)]]);
+
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(keepFace.mock.calls).toEqual([[keptRow(a)], [keptRow(c)]]);
+    subscription.unsubscribe();
+  });
+
+  it('writes the pending face once the faces complete', async () => {
+    useFakeTimers();
+    const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockResolvedValue();
+    const faces = new Subject<RendererNode>();
+    let complete = false;
+    pocketUseCase.keepFaces(frontKey, faces).subscribe({ complete: () => (complete = true) });
+    const [a, b] = [textFace('A'), textFace('B')];
+
+    faces.next(a);
+    faces.next(b);
+    faces.complete();
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(keepFace.mock.calls).toEqual([[keptRow(a)], [keptRow(b)]]);
+    await vi.waitFor(() => expect(complete).toBe(true));
+  });
+
+  it('writes nothing for a card not in the collection', async () => {
+    const faces = new Subject<RendererNode>();
+    const written = lastValueFrom(pocketUseCase.keepFaces({ productId: 'game.dot', cardId: 'absent', side: 'front' }, faces), {
+      defaultValue: undefined,
+    });
+
+    faces.next(textFace('Ten stamps'));
+    faces.complete();
+    await written;
+
+    expect(await database.pocketFaces.count()).toBe(0);
+  });
+
+  it('goes on after a failed write', async () => {
+    useFakeTimers();
+    const keepFace = vi.spyOn(pocketRepository, 'keepFace').mockRejectedValueOnce(new Error('disk full')).mockResolvedValue();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const faces = new Subject<RendererNode>();
+    let failed = false;
+    const subscription = pocketUseCase.keepFaces(frontKey, faces).subscribe({ error: () => (failed = true) });
+
+    faces.next(textFace('A'));
+    faces.next(textFace('B'));
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(keepFace).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[pocket\]/), expect.anything());
+    expect(failed).toBe(false);
+    subscription.unsubscribe();
+  });
 });
 
 describe('pocketUseCase.removeCard', () => {
@@ -183,8 +314,8 @@ describe('pocketUseCase.removeCard', () => {
   });
 
   it("leaves another product's card with the same id", async () => {
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
-    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 }, new Uint8Array());
 
     await pocketUseCase.removeCard({ productId: 'game.dot', cardId: 'loyalty' });
 
@@ -192,24 +323,46 @@ describe('pocketUseCase.removeCard', () => {
   });
 
   it('normalises the card id before removing', async () => {
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
 
     await pocketUseCase.removeCard({ productId: 'game.dot', cardId: ' loyalty ' });
 
     expect(await database.pocketCards.toArray()).toEqual([]);
   });
+
+  it('discards both faces of the card', async () => {
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array([1]));
+    await pocketRepository.keepFace({ ...link, side: 'back', face: new Uint8Array([2]), keptAt: 2 });
+    expect(await database.pocketFaces.count()).toBe(2);
+
+    await pocketUseCase.removeCard(link);
+
+    expect(await database.pocketFaces.count()).toBe(0);
+  });
 });
 
 describe('pocketUseCase.clearCollection', () => {
   it('empties the collection of every product', async () => {
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
-    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 }, new Uint8Array());
 
     await pocketUseCase.clearCollection();
 
     for (const productId of ['game.dot', 'other.dot']) {
       expect(await firstValueFrom(pocketUseCase.watchProductCards(productId))).toEqual([]);
     }
+  });
+
+  it('discards every kept face', async () => {
+    for (const productId of ['game.dot', 'other.dot']) {
+      await pocketRepository.addCard({ productId, cardId: 'loyalty', addedAt: 1 }, new Uint8Array([1]));
+      await pocketRepository.keepFace({ productId, cardId: 'loyalty', side: 'back', face: new Uint8Array([2]), keptAt: 2 });
+    }
+    expect(await database.pocketFaces.count()).toBe(4);
+
+    await pocketUseCase.clearCollection();
+
+    expect(await database.pocketFaces.count()).toBe(0);
   });
 });
 
@@ -220,11 +373,11 @@ describe('pocketUseCase.watchProductCards', () => {
 
     await vi.waitFor(() => expect(emissions).toEqual([[]]));
 
-    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }, new Uint8Array());
     await vi.waitFor(() => expect(emissions).toHaveLength(2));
     expect(emissions[1]).toEqual([{ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 }]);
 
-    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 }, new Uint8Array());
     await firstValueFrom(pocketCardsResource.read$({}).pipe(filter(entries => entries.length === 2)));
 
     expect(emissions).toHaveLength(2);
