@@ -12,25 +12,19 @@ export const GRID_COLS = 4;
 // (the dashboard feature's DEFAULT_MARGIN derives from it). Exported so surfaces outside the
 // grid can size themselves to whole widget columns.
 export const GRID_MARGIN = 8;
-// The grid container is centered and clamped to this px range; the per-column width is derived
-// from the clamped width, so anything matching widget proportions must clamp identically.
-export const GRID_MAX_WIDTH = 1660;
-export const GRID_MIN_WIDTH = 1366;
 
 /**
- * CSS width of a widget spanning `span` grid columns, returned as a `calc(...)` string. It stays
- * responsive via CSS `clamp()` with no measurement, mirroring how widgets reflow. Single source of
+ * CSS width of a widget spanning `span` grid columns, returned as a `calc(...)` string. Single source of
  * truth for surfaces that must line up with widget columns (e.g. the settings and chat side menus).
  *
- * The clamp is sized against `100vw`, not `100%`, on purpose: the dashboard grid measures the full
- * `main` width (it carries no horizontal padding) and `main` spans the whole viewport (the header is
- * a separate top row, there is no left rail). Consuming surfaces wrap the menu in their own padding
+ * The grid spans the full width of `main`, which spans the viewport (the header is a separate top
+ * row, there is no left rail), so one column is a quarter of `100vw` less the margins. It is sized
+ * against `100vw`, not `100%`, on purpose: consuming surfaces wrap the menu in their own padding
  * (e.g. `p-2`), which would shrink a `100%` base and desync the column width — `100vw` keeps the
  * base identical to the grid's regardless of that padding.
  */
 export function widgetSpanWidthCss(span: number): string {
-  const clampedWidth = `clamp(${GRID_MIN_WIDTH}px, 100vw, ${GRID_MAX_WIDTH}px)`;
-  const columns = `(${clampedWidth} - ${GRID_MARGIN * (GRID_COLS + 1)}px) / ${GRID_COLS} * ${span}`;
+  const columns = `(100vw - ${GRID_MARGIN * (GRID_COLS + 1)}px) / ${GRID_COLS} * ${span}`;
   const gutters = GRID_MARGIN * (span - 1);
 
   return gutters > 0 ? `calc(${columns} + ${gutters}px)` : `calc(${columns})`;
@@ -114,13 +108,9 @@ export const DashboardGrid = ({
     <div
       ref={outerRef}
       data-testid={TEST_IDS.dashboardGrid}
-      className="scrollbar-hidden flex min-h-0 flex-1 items-start overflow-auto"
+      className="scrollbar-hidden flex min-h-0 flex-1 items-start overflow-x-hidden overflow-y-auto"
     >
-      <div
-        ref={containerRef}
-        className="relative mx-auto w-full shrink-0"
-        style={{ maxWidth: GRID_MAX_WIDTH, minWidth: GRID_MIN_WIDTH }}
-      >
+      <div ref={containerRef} className="relative w-full shrink-0">
         {mounted && containerHeight !== null && (
           <ResponsiveGridLayout
             className="layout"

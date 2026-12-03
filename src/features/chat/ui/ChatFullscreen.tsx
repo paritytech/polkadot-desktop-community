@@ -58,7 +58,7 @@ type Props = {
   onDeselect?: VoidFunction;
 };
 
-// Match the chat list to a single widget column so it lines up with the settings side menu.
+// The chat list is one board column wide and stops at 240 px so a narrow window keeps it legible.
 const sideMenuStyle = { width: widgetSpanWidthCss(1) };
 
 export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
@@ -298,7 +298,7 @@ export const ChatFullscreen = ({ selected, onSelect, onDeselect }: Props) => {
 
   return (
     <div className="relative flex size-full gap-2 p-2">
-      <div ref={leftPanelRef} style={sideMenuStyle} className="flex shrink-0">
+      <div ref={leftPanelRef} style={sideMenuStyle} className="flex min-w-60 shrink-0">
         <RoomPane>
           {showRequests ? (
             <RequestsListView
