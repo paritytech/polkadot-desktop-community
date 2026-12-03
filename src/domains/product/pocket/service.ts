@@ -6,26 +6,49 @@ import { type PocketCardDefinition, pocketSectionSchema } from './schemas';
 import { type PocketLink } from './types';
 
 const MAX_CARD_ID_BYTES = 256;
+const MAX_CARD_TITLE_BYTES = 256;
 
-// The RFC screens a card id as the core's `normalize_chat_identifier` does: `is_identifier_unsafe` and
-// `is_display_unsafe` in `host-rust-core` `rust/crates/truapi/src/platform.rs`. `@parity/truapi-host` 0.33 exports no
-// such function to web hosts, so this copy MUST follow that list.
-const UNSAFE_CARD_ID_CHARACTER =
+// The core's `is_display_unsafe` and `is_identifier_unsafe` in `host-rust-core` `rust/crates/truapi/src/platform.rs`.
+// `@parity/truapi-host` 0.33 exports neither to web hosts, so these copies MUST follow those lists. A title is screened
+// by the display expression alone (`validate_chat_name`). Only the two applied together mirror the core's identifier
+// rule (`normalize_chat_identifier`), so the identifier expression MUST NOT be used alone.
+const DISPLAY_UNSAFE_CHARACTER = /[\p{Cc}\u061C\u200B\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/u;
+const IDENTIFIER_UNSAFE_CHARACTER =
   // eslint-disable-next-line no-misleading-character-class -- the class matches each variation selector on its own, which is the point: an id holding one is rejected
-  /[\p{Cc}\u00AD\u061C\u200B-\u200D\u2028\u2029\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFE00-\uFE0F\uFEFF\u{E0000}-\u{E007F}]|[^\S ]/u;
+  /[\u00AD\u200C\u200D\u2060-\u2064\uFE00-\uFE0F]|[^\S ]/u;
 
 const POCKET_LINK_PROTOCOLS = ['polkadotapp:', 'polkadot:'];
+// The RFC has `open` offer a card that is not in the collection, as `add` does. Opening a present card is not served.
+const POCKET_LINK_ADD_ACTIONS = ['add', 'open'];
+
+// Rust's `str::trim` strips `White_Space`; `String.prototype.trim` also strips U+FEFF and keeps U+0085.
+function trimWhiteSpace(value: string): string {
+  return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
+}
+
+function utf8Length(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
 
 function normalizeCardId(raw: string): string | null {
-  const id = raw.trim().normalize('NFC');
+  const id = trimWhiteSpace(raw).normalize('NFC');
   if (id === '') return null;
-  if (new TextEncoder().encode(id).length > MAX_CARD_ID_BYTES) return null;
-  if (UNSAFE_CARD_ID_CHARACTER.test(id)) return null;
+  if (utf8Length(id) > MAX_CARD_ID_BYTES) return null;
+  if (DISPLAY_UNSAFE_CHARACTER.test(id) || IDENTIFIER_UNSAFE_CHARACTER.test(id)) return null;
 
   return id;
 }
 
-// All or nothing: one malformed definition, one unsafe id or one repeated id drops every card of the worker.
+function normalizeCardTitle(raw: string): string | null {
+  const title = trimWhiteSpace(raw).normalize('NFC');
+  if (utf8Length(title) > MAX_CARD_TITLE_BYTES) return null;
+  if (DISPLAY_UNSAFE_CHARACTER.test(title)) return null;
+
+  return title;
+}
+
+// All or nothing: one malformed definition, one id that fails the core's identifier rule, one title that fails its
+// display-name rule, or one repeated id drops every card of the worker.
 function pocketCardsOf(worker: Nullable<WorkerExecutable>): PocketCardDefinition[] {
   if (worker?.includes.pocket !== true) return [];
 
@@ -36,10 +59,11 @@ function pocketCardsOf(worker: Nullable<WorkerExecutable>): PocketCardDefinition
   const cards: PocketCardDefinition[] = [];
   for (const definition of section.output.cards) {
     const id = normalizeCardId(definition.id);
-    if (id === null || ids.has(id)) return [];
+    const title = normalizeCardTitle(definition.title);
+    if (id === null || title === null || ids.has(id)) return [];
 
     ids.add(id);
-    cards.push({ ...definition, id });
+    cards.push({ ...definition, id, title });
   }
 
   return cards;
@@ -57,7 +81,7 @@ function parsePocketLink(url: string): PocketLink | null {
   if (!POCKET_LINK_PROTOCOLS.includes(parsed.protocol) || parsed.hostname.toLowerCase() !== 'pocket') return null;
 
   const action = parsed.pathname.replace(/^\/+|\/+$/g, '');
-  if (action !== 'add') return { action: 'unsupported' };
+  if (!POCKET_LINK_ADD_ACTIONS.includes(action)) return { action: 'unsupported' };
 
   const productId = (parsed.searchParams.get('product') ?? '').trim();
   // The id can reach host copy, so it gets the same screen as a declared card id.

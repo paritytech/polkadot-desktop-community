@@ -1,12 +1,18 @@
+import 'fake-indexeddb/auto';
+
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { database } from '@/shared/database';
+import { onUserLoggedOutSideEffect } from '@/domains/application';
+
 import { onDeviceOsPermissionBlockedSideEffect, permissionsUseCase } from './$usecase/permissions';
-import { bootstrapPermissions } from './bootstrap';
+import { bootstrapPermissions, bootstrapPocket } from './bootstrap';
 import { coreStorageRepository } from './core-storage/repository';
 import { _resetRemotePermissionBroker, pendingRemotePermissionRequests$ } from './permissions/broker';
 import { _resetTransientDevicePermissionGrants, grantTransientDevicePermission } from './permissions/resource';
 import { type DevicePermissionType, type PermissionStatus, type RemotePermissionIpcRequest } from './permissions/types';
+import { pocketRepository } from './pocket/repository';
 
 type RemoteHandler = (request: RemotePermissionIpcRequest) => Promise<PermissionStatus>;
 type DeviceHandler = (request: {
@@ -194,5 +200,17 @@ describe('bootstrapPermissions — device permission gate', () => {
 
     await expect(deviceHandler?.({ productId: 'p.dot', permission: 'Bluetooth', executable: 'app' })).resolves.toBe('granted');
     expect(onDeviceOsPermissionBlocked).not.toHaveBeenCalled();
+  });
+});
+
+describe('bootstrapPocket', () => {
+  it('empties the collection of every product when the user logs out', async () => {
+    await pocketRepository.addCard({ productId: 'game.dot', cardId: 'loyalty', addedAt: 1 });
+    await pocketRepository.addCard({ productId: 'other.dot', cardId: 'loyalty', addedAt: 2 });
+    bootstrapPocket();
+
+    await onUserLoggedOutSideEffect.apply();
+
+    expect(await database.pocketCards.count()).toBe(0);
   });
 });

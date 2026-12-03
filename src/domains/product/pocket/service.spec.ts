@@ -16,8 +16,8 @@ function makeWorker(overrides: Partial<WorkerExecutable> = {}): WorkerExecutable
   };
 }
 
-function card(id: string) {
-  return { id, title: `Card ${id}`, preview: 'preview.json' };
+function card(id: string, title = 'Card') {
+  return { id, title, preview: 'preview.json' };
 }
 
 function workerWithCards(...cards: unknown[]): WorkerExecutable {
@@ -98,17 +98,44 @@ describe('pocketCardsOf', () => {
   it('returns no cards when two ids repeat after normalisation', () => {
     expect(pocketService.pocketCardsOf(workerWithCards(card('caf\u00E9'), card('cafe\u0301')))).toEqual([]);
   });
+
+  it('trims a title', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', ' Loyalty ')))).toEqual([card('loyalty', 'Loyalty')]);
+  });
+
+  it('NFC-normalises a title', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', 'cafe\u0301')))).toEqual([card('loyalty', 'caf\u00E9')]);
+  });
+
+  it('accepts an empty title', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', '')))).toEqual([card('loyalty', '')]);
+  });
+
+  it('accepts a title holding a zero-width joiner, which only an id rejects', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty', 'gift\u200Dcard')))).toEqual([
+      card('loyalty', 'gift\u200Dcard'),
+    ]);
+  });
+
+  it('returns no cards when one title holds a display-unsafe character', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty'), card('ticket', 'gift\u202Ecard')))).toEqual([]);
+  });
+
+  it('returns no cards when one title is over 256 UTF-8 bytes', () => {
+    expect(pocketService.pocketCardsOf(workerWithCards(card('loyalty'), card('ticket', 'a'.repeat(257))))).toEqual([]);
+  });
 });
 
 describe('parsePocketLink', () => {
   const addLink = { action: 'add', productId: 'game.dot', cardId: 'loyalty' };
 
-  it.each(['polkadotapp://pocket/add?product=game.dot&card=loyalty', 'polkadot://pocket/add?product=game.dot&card=loyalty'])(
-    'reads %s as an add link',
-    url => {
-      expect(pocketService.parsePocketLink(url)).toEqual(addLink);
-    },
-  );
+  it.each([
+    'polkadotapp://pocket/add?product=game.dot&card=loyalty',
+    'polkadot://pocket/add?product=game.dot&card=loyalty',
+    'polkadotapp://pocket/open?product=game.dot&card=loyalty',
+  ])('reads %s as an add link', url => {
+    expect(pocketService.parsePocketLink(url)).toEqual(addLink);
+  });
 
   it('reads an upper-case host and a trailing slash as an add link', () => {
     expect(pocketService.parsePocketLink('polkadotapp://POCKET/add/?product=game.dot&card=loyalty')).toEqual(addLink);
@@ -124,7 +151,7 @@ describe('parsePocketLink', () => {
 
   it.each([
     'polkadotapp://pocket',
-    'polkadotapp://pocket/open?product=game.dot&card=loyalty',
+    'polkadotapp://pocket/open?product=game.dot',
     'polkadotapp://pocket/remove',
     'polkadotapp://pocket/add?card=loyalty',
     'polkadotapp://pocket/add?product=game.dot',
@@ -153,5 +180,13 @@ describe('normalizeCardId', () => {
 
   it('rejects an id holding an unsafe character', () => {
     expect(pocketService.normalizeCardId('\u200D')).toBeNull();
+  });
+
+  it('trims Unicode White_Space, as the core does', () => {
+    expect(pocketService.normalizeCardId('loyalty\u0085')).toBe('loyalty');
+  });
+
+  it('keeps a leading U+FEFF, which is not White_Space, and so rejects the id', () => {
+    expect(pocketService.normalizeCardId('\uFEFFloyalty')).toBeNull();
   });
 });
