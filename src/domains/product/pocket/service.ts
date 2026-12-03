@@ -128,6 +128,10 @@ function isDroppedPolkadotAppUrl(url: string): boolean {
   return protocol === POCKET_APP_PROTOCOL && parsePocketLink(url) === null;
 }
 
+function cardDefinitionOf(worker: Nullable<WorkerExecutable>, cardId: string): PocketCardDefinition | null {
+  return pocketCardsOf(worker).find(card => card.id === cardId) ?? null;
+}
+
 // The order the native hosts stack cards in.
 function inCollectionOrder(entries: PocketCardEntry[]): PocketCardEntry[] {
   return entries.toSorted((left, right) => left.addedAt - right.addedAt);
@@ -135,6 +139,7 @@ function inCollectionOrder(entries: PocketCardEntry[]): PocketCardEntry[] {
 
 export const pocketService = {
   pocketCardsOf,
+  cardDefinitionOf,
   parsePocketLink,
   isDroppedPolkadotAppUrl,
   normalizeCardId,

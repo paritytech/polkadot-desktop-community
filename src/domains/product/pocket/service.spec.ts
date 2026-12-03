@@ -24,6 +24,22 @@ function workerWithCards(...cards: unknown[]): WorkerExecutable {
   return makeWorker({ pocket: { cards } });
 }
 
+describe('cardDefinitionOf', () => {
+  const worker = workerWithCards(card('loyalty'), card('ticket'));
+
+  it('returns the definition with the id', () => {
+    expect(pocketService.cardDefinitionOf(worker, 'ticket')).toEqual(card('ticket'));
+  });
+
+  it('returns null for an id the worker does not declare', () => {
+    expect(pocketService.cardDefinitionOf(worker, 'coupon')).toBeNull();
+  });
+
+  it('returns null for no worker', () => {
+    expect(pocketService.cardDefinitionOf(null, 'ticket')).toBeNull();
+  });
+});
+
 describe('pocketCardsOf', () => {
   it('returns no cards for no worker', () => {
     expect(pocketService.pocketCardsOf(null)).toEqual([]);

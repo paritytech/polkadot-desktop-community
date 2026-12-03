@@ -165,18 +165,18 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
   const routed = routingUseCase.resolveInput(decoded, tld);
   const pocketLink = pocketService.parsePocketLink(decoded);
 
-  const productId = pocketLink?.action === 'add' ? pocketLink.productId : routed.type === 'query' ? '' : routed.productId;
+  const scan = inputModalityService.scanConsequence(routed, pocketLink);
   let consequence: string;
 
-  switch (inputModalityService.scanConsequence(routed, pocketLink)) {
+  switch (scan.kind) {
     case 'ask':
       consequence = t('feature.inputModality.scanWillAsk');
       break;
     case 'open':
-      consequence = t('feature.inputModality.scanWillOpen', { productId });
+      consequence = t('feature.inputModality.scanWillOpen', { productId: scan.productId });
       break;
     case 'add-pocket-card':
-      consequence = t('feature.inputModality.scanWillAddPocketCard', { productId });
+      consequence = t('feature.inputModality.scanWillAddPocketCard', { productId: scan.productId });
       break;
     case 'open-pocket':
       consequence = t('feature.inputModality.scanWillOpenPocket');

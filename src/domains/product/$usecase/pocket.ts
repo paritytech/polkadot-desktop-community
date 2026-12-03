@@ -24,7 +24,7 @@ async function offerCard(link: { productId: string; cardId: string }): Promise<P
   const definitions = pocketService.pocketCardsOf(product.executables.worker ?? null);
   if (definitions.length === 0) return { status: 'no-cards', productName: product.displayName };
 
-  const definition = definitions.find(candidate => candidate.id === link.cardId);
+  const definition = pocketService.cardDefinitionOf(product.executables.worker ?? null, link.cardId);
   if (!definition) return { status: 'unknown-card', productName: product.displayName, cardId: link.cardId };
 
   const collection = await firstValueFrom(pocketCardsResource.read$({}));
@@ -55,7 +55,8 @@ async function readPreview(product: Product, path: string): Promise<RendererNode
 
 // The RFC ships a preview as JSON. `@parity/truapi-host` 0.33 exports no face reader to web hosts (the core's
 // `parse_renderer_node_json` reaches native hosts only), so the codec's encode/decode round trip is the validator:
-// it throws on any value that is not a RendererNode. TODO(pocket): call the core's reader when truapi-host exports it.
+// it rejects unknown tags and malformed structure. It also coerces primitives (`scale-ts` hands a number where a string
+// belongs to `TextEncoder`), so a valid face comes back normalised rather than verbatim. TODO(pocket): call the core's reader when truapi-host exports it.
 function parsePreviewFace(bytes: Uint8Array): RendererNode | null {
   try {
     const value: unknown = JSON.parse(new TextDecoder().decode(bytes));

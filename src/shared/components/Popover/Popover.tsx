@@ -45,7 +45,7 @@ export const Popover = {
   Trigger: PopoverPrimitive.Trigger,
   Anchor: PopoverPrimitive.Anchor,
   Content: PopoverContent,
-  /** The fixed 544 × 356 frame of a popover that hosts a whole panel, the direct child of `Content`. Its children stack in a column. */
+  /** The fixed 356 × 544 (width × height) frame of a popover that hosts a whole panel, the direct child of `Content`. Its children stack in a column. */
   Panel: PopoverPanel,
   /** A column of a `Panel` that takes the space left and scrolls under its first child, a sticky `SurfaceHeader`. */
   PanelScroll: PopoverPanelScroll,

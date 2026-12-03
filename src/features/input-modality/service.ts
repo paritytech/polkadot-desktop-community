@@ -140,22 +140,27 @@ function ghostSuffix(input: string, tld: string): string {
   return tld;
 }
 
-type ScanConsequence = 'ask' | 'open' | 'add-pocket-card' | 'open-pocket' | 'pocket-link-unsupported';
+type ScanConsequence =
+  | { kind: 'ask' }
+  | { kind: 'open'; productId: string }
+  | { kind: 'add-pocket-card'; productId: string }
+  | { kind: 'open-pocket' }
+  | { kind: 'pocket-link-unsupported' };
 
 /**
  * What accepting a scanned string will do. A Pocket link wins over the routing result: the host handles it itself.
  * The switch has a case per link variant, so a new variant fails typecheck here.
  */
 function scanConsequence(routed: RoutedInput, pocketLink: PocketLink | null): ScanConsequence {
-  if (pocketLink === null) return routed.type === 'query' ? 'ask' : 'open';
+  if (pocketLink === null) return routed.type === 'query' ? { kind: 'ask' } : { kind: 'open', productId: routed.productId };
 
   switch (pocketLink.action) {
     case 'add':
-      return 'add-pocket-card';
+      return { kind: 'add-pocket-card', productId: pocketLink.productId };
     case 'collection':
-      return 'open-pocket';
+      return { kind: 'open-pocket' };
     case 'unsupported':
-      return 'pocket-link-unsupported';
+      return { kind: 'pocket-link-unsupported' };
   }
 }
 

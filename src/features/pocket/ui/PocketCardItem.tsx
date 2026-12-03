@@ -100,7 +100,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
   const [confirming, setConfirming] = useState(false);
 
   const definition = useMemo(
-    () => pocketService.pocketCardsOf(product?.executables.worker ?? null).find(card => card.id === entry.cardId) ?? null,
+    () => pocketService.cardDefinitionOf(product?.executables.worker ?? null, entry.cardId),
     [product, entry.cardId],
   );
 
