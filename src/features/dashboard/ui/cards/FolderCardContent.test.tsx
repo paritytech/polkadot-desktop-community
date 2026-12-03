@@ -19,7 +19,7 @@ vi.mock('../folder/FolderGrid', () => ({
 }));
 
 import { TranslationProvider } from '@/shared/translation';
-import { foldersUseCase as realFoldersUseCase } from '@/domains/application';
+import { favoritesUseCase as realFavoritesUseCase } from '@/domains/application';
 import { openAddToFavoritesSideEffect } from '../../di';
 
 import { FolderCardContent } from './FolderCardContent';
@@ -27,9 +27,9 @@ import { FolderCardContent } from './FolderCardContent';
 // The two folder writes are spied in place; `dashboardLayoutService` stays real:
 // `getFavoritesDisplay` is the overflow rule this file asserts, and a copy of it here
 // would pass after the real one changed.
-const foldersUseCase = {
-  removeItemFromFolder: vi.spyOn(realFoldersUseCase, 'removeItemFromFolder'),
-  reorderFolderItems: vi.spyOn(realFoldersUseCase, 'reorderFolderItems'),
+const favoritesUseCase = {
+  removeFromFavorites: vi.spyOn(realFavoritesUseCase, 'removeFromFavorites'),
+  reorderFavorites: vi.spyOn(realFavoritesUseCase, 'reorderFavorites'),
 };
 
 const renderCard = () =>
@@ -67,7 +67,7 @@ describe('FolderCardContent placeholders', () => {
 
 describe('FolderCardContent reordering', () => {
   beforeEach(() => {
-    foldersUseCase.reorderFolderItems.mockClear();
+    favoritesUseCase.reorderFavorites.mockClear();
   });
 
   it('persists a widget reorder as folder item order — the same write the Favorites SPA uses', async () => {
@@ -76,6 +76,6 @@ describe('FolderCardContent reordering', () => {
 
     await user.click(screen.getByTestId('reorder'));
 
-    expect(foldersUseCase.reorderFolderItems).toHaveBeenCalledWith('folder-1', REORDERED_IDS);
+    expect(favoritesUseCase.reorderFavorites).toHaveBeenCalledWith(REORDERED_IDS);
   });
 });

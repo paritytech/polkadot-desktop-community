@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { WidgetPlaceholder } from '@/shared/components';
 import { useTranslation } from '@/shared/translation';
-import { dashboardLayoutService, foldersUseCase } from '@/domains/application';
+import { dashboardLayoutService, favoritesUseCase } from '@/domains/application';
 import { openAddToFavoritesSideEffect, openFavoriteItemSideEffect, openFavoritesSideEffect } from '../../di';
 import { type FolderItemIconSize } from '../../types';
 import { FolderGrid } from '../folder/FolderGrid';
@@ -45,14 +45,14 @@ export const FolderCardContent = ({ cardId, items, maxVisibleItems, iconSize }: 
   };
 
   const handleRemove = (widgetId: string) => {
-    void foldersUseCase.removeItemFromFolder(widgetId);
+    void favoritesUseCase.removeFromFavorites(widgetId);
   };
 
   // Item order IS the placement, so a widget drag writes the same order the
   // Favorites SPA reads and writes. Only the visible prefix is passed; the use case
   // reorders that subset in place, leaving overflow items untouched.
   const handleReorderItems = (orderedItemIds: string[]) => {
-    void foldersUseCase.reorderFolderItems(cardId, orderedItemIds);
+    void favoritesUseCase.reorderFavorites(orderedItemIds);
   };
 
   if (items.length === 0) {

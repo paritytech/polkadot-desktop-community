@@ -7,7 +7,7 @@ import { Button, EmptyState, IconButton, Input, SurfaceHeader } from '@/shared/c
 import { PlusIcon, SearchIcon, SearchXIcon, StarIcon, StarOffIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { FAVORITES_FOLDER_ID, foldersUseCase, useFavoriteProductIds, useRemoveItemFromFolder } from '@/domains/application';
+import { favoritesUseCase, useFavoriteProductIds, useRemoveFromFavorites } from '@/domains/application';
 import { useDotNsLabels } from '@/domains/product';
 import { isNativeAddableDashboardId, openFavoriteItemSideEffect } from '@/features/dashboard';
 import { favoritesService } from '../service';
@@ -18,7 +18,7 @@ import { SortableFavoriteItem } from './SortableFavoriteItem';
 export const FavoritesFullscreen = () => {
   const { t } = useTranslation();
   const { data: favoriteIds } = useFavoriteProductIds();
-  const { removeItemFromFolder } = useRemoveItemFromFolder();
+  const { removeFromFavorites } = useRemoveFromFavorites();
   const [query, setQuery] = useState('');
 
   // Product-centric SPA: render every product favourite by id (resolved per card),
@@ -65,7 +65,7 @@ export const FavoritesFullscreen = () => {
 
     const next = arrayMove(order, oldIndex, newIndex);
     setOrder(next);
-    void foldersUseCase.reorderFolderItems(FAVORITES_FOLDER_ID, next);
+    void favoritesUseCase.reorderFavorites(next);
   };
 
   const renderRemoveAction = (itemId: string) => (
@@ -75,7 +75,7 @@ export const FavoritesFullscreen = () => {
       label={t('feature.favorites.removeAria')}
       data-testid={TEST_IDS.favoritesCardRemove}
       onPointerDown={event => event.stopPropagation()}
-      onClick={() => removeItemFromFolder(itemId)}
+      onClick={() => removeFromFavorites(itemId)}
     >
       <StarOffIcon />
     </IconButton>

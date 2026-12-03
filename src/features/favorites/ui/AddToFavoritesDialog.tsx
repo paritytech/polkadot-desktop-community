@@ -14,7 +14,7 @@ import {
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { cnTw } from '@/shared/utils';
-import { useAddToFavorites, useFavoriteProductIds, useRemoveItemFromFolder } from '@/domains/application';
+import { useAddToFavorites, useFavoriteProductIds, useRemoveFromFavorites } from '@/domains/application';
 import { browseService, dotNsService, useDotNsTld, usePublishedAppListings } from '@/domains/product';
 import { favoritesService } from '../service';
 
@@ -35,7 +35,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
   const { data: listings, pending, error, refresh } = usePublishedAppListings(isOpen);
   const { data: favoriteIds, pending: favoritesPending } = useFavoriteProductIds();
   const { addToFavorites } = useAddToFavorites();
-  const { removeItemFromFolder } = useRemoveItemFromFolder();
+  const { removeFromFavorites } = useRemoveFromFavorites();
   const [query, setQuery] = useState('');
 
   // Snapshot the already-favorite ids the moment the dialog opens. The list shows
@@ -73,7 +73,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
   const hasQuery = query.trim().length > 0;
 
   const toggle = (baseName: string) => {
-    if (favoriteIds.has(baseName)) removeItemFromFolder(baseName);
+    if (favoriteIds.has(baseName)) removeFromFavorites(baseName);
     else addToFavorites(baseName);
   };
 

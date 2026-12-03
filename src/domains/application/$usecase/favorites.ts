@@ -41,7 +41,7 @@ async function addToFavorites(itemId: string): Promise<{ ok: boolean }> {
   // Adding to a folder mutates folder `items` only — it must NOT sweep a
   // coexisting top-level card of the same id. A product's standalone widget and
   // its favourites membership are independent placements (symmetric with
-  // `removeItemFromFolder`); stripping here made `browse.dot` — the default
+  // `removeFromFavorites`); stripping here made `browse.dot` — the default
   // seeded widget whose card id equals its productId — vanish from the dashboard.
   const next = folder
     ? cards.map(card => (card === existing ? { ...card, payload: { ...folder, items: [...folder.items, itemId] } } : card))
@@ -51,13 +51,13 @@ async function addToFavorites(itemId: string): Promise<{ ok: boolean }> {
   return { ok: saveResult.isOk() };
 }
 
-async function isIconInFavorites(iconId: string): Promise<boolean> {
+async function isInFavorites(iconId: string): Promise<boolean> {
   const board = await readMainBoard();
   if (board.isErr() || !board.value) return false;
   return dashboardLayoutService.favoriteProductIds(board.value).has(iconId);
 }
 
-async function removeItemFromFolder(itemId: string): Promise<boolean> {
+async function removeFromFavorites(itemId: string): Promise<boolean> {
   const board = await readMainBoard();
   if (board.isErr() || !board.value) return false;
 
@@ -80,11 +80,11 @@ async function removeItemFromFolder(itemId: string): Promise<boolean> {
 // the overflow beyond a widget's visible cap) keep their slots. `items` order is
 // the folder's only placement, so this is the single write both the Favorites SPA
 // and the Favorites widget use for drag-and-drop.
-async function reorderFolderItems(folderId: string, orderedItemIds: string[]): Promise<boolean> {
+async function reorderFavorites(orderedItemIds: string[]): Promise<boolean> {
   const board = await readMainBoard();
   if (board.isErr() || !board.value) return false;
 
-  const existing = findFolderById(board.value, folderId);
+  const existing = findFolderById(board.value, FAVORITES_FOLDER_ID);
   const folder = existing ? dashboardLayoutService.asFolder(existing) : null;
   if (!folder) return false;
 
@@ -98,9 +98,9 @@ async function reorderFolderItems(folderId: string, orderedItemIds: string[]): P
   return saveResult.isOk();
 }
 
-export const foldersUseCase = {
+export const favoritesUseCase = {
   addToFavorites,
-  isIconInFavorites,
-  removeItemFromFolder,
-  reorderFolderItems,
+  isInFavorites,
+  removeFromFavorites,
+  reorderFavorites,
 };

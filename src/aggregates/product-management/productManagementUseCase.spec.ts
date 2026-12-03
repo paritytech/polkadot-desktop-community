@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { cardsUseCase, foldersUseCase } from '@/domains/application';
+import { cardsUseCase, favoritesUseCase } from '@/domains/application';
 import { type Product, commitmentUseCase, lifecycleUseCase } from '@/domains/product';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
 
@@ -12,8 +12,8 @@ vi.spyOn(cardsUseCase, 'addCardToLayout');
 vi.spyOn(cardsUseCase, 'resizeCardToGridSize');
 vi.spyOn(cardsUseCase, 'removeCardFromLayout');
 vi.spyOn(cardsUseCase, 'seedDefaultMainLayout');
-vi.spyOn(foldersUseCase, 'addToFavorites');
-vi.spyOn(foldersUseCase, 'removeItemFromFolder');
+vi.spyOn(favoritesUseCase, 'addToFavorites');
+vi.spyOn(favoritesUseCase, 'removeFromFavorites');
 vi.spyOn(commitmentUseCase, 'commitResolvedProduct');
 vi.spyOn(commitmentUseCase, 'commitProductByIdentifier');
 vi.spyOn(lifecycleUseCase, 'purgeProduct');
@@ -34,8 +34,8 @@ beforeEach(() => {
   );
   vi.mocked(cardsUseCase.addCardToLayout).mockResolvedValue({ ok: true });
   vi.mocked(cardsUseCase.resizeCardToGridSize).mockResolvedValue({ ok: true });
-  vi.mocked(foldersUseCase.addToFavorites).mockResolvedValue({ ok: true });
-  vi.mocked(foldersUseCase.removeItemFromFolder).mockResolvedValue(true);
+  vi.mocked(favoritesUseCase.addToFavorites).mockResolvedValue({ ok: true });
+  vi.mocked(favoritesUseCase.removeFromFavorites).mockResolvedValue(true);
   vi.mocked(cardsUseCase.removeCardFromLayout).mockResolvedValue(true);
   vi.mocked(lifecycleUseCase.purgeProduct).mockResolvedValue(true);
   vi.mocked(lifecycleUseCase.listCoreProductIds).mockResolvedValue(['app.dot']);
@@ -78,11 +78,11 @@ describe('addProductToDashboard', () => {
   });
 
   it('adds a 1×1 to favorites (never resizes)', async () => {
-    vi.mocked(foldersUseCase.addToFavorites).mockResolvedValue({ ok: true });
+    vi.mocked(favoritesUseCase.addToFavorites).mockResolvedValue({ ok: true });
 
     const result = await productManagementUseCase.addProductToDashboard(product, { w: 1, h: 1 });
 
-    expect(foldersUseCase.addToFavorites).toHaveBeenCalledWith('app.dot');
+    expect(favoritesUseCase.addToFavorites).toHaveBeenCalledWith('app.dot');
     expect(cardsUseCase.resizeCardToGridSize).not.toHaveBeenCalled();
     expect(result).toEqual({ ok: true });
   });
@@ -108,8 +108,8 @@ describe('addProductToDashboard', () => {
 });
 
 describe('forgetProduct', () => {
-  it('skips removeCardFromLayout when removeItemFromFolder succeeded, then purges', async () => {
-    vi.mocked(foldersUseCase.removeItemFromFolder).mockResolvedValue(true);
+  it('skips removeCardFromLayout when removeFromFavorites succeeded, then purges', async () => {
+    vi.mocked(favoritesUseCase.removeFromFavorites).mockResolvedValue(true);
 
     const result = await productManagementUseCase.forgetProduct('app.dot');
 
@@ -118,8 +118,8 @@ describe('forgetProduct', () => {
     expect(result).toBe(true);
   });
 
-  it('falls back to removeCardFromLayout when removeItemFromFolder returned false', async () => {
-    vi.mocked(foldersUseCase.removeItemFromFolder).mockResolvedValue(false);
+  it('falls back to removeCardFromLayout when removeFromFavorites returned false', async () => {
+    vi.mocked(favoritesUseCase.removeFromFavorites).mockResolvedValue(false);
 
     await productManagementUseCase.forgetProduct('app.dot');
 

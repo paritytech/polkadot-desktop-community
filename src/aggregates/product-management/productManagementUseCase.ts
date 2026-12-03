@@ -4,7 +4,7 @@ import {
   DEFAULT_RESIZE_HANDLES,
   MAX_WIDGET_HEIGHT,
   cardsUseCase,
-  foldersUseCase,
+  favoritesUseCase,
 } from '@/domains/application';
 import { type Product, commitmentUseCase, dotNsService, dotNsUseCase, lifecycleUseCase } from '@/domains/product';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
@@ -28,7 +28,7 @@ function buildProductWidgetCard(baseName: string, gridSize: { w: number; h: numb
   };
 }
 
-// A 1×1 placement is a favorites-folder icon; anything larger is a dashboard widget.
+// A 1×1 placement is a favourite; anything larger is a dashboard widget.
 const isFavoriteSize = (gridSize: { w: number; h: number }) => gridSize.w === 1 && gridSize.h === 1;
 
 // First-run initialization — a new user gets the default dashboard. Called once
@@ -63,7 +63,7 @@ async function addProductToDashboard(product: Product, gridSize: { w: number; h:
 }
 
 function placeOnDashboard(baseName: string, gridSize: { w: number; h: number }): Promise<{ ok: boolean }> {
-  if (isFavoriteSize(gridSize)) return foldersUseCase.addToFavorites(baseName);
+  if (isFavoriteSize(gridSize)) return favoritesUseCase.addToFavorites(baseName);
   return cardsUseCase.addCardToLayout(buildProductWidgetCard(baseName, gridSize));
 }
 
@@ -85,12 +85,12 @@ async function clearCoreProductState(productId: string): Promise<void> {
 }
 
 // Detach the product from the dashboard, then tear down all product-owned state.
-// Favorites removal wins when the product lives in the folder; otherwise it is a
+// Favourites removal wins when the product is a favourite; otherwise it is a
 // top-level card. The core clears its own state; the product-internal purge is
 // delegated to the product domain.
 async function forgetProduct(productId: string): Promise<boolean> {
-  const removedFromFolder = await foldersUseCase.removeItemFromFolder(productId);
-  if (!removedFromFolder) {
+  const removedFromFavorites = await favoritesUseCase.removeFromFavorites(productId);
+  if (!removedFromFavorites) {
     await cardsUseCase.removeCardFromLayout(productId);
   }
 

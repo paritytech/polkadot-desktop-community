@@ -51,8 +51,8 @@ export { dashboardLayoutService } from './dashboard-layout/service';
 export { useDashboardCards, useDashboardProductIds, useFavoriteProductIds } from './dashboard-layout/hooks';
 
 export { cardsUseCase } from './$usecase/cards';
-export { foldersUseCase } from './$usecase/folders';
+export { favoritesUseCase } from './$usecase/favorites';
 export { useAddCard, useArrangeCards, useCleanUpCards, useRemoveCard, useResizeCard } from './$usecase/cards.hooks';
-export { useAddToFavorites, useRemoveFolder, useRemoveItemFromFolder } from './$usecase/folders.hooks';
+export { useAddToFavorites, useRemoveFromFavorites } from './$usecase/favorites.hooks';
 export { dashboardBoardResource } from './dashboard-layout/resource';
 export { environmentResource } from './environment/resource';

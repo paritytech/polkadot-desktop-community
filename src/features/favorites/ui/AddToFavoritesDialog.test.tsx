@@ -22,7 +22,7 @@ const listing = (label: string): AppListing =>
   }) as unknown as AppListing;
 
 import { StarIcon, StarOffIcon } from '@/shared/icons';
-import { type DashboardCard, FAVORITES_FOLDER_ID, dashboardBoardResource, foldersUseCase } from '@/domains/application';
+import { type DashboardCard, FAVORITES_FOLDER_ID, dashboardBoardResource, favoritesUseCase } from '@/domains/application';
 import { publishedAppListingsResource } from '@/domains/product';
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
@@ -31,8 +31,8 @@ const markupOf = (Icon: FC<SVGProps<SVGSVGElement>>) => render(<Icon />).contain
 
 // Both folder writes are use-case methods on a plain object, spied in place: the hooks
 // the dialog calls are `useAction` wrappers over them, so the real hooks run.
-const addToFavorites = vi.spyOn(foldersUseCase, 'addToFavorites').mockResolvedValue({ ok: true });
-const removeItemFromFolder = vi.spyOn(foldersUseCase, 'removeItemFromFolder').mockResolvedValue(true);
+const addToFavorites = vi.spyOn(favoritesUseCase, 'addToFavorites').mockResolvedValue({ ok: true });
+const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mockResolvedValue(true);
 
 // A subject rather than a fixed value: one test flips membership while the dialog
 // stays open, and the live subscription pushes that through without a rerender.
@@ -54,7 +54,7 @@ const renderDialog = () =>
 describe('AddToFavoritesDialog', () => {
   beforeEach(() => {
     addToFavorites.mockClear();
-    removeItemFromFolder.mockClear();
+    removeFromFavorites.mockClear();
     catalog.mockClear();
     layout$.next(boardWith(['staking.dot']));
     dashboardBoardResource.instead(() => layout$);

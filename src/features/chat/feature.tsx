@@ -5,7 +5,7 @@ import { createFeature } from '@/shared/feature';
 import { Maximize2Icon, MessageCircleIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { type ContentCardPayload, cardsUseCase, foldersUseCase } from '@/domains/application';
+import { type ContentCardPayload, cardsUseCase, favoritesUseCase } from '@/domains/application';
 import { persistentSlot, topBarCenterLeadingSlot } from '@/features/app-shell';
 import { addressBarProductLeadingSlot, resolveAddressBarProductIconTransformer, tabContentSlot } from '@/features/browser';
 import { type AddableDashboardCard, WidgetTopbarAction, buildNativeDashboardCard, dashboardCardSDK } from '@/features/dashboard';
@@ -111,7 +111,7 @@ dashboardCardSDK(chatFeature, {
   add: request => {
     if ('product' in request || request.kind !== CHAT_CARD_KIND) return null;
     return request.size.w === 1 && request.size.h === 1
-      ? foldersUseCase.addToFavorites(request.entry.gridId)
+      ? favoritesUseCase.addToFavorites(request.entry.gridId)
       : cardsUseCase.addCardToLayout(buildNativeDashboardCard(request.entry, request.size));
   },
 });
