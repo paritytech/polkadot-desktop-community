@@ -45,6 +45,15 @@ describe('Dashboard', () => {
     expect(await screen.findAllByTestId(TEST_IDS.dashboardGrid)).toHaveLength(1);
   });
 
+  it('scrolls the favourites together with the widgets', async () => {
+    mainDashboardResource.instead(() => of({ board: [widgetCard], favorites: ['a'] }));
+
+    renderDashboard();
+
+    const row = await screen.findByTestId(TEST_IDS.dashboardFavoritesRow);
+    expect(screen.getByTestId(TEST_IDS.dashboardGrid)).toContainElement(row);
+  });
+
   it('cleans up the board from the context menu', async () => {
     const cleanUpCards = vi.spyOn(cardsUseCase, 'cleanUpCards').mockResolvedValue(true);
     mainDashboardResource.instead(() => of({ board: [widgetCard], favorites: [] }));

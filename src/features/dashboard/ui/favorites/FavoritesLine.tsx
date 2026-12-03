@@ -134,7 +134,8 @@ export const FavoritesLine = ({ ids }: Props) => {
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
-  // Width 0 is the line before its first measurement: no tiles, so no lone "View more" flashes.
+  // Width 0 is the line before its first measurement: no tiles, so no lone "View more" flashes. The line's
+  // `min-h-17` holds one tile's height meanwhile, so the grid's header keeps its height and the widgets don't re-fit.
   const isMeasured = width > 0;
   const slots = Math.max(1, Math.floor((width + GAP) / (TILE + GAP)));
   const { visibleCount, hasViewMore } = dashboardLayoutService.getFavoritesDisplay(ids.length, slots);
@@ -186,7 +187,7 @@ export const FavoritesLine = ({ ids }: Props) => {
   };
 
   return (
-    <div ref={ref} className="flex w-full justify-center gap-8">
+    <div ref={ref} className="flex min-h-17 w-full justify-center gap-8">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

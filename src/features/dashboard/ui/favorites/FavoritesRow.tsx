@@ -3,7 +3,7 @@ import { useFavoriteProductIds } from '@/domains/application';
 
 import { FavoritesLine } from './FavoritesLine';
 
-// The favourites above the board, outside the grid, so they never scroll with it.
+// The favourites above the board. On a board with widgets it is the grid's header, so it scrolls with them.
 // The line mounts only with favourites, so the element it measures is attached on mount.
 export const FavoritesRow = () => {
   const { data: favoriteIds } = useFavoriteProductIds();

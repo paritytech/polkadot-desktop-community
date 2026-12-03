@@ -46,6 +46,8 @@ const DEFAULT_MARGIN: [number, number] = [4, 4];
 type DashboardGridProps = {
   layout: Layout;
   children: ReactNode;
+  // Content above the widgets, inside the grid's scroll area, so it scrolls with them.
+  header?: ReactNode;
   rowHeight?: number;
   margin?: [number, number];
   // The number of rows the visible height must hold: the row height shrinks to fit them and never grows past `rowHeight`.
@@ -57,6 +59,7 @@ export const DashboardGrid = ({
   layout,
   onLayoutChange,
   children,
+  header,
   rowHeight: propRowHeight,
   margin = DEFAULT_MARGIN,
   fitRows,
@@ -71,29 +74,33 @@ export const DashboardGrid = ({
   // grid waits for it: a grid first laid out at the default row height would otherwise ease every widget's position
   // into place through the bundled .react-grid-item transition, the height twin of measureBeforeMount.
   const outerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const [containerHeight, setContainerHeight] = useState<number | null>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
 
   useLayoutEffect(() => {
     const el = outerRef.current;
-    if (!el) return;
+    const headerEl = headerRef.current;
+    if (!el || !headerEl) return;
 
     setContainerHeight(el.clientHeight);
-    const observer = new ResizeObserver(entries => {
-      for (const entry of entries) {
-        setContainerHeight(entry.contentRect.height);
-      }
+    setHeaderHeight(headerEl.offsetHeight);
+    const observer = new ResizeObserver(() => {
+      setContainerHeight(el.clientHeight);
+      setHeaderHeight(headerEl.offsetHeight);
     });
     observer.observe(el);
+    observer.observe(headerEl);
     return () => observer.disconnect();
   }, []);
 
   const rowHeight = useMemo(() => {
     if (containerHeight == null) return baseRowHeight;
-    // Reserve the inter-row gaps plus RGL's vertical container padding (top + bottom, pinned to `margin` below) so
-    // `fitRows` rows fit the visible height.
-    const fittedRowHeight = (containerHeight - (fitRows + 1) * margin[1]) / fitRows;
+    // Reserve the header, the inter-row gaps and RGL's vertical container padding (top + bottom, pinned to `margin`
+    // below) so `fitRows` rows fit the visible height under the header.
+    const fittedRowHeight = (containerHeight - headerHeight - (fitRows + 1) * margin[1]) / fitRows;
     return Math.min(baseRowHeight, Math.max(fittedRowHeight, 20));
-  }, [containerHeight, baseRowHeight, fitRows, margin]);
+  }, [containerHeight, headerHeight, baseRowHeight, fitRows, margin]);
 
   const handleDrag = useCallback(
     (_layout: Layout, oldItem: LayoutItem | null, newItem: LayoutItem | null, placeholder: LayoutItem | null) => {
@@ -108,8 +115,11 @@ export const DashboardGrid = ({
     <div
       ref={outerRef}
       data-testid={TEST_IDS.dashboardGrid}
-      className="scrollbar-hidden flex min-h-0 flex-1 items-start overflow-x-hidden overflow-y-auto"
+      className="scrollbar-hidden flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
     >
+      <div ref={headerRef} className="w-full shrink-0">
+        {header}
+      </div>
       <div ref={containerRef} className="relative w-full shrink-0">
         {mounted && containerHeight !== null && (
           <ResponsiveGridLayout

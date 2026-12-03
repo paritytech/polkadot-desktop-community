@@ -113,11 +113,10 @@ export const Dashboard = () => {
   return (
     <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={cleanUpCards}>
       <div className="flex h-full min-h-0 flex-col">
-        <FavoritesRow />
-
         <div className="flex min-h-0 flex-1 flex-col">
           <DashboardGrid
             layout={cards}
+            header={<FavoritesRow />}
             rowHeight={DEFAULT_ROW_HEIGHT}
             margin={DEFAULT_MARGIN}
             fitRows={MAX_WIDGET_HEIGHT}
