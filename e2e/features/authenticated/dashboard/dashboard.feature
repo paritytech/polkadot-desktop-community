@@ -135,7 +135,7 @@ Feature: Dashboard
     Then the app navigates to the product fullscreen route
 
   @allure.id:14721
-  Scenario: TC-3.3.4 1x1 product shortcut card opens product fullscreen
+  Scenario: TC-3.3.4 A favorite in the favorites row opens the product fullscreen
     Given the user removes all dashboard widgets
     And the user opens "host-playground" in a new tab
     And the user opens the product actions menu

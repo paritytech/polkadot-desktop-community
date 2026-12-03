@@ -12,8 +12,8 @@ type Props = {
 };
 
 // Favorites toggle shown for products without a widget executable, where there
-// is no widget to place on the dashboard. Adding stores the product as a 1×1
-// icon in the favourites; the label flips to "Remove" once it is there.
+// is no widget to place on the dashboard. Adding stores the product in the
+// favourites; the label flips to "Remove" once it is there.
 //
 // Adding goes through `addProductToDashboard` at size 1×1 rather than
 // `addToFavorites` directly: the product may still be transient

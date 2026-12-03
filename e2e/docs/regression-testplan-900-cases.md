@@ -67,7 +67,7 @@ on result upload.
 14718 | + | TC-3.3.1 Product widget body loads its webview (Electron)
 14719 | + | TC-3.3.2 Reload a product widget from its card topbar
 14720 | + | TC-3.3.3 Open product widget fullscreen from its card
-14721 | + | TC-3.3.4 1x1 product shortcut card opens product fullscreen
+14721 | + | TC-3.3.4 A favorite in the favorites row opens the product fullscreen
 14722 | + | TC-3.3.5 Resize a widget via its card menu
 14723 | + | TC-3.3.6 Clean up dashboard via widget menu
 14724 | + | TC-3.3.7 Remove a widget via its card menu

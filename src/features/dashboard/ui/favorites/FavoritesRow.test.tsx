@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
-import { favoritesUseCase, mainDashboardResource } from '@/domains/application';
+import { type MainDashboard, favoritesUseCase, mainDashboardResource } from '@/domains/application';
 import { openFavoriteItemSideEffect, openFavoritesSideEffect } from '../../di';
 
 import { FavoritesRow } from './FavoritesRow';
@@ -49,12 +49,16 @@ describe('FavoritesRow', () => {
     else Reflect.deleteProperty(HTMLElement.prototype, 'clientWidth');
   });
 
-  it('renders nothing without favourites', async () => {
-    serveFavorites([]);
+  it('renders nothing once the favourites are emptied', async () => {
+    setLineWidth(1280);
+    const main$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: ['a'] });
+    mainDashboardResource.instead(() => main$);
 
-    const { container } = renderRow();
+    renderRow();
 
-    await waitFor(() => expect(container).toBeEmptyDOMElement());
+    await screen.findByTestId(TEST_IDS.dashboardFavoriteIcon);
+    act(() => main$.next({ board: [], favorites: [] }));
+    await waitFor(() => expect(screen.queryByTestId(TEST_IDS.dashboardFavoritesRow)).not.toBeInTheDocument());
   });
 
   it('renders no tile before the line is measured', async () => {

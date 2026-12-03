@@ -1,6 +1,6 @@
 # dashboard
 
-Generic host feature for the home dashboard: grid layout, cards, the favourites row, and the Add Widget / Add to Dashboard (AtD) modals. **The dashboard knows nothing about any specific content** (products, chat, …). The `dashboard-layout` domain stores cards with an **opaque `ContentCardPayload`** (`{ kind: string; … }`). Every content type is injected by an owning feature through the DI seams below.
+Generic host feature for the home dashboard: grid layout, cards, the favourites row, and the Add Widget / Add to Dashboard (AtD) modals. **The dashboard knows nothing about any specific content** (products, chat, …). The `dashboard-layout` domain stores cards with an **opaque `DashboardCardPayload`** (`{ kind: string; … }`). Every content type is injected by an owning feature through the DI seams below.
 
 Reference integrations: `src/features/product-dashboard/` (chain products — dynamically listed) and `src/features/chat/` (a native addable — statically listed).
 
@@ -31,7 +31,7 @@ Standalone state seams (not DI identifiers, imported from `@/features/dashboard`
 - **Static (native) content** — a fixed `AddableDashboardCard` (kind `native:*`) contributed via `addable`. The `DashboardAddRequest` carries the `entry`. Reference: chat (`chatAddableEntry`).
 - **Dynamic content** — listed at runtime (e.g. published products from chain). Contribute catalog entries via `publishAddWidgetCatalogSource` from a binding component; the `DashboardAddRequest` carries the resolved value (e.g. a `Product`). Reference: product-dashboard.
 
-A content item can be on the dashboard **as a card** and **as a favourites icon** at the same time (the `gridId` is shared; removal is independent). Set `supportsFavorites: true` on the addable entry to surface the "Add to Favorites" affordance.
+A content item can be on the dashboard **as a card** and **as a favourite** at the same time (the `gridId` is shared; removal is independent). Set `supportsFavorites: true` on the addable entry to surface the "Add to Favorites" affordance.
 
 ## Registering handlers: prefer plain static handlers
 

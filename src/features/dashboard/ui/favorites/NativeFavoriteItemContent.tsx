@@ -11,8 +11,8 @@ type Props = {
 // confirmed): the native provider for `favoriteItemContentTransformer`. Resolves
 // the tile content for a native catalog entry (e.g. chat) from the addable-cards
 // catalog, reusing the entry's own icon so the favourite matches the Add Widget
-// modal. Renders nothing when `itemId` isn't a native entry, so the transformer
-// falls through to other providers.
+// modal. Renders nothing if the entry is missing from the catalog (it was
+// unregistered after the handler claimed the id).
 export const NativeFavoriteItemContent = ({ itemId }: Props) => {
   const { t } = useTranslation();
   const { byGridId } = useAddableDashboardCards();
