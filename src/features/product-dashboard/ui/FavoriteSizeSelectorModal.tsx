@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 
 import { dashboardLayoutService, useDashboardCards, useFavoriteProductIds } from '@/domains/application';
-import { browseService, useDotNsTld, usePublishedWidgetListings } from '@/domains/product';
+import { catalogService, useCatalogListings } from '@/domains/product';
 import { type Product, usePersistedProducts } from '@/domains/product';
 import { AddToDashboardDialogShell, useAddDashboardContent } from '@/features/dashboard';
 
@@ -19,9 +19,8 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
   const { data: products = [] } = usePersistedProducts();
   const { data: cards } = useDashboardCards();
   const { data: favoriteProductIds } = useFavoriteProductIds();
-  const { data: publishedListings } = usePublishedWidgetListings(isOpen);
+  const { data: publishedListings } = useCatalogListings('widget', isOpen);
   const { addContent } = useAddDashboardContent();
-  const { data: tld, pending: tldPending, error: tldError } = useDotNsTld();
 
   const handleSelectProduct = useCallback(
     (selected: Product, size: { w: number; h: number }) =>
@@ -40,15 +39,10 @@ export const FavoriteSizeSelectorModal = ({ product, isOpen, onClose }: Favorite
 
   const displayProduct = useMemo((): Product => {
     const stored = products.find(p => p.baseName === product.baseName) ?? product;
-    // Every listing normalises to `<label><tld>` before it is compared, so under
-    // an unsettled or failed suffix nothing matches a name from this network and
-    // the panel would quietly render the unenriched product.
-    if (tldPending || tldError !== null) return stored;
+    const listing = catalogService.findListingByBaseName(publishedListings, product.baseName);
 
-    const listing = browseService.findListingByBaseName(publishedListings, product.baseName, tld);
-
-    return browseService.enrichProductWithListing(stored, listing);
-  }, [product, products, publishedListings, tld, tldPending, tldError]);
+    return catalogService.enrichProductWithListing(stored, listing);
+  }, [product, products, publishedListings]);
 
   const handleViewDashboard = useCallback(() => {
     onClose();

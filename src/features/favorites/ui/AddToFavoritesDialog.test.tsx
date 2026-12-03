@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 
-import { type AppListing } from '@parity/browse-sdk';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { type ComponentProps, type FC, type SVGProps } from 'react';
 import { IntlProvider, ReactIntlErrorCode } from 'react-intl';
-import { BehaviorSubject } from 'rxjs';
+import { type Observable, BehaviorSubject, NEVER, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Empty test catalog: ignore the expected missing-translation noise (formatjs#619), keep real errors.
@@ -12,18 +11,16 @@ const onIntlError: ComponentProps<typeof IntlProvider>['onError'] = err => {
   if (err.code !== ReactIntlErrorCode.MISSING_TRANSLATION) console.error(err);
 };
 
-// A catalog row as `browseService` actually reads it: the real
-// `productPreviewFromListing` builds the preview out of `manifest`, so a fixture
-// carrying only `label` was shaped to the old stand-in rather than to the type.
-const listing = (label: string): AppListing =>
-  ({
-    label,
-    manifest: { displayName: label.replace(/\.dot$/, ''), description: '', icon: { cid: '', format: 'png' } },
-  }) as unknown as AppListing;
+const listing = (baseName: string): CatalogListing => ({
+  baseName,
+  manifest: { $v: 1, displayName: baseName.replace(/\.dot$/, ''), description: '', icon: { cid: '', format: 'png' } },
+});
+
+const settled = (listings: CatalogListing[]): Observable<CatalogSnapshot> => of({ listings, syncing: false });
 
 import { StarIcon, StarOffIcon } from '@/shared/icons';
 import { type MainDashboard, favoritesUseCase, mainDashboardResource } from '@/domains/application';
-import { publishedAppListingsResource } from '@/domains/product';
+import { type CatalogListing, type CatalogSnapshot, catalogListingsResource } from '@/domains/product';
 
 import { AddToFavoritesDialog } from './AddToFavoritesDialog';
 
@@ -40,7 +37,7 @@ const main$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
 
 const favoritesOf = (ids: string[]): MainDashboard => ({ board: [], favorites: ids });
 
-const catalog = vi.fn(() => [listing('coinflip.dot'), listing('staking.dot')]);
+const catalog = vi.fn(() => settled([listing('coinflip.dot'), listing('staking.dot')]));
 
 const renderDialog = () =>
   render(
@@ -56,7 +53,7 @@ describe('AddToFavoritesDialog', () => {
     catalog.mockClear();
     main$.next(favoritesOf(['staking.dot']));
     mainDashboardResource.instead(() => main$);
-    publishedAppListingsResource.instead(catalog);
+    catalogListingsResource.instead(catalog);
   });
 
   it('excludes already-favorite products from the list at open', async () => {
@@ -98,7 +95,7 @@ describe('AddToFavoritesDialog', () => {
   });
 
   it('shows the loading spinner while the catalog is pending', async () => {
-    publishedAppListingsResource.instead(() => new Promise<AppListing[]>(() => {}));
+    catalogListingsResource.instead(() => NEVER);
     renderDialog();
     expect(await screen.findByTestId('add-to-favorites-loading')).toBeInTheDocument();
     expect(screen.queryByTestId('add-to-favorites-toggle')).not.toBeInTheDocument();
@@ -109,10 +106,10 @@ describe('AddToFavoritesDialog', () => {
     // the moment `refresh()` fires, while the state it produces lands a tick later —
     // outside the test, and outside `act`.
     const catalogRead = vi
-      .fn<() => Promise<AppListing[]>>()
-      .mockRejectedValueOnce(new Error('boom'))
-      .mockResolvedValue([listing('coinflip.dot')]);
-    publishedAppListingsResource.instead(catalogRead);
+      .fn<() => Observable<CatalogSnapshot>>()
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValue(settled([listing('coinflip.dot')]));
+    catalogListingsResource.instead(catalogRead);
     renderDialog();
 
     expect(await screen.findByTestId('add-to-favorites-error')).toBeInTheDocument();
@@ -124,7 +121,7 @@ describe('AddToFavoritesDialog', () => {
   });
 
   it('shows the "nothing to add" state when nothing is left to add', async () => {
-    publishedAppListingsResource.instead(() => []);
+    catalogListingsResource.instead(() => settled([]));
     renderDialog();
     expect(await screen.findByTestId('add-to-favorites-nothing-to-add')).toBeInTheDocument();
   });

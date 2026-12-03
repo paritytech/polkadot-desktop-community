@@ -56,9 +56,9 @@ export { useOfflineCacheSize, useOfflineCacheStatus } from './product/executable
 export { commitmentUseCase } from './$usecase/commitment';
 export { onProductModalityOpenedSideEffect, updatesUseCase } from './$usecase/updates';
 
-export type { AppListing } from '@parity/browse-sdk';
-export { browseService } from './browse/service';
-export { usePublishedAppListings, usePublishedWidgetListings } from './browse/hooks';
+export type { CatalogListing, CatalogSnapshot } from './catalog/types';
+export { catalogService } from './catalog/service';
+export { useCatalogListings } from './catalog/hooks';
 
 export { dotNsService } from './dotns/service';
 export { isLocalhostUrl, normalizeLocalhostUrl } from './dotns/service';
@@ -110,7 +110,7 @@ export type {
   PermissionsAdapter,
   ProductPermissionEntry,
 } from './permissions/types';
-export { publishedAppListingsResource, publishedWidgetListingsResource } from './browse/resource';
+export { catalogListingsResource } from './catalog/resource';
 export { dotNsTldResource } from './dotns/resource';
 export { executableCacheResource } from './product/executable-cache/resource';
 export { liveExecutableResource } from './product/manifest/resource';

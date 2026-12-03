@@ -1,3 +1,4 @@
+import { type NameListRecord } from '@/shared/dotns-browse';
 import { type HexString } from '@/shared/types';
 
 // Storage-row types are OWNED here, deliberately decoupled from domain types:
@@ -119,6 +120,17 @@ export type LightClientDatabaseRow = {
   updatedAt: number;
 };
 
+/**
+ * One dotNS deployment's name list and the root manifests read for its listed labels, as the catalog last synced them.
+ *
+ * Disposable: losing a row costs a full sync of that deployment's names, never correctness.
+ */
+export type DotnsNameListRow = {
+  id: string;
+  nameList: NameListRecord;
+  manifests: Record<string, { text: string | null; readAt: number }>;
+};
+
 export type AppTableName =
   | 'products'
   | 'dashboardLayouts'
@@ -127,4 +139,5 @@ export type AppTableName =
   | 'declinedUpdates'
   | 'coreStorage'
   | 'themeSettings'
-  | 'lightClientStackDatabases';
+  | 'lightClientStackDatabases'
+  | 'dotnsNameLists';

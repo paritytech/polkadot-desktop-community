@@ -40,7 +40,7 @@ A content item can be on the dashboard **as a card** and **as a favourite** at t
 **Only register from a binding component when the handler must close over a React-only value** — i.e. it genuinely needs a hook at registration time, not just at render:
 
 - `open` handlers navigate (`useOpenChatTab` / `useOpenProductSurface` → `useNavigate`), so they register via `useSideEffect` in a persistent binding (`ChatFavoriteOpenBinding`, `ProductFavoriteOpenBinding`).
-- The async add-widget catalog source publishes hook-derived data (`usePublishedWidgetListings`) into the `addWidgetCatalog` RxState from a binding (`ProductAddWidgetCatalogBinding`).
+- The async add-widget catalog source publishes hook-derived data (`useCatalogListings('widget', …)`) into the `addWidgetCatalog` RxState from a binding (`ProductAddWidgetCatalogBinding`).
 
 If you reach for a `useEffect` + `registerHandler`/`removeHandler` + `useLooseRef`, first check the handler actually needs a hook — most don't.
 

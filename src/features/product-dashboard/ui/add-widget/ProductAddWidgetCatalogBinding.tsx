@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 
-import { type AppListing, browseService, useDotNsTld, useProductIcon, usePublishedWidgetListings } from '@/domains/product';
+import { type CatalogListing, useCatalogListings, useProductIcon } from '@/domains/product';
 import {
   type AddWidgetContributedEntry,
   AddWidgetSidebarIcon,
@@ -14,7 +14,7 @@ const PRODUCT_CATALOG_SOURCE_KEY = 'product:published';
 // Kept separate so `useProductIcon` is unconditional: a published baseName can
 // collide with a native id (e.g. 'chat'), and reconciling a published entry to
 // a native one under the same key must not change the hook call count.
-const PublishedSidebarItemIcon = ({ listing }: { listing: AppListing }) => {
+const PublishedSidebarItemIcon = ({ listing }: { listing: CatalogListing }) => {
   const { data: iconUrl } = useProductIcon(listing.manifest.icon);
 
   return <AddWidgetSidebarIcon alt={listing.manifest.displayName} imageUrl={iconUrl} />;
@@ -22,46 +22,39 @@ const PublishedSidebarItemIcon = ({ listing }: { listing: AppListing }) => {
 
 // Publishes the product catalog slice into the dashboard Add-Widget modal's
 // content-agnostic `addWidgetCatalogSources` state. Mirrors `ProductFavoriteOpenBinding`:
-// a hook-bound binding component that reads the published listings and
+// a hook-bound binding component that reads the widget catalog and
 // publishes/clears a source slice, gated on modal-open so a closed modal does no
-// chain work (preserving `usePublishedWidgetListings(isOpen)`).
+// chain work.
 export const ProductAddWidgetCatalogBinding = () => {
   const isOpen = useAddWidgetModalOpen();
-  const { data: listings, pending, error } = usePublishedWidgetListings(isOpen);
-  const { data: tld, pending: tldPending, error: tldError } = useDotNsTld();
+  const { data: listings, pending, syncing, error } = useCatalogListings('widget', isOpen);
 
-  const entries = useMemo<AddWidgetContributedEntry[]>(() => {
-    return listings.map(listing => {
-      const baseName = browseService.listingBaseName(listing, tld);
-      return {
+  const entries = useMemo<AddWidgetContributedEntry[]>(
+    () =>
+      listings.map(listing => ({
         kind: 'product:widget',
-        id: baseName,
+        id: listing.baseName,
         label: listing.manifest.displayName,
-        searchText: listing.label,
+        searchText: listing.baseName,
         renderIcon: () => <PublishedSidebarItemIcon listing={listing} />,
-        payload: { baseName, listing },
-      };
-    });
-  }, [listings, tld]);
+        payload: { baseName: listing.baseName, listing },
+      })),
+    [listings],
+  );
 
   useEffect(() => {
-    // An unsettled or failed TLD is withheld as "no entries", not merely flagged
-    // pending: the modal renders whatever a source contributes regardless of that
-    // source's pending flag, and every `baseName` here is an id the dashboard
-    // persists. The error is not published — one failed source blanks the whole
-    // sidebar, native entries included, and the modal offers no retry.
-    const tldUnsettled = tldPending || tldError !== null;
-
+    // The modal shows its loading row under the entries while a source is pending, so a sync that may still find
+    // widgets keeps it, beside the ones found so far.
     publishAddWidgetCatalogSource(PRODUCT_CATALOG_SOURCE_KEY, {
-      entries: tldUnsettled ? [] : entries,
-      pending: pending || tldPending,
+      entries,
+      pending: pending || syncing,
       error: error !== null,
     });
 
     return () => {
       clearAddWidgetCatalogSource(PRODUCT_CATALOG_SOURCE_KEY);
     };
-  }, [entries, pending, error, tldPending, tldError]);
+  }, [entries, pending, syncing, error]);
 
   return null;
 };

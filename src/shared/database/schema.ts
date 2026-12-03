@@ -5,6 +5,7 @@ import {
   type CoreStorageRow,
   type DashboardLayoutRow,
   type DeclinedUpdateRow,
+  type DotnsNameListRow,
   type LightClientDatabaseRow,
   type ProductExecutableCacheRow,
   type ProductPermissionsRow,
@@ -116,6 +117,10 @@ dexie.version(14).stores({ deviceIdentity: null });
 // key in place, so the store is replaced. The stackless rows are dropped, which costs each
 // chain one cold sync.
 dexie.version(15).stores({ lightClientDatabases: null, lightClientStackDatabases: '[stack+genesisHash]' });
+// v16: additive store for each dotNS deployment's name list, which the catalog syncs from the chain in steps and
+// resumes from on the next sync. No `.upgrade()` — a brand-new store has nothing to migrate. The rows are disposable:
+// losing one costs a full sync of that deployment's names.
+dexie.version(16).stores({ dotnsNameLists: 'id' });
 
 export const appDatabase = dexie;
 
@@ -128,6 +133,7 @@ export const database = {
   coreStorage: dexie.table<CoreStorageRow, string>('coreStorage'),
   themeSettings: dexie.table<ThemeSettingsRow, string>('themeSettings'),
   lightClientStackDatabases: dexie.table<LightClientDatabaseRow, [string, string]>('lightClientStackDatabases'),
+  dotnsNameLists: dexie.table<DotnsNameListRow, string>('dotnsNameLists'),
 };
 
 export type AppTable<T> = Table<T, string>;

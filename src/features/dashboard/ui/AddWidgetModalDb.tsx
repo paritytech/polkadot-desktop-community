@@ -96,7 +96,7 @@ export const AddWidgetModalDb = ({
   const [searchQuery, setSearchQuery] = useState('');
 
   // Drive the shared open-state so catalog providers (e.g. published listings) only
-  // load while the modal is open, preserving the prior `usePublishedWidgetListings(isOpen)`.
+  // load while the modal is open.
   useEffect(() => {
     addWidgetModalOpen.set(isOpen);
   }, [isOpen]);

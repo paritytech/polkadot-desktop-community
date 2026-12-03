@@ -67,7 +67,7 @@ export const AddWidgetModalCard = ({
   onOpen,
 }: {
   card: WidgetCardDefinition;
-  /** When set, replaces generic i18n title/description (e.g. product manifest from browse-sdk). */
+  /** When set, replaces generic i18n title/description (e.g. a product's root manifest). */
   copy?: AddWidgetModalCardCopy;
   selectedVariant: WidgetSizeIconVariant;
   isWidgetAlreadyOnDashboard: boolean;

@@ -24,18 +24,22 @@ hold its own per-product key, talk to its own storage, and request scoped device
 
 ### Catalog
 
-Discovery of **published apps** from the on-chain dotNS catalog via `@parity/browse-sdk`. The active environment's dotNS chain
-genesis is resolved to a network + RPC; listings are exposed as a cached, reactive read for UI surfaces such as the add-widget
-modal.
+Discovery of **published products** of one executable kind on the active environment's dotNS deployment, read straight from
+the chain's contract storage by `@/shared/dotns-browse` (a port of dot.li's name list). The Add-Widget modal reads the `widget`
+kind and the Add-to-Favorites picker the `app` kind.
 
-- **AppListing** — A catalog entry for a published app: `manifest` (display name, description, icon), `label` (its dotNS name),
-  and modality. Re-exported from `@parity/browse-sdk`. Base name is derived from `label` via `dotNsService.baseNameOf`.
-- **Widget listing** — An `AppListing` whose modality is `widget`; the subset surfaced in the add-widget modal
-  (`usePublishedWidgetListings`).
-- **Listing → preview product** — `browseService.productPreviewFromListing` assembles a lightweight `Product` from a listing's
-  manifest, used to preview an app before it is committed from chain.
-- **`publishedWidgetListingsResource`** — `browse/resource.ts`. Cached catalog read keyed by environment (`staleAfter: 60 s`,
-  `timeout: 30 s`).
+- **Name list** — every second-level label the dotNS label stores hold, with each kind's labels sorted into **listed** (its
+  `<kind>.<label>` subname has a contenthash) and **pending** (checked without one, rechecked after a day). One row per
+  deployment (chain + Registry) in the `dotnsNameLists` table, through `catalog/repository.ts`. A sync goes on from the last
+  saved step, so a sync cut short keeps its progress.
+- **CatalogListing** — a listed label that has a valid root manifest: its `baseName` and the `manifest` (display name,
+  description, icon). A label whose root manifest is missing or invalid is not listed. Root manifests are stored with the name
+  list and read again once a day.
+- **`catalogListingsResource`** — `catalog/resource.ts`. A stream per environment and kind: the stored listings at once, then
+  one snapshot per saved sync step, `syncing` until the sync ends. Unsubscribing stops the sync. React callers read it with
+  `useCatalogListings(kind, enabled)`.
+- **Listing → preview product** — `catalogService.productPreviewFromListing` assembles a lightweight `Product` from a listing's
+  manifest, used to preview a product before it is committed from chain.
 
 ### Manifest
 
@@ -403,7 +407,7 @@ This domain owns:
 
 - **dotNS resolution** end-to-end: parsing, normalizing, and the manifest-based two-level lookup against Paseo Asset Hub that
   returns an aggregated `Product` struct (root manifest + executable manifests + optional owner).
-- **Catalog discovery** (`browse/`) — listing published apps by modality from the dotNS chain selected for the active
+- **Catalog discovery** (`catalog/`) — listing published products by executable kind from the dotNS deployment of the active
   environment, mapping listings to preview `Product`s, and enriching stored products with catalog manifest fields.
 - **Per-executable archive fetching** — pulling each kind's IPFS bundle (CAR archive or directory CID) via
   `@/domains/network/ipfs`, parsing it, and shipping the resulting `ProductArchive` to the main process for `polkadot://` serving.
@@ -443,8 +447,7 @@ This domain does **not** own:
 - **Publishing.** Producing CAR archives, pinning to IPFS, and registering names on-chain are out-of-band tooling concerns, not
   renderer code.
 - **Environment / network configuration.** The active environment and its dotNS chain genesis come from `@/domains/application`;
-  `browse/` only reads them. The browse protocol itself (network selection, genesis recognition, on-chain query surface) lives in
-  `@parity/browse-sdk`.
+  `catalog/` only reads them. The storage layout of the dotNS contracts and the name list sync live in `@/shared/dotns-browse`.
 
 ## References
 
@@ -464,5 +467,5 @@ This domain does **not** own:
 - [Substrate hierarchical key derivation (HDKD)](https://wiki.polkadot.network/docs/learn-account-advanced#derivation-paths) —
   The underlying primitive (`HDKD.publicSoft` from `@scure/sr25519`). Note the wiki's path notation cannot express a product
   account: its segments are strings/numbers, while the soft junction here takes a raw 32-byte chain code.
-- [`@parity/browse-sdk`](https://www.npmjs.com/package/@parity/browse-sdk) — `AppListing`, network selection (`selectNetwork`,
-  `isKnownGenesis`), and the catalog SDK (`createBrowseSdk`, `listAppsByModality`) used by `browse/`.
+- dot.li's name list (`dotli-community`: `packages/resolver`, `apps/host/src/features/landing/syncNameList.ts`) — the origin of
+  `@/shared/dotns-browse`, which takes the executable kind as a parameter where dot.li hardcodes `app`.
