@@ -399,6 +399,7 @@ describe('PocketCardItem', () => {
     expect(screen.getByText('loyalty')).toBeInTheDocument();
     expect(screen.queryByText('Kept stamps')).toBeNull();
     expect(screen.queryByText('This card could not be loaded')).toBeNull();
+    expect(screen.queryByText('This card is no longer available')).toBeNull();
     expect(provider.render).not.toHaveBeenCalled();
   });
 
