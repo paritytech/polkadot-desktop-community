@@ -165,9 +165,7 @@ body {
   pointer-events: auto !important;
 }
 
-/* The variables mix from --stroke-tertiary where they are declared, so a fixed-theme subtree declares them again to mix its own. */
-:root,
-[data-fixed-theme='berlin-dark'] {
+:root {
   --app-focus-ring-size: 2px;
   --app-focus-ring-color: color-mix(in srgb, var(--stroke-tertiary) 35%, transparent);
   --scroll-background-default: color-mix(in srgb, var(--stroke-tertiary) 60%, transparent);

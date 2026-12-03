@@ -99,7 +99,7 @@ describe('PocketLinkBinding', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('Loyalty')).toBeInTheDocument();
     const drawn = await screen.findByText('Loyalty face');
-    expect(screen.getByRole('dialog')).toContainElement(drawn.closest("[data-fixed-theme='berlin-dark']"));
+    expect(screen.getByRole('dialog')).toContainElement(drawn);
     expect(pocketUseCase.offerCard).toHaveBeenCalledWith(addLink('loyalty'));
   });
 

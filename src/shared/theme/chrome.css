@@ -7,12 +7,7 @@
  * exit animation under reduced motion because Radix unmounts a closing layer on animationend.
  */
 
-/*
- * A subtree marked data-fixed-theme="berlin-dark" keeps the Berlin dark palette whatever theme and mode the user picked.
- * The four blocks that declare Berlin and its derived variables join it.
- */
-:root,
-[data-fixed-theme='berlin-dark'] {
+:root {
   --chrome-top: oklch(100% 0 0);
   --chrome-bottom: oklch(98.54% 0.0013 286.38);
   --chrome-text: oklch(15.46% 0.0066 270.96);
@@ -77,8 +72,7 @@
   --chrome-shadow-pop: 0 24px 48px oklch(0% 0 0 / 0.16), 0 2px 8px oklch(0% 0 0 / 0.08);
 }
 
-:root.dark,
-[data-fixed-theme='berlin-dark'] {
+:root.dark {
   --chrome-top: oklch(30.16% 0.0112 271.03);
   --chrome-bottom: oklch(18.74% 0.0083 274.45);
   --chrome-text: oklch(96.74% 0.0013 286.38);
@@ -274,8 +268,7 @@
   --chrome-on-primary: oklch(15.37% 0.0078 163.92);
 }
 
-:root,
-[data-fixed-theme='berlin-dark'] {
+:root {
   --bg-surface-main: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-bottom));
   --bg-surface-container: var(--chrome-top);
   --chrome-surface-nested: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-top));
@@ -318,8 +311,7 @@
   --shadow-soft: oklch(0% 0 0 / 0.12);
 }
 
-:root.dark,
-[data-fixed-theme='berlin-dark'] {
+:root.dark {
   --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 95%, var(--chrome-top));
   --bg-surface-container: color-mix(in srgb, var(--chrome-text) 7%, var(--bg-surface-main));
   --chrome-surface-nested: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
