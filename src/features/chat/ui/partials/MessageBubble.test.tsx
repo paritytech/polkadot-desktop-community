@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { type FC, type SVGProps } from 'react';
 import { describe, expect, it } from 'vitest';
 
@@ -101,5 +101,21 @@ describe('MessageBubble', () => {
 
     const time = await screen.findByText(chatService.formatMessageDate(message.timestamp));
     expect(time.parentElement?.querySelector(':scope > svg')).not.toBeNull();
+  });
+
+  it('gives a custom message a phone-width box', async () => {
+    const custom: ChatMessage = {
+      ...message,
+      content: { type: 'custom', messageType: 'coffee-order', payload: new Uint8Array([1]) },
+    };
+    const { container } = render(
+      <TranslationProvider>
+        <MessageBubble productId="p" roomId="r" message={custom} isMe={false} />
+      </TranslationProvider>,
+    );
+
+    await waitFor(() => {
+      expect(container.firstElementChild).toHaveClass('relative', 'w-full', 'max-w-90.25');
+    });
   });
 });
