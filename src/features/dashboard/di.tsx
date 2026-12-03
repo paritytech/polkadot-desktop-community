@@ -119,10 +119,9 @@ export type AddableDashboardCard = {
   // (`byGridId`, `isNativeAddableDashboardId`). Distinct from `kind` (the payload
   // type): e.g. Chat has kind `native:chat` / grid id `chat`.
   gridId: string;
-  // Grid id of the **placed widget card** (`card.i`). Defaults to `gridId`. Set
-  // distinct only when an entry can coexist as a widget AND a favourite at once
-  // (e.g. chat): the favourites add strips the top-level card sharing the
-  // favourite id, so the widget needs its own id to survive favouriting.
+  // Grid id of the **placed widget card** (`card.i`). Defaults to `gridId`. The
+  // widget card and the favourite are separate records, so an entry can be both
+  // at once (e.g. chat) under distinct ids.
   widgetGridId?: string;
   // i18n keys (not literals): entries are declared at module load, outside React,
   // so the sidebar label and panel header are translated at render time. Keeping
@@ -132,8 +131,8 @@ export type AddableDashboardCard = {
   icon?: ReactNode;
   defaultLayoutRules?: DashboardCardLayoutRules;
   widgetCard: AddableWidgetCardDefinition;
-  // When true, the entry can also be added as a 1×1 favourites icon — the Add
-  // Widget / AtD panels render an "Add to Favorites" button.
+  // When true, the entry can also be added to the favourites — the Add Widget /
+  // AtD panels render an "Add to Favorites" button.
   supportsFavorites?: boolean;
   // When true, tapping this entry's favourite tile dispatches
   // `openFavoriteItemSideEffect`. Set only when the owning feature registers an

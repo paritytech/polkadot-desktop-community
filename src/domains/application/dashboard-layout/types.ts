@@ -34,7 +34,8 @@ export type DashboardCardLayoutRules = {
 };
 
 // Opaque per-card content. `kind` selects the SDK handlers that render/add it;
-// the dashboard domain stores and returns the rest verbatim and never reads it.
+// the dashboard domain stores and returns the rest verbatim, except a stored folder
+// card's `items`, which `mainFromStored` lifts into the favourites.
 export type DashboardCardPayload = { kind: string; [key: string]: unknown };
 
 // A placed card on the dashboard grid. Same grid fields as the legacy
