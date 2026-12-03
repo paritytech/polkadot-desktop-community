@@ -62,6 +62,10 @@ const button = (props: ButtonProps): RendererTreeNode => ({
   value: { modifiers: [], props, children: [] },
 });
 
+// The spinner is an aria-hidden svg with no name, so it is found as the one svg beside the title outside a button.
+const captionSpinner = (title: string) =>
+  [...(screen.getByText(title).closest('div')?.querySelectorAll('svg') ?? [])].find(svg => !svg.closest('button')) ?? null;
+
 function renderCard(cardId: string) {
   return render(
     <TranslationProvider locale="en">
@@ -116,13 +120,64 @@ afterEach(() => {
 });
 
 describe('PocketCardItem', () => {
-  it('keeps the placeholder while the face has not drawn', async () => {
+  it('draws no title inside the frame while the face is pending', async () => {
     const { provider } = setUp();
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(await screen.findAllByText('Loyalty')).toHaveLength(2);
+    expect(await screen.findAllByText('Loyalty')).toHaveLength(1);
     expect(screen.queryByText('This card could not be drawn')).toBeNull();
+  });
+
+  it('shows a spinner beside the title while the face is pending and none once it is drawn', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    expect(captionSpinner('Loyalty')).not.toBeNull();
+
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+
+    await screen.findByText('Ten stamps');
+    expect(captionSpinner('Loyalty')).toBeNull();
+  });
+
+  it('shows no spinner beside the title once the face fails, and keeps its failure text and Try again', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onError?.(new Error('render failed')));
+
+    expect(await screen.findByText('This card could not be drawn')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(captionSpinner('Loyalty')).toBeNull();
+  });
+
+  it('shows a spinner beside the title, and none inside the frame, while its product loads', async () => {
+    setUp();
+    productsResource.instead(() => NEVER);
+    const { container } = renderCard('loyalty');
+
+    await screen.findByText('loyalty');
+    expect(captionSpinner('loyalty')).not.toBeNull();
+    const frameSvgs = [...container.querySelectorAll('svg')].filter(svg => !svg.closest('button'));
+    expect(frameSvgs).toEqual([captionSpinner('loyalty')]);
+  });
+
+  it('starts the turned side as pending', async () => {
+    const { provider, latest } = setUp();
+    renderCard('ticket');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(1));
+    act(() => latest().sink.onUpdate(text('Front stamps')));
+    await screen.findByText('Front stamps');
+    expect(captionSpinner('Ticket')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Turn card' }));
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(2));
+    expect(captionSpinner('Ticket')).not.toBeNull();
   });
 
   it('draws the front on the PocketCard context with an empty payload', async () => {
@@ -164,6 +219,7 @@ describe('PocketCardItem', () => {
     expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
     expect(screen.getAllByText('Loyalty')).toHaveLength(1);
+    expect(captionSpinner('Loyalty')).not.toBeNull();
   });
 
   it('replaces the kept face with the live face', async () => {
@@ -231,13 +287,14 @@ describe('PocketCardItem', () => {
     expect(screen.queryByText('Kept front')).toBeNull();
   });
 
-  it('shows the placeholder when the kept face cannot be read', async () => {
+  it('shows the caption spinner when the kept face cannot be read', async () => {
     const { provider } = setUp();
     pocketFaceResource.instead(() => throwError(() => new Error('db')));
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(await screen.findAllByText('Loyalty')).toHaveLength(2);
+    expect(await screen.findAllByText('Loyalty')).toHaveLength(1);
+    expect(captionSpinner('Loyalty')).not.toBeNull();
   });
 
   it('ignores a press inside the kept face', async () => {
@@ -388,7 +445,7 @@ describe('PocketCardItem', () => {
     expect(await screen.findByText('This card could not be loaded')).toBeInTheDocument();
   });
 
-  it('keeps the spinner while its product loads and the kept face cannot be read', async () => {
+  it('keeps the caption spinner while its product loads and the kept face cannot be read', async () => {
     const { provider } = setUp();
     productsResource.instead(() => NEVER);
     const readKeptFace = vi.fn(() => throwError(() => new Error('db')));
@@ -396,7 +453,7 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
 
     await waitFor(() => expect(readKeptFace).toHaveBeenCalled());
-    expect(screen.getByText('loyalty')).toBeInTheDocument();
+    expect(captionSpinner('loyalty')).not.toBeNull();
     expect(screen.queryByText('Kept stamps')).toBeNull();
     expect(screen.queryByText('This card could not be loaded')).toBeNull();
     expect(screen.queryByText('This card is no longer available')).toBeNull();

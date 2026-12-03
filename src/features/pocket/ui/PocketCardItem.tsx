@@ -31,15 +31,18 @@ type FaceProps = {
   productId: string;
   cardId: string;
   side: PocketCardSide;
-  title: string;
+  onStatusChange: (status: FaceStatus) => void;
 };
 
-const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
+const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
   const { t } = useTranslation();
   const [status, setStatus] = useState<FaceStatus>('pending');
   const [attempt, setAttempt] = useState(0);
   const { data: kept } = useKeptPocketFace({ productId, cardId, side });
   const faces = useRef<Subject<RendererTreeNode> | null>(null);
+
+  // Reported on mount too, so a face remounted by a turn starts its side as pending.
+  useEffect(() => onStatusChange(status), [status, onStatusChange]);
 
   useEffect(() => {
     const subject = new Subject<RendererTreeNode>();
@@ -96,19 +99,12 @@ const CardFace = ({ productId, cardId, side, title }: FaceProps) => {
           </IconButton>
         </div>
       )}
-      {status !== 'drawn' && !kept && (
-        <div className="absolute inset-0 flex flex-col items-start gap-3 bg-bg-surface-container p-4">
-          <span className="text-lg font-medium text-fg-secondary">{title}</span>
-          {status === 'pending' ? (
-            <Spinner size={24} />
-          ) : (
-            <>
-              <span className="text-sm text-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
-              <Button size="sm" onClick={handleRetry}>
-                {t('feature.pocket.card.retry')}
-              </Button>
-            </>
-          )}
+      {status === 'failed' && !kept && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+          <span className="text-sm text-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
+          <Button size="sm" onClick={handleRetry}>
+            {t('feature.pocket.card.retry')}
+          </Button>
         </div>
       )}
     </>
@@ -128,13 +124,7 @@ const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackPro
     return <PocketStaticFace productId={productId} face={kept} />;
   }
 
-  if (pending) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Spinner size={24} />
-      </div>
-    );
-  }
+  if (pending) return null;
 
   return (
     <div className="flex h-full items-center justify-center p-4 text-center text-sm text-fg-secondary">
@@ -149,6 +139,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
   const removeCard = useRemovePocketCard();
   const [side, setSide] = useState<PocketCardSide>('front');
   const [confirming, setConfirming] = useState(false);
+  const [faceStatus, setFaceStatus] = useState<FaceStatus>('pending');
 
   const definition = useMemo(
     () => pocketService.cardDefinitionOf(product?.executables.worker ?? null, entry.cardId),
@@ -156,6 +147,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
   );
 
   const title = definition?.title ?? entry.cardId;
+  const loading = productPending || (definition !== null && faceStatus === 'pending');
   // A removal that succeeded keeps the buttons disabled until the live collection drops the card and unmounts it.
   const removing = removeCard.status === 'pending' || removeCard.status === 'success';
 
@@ -188,7 +180,10 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
           </>
         ) : (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg-primary">{title}</span>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="min-w-0 truncate text-sm font-medium text-fg-primary">{title}</span>
+              {loading ? <Spinner size={16} /> : null}
+            </div>
             {definition?.back ? (
               <IconButton size="sm" label={t('feature.pocket.card.turn')} onClick={handleTurn}>
                 <CaretsToAxisDashedHorizontalIcon />
@@ -202,7 +197,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
       </div>
       <PocketCardFrame>
         {definition ? (
-          <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} title={title} />
+          <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} onStatusChange={setFaceStatus} />
         ) : (
           <FrameFallback
             productId={entry.productId}
