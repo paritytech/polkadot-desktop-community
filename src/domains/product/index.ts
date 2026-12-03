@@ -121,4 +121,5 @@ export type { PocketCardDefinition } from './pocket/schemas';
 export type { PocketCardEntry, PocketCardOffer, PocketCardOfferOutcome, PocketLink } from './pocket/types';
 export { pocketService } from './pocket/service';
 export { pocketUseCase } from './$usecase/pocket';
-export { useAddPocketCard } from './$usecase/pocket.hooks';
+export { usePocketCards } from './pocket/hooks';
+export { useAddPocketCard, useRemovePocketCard } from './$usecase/pocket.hooks';
