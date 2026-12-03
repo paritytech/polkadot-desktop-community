@@ -22,15 +22,41 @@ export const COLOR_TOKEN_CSS: Record<ColorToken, string> = {
   FgWarning: 'var(--ds-fg-warning)',
 };
 
-// The design system's type scale the mobile hosts draw, copied from `source/Typography/Polkadot App Default.json` of
-// paritytech/polkadot-app-design-system at 72aebf530bc05f99346eaccc31306147e53bbf69. It is not the app's type steps, so a
-// change to those never moves a product's face.
+export const BASE_FONT_SIZE_PX = 16;
+
+// The width the iOS host draws a Pocket card at on a 393 pt iPhone, less 16 pt each side.
+export const REFERENCE_WIDTH_PX = 361;
+
+type TypeScaleEntry = { size: number; lineHeight: number; weight: number; tracking: number };
+
+// The design system's type scale the mobile hosts draw, in px, copied from `source/Typography/Polkadot App Default.json`
+// of paritytech/polkadot-app-design-system at 72aebf530bc05f99346eaccc31306147e53bbf69. It is not the app's type steps,
+// so a change to those never moves a product's face.
+export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
+  HeadlineLarge: { size: 32, lineHeight: 40, weight: 700, tracking: -0.5 }, // Typescale.Headline Large
+  TitleMediumRegular: { size: 16, lineHeight: 24, weight: 600, tracking: 0 }, // Typescale.Title Medium
+  BodyLargeRegular: { size: 16, lineHeight: 24, weight: 400, tracking: 0 }, // Typescale.Body Large
+  BodyMediumRegular: { size: 14, lineHeight: 20, weight: 400, tracking: 0 }, // Typescale.Body Medium
+  BodySmallRegular: { size: 12, lineHeight: 16, weight: 400, tracking: 0 }, // Typescale.Body Small
+};
+
+function typographyStyle({ size, lineHeight, weight, tracking }: TypeScaleEntry): CSSProperties {
+  const style: CSSProperties = {
+    fontSize: `${size / BASE_FONT_SIZE_PX}em`,
+    lineHeight: String(lineHeight / size),
+    fontWeight: weight,
+  };
+  if (tracking !== 0) style.letterSpacing = `${tracking / size}em`;
+
+  return style;
+}
+
 export const TYPOGRAPHY_STYLE: Record<TypographyStyle, CSSProperties> = {
-  HeadlineLarge: { fontSize: '32px', lineHeight: '40px', fontWeight: 700, letterSpacing: '-0.5px' }, // Typescale.Headline Large
-  TitleMediumRegular: { fontSize: '16px', lineHeight: '24px', fontWeight: 600 }, // Typescale.Title Medium
-  BodyLargeRegular: { fontSize: '16px', lineHeight: '24px', fontWeight: 400 }, // Typescale.Body Large
-  BodyMediumRegular: { fontSize: '14px', lineHeight: '20px', fontWeight: 400 }, // Typescale.Body Medium
-  BodySmallRegular: { fontSize: '12px', lineHeight: '16px', fontWeight: 400 }, // Typescale.Body Small
+  HeadlineLarge: typographyStyle(TYPOGRAPHY_SCALE.HeadlineLarge),
+  TitleMediumRegular: typographyStyle(TYPOGRAPHY_SCALE.TitleMediumRegular),
+  BodyLargeRegular: typographyStyle(TYPOGRAPHY_SCALE.BodyLargeRegular),
+  BodyMediumRegular: typographyStyle(TYPOGRAPHY_SCALE.BodyMediumRegular),
+  BodySmallRegular: typographyStyle(TYPOGRAPHY_SCALE.BodySmallRegular),
 };
 
 export const ARRANGEMENT_TO_JUSTIFY: Record<Arrangement, string> = {

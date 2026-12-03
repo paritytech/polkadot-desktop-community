@@ -4,9 +4,11 @@ import { type CSSProperties, type ReactNode } from 'react';
 import {
   ALIGN_TO_FLEX,
   ARRANGEMENT_TO_JUSTIFY,
+  BASE_FONT_SIZE_PX,
   BLEND_MODE_CSS,
   COLOR_TOKEN_CSS,
   CONTENT_ALIGNMENT,
+  TYPOGRAPHY_SCALE,
   TYPOGRAPHY_STYLE,
 } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
@@ -15,21 +17,23 @@ import { RendererButton } from './RendererButton';
 import { RendererImage } from './RendererImage';
 import { RendererTextField } from './RendererTextField';
 
-const px = (v: number | bigint) => `${Number(v)}px`;
+// A wire length is px at the base font size. An `em` resolves against the element's own font size, so a `Text`, which
+// sets its own, passes its type size as the base and every other node the tree's.
+const em = (v: number | bigint, base: number) => `${Number(v) / base}em`;
 
-function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
+function shapeToBorderRadius(shape: Shape | undefined, base: number): string | undefined {
   if (!shape) return undefined;
   // A capsule, as the mobile hosts draw a circle: `50%` makes an ellipse of a node that is not square.
   if (shape.tag === 'Circle') return '9999px';
   if (shape.tag === 'Square') return '0';
 
-  return px(shape.value);
+  return em(shape.value, base);
 }
 
 // CSS shorthand order is top/right/bottom/left; the wire names the horizontal pair
 // `end`/`start` and lets each optional side fall back to its opposite.
-function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
-  return `${px(top)} ${px(end)} ${px(bottom ?? top)} ${px(start ?? end)}`;
+function dimensionsToCss({ top, end, bottom, start }: Dimensions, base: number): string {
+  return `${em(top, base)} ${em(end, base)} ${em(bottom ?? top, base)} ${em(start ?? end, base)}`;
 }
 
 type FoldedModifiers = { [M in Modifier as M['tag']]?: M['value'] };
@@ -86,18 +90,18 @@ function foldModifiers(modifiers: Modifier[]): FoldedModifiers {
   return folded;
 }
 
-export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSSProperties {
+export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind, base = BASE_FONT_SIZE_PX): CSSProperties {
   const folded = foldModifiers(modifiers);
   // The wire makes a fixed or minimum size the content's, with padding around it;
   // the Tailwind preflight would put the padding inside.
   const style: CSSProperties = { boxSizing: 'content-box' };
 
-  if (folded.Width !== undefined) style.width = px(folded.Width);
-  if (folded.Height !== undefined) style.height = px(folded.Height);
-  if (folded.MinWidth !== undefined) style.minWidth = px(folded.MinWidth);
-  if (folded.MinHeight !== undefined) style.minHeight = px(folded.MinHeight);
-  if (folded.Margin) style.margin = dimensionsToCss(folded.Margin);
-  if (folded.Padding) style.padding = dimensionsToCss(folded.Padding);
+  if (folded.Width !== undefined) style.width = em(folded.Width, base);
+  if (folded.Height !== undefined) style.height = em(folded.Height, base);
+  if (folded.MinWidth !== undefined) style.minWidth = em(folded.MinWidth, base);
+  if (folded.MinHeight !== undefined) style.minHeight = em(folded.MinHeight, base);
+  if (folded.Margin) style.margin = dimensionsToCss(folded.Margin, base);
+  if (folded.Padding) style.padding = dimensionsToCss(folded.Padding, base);
   if (folded.BlendingMode) style.mixBlendMode = BLEND_MODE_CSS[folded.BlendingMode];
 
   if (folded.Opacity !== undefined) {
@@ -115,14 +119,14 @@ export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSS
   // An inset outline: the wire draws a border inside the node, taking no space, where a
   // CSS border would add to its size.
   if (folded.Border) {
-    const width = px(folded.Border.width);
+    const width = em(folded.Border.width, base);
     style.outlineWidth = width;
     style.outlineStyle = 'solid';
     style.outlineColor = COLOR_TOKEN_CSS[folded.Border.color];
     style.outlineOffset = `-${width}`;
   }
 
-  const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape);
+  const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape, base);
   if (radius) style.borderRadius = radius;
 
   // A fixed size wins over a fill.
@@ -233,7 +237,7 @@ export function renderNode(
       const style: CSSProperties = {
         ...TYPOGRAPHY_STYLE[typography],
         color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'],
-        ...modifiersToStyle(modifiers, parent),
+        ...modifiersToStyle(modifiers, parent, TYPOGRAPHY_SCALE[typography].size),
       };
       // Only the text runs, as the iOS host draws a `Text`: a nested node has no stack to lay out in.
       const content = children.map(child => (child.tag === 'String' ? child.value.text : '')).join('');

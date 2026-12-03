@@ -260,7 +260,10 @@ describe('RendererTree', () => {
         ),
       );
 
-      expect(rootNode(container)).toHaveStyle({ boxSizing: 'content-box', width: '100px', padding: '8px 16px' });
+      const root = rootNode(container);
+      expect(root.style.boxSizing).toBe('content-box');
+      expect(root.style.width).toBe('6.25em');
+      expect(root.style.padding).toBe('0.5em 1em');
     });
 
     it('draws a border inside the node', () => {
@@ -271,7 +274,10 @@ describe('RendererTree', () => {
       );
 
       const root = rootNode(container);
-      expect(root).toHaveStyle({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '-2px', borderRadius: '8px' });
+      expect(root.style.outlineWidth).toBe('0.125em');
+      expect(root.style.outlineStyle).toBe('solid');
+      expect(root.style.outlineOffset).toBe('-0.125em');
+      expect(root.style.borderRadius).toBe('0.5em');
       expect(root.style.outlineColor).toBe('var(--ds-fg-primary)');
       expect(root.style.borderWidth).toBe('');
     });
@@ -282,7 +288,8 @@ describe('RendererTree', () => {
       act(() => sink.onNode(box([{ tag: 'Background', value: { color: 'BgSurfaceContainer', shape: { tag: 'Circle' } } }])));
 
       const root = rootNode(container);
-      expect(root).toHaveStyle({ overflow: 'hidden', borderRadius: '9999px' });
+      expect(root.style.overflow).toBe('hidden');
+      expect(root.style.borderRadius).toBe('9999px');
       expect(root.style.backgroundColor).toBe('var(--ds-bg-surface-container)');
     });
 
@@ -299,7 +306,7 @@ describe('RendererTree', () => {
         ),
       );
 
-      expect(rootNode(container)).toHaveStyle({ borderRadius: '12px' });
+      expect(rootNode(container).style.borderRadius).toBe('0.75em');
     });
 
     it("fills along the parent's axis unless sized", () => {
@@ -325,7 +332,8 @@ describe('RendererTree', () => {
 
       const row = rootNode(container);
       expect(childAt(row, 0)).toHaveStyle({ flexGrow: '1' });
-      expect(childAt(row, 1)).toHaveStyle({ width: '40px', flexShrink: '0' });
+      expect(childAt(row, 1).style.width).toBe('2.5em');
+      expect(childAt(row, 1).style.flexShrink).toBe('0');
       expect(childAt(row, 1).style.flexGrow).toBe('');
       expect(childAt(row, 2)).toHaveStyle({ alignSelf: 'stretch' });
 
@@ -373,7 +381,8 @@ describe('RendererTree', () => {
 
       const column = rootNode(container);
       expect(childAt(column, 0)).toHaveStyle({ flexGrow: '1' });
-      expect(childAt(column, 1)).toHaveStyle({ height: '8px', flexShrink: '0' });
+      expect(childAt(column, 1).style.height).toBe('0.5em');
+      expect(childAt(column, 1).style.flexShrink).toBe('0');
       expect(childAt(column, 1).style.flexGrow).toBe('');
 
       act(() =>
@@ -450,7 +459,7 @@ describe('RendererTree', () => {
       act(() => sink.onNode(text('hi')));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveStyle({ fontSize: '16px', lineHeight: '24px', fontWeight: '400' });
+      expect(element.style).toMatchObject({ fontSize: '1em', lineHeight: '1.5', fontWeight: '400' });
       expect(element.style.color).toBe('var(--ds-fg-primary)');
     });
 
@@ -469,18 +478,18 @@ describe('RendererTree', () => {
     });
 
     it.each<[TypographyStyle, Record<string, string>]>([
-      ['HeadlineLarge', { fontSize: '32px', lineHeight: '40px', fontWeight: '700', letterSpacing: '-0.5px' }],
-      ['TitleMediumRegular', { fontSize: '16px', lineHeight: '24px', fontWeight: '600' }],
-      ['BodyLargeRegular', { fontSize: '16px', lineHeight: '24px', fontWeight: '400' }],
-      ['BodyMediumRegular', { fontSize: '14px', lineHeight: '20px', fontWeight: '400' }],
-      ['BodySmallRegular', { fontSize: '12px', lineHeight: '16px', fontWeight: '400' }],
+      ['HeadlineLarge', { fontSize: '2em', lineHeight: '1.25', fontWeight: '700', letterSpacing: '-0.015625em' }],
+      ['TitleMediumRegular', { fontSize: '1em', lineHeight: '1.5', fontWeight: '600' }],
+      ['BodyLargeRegular', { fontSize: '1em', lineHeight: '1.5', fontWeight: '400' }],
+      ['BodyMediumRegular', { fontSize: '0.875em', lineHeight: '1.428571', fontWeight: '400' }],
+      ['BodySmallRegular', { fontSize: '0.75em', lineHeight: '1.333333', fontWeight: '400' }],
     ])("draws each typography style in the design system's type scale: %s", (style, expected) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode({ tag: 'Text', value: { modifiers: [], props: { style }, children: [textTree('hi')] } }));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveStyle(expected);
+      expect(element.style).toMatchObject(expected);
       expect(element.className).toBe('');
     });
 
@@ -499,7 +508,7 @@ describe('RendererTree', () => {
       );
 
       const element = screen.getByText('hi');
-      expect(element).toHaveStyle({ fontSize: '12px', lineHeight: '16px', padding: '8px' });
+      expect(element.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333', padding: '0.666667em' });
       expect(element.style.color).toBe('var(--ds-fg-secondary)');
     });
 
@@ -563,9 +572,9 @@ describe('RendererTree', () => {
 
       act(() => sink.onNode(button({ text: 'Send' })));
 
-      expect(screen.getByRole('button', { name: 'Send' })).toHaveStyle({
-        fontSize: '16px',
-        lineHeight: '24px',
+      expect(screen.getByRole('button', { name: 'Send' }).style).toMatchObject({
+        fontSize: '1em',
+        lineHeight: '1.5',
         fontWeight: '400',
       });
     });
@@ -578,7 +587,7 @@ describe('RendererTree', () => {
 
       act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Width', value: 120 }])));
       const frame = screen.getByRole('button', { name: 'Send' }).parentElement;
-      expect(frame).toHaveStyle({ width: '120px' });
+      expect(frame?.style.width).toBe('7.5em');
       expect(frame?.style.alignSelf).toBe('');
     });
 
@@ -588,7 +597,7 @@ describe('RendererTree', () => {
       act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Padding', value: { top: 8, end: 8 } }])));
 
       const control = screen.getByRole('button', { name: 'Send' });
-      expect(control.parentElement).toHaveStyle({ padding: '8px' });
+      expect(control.parentElement?.style.padding).toBe('0.5em');
       expect(control.style.padding).toBe('');
     });
 
@@ -659,9 +668,9 @@ describe('RendererTree', () => {
         'placeholder:text-ds-fg-tertiary',
       );
       expect(input).toHaveAttribute('placeholder', 'DOT');
-      expect(input).toHaveStyle({ fontSize: '16px', lineHeight: '24px', fontWeight: '400' });
+      expect(input.style).toMatchObject({ fontSize: '1em', lineHeight: '1.5', fontWeight: '400' });
       expect(label).toHaveClass('text-ds-fg-secondary');
-      expect(label).toHaveStyle({ fontSize: '12px', lineHeight: '16px' });
+      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333' });
       expect(label.nextElementSibling).toBe(input);
     });
 
@@ -695,7 +704,8 @@ describe('RendererTree', () => {
       await waitFor(() => {
         const root = rootNode(container);
         expect(root.tagName).toBe('DIV');
-        expect(root).toHaveStyle({ width: '40px', height: '30px' });
+        expect(root.style.width).toBe('2.5em');
+        expect(root.style.height).toBe('1.875em');
         expect(container.querySelector('img')).toBeNull();
       });
     });
