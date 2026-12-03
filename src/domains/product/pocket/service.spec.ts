@@ -195,7 +195,10 @@ describe('isDroppedPolkadotAppUrl', () => {
     'POLKADOTAPP://game.dot/x',
     '  PolkadotApp://game.dot/x',
     'polkadotapp://pair?x=1',
-  ])('drops %s', url => {
+    'polkadot\tapp://game.dot/x',
+    '\u0001polkadotapp://game.dot/x',
+    'polkadotapp\n://game.dot/x',
+  ])('drops %j', url => {
     expect(pocketService.isDroppedPolkadotAppUrl(url)).toBe(true);
   });
 

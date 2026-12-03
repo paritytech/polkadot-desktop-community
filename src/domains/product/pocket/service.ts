@@ -113,9 +113,17 @@ function parsePocketLink(url: string): PocketLink | null {
 }
 
 // `polkadotapp:` is the Pocket's scheme, so a URL under it that is not a Pocket link opens nothing and is dropped.
-// URL schemes are case-insensitive, as `parsePocketLink` already treats them.
+// It is decided by the scheme `new URL` reads, as `parsePocketLink` does, not by a string prefix: the parser strips tabs,
+// newlines and leading control characters, so a prefix check misses `polkadot\tapp://…`. A string it cannot parse is not dropped here.
 function isDroppedPolkadotAppUrl(url: string): boolean {
-  return trimWhiteSpace(url).toLowerCase().startsWith(POCKET_APP_PROTOCOL) && parsePocketLink(url) === null;
+  let protocol: string;
+  try {
+    protocol = new URL(url.trim()).protocol;
+  } catch {
+    return false;
+  }
+
+  return protocol === POCKET_APP_PROTOCOL && parsePocketLink(url) === null;
 }
 
 export const pocketService = {
