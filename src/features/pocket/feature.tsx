@@ -9,7 +9,7 @@ import { topBarCenterLeadingSlot } from '@/features/app-shell';
 import { type AddableDashboardCard, buildNativeDashboardCard, dashboardCardSDK } from '@/features/dashboard';
 import { settingsDevelopmentNavSlot } from '@/features/settings';
 
-import { POCKET_WIDGET_GRID_ID, POCKET_WIDGET_KIND, POCKET_WIDGET_LAYOUT_RULES } from './constants';
+import { POCKET_WIDGET_GRID_ID, POCKET_WIDGET_KIND, POCKET_WIDGET_LAYOUT_RULES, POCKET_WIDGET_SIZES } from './constants';
 import { PocketHeaderButton } from './ui/PocketHeaderButton';
 import { PocketWidgetContent } from './ui/PocketWidgetContent';
 
@@ -56,7 +56,7 @@ const pocketAddableEntry: AddableDashboardCard = {
     titleKey: 'feature.pocket.widget.cardTitle',
     descriptionKey: 'feature.pocket.widget.cardDescription',
     previewVariant: 'medium',
-    sizeVariants: ['medium', 'threeQuarters', 'large'],
+    sizeVariants: POCKET_WIDGET_SIZES,
   },
   createCard: () => ({
     payload: { kind: POCKET_WIDGET_KIND } satisfies DashboardCardPayload,

@@ -19,7 +19,8 @@ const IDENTIFIER_UNSAFE_CHARACTER =
 
 const POCKET_APP_PROTOCOL = 'polkadotapp:';
 const POCKET_LINK_PROTOCOLS = [POCKET_APP_PROTOCOL, 'polkadot:'];
-// The RFC (pocket-modality § Adding a card) makes `add` and `open` act alike: a card already present is opened, any other is offered.
+// The RFC (pocket-modality § Adding a card) makes `add` and `open` act alike: a card already present is opened, any other
+// is offered.
 const POCKET_LINK_ADD_ACTIONS = ['add', 'open'];
 
 const WHITE_SPACE = /\p{White_Space}/u;

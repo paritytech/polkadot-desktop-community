@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 
 import { type RendererNode } from '@parity/truapi';
-import { Subject, filter, firstValueFrom, lastValueFrom, of } from 'rxjs';
+import { Subject, filter, firstValueFrom, lastValueFrom, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { database } from '@/shared/database';
@@ -115,6 +115,14 @@ describe('pocketUseCase.offerCard', () => {
     await pocketUseCase.offerCard(link);
 
     expect(request).toHaveBeenCalledWith({ product, kind: 'worker', ipfsGatewayUrl: 'https://ipfs.test' });
+  });
+
+  it('rejects when the collection cannot be read', async () => {
+    pocketCardsResource.instead(() => throwError(() => new Error('db')));
+    const resolveProduct = vi.spyOn(resolveProductUseCase, 'resolveProduct');
+
+    await expect(pocketUseCase.offerCard(link)).rejects.toThrow('db');
+    expect(resolveProduct).not.toHaveBeenCalled();
   });
 
   it('is unknown-product when the product does not resolve', async () => {
