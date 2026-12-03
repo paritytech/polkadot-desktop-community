@@ -1,10 +1,13 @@
 import { type ResizeHandleAxis } from 'react-grid-layout';
 
-import { type WidgetSizeIconVariant } from './types';
+import { type MainDashboard, type WidgetSizeIconVariant } from './types';
 
 // Layout grid constants
 export const DEFAULT_RESIZE_HANDLES: ResizeHandleAxis[] = ['s'];
 export const MAX_WIDGET_HEIGHT = 8;
+// The dashboard of a user with no stored row: an empty board and no favourites.
+export const EMPTY_MAIN: MainDashboard = { board: [], favorites: [] };
+
 // Every card on the board is one column wide.
 export const CARD_WIDTH = 1;
 

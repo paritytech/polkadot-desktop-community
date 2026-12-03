@@ -1,8 +1,7 @@
+import { EMPTY_MAIN } from '../dashboard-layout/constants';
 import { readMainDashboard, saveMainDashboard } from '../dashboard-layout/resource';
 import { dashboardLayoutService } from '../dashboard-layout/service';
-import { type DashboardCard, type MainDashboard } from '../dashboard-layout/types';
-
-const EMPTY_MAIN: MainDashboard = { board: [], favorites: [] };
+import { type DashboardCard } from '../dashboard-layout/types';
 
 // First-run seed: persist the default board only when no row was ever stored, so
 // a board the user emptied stays empty. Returns whether it actually seeded, so a

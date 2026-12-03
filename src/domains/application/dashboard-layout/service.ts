@@ -205,8 +205,8 @@ function clampBoardCard(card: DashboardCard): DashboardCard {
 }
 
 // The list is a persisted blob read back, so it may hold anything: only strings are kept, each once, in order.
-function uniqueStrings(values: readonly unknown[]): string[] {
-  return [...new Set(values.filter(value => typeof value === 'string'))];
+function uniqueStrings(values: unknown): string[] {
+  return Array.isArray(values) ? [...new Set(values.filter(value => typeof value === 'string'))] : [];
 }
 
 // A row saved before the favourites left the board holds them as the items of its folder cards.
@@ -215,10 +215,11 @@ function liftedFavorites(cards: DashboardCard[]): unknown[] {
 }
 
 function mainFromStored(stored: StoredMainLayout): MainDashboard {
-  const cards = dropRepeatedIds('cards' in stored ? stored.cards : stackLegacyPages(stored.legacyPages));
+  const stacked = 'cards' in stored ? stored.cards : stackLegacyPages(stored.legacyPages);
+  const cards = dropRepeatedIds(stacked);
   return {
     board: packCards(cards.filter(card => !isFolderPayload(card.payload)).map(clampBoardCard)),
-    favorites: uniqueStrings(stored.favorites ?? liftedFavorites(cards)),
+    favorites: uniqueStrings(Array.isArray(stored.favorites) ? stored.favorites : liftedFavorites(stacked)),
   };
 }
 

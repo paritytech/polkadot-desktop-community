@@ -26,7 +26,8 @@ const widgetCard = (productId: string): DashboardCard => ({
   payload: { kind: 'product:widget', productId },
 });
 const storedBoard = (cards: DashboardCard[], favorites: string[] = []) => okAsync({ cards, favorites });
-const savedCards = () => vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.board;
+const savedMain = () => vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0];
+const savedCards = () => savedMain()?.board;
 
 // The repository is a plain object, so its reads and writes are spied in place:
 // nothing reaches Dexie, and the use case is the only real code on the path.
@@ -74,12 +75,21 @@ describe('seedDefaultMainLayout', () => {
 
   it('does not seed an emptied board stored in Dexie', async () => {
     vi.restoreAllMocks();
-    await saveMainDashboard({ board: [], favorites: ['x'] });
+    await saveMainDashboard({ board: [], favorites: [] });
 
     const seeded = await cardsUseCase.seedDefaultMainLayout('browse.dot');
 
     expect(seeded).toBe(false);
     const main = await readMainDashboard();
+    expect(main._unsafeUnwrap()).toEqual({ board: [], favorites: [] });
+  });
+
+  it('reads the stored favourites back from Dexie', async () => {
+    vi.restoreAllMocks();
+    await saveMainDashboard({ board: [], favorites: ['x'] });
+
+    const main = await readMainDashboard();
+
     expect(main._unsafeUnwrap()).toEqual({ board: [], favorites: ['x'] });
   });
 
@@ -212,9 +222,9 @@ describe('cleanUpCards', () => {
   });
 });
 
-// Each call changes the board the write test seeds below (`addCardToLayout` adds a
-// new card to it), so only the failing read or write can turn the result into a failure.
-const failingCalls: [string, () => Promise<boolean | { ok: boolean }>][] = [
+// Each call changes the board the tests below seed (`[a(0,0), b(2,0)]`), so it always
+// writes, and only a failing read or write turns the result into a failure.
+const boardWrites: [string, () => Promise<boolean | { ok: boolean }>][] = [
   ['addCardToLayout', () => cardsUseCase.addCardToLayout(nativeCard('c', 0, 0))],
   ['removeCardFromLayout', () => cardsUseCase.removeCardFromLayout('a')],
   ['resizeCardToGridSize', () => cardsUseCase.resizeCardToGridSize('a', { w: 1, h: 8 })],
@@ -224,7 +234,7 @@ const failingCalls: [string, () => Promise<boolean | { ok: boolean }>][] = [
 
 const okOf = (result: boolean | { ok: boolean }) => (typeof result === 'boolean' ? result : result.ok);
 
-describe.each(failingCalls)('%s', (_, call) => {
+describe.each(boardWrites)('%s', (_, call) => {
   it('fails without writing when the read fails', async () => {
     vi.mocked(dashboardLayoutDb.getMainStored).mockReturnValue(errAsync(new Error('db')));
 
@@ -246,7 +256,7 @@ describe.each(failingCalls)('%s', (_, call) => {
     );
 
     expect(okOf(await call())).toBe(true);
-    expect(vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0]?.favorites).toEqual(['x', 'y']);
+    expect(savedMain()?.favorites).toEqual(['x', 'y']);
   });
 
   // A row saved before the favourites left the board holds them in a folder card and has no list.
@@ -257,9 +267,8 @@ describe.each(failingCalls)('%s', (_, call) => {
     );
 
     expect(okOf(await call())).toBe(true);
-    const saved = vi.mocked(dashboardLayoutDb.saveMain).mock.calls[0]?.[0];
-    expect(saved?.favorites).toEqual(['x']);
-    expect(saved?.board.map(card => card.payload.kind)).not.toContain('folder');
+    expect(savedMain()?.favorites).toEqual(['x']);
+    expect(savedMain()?.board.map(card => card.payload.kind)).not.toContain('folder');
   });
 });
 

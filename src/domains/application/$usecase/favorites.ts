@@ -1,7 +1,5 @@
+import { EMPTY_MAIN } from '../dashboard-layout/constants';
 import { readMainDashboard, saveMainDashboard } from '../dashboard-layout/resource';
-import { type MainDashboard } from '../dashboard-layout/types';
-
-const EMPTY_MAIN: MainDashboard = { board: [], favorites: [] };
 
 // Appends an item to the favourites. Rejects an item already in the list. The
 // board is saved as read: a product's widget on the board and its place in the

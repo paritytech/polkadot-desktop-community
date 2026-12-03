@@ -36,9 +36,9 @@ const removeFromFavorites = vi.spyOn(favoritesUseCase, 'removeFromFavorites').mo
 
 // A subject rather than a fixed value: one test flips membership while the dialog
 // stays open, and the live subscription pushes that through without a rerender.
-const layout$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
+const main$ = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
 
-const boardWith = (ids: string[]): MainDashboard => ({ board: [], favorites: ids });
+const favoritesOf = (ids: string[]): MainDashboard => ({ board: [], favorites: ids });
 
 const catalog = vi.fn(() => [listing('coinflip.dot'), listing('staking.dot')]);
 
@@ -54,8 +54,8 @@ describe('AddToFavoritesDialog', () => {
     addToFavorites.mockClear();
     removeFromFavorites.mockClear();
     catalog.mockClear();
-    layout$.next(boardWith(['staking.dot']));
-    mainDashboardResource.instead(() => layout$);
+    main$.next(favoritesOf(['staking.dot']));
+    mainDashboardResource.instead(() => main$);
     publishedAppListingsResource.instead(catalog);
   });
 
@@ -80,7 +80,7 @@ describe('AddToFavoritesDialog', () => {
 
   it('shows the action the toggle performs, not the current membership state', async () => {
     // Nothing favorite at open, so both products are listed and stay listed.
-    layout$.next(boardWith([]));
+    main$.next(favoritesOf([]));
     renderDialog();
     await screen.findByText('coinflip');
 
@@ -92,7 +92,7 @@ describe('AddToFavoritesDialog', () => {
     await waitFor(() => expect(glyphOf(0)).toBe(star));
 
     // Becomes a favorite while the dialog is open -> the button now removes -> crossed star.
-    await act(async () => layout$.next(boardWith(['coinflip.dot'])));
+    await act(async () => main$.next(favoritesOf(['coinflip.dot'])));
 
     await waitFor(() => expect(glyphOf(0)).toBe(starOff));
   });

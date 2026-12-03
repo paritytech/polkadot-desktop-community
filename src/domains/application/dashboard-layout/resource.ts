@@ -3,11 +3,10 @@ import { map, of } from 'rxjs';
 
 import { createStreamResource } from '@/shared/resource';
 
+import { EMPTY_MAIN } from './constants';
 import { dashboardLayoutDb } from './repository';
 import { dashboardLayoutService } from './service';
 import { type MainDashboard } from './types';
-
-const EMPTY_MAIN: MainDashboard = { board: [], favorites: [] };
 
 // The main dashboard, live: a row saved before the board has its pages stacked
 // into one, every board read is normalised and packed, and the favourites of a
