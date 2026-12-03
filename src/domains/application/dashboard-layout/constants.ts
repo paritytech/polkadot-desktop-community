@@ -17,20 +17,6 @@ export const WIDGET_VARIANT_GRID_SIZE: Record<WidgetSizeIconVariant, { w: number
   large: { w: 1, h: 8 },
 };
 
-// The favourites folder grid is always 3 columns. Visible-icon caps per size
-// variant come straight from the no-scroll mockup (rows × 3): small 1 row,
-// medium 3 rows, large 5 rows. A favourite card is 92-123px tall (icon tile plus
-// its own label row), so a taller cap would divide the widget body into rows the
-// card cannot fit and the last row would clip. Extra favourites stay saved but are
-// not rendered until the widget is resized larger.
-export const FAVORITES_GRID_COLS = 3;
-
-export const MAX_VISIBLE_FAVORITES_BY_VARIANT: Record<WidgetSizeIconVariant, number> = {
-  small: 3,
-  medium: 9,
-  large: 15,
-};
-
 // A widget's declared `height` hints are size identifiers, NOT grid rows: the
 // widget lists which sizes it supports.
 export const HEIGHT_HINT_TO_VARIANT: Record<number, WidgetSizeIconVariant> = {
@@ -44,7 +30,3 @@ export const SIZE_VARIANT_ORDER: WidgetSizeIconVariant[] = ['small', 'medium', '
 // Bare label, not a full name: the dotNS suffix is the network's TLD and is only
 // known at runtime, so callers derive `<label><tld>` through `baseNameOf`.
 export const DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL = 'browse';
-
-export const FAVORITES_FOLDER_ID = 'folder-favorites';
-export const FOLDER_MIN_HEIGHT = 2;
-export const FOLDER_DEFAULT_HEIGHT = 4;

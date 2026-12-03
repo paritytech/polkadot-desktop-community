@@ -73,7 +73,6 @@
         "title": "Aucun résultat",
         "description": "Essayez d'ajuster votre recherche."
       },
-      "openFullscreenAria": "Ouvrir les favoris",
       "addAria": "Ajouter aux favoris",
       "removeAria": "Retirer des favoris",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "Widget de chat",
             "description": "Accès rapide à vos chats"
-          },
-          "favorites": {
-            "title": "Favoris",
-            "description": "Dossier pour vos raccourcis de produits favoris"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "Supprimer le widget"
       },
       "favorites": {
-        "title": "Favoris",
-        "removeFolder": "Retirer le dossier",
         "removeProduct": "Retirer le widget",
-        "empty": "Aucun favori pour l'instant",
-        "emptyPlaceholder": "Enregistrez vos apps préférées pour y accéder rapidement",
-        "browseApps": "Parcourir les apps",
         "viewMore": "Voir plus"
       },
       "empty": {

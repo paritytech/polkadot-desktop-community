@@ -5,7 +5,7 @@ import { createFeature } from '@/shared/feature';
 import { Maximize2Icon, MessageCircleIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { type ContentCardPayload, cardsUseCase, favoritesUseCase } from '@/domains/application';
+import { type DashboardCardPayload, cardsUseCase, favoritesUseCase } from '@/domains/application';
 import { persistentSlot, topBarCenterLeadingSlot } from '@/features/app-shell';
 import { addressBarProductLeadingSlot, resolveAddressBarProductIconTransformer, tabContentSlot } from '@/features/browser';
 import { type AddableDashboardCard, WidgetTopbarAction, buildNativeDashboardCard, dashboardCardSDK } from '@/features/dashboard';
@@ -79,7 +79,7 @@ const chatAddableEntry: AddableDashboardCard = {
     sizeVariants: ['small', 'medium', 'large'],
   },
   createCard: () => ({
-    payload: { kind: CHAT_CARD_KIND } satisfies ContentCardPayload,
+    payload: { kind: CHAT_CARD_KIND } satisfies DashboardCardPayload,
     gridSize: { w: 1, h: 4 },
   }),
 };

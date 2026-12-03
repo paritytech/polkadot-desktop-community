@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FAVORITES_FOLDER_ID, MAX_WIDGET_HEIGHT } from './constants';
+import { MAX_WIDGET_HEIGHT } from './constants';
 import { dashboardLayoutService } from './service';
 import { type DashboardCard, type StoredMainLayout } from './types';
 
@@ -14,7 +14,7 @@ const widget = (productId: string): DashboardCard => ({
 });
 
 const favoritesFolder = (items: string[]): DashboardCard => ({
-  i: FAVORITES_FOLDER_ID,
+  i: 'folder-favorites',
   x: 0,
   y: 0,
   w: 1,
@@ -91,20 +91,6 @@ describe('getVariantFromHeight', () => {
 
   it('falls back to small for an unknown height', () => {
     expect(dashboardLayoutService.getVariantFromHeight(3)).toBe('small');
-  });
-});
-
-describe('getMaxVisibleFavorites', () => {
-  it('caps small at 3 (1 row × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(2)).toBe(3);
-  });
-
-  it('caps medium at 9 (3 rows × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(4)).toBe(9);
-  });
-
-  it('caps large at 15 (5 rows × 3 cols)', () => {
-    expect(dashboardLayoutService.getMaxVisibleFavorites(8)).toBe(15);
   });
 });
 
@@ -461,7 +447,7 @@ describe('board from a stored layout', () => {
     const cards = [favoritesFolder(['coinflip']), nativeCard('chat')];
 
     expect(dashboardLayoutService.hasCard(cards, 'chat')).toBe(true);
-    expect(dashboardLayoutService.hasCard(cards, FAVORITES_FOLDER_ID)).toBe(true);
+    expect(dashboardLayoutService.hasCard(cards, 'folder-favorites')).toBe(true);
     expect(dashboardLayoutService.hasCard(cards, 'coinflip')).toBe(false);
   });
 

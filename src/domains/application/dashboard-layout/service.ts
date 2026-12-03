@@ -6,7 +6,6 @@ import {
   CARD_WIDTH,
   DEFAULT_RESIZE_HANDLES,
   HEIGHT_HINT_TO_VARIANT,
-  MAX_VISIBLE_FAVORITES_BY_VARIANT,
   MAX_WIDGET_HEIGHT,
   SIZE_VARIANT_ORDER,
   WIDGET_VARIANT_GRID_SIZE,
@@ -15,7 +14,6 @@ import {
   type DashboardCard,
   type DashboardCardLayoutRules,
   type DashboardCardPayload,
-  type FolderCardPayload,
   type MainDashboard,
   type StoredMainLayout,
   type WidgetSizeHints,
@@ -24,11 +22,10 @@ import {
 
 type LayoutRect = { i: string; x: number; y: number; w: number; h: number };
 
-// A folder payload is the `folder` kind carrying an `items` array. The opaque
-// content branch of the union also permits `kind: 'folder'` structurally, so the
-// `items` check is what actually distinguishes a well-formed folder.
-function isFolderPayload(payload: DashboardCardPayload): payload is FolderCardPayload {
-  return payload.kind === 'folder' && Array.isArray(payload.items);
+// Only `mainFromStored` reads a stored folder card, to lift its items into the favourites. The opaque payload also
+// permits `kind: 'folder'` without `items`, so the `items` check is what marks a well-formed one.
+function isFolderPayload(payload: DashboardCardPayload): payload is DashboardCardPayload & { items: unknown[] } {
+  return payload.kind === 'folder' && Array.isArray(payload['items']);
 }
 
 function gridRectsOverlap(ax: number, ay: number, aw: number, ah: number, b: LayoutRect): boolean {
@@ -84,14 +81,9 @@ function getVariantFromHeight(h: number): WidgetSizeIconVariant {
   return 'small';
 }
 
-function getMaxVisibleFavorites(h: number): number {
-  return MAX_VISIBLE_FAVORITES_BY_VARIANT[getVariantFromHeight(h)];
-}
-
-// How many favourite tiles to render for a folder of `cap` capacity holding
-// `itemCount` items, and whether a trailing "View more" tile is needed. When the
-// items overflow the capacity, the last slot is given to "View more" (opening the
-// Favorites SPA), so only `cap - 1` items are shown.
+// How many favourite tiles the favourites row renders in `cap` slots holding `itemCount` favourites, and whether a
+// trailing "View more" tile is needed. When the favourites overflow the slots, the last slot is given to "View more"
+// (opening the Favorites SPA), so only `cap - 1` are shown.
 function getFavoritesDisplay(itemCount: number, cap: number): { visibleCount: number; hasViewMore: boolean } {
   if (itemCount <= cap) return { visibleCount: itemCount, hasViewMore: false };
   return { visibleCount: cap - 1, hasViewMore: true };
@@ -218,7 +210,7 @@ function uniqueStrings(values: readonly unknown[]): string[] {
 }
 
 // A row saved before the favourites left the board holds them as the items of its folder cards.
-function liftedFavorites(cards: DashboardCard[]): string[] {
+function liftedFavorites(cards: DashboardCard[]): unknown[] {
   return cards.flatMap(card => (isFolderPayload(card.payload) ? card.payload.items : []));
 }
 
@@ -266,7 +258,6 @@ export const dashboardLayoutService = {
   sizeHintsToVariants,
   sizeHintsToLayoutRules,
   getVariantFromHeight,
-  getMaxVisibleFavorites,
   getFavoritesDisplay,
   placedProductIds,
   packCards,

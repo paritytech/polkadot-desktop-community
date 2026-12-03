@@ -73,7 +73,6 @@
         "title": "无结果",
         "description": "请尝试调整搜索条件。"
       },
-      "openFullscreenAria": "打开收藏",
       "addAria": "添加到收藏",
       "removeAria": "从收藏中移除",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "聊天小组件",
             "description": "快速访问你的聊天"
-          },
-          "favorites": {
-            "title": "收藏",
-            "description": "存放你收藏的产品快捷方式的文件夹"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "删除小组件"
       },
       "favorites": {
-        "title": "收藏",
-        "removeFolder": "移除文件夹",
         "removeProduct": "移除小组件",
-        "empty": "还没有收藏",
-        "emptyPlaceholder": "收藏常用应用，方便快速访问",
-        "browseApps": "浏览应用",
         "viewMore": "查看更多"
       },
       "empty": {

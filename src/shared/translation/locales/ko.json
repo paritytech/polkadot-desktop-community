@@ -73,7 +73,6 @@
         "title": "결과 없음",
         "description": "검색어를 변경해 보세요."
       },
-      "openFullscreenAria": "즐겨찾기 열기",
       "addAria": "즐겨찾기에 추가",
       "removeAria": "즐겨찾기에서 제거",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "채팅 위젯",
             "description": "채팅에 빠르게 접근하세요"
-          },
-          "favorites": {
-            "title": "즐겨찾기",
-            "description": "자주 쓰는 제품 바로가기를 모아두는 폴더"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "위젯 삭제"
       },
       "favorites": {
-        "title": "즐겨찾기",
-        "removeFolder": "폴더 제거",
         "removeProduct": "위젯 제거",
-        "empty": "아직 즐겨찾기가 없습니다",
-        "emptyPlaceholder": "자주 쓰는 앱을 저장해 빠르게 접근하세요",
-        "browseApps": "앱 둘러보기",
         "viewMore": "더 보기"
       },
       "empty": {

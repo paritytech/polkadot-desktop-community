@@ -73,7 +73,6 @@
         "title": "कोई परिणाम नहीं",
         "description": "अपनी खोज बदलकर देखें।"
       },
-      "openFullscreenAria": "पसंदीदा खोलें",
       "addAria": "पसंदीदा में जोड़ें",
       "removeAria": "पसंदीदा से हटाएँ",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "चैट विजेट",
             "description": "अपनी चैट तक त्वरित पहुँच"
-          },
-          "favorites": {
-            "title": "पसंदीदा",
-            "description": "आपके पसंदीदा प्रोडक्ट शॉर्टकट्स का फ़ोल्डर"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "विजेट हटाएँ"
       },
       "favorites": {
-        "title": "पसंदीदा",
-        "removeFolder": "फ़ोल्डर हटाएँ",
         "removeProduct": "विजेट हटाएँ",
-        "empty": "अभी कोई पसंदीदा नहीं",
-        "emptyPlaceholder": "जल्दी पहुँच के लिए अपने पसंदीदा ऐप्स सहेजें",
-        "browseApps": "ऐप्स देखें",
         "viewMore": "और देखें"
       },
       "empty": {

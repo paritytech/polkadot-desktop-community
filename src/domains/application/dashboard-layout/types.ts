@@ -33,26 +33,9 @@ export type DashboardCardLayoutRules = {
   defaultSize?: WidgetSizeKey;
 };
 
-// Folder-specific payload. Defined here (rather than inside the dashboard
-// feature) because the dashboard-layout domain service has built-in folder
-// operations (`addToFavorites`, `removeItemFromFolder`, etc.) that read
-// and write folder items. External callers should still treat folders as
-// opaque payloads — this type is the internal handshake.
-// `items` order IS the placement: both the Favorites widget and the Favorites SPA
-// derive icon position from this array's index, so a reorder in either surface is
-// visible in the other.
-export type FolderCardPayload = {
-  kind: 'folder';
-  items: string[];
-};
-
 // Opaque per-card content. `kind` selects the SDK handlers that render/add it;
 // the dashboard domain stores and returns the rest verbatim and never reads it.
-export type ContentCardPayload = { kind: string; [key: string]: unknown };
-export type DashboardCardPayload = FolderCardPayload | ContentCardPayload;
-
-// Card-kind predicates live on `dashboardLayoutService` (service.ts) — they are
-// stateless runtime helpers, not types.
+export type DashboardCardPayload = { kind: string; [key: string]: unknown };
 
 // A placed card on the dashboard grid. Same grid fields as the legacy
 // `ExtendedLayoutItem` so layout math stays payload-agnostic.

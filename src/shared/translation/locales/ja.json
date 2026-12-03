@@ -73,7 +73,6 @@
         "title": "結果がありません",
         "description": "検索条件を変更してみてください。"
       },
-      "openFullscreenAria": "お気に入りを開く",
       "addAria": "お気に入りに追加",
       "removeAria": "お気に入りから削除",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "チャットウィジェット",
             "description": "チャットにすばやくアクセスできます"
-          },
-          "favorites": {
-            "title": "お気に入り",
-            "description": "お気に入りプロダクトのショートカットをまとめるフォルダ"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "ウィジェットを削除"
       },
       "favorites": {
-        "title": "お気に入り",
-        "removeFolder": "フォルダを削除",
         "removeProduct": "ウィジェットを削除",
-        "empty": "お気に入りはまだありません",
-        "emptyPlaceholder": "よく使うアプリを保存して、すばやくアクセスできます",
-        "browseApps": "アプリを見る",
         "viewMore": "もっと見る"
       },
       "empty": {

@@ -73,7 +73,6 @@
         "title": "Nessun risultato",
         "description": "Prova a modificare la ricerca."
       },
-      "openFullscreenAria": "Apri Preferiti",
       "addAria": "Aggiungi ai preferiti",
       "removeAria": "Rimuovi dai preferiti",
       "addDialog": {
@@ -519,10 +518,6 @@
           "chat": {
             "title": "Widget chat",
             "description": "Accesso rapido alle tue chat"
-          },
-          "favorites": {
-            "title": "Preferiti",
-            "description": "Cartella per le scorciatoie dei tuoi prodotti preferiti"
           }
         },
         "toast": {
@@ -546,12 +541,7 @@
         "deleteWidget": "Elimina widget"
       },
       "favorites": {
-        "title": "Preferiti",
-        "removeFolder": "Rimuovi cartella",
         "removeProduct": "Rimuovi widget",
-        "empty": "Ancora nessun preferito",
-        "emptyPlaceholder": "Salva le tue app preferite per accedervi rapidamente",
-        "browseApps": "Esplora le app",
         "viewMore": "Mostra altro"
       },
       "empty": {

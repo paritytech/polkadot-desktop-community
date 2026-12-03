@@ -28,11 +28,9 @@ export { type Web3SummitGateMode, web3SummitGateModeSchema } from './web3summit-
 export { onUserLoggedOutSideEffect, sessionUseCase } from './$usecase/session';
 
 export type {
-  ContentCardPayload,
   DashboardCard,
   DashboardCardLayoutRules,
   DashboardCardPayload,
-  FolderCardPayload,
   MainDashboard,
   WidgetSizeHints,
   WidgetSizeIconVariant,
@@ -41,10 +39,6 @@ export type {
 export {
   DEFAULT_DASHBOARD_WIDGET_PRODUCT_LABEL,
   DEFAULT_RESIZE_HANDLES,
-  FAVORITES_FOLDER_ID,
-  FAVORITES_GRID_COLS,
-  FOLDER_DEFAULT_HEIGHT,
-  FOLDER_MIN_HEIGHT,
   MAX_WIDGET_HEIGHT,
   WIDGET_VARIANT_GRID_SIZE,
 } from './dashboard-layout/constants';
