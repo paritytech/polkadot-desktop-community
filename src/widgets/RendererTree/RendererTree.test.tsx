@@ -6,7 +6,7 @@ import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RendererTree } from './RendererTree';
-import { type RenderSink, type RendererTreeNode } from './types';
+import { type RenderSink, type RenderStatus, type RendererTreeNode } from './types';
 
 // The widget subscribes only while on screen; jsdom/happy-dom report no
 // intersections, so drive the observer directly.
@@ -63,7 +63,7 @@ function childAt(element: HTMLElement, index: number): HTMLElement {
   return child;
 }
 
-function renderWithSink() {
+function renderWithSink({ onStatusChange }: { onStatusChange?: (status: RenderStatus) => void } = {}) {
   // A holder, not a `let`: TypeScript narrows a closure-assigned local back to its
   // initializer here and the null check below would leave it `never`.
   const holder: { current: Nullable<RenderSink> } = { current: null };
@@ -79,6 +79,7 @@ function renderWithSink() {
         return teardown;
       }}
       onAction={onAction}
+      onStatusChange={onStatusChange}
     />,
   );
 
@@ -159,7 +160,45 @@ describe('RendererTree', () => {
     expect(teardown).toHaveBeenCalledTimes(1);
   });
 
+  it('reports drawn when a tree arrives', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+
+    expect(onStatusChange).toHaveBeenLastCalledWith('drawn');
+  });
+
+  it('reports failed when the render fails', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+    act(() => sink.onError());
+
+    expect(onStatusChange).toHaveBeenLastCalledWith('failed');
+    expect(screen.queryByText('hi')).not.toBeInTheDocument();
+  });
+
+  // Cancellation is the host's own doing, so it must not read as the product failing.
+  it('reports nothing when the host tears the subscription down', () => {
+    const onStatusChange = vi.fn();
+    const { sink, teardown, unmount } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+    act(() => unmount());
+
+    expect(teardown).toHaveBeenCalledTimes(1);
+    expect(onStatusChange.mock.calls).toEqual([['drawn']]);
+  });
+
   describe('layout', () => {
+    it("gives the root the parent's height", () => {
+      const { container } = renderWithSink();
+
+      expect(container.firstElementChild).toHaveClass('h-full');
+    });
+
     it('draws a bare string root', () => {
       const { sink, container } = renderWithSink();
 
