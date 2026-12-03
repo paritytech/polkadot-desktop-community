@@ -16,8 +16,8 @@ type Props = {
 const NO_SUBSCRIPTION = () => {};
 
 /**
- * A body the product draws itself, for any surface that names it with a `RenderContext`:
- * a chat message, a room footer or a Pocket card face.
+ * A body the product draws itself, for any surface that names it with a `RenderContext`,
+ * such as a chat message or a room footer.
  *
  * Everything about *drawing* — the render tree and the visibility gate — belongs to
  * `RendererTree`, which the input surface uses for the same purpose. What is the product

@@ -9,7 +9,7 @@ import {
 } from '@parity/truapi';
 import { type RenderSink } from '@parity/truapi-host';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { type ProductWorkerInstance } from '@/domains/product';
 import { productWorkerRegistry } from '@/aggregates/product-workers';
@@ -64,13 +64,11 @@ const textField = (props: TextFieldProps): RendererTreeNode => ({
 });
 
 function createProvider() {
-  // A holder, not a `let`: TypeScript narrows a closure-assigned local back to its
-  // initializer and the null check below would leave it `never`.
-  const holder: { sink: Nullable<RenderSink> } = { sink: null };
+  let captured: Nullable<RenderSink> = null;
   const dispose = vi.fn();
   const provider = {
     render: vi.fn((_request: ProductRendererRenderRequest, sink: RenderSink) => {
-      holder.sink = sink;
+      captured = sink;
 
       return dispose;
     }),
@@ -78,15 +76,15 @@ function createProvider() {
   };
 
   const sink = (): RenderSink => {
-    if (!holder.sink) throw new Error('render was never called');
+    if (!captured) throw new Error('render was never called');
 
-    return holder.sink;
+    return captured;
   };
 
   return { provider, dispose, sink };
 }
 
-function registerInstance(provider: object): void {
+function registerInstance(provider: Partial<ProductWorkerInstance['coreProvider']>): void {
   productWorkerRegistry.register({
     productId: 'demo.dot',
     contenthash: 'cid-1',
@@ -190,6 +188,7 @@ describe('ProductRenderedBody', () => {
   it('draws nothing without a worker', () => {
     const { container } = render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} />);
 
+    expect(acquire).toHaveBeenCalledWith('demo.dot');
     expect(container.textContent).toBe('');
   });
 
@@ -203,6 +202,7 @@ describe('ProductRenderedBody', () => {
 
   it('warns when an action is not delivered', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    onTestFinished(() => warn.mockRestore());
     const { provider, sink } = createProvider();
     provider.publishRendererAction.mockRejectedValue(new Error('not delivered'));
     registerInstance(provider);
