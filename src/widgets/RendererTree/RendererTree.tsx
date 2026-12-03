@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useIntersectionObserver, useLooseRef } from '@/shared/hooks';
 
+import { BASE_FONT_SIZE_PX, REFERENCE_WIDTH_PX, TYPOGRAPHY_STYLE } from './constants';
 import { type ActionHandler, type RenderStatus, type RendererTreeNode, type SubscribeToNode } from './types';
 import { renderNode } from './ui/renderNode';
 
@@ -23,6 +24,9 @@ type Props = {
  * history or a list of candidates would otherwise hold one per row, for rows
  * nobody is looking at, so the observer starts each subscription when its element
  * scrolls in and drops it when it leaves.
+ *
+ * The tree scales with its container's width, so the host gives it a definite width (at most the phone's
+ * 361 px, `max-w-90.25`) and never sizes it by its content.
  *
  * Nothing here interprets the product's payload. The product draws; the host
  * frames what it drew and reports what the user did to it.
@@ -61,9 +65,20 @@ export const RendererTree = ({ productId, subscribe, onAction, onStatusChange }:
   // The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
   // In a fixed-height parent the root takes its height, so a root that fills does; in an
   // auto-height parent `h-full` resolves to `auto`.
+  // The tree's one metric is this font size: every length inside it is `em`, so the whole drawing
+  // scales with the container's width. 16 px at 361 px is the iPhone Pocket card. The container takes
+  // its width from its host, never from its content: a host that sized it by content would collapse it.
   return (
-    <div ref={containerRef} className="flex h-full flex-col items-start">
-      {tree}
+    <div ref={containerRef} className="@container h-full">
+      <div
+        className="flex h-full flex-col items-start"
+        style={{
+          ...TYPOGRAPHY_STYLE.BodyLargeRegular,
+          fontSize: `calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`,
+        }}
+      >
+        {tree}
+      </div>
     </div>
   );
 };

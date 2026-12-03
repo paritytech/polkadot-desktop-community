@@ -197,6 +197,13 @@ const meta: Meta<typeof RendererTree> = {
   component: RendererTree,
   title: 'Widgets/RendererTree',
   args: { productId: 'demo.dot', onAction: () => {} },
+  decorators: [
+    Story => (
+      <div className="w-full max-w-90.25">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default meta;

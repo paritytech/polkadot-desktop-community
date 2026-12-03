@@ -6,6 +6,7 @@ import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RendererTree } from './RendererTree';
+import { BASE_FONT_SIZE_PX, REFERENCE_WIDTH_PX } from './constants';
 import { type RenderSink, type RenderStatus, type RendererTreeNode } from './types';
 
 // The widget subscribes only while on screen; jsdom/happy-dom report no
@@ -50,7 +51,7 @@ const textField = (props: TextFieldProps, modifiers: Modifier[] = []): RendererT
 });
 
 function rootNode(container: HTMLElement): HTMLElement {
-  const node = container.firstElementChild?.firstElementChild;
+  const node = container.firstElementChild?.firstElementChild?.firstElementChild;
   if (!(node instanceof HTMLElement)) throw new Error('no root node drawn');
 
   return node;
@@ -208,6 +209,17 @@ describe('RendererTree', () => {
       expect(container.firstElementChild).toHaveClass('h-full');
     });
 
+    it('scales the tree with its container', () => {
+      const { container } = renderWithSink();
+
+      const inner = container.firstElementChild?.firstElementChild;
+      expect(container.firstElementChild).toHaveClass('@container', 'h-full');
+      if (!(inner instanceof HTMLElement)) throw new Error('no inner tree element');
+      expect(inner.style.fontSize).toBe(`calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`);
+      expect(inner.style.lineHeight).toBe('1.5');
+      expect(inner).toHaveClass('flex', 'h-full', 'flex-col', 'items-start');
+    });
+
     it('draws a bare string root', () => {
       const { sink, container } = renderWithSink();
 
@@ -215,7 +227,7 @@ describe('RendererTree', () => {
       expect(screen.getByText('hi')).toBeInTheDocument();
 
       act(() => sink.onNode({ tag: 'Nil' }));
-      expect(container.firstElementChild?.firstElementChild).toBeNull();
+      expect(container.firstElementChild?.firstElementChild?.firstElementChild).toBeNull();
     });
 
     it('stacks Box children in one cell at the top start', () => {
@@ -242,7 +254,7 @@ describe('RendererTree', () => {
     it('hugs the root unless it fills', () => {
       const { sink, container } = renderWithSink();
 
-      expect(container.firstElementChild).toHaveClass('items-start');
+      expect(container.firstElementChild?.firstElementChild).toHaveClass('items-start');
 
       act(() => sink.onNode(box([{ tag: 'FillWidth', value: true }])));
       expect(rootNode(container)).toHaveStyle({ alignSelf: 'stretch' });
