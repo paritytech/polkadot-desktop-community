@@ -187,7 +187,13 @@ describe('normalizeCardId', () => {
   });
 
   it('trims an id with a long inner run of spaces in linear time', () => {
-    expect(pocketService.normalizeCardId(`a${' '.repeat(100_000)}b`)).toBeNull();
+    const start = performance.now();
+    const id = pocketService.normalizeCardId(`a${' '.repeat(100_000)}b`);
+    const elapsed = performance.now() - start;
+
+    expect(id).toBeNull();
+    // A quadratic trim takes about 4 s on this input and the linear one about 1 ms, so the bound has wide margin.
+    expect(elapsed).toBeLessThan(500);
   });
 
   it('keeps a leading U+FEFF, which is not White_Space, and so rejects the id', () => {
