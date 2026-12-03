@@ -6,12 +6,12 @@ import { CheckCheckIcon, CheckIcon, ClockIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { type ChatMessage, type ChatMessageStatus, type ReactionAggregate } from '@/domains/chat';
+import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 import { chatService } from '../../service';
 import { getMessagePreview, getPlainText } from '../helpers/message';
 
 import { AttachmentRenderer } from './AttachmentRenderer';
 import { MessageText } from './MessageText';
-import { ProductRenderedBody } from './ProductRenderedBody';
 import { QuotedMessage } from './QuotedMessage';
 import { ReactionPills } from './ReactionPills';
 

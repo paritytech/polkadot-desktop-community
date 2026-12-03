@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { type RoomFooter } from '@/domains/chat';
-
-import { ProductRenderedBody } from './ProductRenderedBody';
+import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 
 type Props = {
   roomId: string;
