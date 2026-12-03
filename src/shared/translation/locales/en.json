@@ -580,7 +580,6 @@
         "sizeSmall": "Small",
         "sizeMedium": "Medium",
         "sizeLarge": "Large",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Cleanup Dashboard",
         "reload": "Reload widget",
         "removeWidget": "Remove Widget"

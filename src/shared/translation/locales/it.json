@@ -563,7 +563,6 @@
         "sizeSmall": "Piccolo",
         "sizeMedium": "Medio",
         "sizeLarge": "Grande",
-        "sizeHorizontal": "Orizzontale",
         "cleanup": "Riordina la dashboard",
         "reload": "Ricarica widget",
         "removeWidget": "Rimuovi widget"

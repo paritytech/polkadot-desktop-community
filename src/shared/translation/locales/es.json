@@ -563,7 +563,6 @@
         "sizeSmall": "Pequeño",
         "sizeMedium": "Mediano",
         "sizeLarge": "Grande",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Limpiar el panel",
         "reload": "Recargar widget",
         "removeWidget": "Quitar widget"

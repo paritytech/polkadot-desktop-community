@@ -563,7 +563,6 @@
         "sizeSmall": "小",
         "sizeMedium": "中",
         "sizeLarge": "大",
-        "sizeHorizontal": "横長",
         "cleanup": "ダッシュボードを整理",
         "reload": "ウィジェットを再読み込み",
         "removeWidget": "ウィジェットを削除"

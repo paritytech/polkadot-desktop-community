@@ -9,7 +9,7 @@ import { DEFAULT_TIMEOUT } from '../helpers/timeouts';
  * product actions ••• menu's "Add to dashboard" item.
  *
  * The same modal powers four flows:
- *  - add as a sized widget (size chip `Small`/`Medium`/`Large`/`Horizontal` + the
+ *  - add as a sized widget (size chip `Small`/`Medium`/`Large` + the
  *    per-card `Add` button),
  *  - add as a 1×1 favorite (the `Add to Favorites` button),
  *  - re-open for a product already on the dashboard → the per-card button reads

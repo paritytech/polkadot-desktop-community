@@ -563,7 +563,6 @@
         "sizeSmall": "Маленький",
         "sizeMedium": "Средний",
         "sizeLarge": "Большой",
-        "sizeHorizontal": "Горизонтальный",
         "cleanup": "Очистить панель",
         "reload": "Перезагрузить виджет",
         "removeWidget": "Удалить виджет"

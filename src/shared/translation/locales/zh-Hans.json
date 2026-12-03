@@ -563,7 +563,6 @@
         "sizeSmall": "小",
         "sizeMedium": "中",
         "sizeLarge": "大",
-        "sizeHorizontal": "横向",
         "cleanup": "整理仪表板",
         "reload": "重新加载小组件",
         "removeWidget": "移除小组件"

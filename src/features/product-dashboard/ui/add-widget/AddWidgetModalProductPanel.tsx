@@ -65,7 +65,7 @@ export const AddWidgetModalProductPanel = ({
   useEffect(() => {
     if (widgetCard && !widgetCard.hasSupportedSizes) {
       console.error(
-        `The widget doesn't have any supported sizes for adding. If you're developer of this widget please declare: "height": [1] for small, "height": [2] for medium, "height": [4] for large, and "height": [0] && "width": 2 for horizontal in the Manifest widget dimensions.`,
+        `The widget doesn't have any supported sizes for adding. If you're developer of this widget please declare: "height": [1] for small, "height": [2] for medium, "height": [4] for large in the Manifest widget dimensions.`,
         selectedProduct.baseName,
       );
     }

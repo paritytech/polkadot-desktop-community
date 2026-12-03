@@ -563,7 +563,6 @@
         "sizeSmall": "작게",
         "sizeMedium": "보통",
         "sizeLarge": "크게",
-        "sizeHorizontal": "가로",
         "cleanup": "대시보드 정리",
         "reload": "위젯 새로고침",
         "removeWidget": "위젯 제거"

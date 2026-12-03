@@ -563,7 +563,6 @@
         "sizeSmall": "Petit",
         "sizeMedium": "Moyen",
         "sizeLarge": "Grand",
-        "sizeHorizontal": "Horizontal",
         "cleanup": "Nettoyer le tableau de bord",
         "reload": "Recharger le widget",
         "removeWidget": "Retirer le widget"
