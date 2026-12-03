@@ -46,6 +46,7 @@ import { bootstrapNotifications, notificationsFeature } from '@/features/notific
 import { offlineAccessFeature } from '@/features/offline-access';
 import { onboardingFeature } from '@/features/onboarding';
 import { permissionSettingsFeature } from '@/features/permission-settings';
+import { pocketFeature } from '@/features/pocket';
 import { productActionsMenuFeature } from '@/features/product-actions-menu';
 import { productDashboardFeature } from '@/features/product-dashboard';
 import { bootstrapProductRuntime, productRuntimeFeature } from '@/features/product-runtime';
@@ -198,6 +199,7 @@ const runBootstrap = async (): Promise<BootstrapOutcome> => {
     permissionSettingsFeature,
     onboardingFeature,
     productRuntimeFeature,
+    pocketFeature,
     notificationsFeature,
     ...(isProductionBuild() ? [] : [updateCheckFeature, statementStoreNetworkFeature, customChainsFeature]),
   ]);
