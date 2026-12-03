@@ -5,13 +5,14 @@ import { useSideEffect } from '@/shared/di';
 import { useTranslation } from '@/shared/translation';
 import { type PocketLink, pocketUseCase } from '@/domains/product';
 import { openPocketLinkSideEffect } from '../di';
-import { pocketPopoverOpen } from '../state/pocketPopover';
+import { pocketPopoverOpen, pocketPopoverTargetCard } from '../state/pocketPopover';
 
 import { AddPocketCardDialog } from './AddPocketCardDialog';
 
 /**
- * Turns every Pocket link the app receives into the Pocket popover (the bare link), the approval dialog (an add
- * link), or a toast saying why there is none. Renders nothing.
+ * Turns every Pocket link the app receives into the Pocket popover (the bare link, or at the card an add link names
+ * when it is already in the collection), the approval dialog (an add link to a new card), or a toast saying why there
+ * is none. Renders nothing.
  */
 export const PocketLinkBinding = () => {
   const { t } = useTranslation();
@@ -44,7 +45,8 @@ export const PocketLinkBinding = () => {
         )).catch(() => {});
         break;
       case 'present':
-        toast.info({ title: t('feature.pocket.link.present') });
+        pocketPopoverTargetCard.set({ productId: outcome.productId, cardId: outcome.cardId });
+        pocketPopoverOpen.set(true);
         break;
       case 'unknown-product':
         toast.error({ title: t('feature.pocket.link.unknownProduct') });

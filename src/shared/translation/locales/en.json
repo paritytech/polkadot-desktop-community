@@ -1254,7 +1254,6 @@
         "addFailed": "The card could not be added. Try again."
       },
       "link": {
-        "present": "This card is already in your Pocket",
         "unknownProduct": "This Pocket link names a product that could not be found",
         "noCards": "{product} has no Pocket cards",
         "unknownCard": "{product} has no card named “{card}”",

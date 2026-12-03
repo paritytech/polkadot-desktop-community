@@ -10,7 +10,7 @@ import { type PocketCardOffer, type PocketLink, type Product, pocketUseCase } fr
 // eslint-disable-next-line boundaries/dependencies -- the renderer worker doubles live beside the widget spec that owns them; no barrel exposes test doubles
 import { OnScreenObserver } from '@/widgets/ProductRenderedBody/mocks/productWorker';
 import { openPocketLinkSideEffect } from '../di';
-import { pocketPopoverOpen } from '../state/pocketPopover';
+import { pocketPopoverOpen, pocketPopoverTargetCard } from '../state/pocketPopover';
 
 import { PocketLinkBinding } from './PocketLinkBinding';
 
@@ -120,12 +120,14 @@ describe('PocketLinkBinding', () => {
     expect(pocketUseCase.addCard).not.toHaveBeenCalled();
   });
 
-  it('shows an info toast and no dialog for a card already in the collection', async () => {
+  it('opens the popover at a card already in the collection', async () => {
     vi.mocked(pocketUseCase.offerCard).mockResolvedValue({ status: 'present', productId: 'game.dot', cardId: 'loyalty' });
     renderBinding();
     await openLink(addLink('loyalty'));
 
-    expect(toast.info).toHaveBeenCalledWith({ title: 'This card is already in your Pocket' });
+    expect(pocketPopoverOpen.get()).toBe(true);
+    expect(pocketPopoverTargetCard.get()).toEqual({ productId: 'game.dot', cardId: 'loyalty' });
+    expect(toast.info).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
