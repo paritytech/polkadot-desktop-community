@@ -519,9 +519,9 @@ describe('RendererTree', () => {
 
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toHaveClass(
-        'h-11',
-        'rounded-xl',
-        'px-6',
+        'h-[2.75em]',
+        'rounded-[0.75em]',
+        'px-[1.5em]',
         'active:opacity-50',
         'bg-ds-bg-action-primary',
         'text-ds-fg-primary-inverted',
@@ -608,7 +608,7 @@ describe('RendererTree', () => {
 
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toBeDisabled();
-      expect(control.querySelector('svg')).toHaveClass('animate-spin');
+      expect(control.querySelector('svg')).toHaveClass('animate-spin', 'size-[1.25em]');
       expect(screen.getByText('Send')).toHaveClass('opacity-0');
       expect(control).toHaveClass('text-ds-fg-primary-inverted');
       expect(control).not.toHaveClass('text-ds-fg-tertiary');
@@ -658,11 +658,11 @@ describe('RendererTree', () => {
       const label = screen.getByText('Amount');
 
       expect(input).toHaveClass(
-        'h-11',
-        'px-4',
-        'rounded-xl',
+        'h-[2.75em]',
+        'px-[1em]',
+        'rounded-[0.75em]',
         'bg-ds-bg-surface-container',
-        'border',
+        'border-[0.0625em]',
         'border-ds-stroke-primary',
         'text-ds-fg-primary',
         'placeholder:text-ds-fg-tertiary',

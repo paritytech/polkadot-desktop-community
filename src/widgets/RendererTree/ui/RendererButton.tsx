@@ -30,8 +30,9 @@ function variantClassName(variant: ButtonVariant, enabled: boolean): string {
   }
 }
 
-// Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`: the 44 px height is `MainButtonStyle`'s (no
-// token), the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. A disabled button takes the
+// Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`, sized in `em` so it scales with the tree (px at the
+// 361 px reference width): the 44 px height (2.75em) is `MainButtonStyle`'s (no token),
+// the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. A disabled button takes the
 // iOS host's `MainButtonStyle` presets `mainWhite44` and `mainDark44` (host-rust-core
 // `PolkadotUI/Sources/Extensions/SwfitUI/MainButtonStyle.swift`) where the host keeps the enabled ones: with no hover
 // on desktop, nothing else would say the button is off. The label stays in the grid's one cell while loading,
@@ -42,13 +43,13 @@ export const RendererButton = ({ text, variant, enabled, loading, onPress }: Pro
     disabled={!enabled || loading}
     aria-label={loading ? text : undefined}
     className={cnTw(
-      'grid h-11 w-full place-content-center place-items-center rounded-xl px-6 active:opacity-50',
+      'grid h-[2.75em] w-full place-content-center place-items-center rounded-[0.75em] px-[1.5em] active:opacity-50',
       variantClassName(variant, enabled),
     )}
     style={TYPOGRAPHY_STYLE.BodyLargeRegular}
     onClick={onPress}
   >
     <span className={cnTw('col-start-1 row-start-1 min-w-0 text-center wrap-break-word', loading && 'opacity-0')}>{text}</span>
-    {loading && <LoaderCircleIcon className="col-start-1 row-start-1 size-5 animate-spin" />}
+    {loading && <LoaderCircleIcon className="col-start-1 row-start-1 size-[1.25em] animate-spin" />}
   </button>
 );
