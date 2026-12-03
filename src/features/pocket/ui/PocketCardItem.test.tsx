@@ -2,7 +2,7 @@
 
 import { type ButtonProps } from '@parity/truapi';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { EMPTY, NEVER, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toast } from '@/shared/components';
@@ -70,7 +70,7 @@ function renderCard(cardId: string) {
   );
 }
 
-type KeptFaces = { faces: RendererTreeNode[]; complete: boolean };
+type KeptFaces = { faces: RendererTreeNode[]; complete: boolean; unsubscribed: boolean };
 
 let keptFaces = new Map<string, KeptFaces>();
 
@@ -95,7 +95,7 @@ beforeEach(() => {
   productsResource.instead(() => of([product]));
   keptFaces = new Map();
   vi.spyOn(pocketUseCase, 'keepFaces').mockImplementation((key, faces) => {
-    const record: KeptFaces = { faces: [], complete: false };
+    const record: KeptFaces = { faces: [], complete: false, unsubscribed: false };
     keptFaces.set(keyOf(key), record);
     faces.subscribe({
       next: face => record.faces.push(face),
@@ -104,7 +104,9 @@ beforeEach(() => {
       },
     });
 
-    return EMPTY;
+    return new Observable<void>(() => () => {
+      record.unsubscribed = true;
+    });
   });
 });
 
@@ -203,7 +205,7 @@ describe('PocketCardItem', () => {
     expect(keptFaces.get(keyOf(loyaltyFront))?.faces).toEqual([text('Ten stamps')]);
   });
 
-  it('completes the faces when the face unmounts', async () => {
+  it('completes the faces and keeps their write subscribed when the face unmounts', async () => {
     const { provider, latest } = setUp();
     const { unmount } = renderCard('loyalty');
 
@@ -213,6 +215,7 @@ describe('PocketCardItem', () => {
     unmount();
 
     expect(keptFaces.get(keyOf(loyaltyFront))?.complete).toBe(true);
+    expect(keptFaces.get(keyOf(loyaltyFront))?.unsubscribed).toBe(false);
   });
 
   it("shows the back's own kept face after turning", async () => {
