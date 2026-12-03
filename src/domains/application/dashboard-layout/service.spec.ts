@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FAVORITES_FOLDER_ID, FOLDER_MIN_HEIGHT, MAX_WIDGET_HEIGHT } from './constants';
 import { dashboardLayoutService } from './service';
-import { type DashboardCard } from './types';
+import { type DashboardCard, type StoredMainLayout } from './types';
 
 const widget = (productId: string): DashboardCard => ({
   i: productId,
@@ -444,6 +444,63 @@ describe('board from a stored layout', () => {
       const board = dashboardLayoutService.boardFromStored({ cards: [card('a', { x: 0, y: 40 })] });
 
       expect(byId(board, 'a').y).toBe(0);
+    });
+  });
+
+  describe('mainFromStored', () => {
+    it('lifts the folder items into the favourites', () => {
+      const main = dashboardLayoutService.mainFromStored({ cards: [widget('a.dot'), favoritesFolder(['x.dot', 'chat'])] });
+
+      expect(main.favorites).toEqual(['x.dot', 'chat']);
+      expect(main.board.map(item => item.i)).toEqual(['a.dot']);
+    });
+
+    it('joins the items of every folder in card order without repeats', () => {
+      const main = dashboardLayoutService.mainFromStored({
+        cards: [userFolder('a', ['x', 'y']), { ...userFolder('b', ['y', 'z']), x: 1 }],
+      });
+
+      expect(main.favorites).toEqual(['x', 'y', 'z']);
+      expect(main.board).toEqual([]);
+    });
+
+    it('keeps only string items', () => {
+      const main = dashboardLayoutService.mainFromStored({
+        cards: [{ ...widget('f'), payload: { kind: 'folder', items: ['x', 3, null] } }],
+      });
+
+      expect(main.favorites).toEqual(['x']);
+    });
+
+    it('reads the stored favourites and drops a folder card', () => {
+      const main = dashboardLayoutService.mainFromStored({ cards: [favoritesFolder(['old'])], favorites: ['new'] });
+
+      expect(main.favorites).toEqual(['new']);
+      expect(main.board).toEqual([]);
+    });
+
+    it('lifts folders from legacy pages', () => {
+      const main = dashboardLayoutService.mainFromStored({ legacyPages: [[favoritesFolder(['x'])], [widget('a.dot')]] });
+
+      expect(main.favorites).toEqual(['x']);
+      expect(main.board.map(item => item.i)).toEqual(['a.dot']);
+    });
+
+    it('keeps only unique strings of the stored favourites', () => {
+      // The stored row is a persisted blob read back, so its list may hold anything the types do not admit.
+      const stored: StoredMainLayout = JSON.parse('{ "cards": [], "favorites": ["a", "a", 3] }');
+
+      expect(dashboardLayoutService.mainFromStored(stored).favorites).toEqual(['a']);
+    });
+
+    it('reads a row with no folder and no favourites as an empty list', () => {
+      expect(dashboardLayoutService.mainFromStored({ cards: [widget('a.dot')] }).favorites).toEqual([]);
+    });
+
+    it('packs and narrows the board', () => {
+      const main = dashboardLayoutService.mainFromStored({ cards: [card('a', { x: 3, y: 2, w: 2 })] });
+
+      expect(main.board[0]).toMatchObject({ x: 3, y: 0, w: 1 });
     });
   });
 

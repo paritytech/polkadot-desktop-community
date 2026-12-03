@@ -71,5 +71,9 @@ export type DashboardCard = {
   payload: DashboardCardPayload;
 };
 
-// The main row as the repository reads it: the board's cards, or the pages of a row saved before the board.
-export type StoredMainLayout = { cards: DashboardCard[] } | { legacyPages: DashboardCard[][] };
+// The main row as the repository reads it: the board's cards, or the pages of a row saved before the board, and the
+// favourites once the row stores them.
+export type StoredMainLayout = ({ cards: DashboardCard[] } | { legacyPages: DashboardCard[][] }) & { favorites?: string[] };
+
+// The main row as the app reads it: the board and the favourites, an ordered list of ids beside it.
+export type MainDashboard = { board: DashboardCard[]; favorites: string[] };
