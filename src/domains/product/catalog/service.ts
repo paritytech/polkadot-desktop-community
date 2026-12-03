@@ -48,6 +48,26 @@ function withManifests(row: NameListRow, texts: ReadonlyMap<string, string | nul
   return { ...row, manifests: { ...row.manifests, ...read } };
 }
 
+/**
+ * The listings with the stored products of `kind` on the active network that the chain sync has not listed yet. A
+ * stored product already holds its resolved manifest, so it lists before the sync reaches it, or when the sync cannot.
+ */
+function withStoredProducts(
+  listings: CatalogListing[],
+  products: Product[],
+  kind: ExecutableKind,
+  tld: string,
+): CatalogListing[] {
+  const listed = new Set(listings.map(listing => listing.baseName));
+  const stored = products.flatMap(product => {
+    if (!product.executables[kind] || !product.baseName.endsWith(tld) || listed.has(product.baseName)) return [];
+    const { displayName, description, icon } = product;
+    return [{ baseName: product.baseName, manifest: { $v: 1 as const, displayName, description, icon } }];
+  });
+
+  return stored.length > 0 ? [...listings, ...stored] : listings;
+}
+
 function findListingByBaseName(listings: CatalogListing[], baseName: string): CatalogListing | undefined {
   return listings.find(listing => listing.baseName === baseName);
 }
@@ -77,6 +97,7 @@ export const catalogService = {
   unreadManifestLabels,
   staleManifestLabels,
   withManifests,
+  withStoredProducts,
   findListingByBaseName,
   productPreviewFromListing,
   enrichProductWithListing,

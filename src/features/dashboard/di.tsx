@@ -63,8 +63,8 @@ export type AddWidgetContributedEntry = {
   // Already-resolved display name. Contributed entries hold a concrete string
   // (external manifest, etc.); the modal does not translate them.
   label: string;
-  // Extra haystack tokens for the modal's central search, beyond `label`/`id`.
-  searchText?: string;
+  // The line under `label` in the sidebar that tells same-named entries apart, e.g. a product's dotNS address.
+  caption?: string;
   renderIcon: () => ReactNode;
   // Opaque per-entry data the provider's `addWidgetPanelTransformer` handler reads.
   payload: unknown;

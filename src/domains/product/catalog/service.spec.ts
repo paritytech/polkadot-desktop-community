@@ -102,4 +102,43 @@ describe('catalogService', () => {
     // Then
     expect(product).toMatchObject({ displayName: 'Alice', description: 'Alice app', icon: { cid: 'cid-Alice', format: 'png' } });
   });
+
+  it('adds the stored products of the kind on the network that the chain has not listed, after the listed ones', () => {
+    // Given: alice listed from chain; stored alice, a widget on another network, an app-only product and dave
+    const product = (baseName: string, executables: Product['executables']): Product => ({
+      baseName,
+      displayName: baseName,
+      description: '',
+      icon: { cid: '', format: 'png' },
+      executables,
+    });
+    const appVersion: [number, number, number] = [1, 0, 0];
+    const executable = { appVersion, identifier: '', contenthash: '0x' as const };
+    const widget = { ...executable, kind: 'widget' as const, dimensions: { height: [1] } };
+    const app = { ...executable, kind: 'app' as const };
+    const listed = catalogService.listingsOf(
+      listedRow({ alice: { text: manifestText('Alice'), readAt: NOW } }),
+      'widget',
+      '.paseo',
+    );
+
+    // When
+    const listings = catalogService.withStoredProducts(
+      listed,
+      [
+        product('alice.paseo', { widget }),
+        product('erin.dot', { widget }),
+        product('frank.paseo', { app }),
+        product('dave.paseo', { widget }),
+      ],
+      'widget',
+      '.paseo',
+    );
+
+    // Then
+    expect(listings.map(listing => [listing.baseName, listing.manifest.displayName])).toEqual([
+      ['alice.paseo', 'Alice'],
+      ['dave.paseo', 'dave.paseo'],
+    ]);
+  });
 });

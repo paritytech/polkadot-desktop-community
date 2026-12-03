@@ -35,7 +35,7 @@ export const ProductAddWidgetCatalogBinding = () => {
         kind: 'product:widget',
         id: listing.baseName,
         label: listing.manifest.displayName,
-        searchText: listing.baseName,
+        caption: listing.baseName,
         renderIcon: () => <PublishedSidebarItemIcon listing={listing} />,
         payload: { baseName: listing.baseName, listing },
       })),

@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { SquareDashedIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 
-const iconSlotClassName = cnTw('flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-sm text-fg-secondary');
+const iconSlotClassName = cnTw('flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-fg-secondary');
 
 type AddWidgetSidebarIconProps = {
   alt: string;
@@ -25,9 +25,9 @@ export const AddWidgetSidebarIcon = ({ alt, imageUrl, children }: AddWidgetSideb
       <span
         className={cnTw(
           iconSlotClassName,
-          '**:data-[slot=app-icon]:size-4 **:data-[slot=app-icon]:rounded-sm **:data-[slot=app-icon]:bg-transparent **:data-[slot=app-icon]:shadow-none',
-          '[&_[data-slot=app-icon]_img]:size-full [&_[data-slot=app-icon]_img]:rounded-sm',
-          '[&_svg]:size-4',
+          '**:data-[slot=app-icon]:size-8 **:data-[slot=app-icon]:rounded-md **:data-[slot=app-icon]:bg-transparent **:data-[slot=app-icon]:shadow-none',
+          '[&_[data-slot=app-icon]_img]:size-full [&_[data-slot=app-icon]_img]:rounded-md',
+          '[&_svg]:size-5',
         )}
       >
         {children}
@@ -35,5 +35,9 @@ export const AddWidgetSidebarIcon = ({ alt, imageUrl, children }: AddWidgetSideb
     );
   }
 
-  return <SquareDashedIcon className="size-4 shrink-0 text-fg-secondary" />;
+  return (
+    <span className={iconSlotClassName}>
+      <SquareDashedIcon className="size-5" />
+    </span>
+  );
 };
