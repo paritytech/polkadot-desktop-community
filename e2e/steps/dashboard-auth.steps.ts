@@ -148,8 +148,8 @@ Then('a product widget appears on the dashboard', async ({ authenticatedApp }) =
   await new DashboardPage(authenticatedApp.window).expectProductWidgetVisible();
 });
 
-Then('a favorites folder with an icon appears on the dashboard', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderWithIcon();
+Then('a favorite icon appears in the favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectFavoriteInRow();
 });
 
 Then('re-opening the add-to-dashboard modal shows Open for the widget', async ({ authenticatedApp }) => {
@@ -240,18 +240,19 @@ Then('no product widget remains on the dashboard', async ({ authenticatedApp }) 
   await new WidgetCardPage(authenticatedApp.window).expectGone();
 });
 
-// --- 3.4 Favorites Folder ----------------------------------------------------
+// --- 3.4 Favorites row -------------------------------------------------------
 
-Given('the dashboard has no favorites folder', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderAbsent();
+// The per-test reset wipes `dashboardLayouts`, so a test starts with no favourites.
+Given('the dashboard has no favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectNoFavoritesRow();
 });
 
-When('the user removes the favorites folder via its card menu', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).removeFavoritesFolder();
+When('the user removes the favorite from the favorites row', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).removeFirstFavorite();
 });
 
-Then('the favorites folder is removed', async ({ authenticatedApp }) => {
-  await new DashboardPage(authenticatedApp.window).expectFavoritesFolderHidden();
+Then('the favorites row is gone', async ({ authenticatedApp }) => {
+  await new DashboardPage(authenticatedApp.window).expectNoFavoritesRow();
 });
 
 // --- 5.2.2 Widget not-found (seeded) -----------------------------------------

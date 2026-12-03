@@ -109,12 +109,12 @@ export class DashboardPage {
     return this.page.getByTestId(TEST_IDS.dashboardProductWidget);
   }
 
-  get favoritesFolder() {
-    return this.page.getByTestId(TEST_IDS.dashboardFavoritesFolder);
+  get favoritesRow() {
+    return this.page.getByTestId(TEST_IDS.dashboardFavoritesRow);
   }
 
   get favoriteIcons() {
-    return this.page.getByTestId(TEST_IDS.dashboardFavoriteIcon);
+    return this.favoritesRow.getByTestId(TEST_IDS.dashboardFavoriteIcon);
   }
 
   /**
@@ -146,36 +146,33 @@ export class DashboardPage {
     await expect(this.productWidgets.first()).toBeVisible({ timeout: LONG_TIMEOUT });
   }
 
-  async expectFavoritesFolderWithIcon() {
-    await expect(this.favoritesFolder).toBeVisible({ timeout: LONG_TIMEOUT });
+  async expectFavoriteInRow() {
+    await expect(this.favoritesRow).toBeVisible({ timeout: LONG_TIMEOUT });
     await expect(this.favoriteIcons.first()).toBeVisible({ timeout: LONG_TIMEOUT });
   }
 
-  async expectFavoritesFolderAbsent() {
-    await expect(this.favoritesFolder).toHaveCount(0, { timeout: DEFAULT_TIMEOUT });
+  /** The row renders nothing without favourites, so its absence is a count of 0. */
+  async expectNoFavoritesRow() {
+    await expect(this.favoritesRow).toHaveCount(0, { timeout: DEFAULT_TIMEOUT });
   }
 
-  async expectFavoritesFolderHidden() {
-    await expect(this.favoritesFolder).toBeHidden({ timeout: DEFAULT_TIMEOUT });
-  }
-
-  /** Open the product fullscreen by clicking its 1×1 favorites-folder icon. */
+  /** Open the product fullscreen by clicking its icon in the favorites row. */
   async openFirstFavoriteIcon() {
     await expect(this.favoriteIcons.first()).toBeVisible({ timeout: LONG_TIMEOUT });
     await this.favoriteIcons.first().click();
   }
 
-  /**
-   * Remove the favorites folder via its card ••• menu. The folder card uses the
-   * same `WidgetMenu` as product cards (its remove item is labelled "Remove
-   * Folder"), so the shared menu-trigger / remove testids apply.
-   */
-  async removeFavoritesFolder() {
-    const trigger = this.favoritesFolder.getByTestId(TEST_IDS.dashboardWidgetMenuTrigger);
-    await expect(trigger).toBeAttached({ timeout: LONG_TIMEOUT });
-    await trigger.click({ force: true, timeout: DEFAULT_TIMEOUT });
+  /** Remove the first favourite through its tile's ••• menu, which shows on hover. */
+  async removeFirstFavorite() {
+    const icon = this.favoriteIcons.first();
+    await expect(icon).toBeVisible({ timeout: LONG_TIMEOUT });
+    await icon.hover();
 
-    const remove = this.page.getByTestId(TEST_IDS.dashboardWidgetMenuRemove);
+    const trigger = this.favoritesRow.getByTestId(TEST_IDS.dashboardFavoriteMenuTrigger).first();
+    await expect(trigger).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+    await trigger.click();
+
+    const remove = this.page.getByTestId(TEST_IDS.dashboardFavoriteRemove);
     await expect(remove).toBeVisible({ timeout: DEFAULT_TIMEOUT });
     await remove.click();
   }

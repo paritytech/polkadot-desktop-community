@@ -61,8 +61,8 @@ Feature: Dashboard
   @allure.id:14713
   Scenario: TC-3.2.3 Search filters the Add Widget product list
     When the user opens the Add Widget modal
-    And the user searches the Add Widget catalog for "Favorites"
-    Then the Add Widget catalog lists a matching entry "Favorites"
+    And the user searches the Add Widget catalog for "Chat"
+    Then the Add Widget catalog lists a matching entry "Chat"
     When the user searches the Add Widget catalog for "zzzqqxno"
     Then the Add Widget catalog shows no results
 
@@ -77,12 +77,12 @@ Feature: Dashboard
     Then a product widget appears on the dashboard
 
   @allure.id:14715
-  Scenario: TC-3.2.5 Adding a product to Favorites places a 1x1 icon
+  Scenario: TC-3.2.5 Adding a product to Favorites shows its icon in the favorites row
     Given the user opens "host-playground" in a new tab
     When the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    Then a favorites folder with an icon appears on the dashboard
+    Then a favorite icon appears in the favorites row
 
   # @skip: blocked by the deployment, not by the app — see the note in
   # `products/product-actions.feature` (no widget-capable product is published on
@@ -170,26 +170,26 @@ Feature: Dashboard
     When the user removes the product widget via its card menu
     Then no product widget remains on the dashboard
 
-  # --- 3.4 Favorites Folder ---------------------------------------------------
+  # --- 3.4 Favorites row ------------------------------------------------------
 
   @allure.id:14726
-  Scenario: TC-3.4.1 Favorites folder appears once a favorite is added
+  Scenario: TC-3.4.1 The favorites row appears once a favorite is added
     Given the user removes all dashboard widgets
-    And the dashboard has no favorites folder
+    And the dashboard has no favorites row
     When the user opens "host-playground" in a new tab
     And the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    Then a favorites folder with an icon appears on the dashboard
+    Then a favorite icon appears in the favorites row
 
   @allure.id:14727
-  Scenario: TC-3.4.2 Remove folder keeps the page open
+  Scenario: TC-3.4.2 Removing a favorite from the row keeps the dashboard open
     Given the user removes all dashboard widgets
     And the user opens "host-playground" in a new tab
     And the user opens the product actions menu
     And the user adds the product to favorites from the actions menu
     And the user navigates back to the dashboard
-    And a favorites folder with an icon appears on the dashboard
-    When the user removes the favorites folder via its card menu
-    Then the favorites folder is removed
+    And a favorite icon appears in the favorites row
+    When the user removes the favorite from the favorites row
+    Then the favorites row is gone
     And the dashboard is shown

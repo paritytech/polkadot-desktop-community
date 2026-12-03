@@ -143,7 +143,6 @@ export const TEST_IDS = {
   dashboardEmptyState: 'dashboard-empty-state',
   dashboardEmptyStateAddWidget: 'dashboard-empty-state-add-widget',
   dashboardProductWidget: 'dashboard-product-widget',
-  dashboardFavoritesFolder: 'dashboard-favorites-folder',
   dashboardFavoriteIcon: 'dashboard-favorite-icon',
   dashboardFavoritesViewMore: 'dashboard-favorites-view-more',
   dashboardFavoritesRow: 'dashboard-favorites-row',
@@ -154,7 +153,6 @@ export const TEST_IDS = {
   dashboardWidgetFullscreenButton: 'dashboard-widget-fullscreen-button',
 
   // Favorites (fullscreen SPA)
-  favoritesWidgetFullscreenButton: 'favorites-widget-fullscreen-button',
   favoritesFullscreen: 'favorites-fullscreen',
   favoritesSearchInput: 'favorites-search-input',
   favoritesCard: 'favorites-card',
