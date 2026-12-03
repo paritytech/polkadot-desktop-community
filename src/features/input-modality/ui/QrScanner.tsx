@@ -6,6 +6,7 @@ import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { routingUseCase } from '@/domains/input-routing';
 import { pocketService, useDotNsTld } from '@/domains/product';
+import { inputModalityService } from '../service';
 
 type Props = {
   onDecoded: (text: string) => void;
@@ -164,19 +165,25 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
   const routed = routingUseCase.resolveInput(decoded, tld);
   const pocketLink = pocketService.parsePocketLink(decoded);
 
+  const productId = pocketLink?.action === 'add' ? pocketLink.productId : routed.type === 'query' ? '' : routed.productId;
   let consequence: string;
 
-  if (pocketLink === null) {
-    consequence =
-      routed.type === 'query'
-        ? t('feature.inputModality.scanWillAsk')
-        : t('feature.inputModality.scanWillOpen', { productId: routed.productId });
-  } else if (pocketLink.action === 'add') {
-    consequence = t('feature.inputModality.scanWillAddPocketCard', { productId: pocketLink.productId });
-  } else if (pocketLink.action === 'collection') {
-    consequence = t('feature.inputModality.scanWillOpenPocket');
-  } else {
-    consequence = t('feature.inputModality.scanPocketLinkUnsupported');
+  switch (inputModalityService.scanConsequence(routed, pocketLink)) {
+    case 'ask':
+      consequence = t('feature.inputModality.scanWillAsk');
+      break;
+    case 'open':
+      consequence = t('feature.inputModality.scanWillOpen', { productId });
+      break;
+    case 'add-pocket-card':
+      consequence = t('feature.inputModality.scanWillAddPocketCard', { productId });
+      break;
+    case 'open-pocket':
+      consequence = t('feature.inputModality.scanWillOpenPocket');
+      break;
+    case 'pocket-link-unsupported':
+      consequence = t('feature.inputModality.scanPocketLinkUnsupported');
+      break;
   }
 
   return (

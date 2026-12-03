@@ -146,9 +146,10 @@ afterEach(() => {
 
 describe('PocketCardItem', () => {
   it('keeps the placeholder while the face has not drawn', async () => {
-    setUp();
+    const { provider } = setUp();
     renderCard('loyalty');
 
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
     expect(await screen.findAllByText('Loyalty')).toHaveLength(2);
     expect(screen.queryByText('This card could not be drawn')).toBeNull();
   });

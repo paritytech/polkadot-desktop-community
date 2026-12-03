@@ -100,6 +100,7 @@ The product's worker may offer cards for the user's Pocket. The module is `pocke
 - **Collection** — the set of cards the host stores for the user; it survives restarts.
 - **Pocket link** — a URL whose host is `pocket`.
 - **Add link** — the Pocket link with the `add` action. Its card id is screened like a declared card id.
+- **Collection link** — the Pocket link with no path (`polkadotapp://pocket`); it opens the Pocket and ignores its arguments.
 - **Preview** — the static face a definition's `preview` path names inside the worker archive.
 - **Offer** — a card the host has checked and is ready to show in the approval dialog.
 

@@ -1,6 +1,6 @@
 import { pathnameMatchesSegment } from '@/shared/utils';
-import { type RankedCandidate } from '@/domains/input-routing';
-import { type PersistedProduct, productService } from '@/domains/product';
+import { type RankedCandidate, type RoutedInput } from '@/domains/input-routing';
+import { type PersistedProduct, type PocketLink, productService } from '@/domains/product';
 
 import { type CandidateGroup, type DraftAttachment } from './types';
 
@@ -140,7 +140,27 @@ function ghostSuffix(input: string, tld: string): string {
   return tld;
 }
 
+type ScanConsequence = 'ask' | 'open' | 'add-pocket-card' | 'open-pocket' | 'pocket-link-unsupported';
+
+/**
+ * What accepting a scanned string will do. A Pocket link wins over the routing result: the host handles it itself.
+ * The switch has a case per link variant, so a new variant fails typecheck here.
+ */
+function scanConsequence(routed: RoutedInput, pocketLink: PocketLink | null): ScanConsequence {
+  if (pocketLink === null) return routed.type === 'query' ? 'ask' : 'open';
+
+  switch (pocketLink.action) {
+    case 'add':
+      return 'add-pocket-card';
+    case 'collection':
+      return 'open-pocket';
+    case 'unsupported':
+      return 'pocket-link-unsupported';
+  }
+}
+
 export const inputModalityService = {
+  scanConsequence,
   hasPreview,
   installedAmong,
   suggestProducts,

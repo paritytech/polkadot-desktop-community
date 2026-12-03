@@ -10,8 +10,8 @@ import { pocketPopoverOpen } from '../state/pocketPopover';
 import { AddPocketCardDialog } from './AddPocketCardDialog';
 
 /**
- * Turns every Pocket link the app receives into the approval dialog, or a toast saying why there is none.
- * Renders nothing.
+ * Turns every Pocket link the app receives into the Pocket popover (the bare link), the approval dialog (an add
+ * link), or a toast saying why there is none. Renders nothing.
  */
 export const PocketLinkBinding = () => {
   const { t } = useTranslation();
