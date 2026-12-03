@@ -1,4 +1,12 @@
-import { type DragEndEvent, DndContext, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core';
+import {
+  type DragEndEvent,
+  type DragStartEvent,
+  DndContext,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import { SortableContext, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
 import { useRef, useState } from 'react';
 
@@ -28,12 +36,13 @@ type PendingOrder = {
 
 type FavoriteItemProps = {
   itemId: string;
+  isDragging: boolean;
   isMenuOpen: boolean;
   onMenuOpenChange: (itemId: string, open: boolean) => void;
   onOpen: (itemId: string) => void;
 };
 
-const FavoriteItem = ({ itemId, isMenuOpen, onMenuOpenChange, onOpen }: FavoriteItemProps) => {
+const FavoriteItem = ({ itemId, isDragging, isMenuOpen, onMenuOpenChange, onOpen }: FavoriteItemProps) => {
   const { t } = useTranslation();
 
   const handleOpen = () => {
@@ -59,7 +68,8 @@ const FavoriteItem = ({ itemId, isMenuOpen, onMenuOpenChange, onOpen }: Favorite
         <span
           className={cnTw(
             'absolute end-1 top-0 flex transition-opacity motion-reduce:transition-none',
-            isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover/favorite:opacity-100 focus-within:opacity-100',
+            isMenuOpen && 'opacity-100',
+            !isMenuOpen && (isDragging ? 'opacity-0' : 'opacity-0 group-hover/favorite:opacity-100 focus-within:opacity-100'),
           )}
         >
           <DropdownMenu.Trigger asChild>
@@ -118,6 +128,7 @@ type Props = {
 export const FavoritesLine = ({ ids }: Props) => {
   const { ref, width } = useElementSize<HTMLDivElement>();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingOrder | null>(null);
   const suppressOpenRef = useRef(false);
 
@@ -146,13 +157,15 @@ export const FavoritesLine = ({ ids }: Props) => {
 
   // The click that ends a drag lands after the drop; the open stays suppressed until it has passed.
   const releaseOpen = () => {
+    setDraggingId(null);
     setTimeout(() => {
       suppressOpenRef.current = false;
     }, 0);
   };
 
-  const handleDragStart = () => {
+  const handleDragStart = ({ active }: DragStartEvent) => {
     suppressOpenRef.current = true;
+    setDraggingId(String(active.id));
     setOpenMenuId(null);
   };
 
@@ -186,6 +199,7 @@ export const FavoritesLine = ({ ids }: Props) => {
             <SortableFavorite key={itemId} itemId={itemId}>
               <FavoriteItem
                 itemId={itemId}
+                isDragging={draggingId === itemId}
                 isMenuOpen={openMenuId === itemId}
                 onMenuOpenChange={handleMenuOpenChange}
                 onOpen={handleOpen}
