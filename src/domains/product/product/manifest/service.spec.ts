@@ -141,6 +141,31 @@ describe('parseExecutableManifest', () => {
     });
   });
 
+  it('parses a worker manifest that declares only includes.pocket', () => {
+    const raw = JSON.stringify({
+      $v: 1,
+      kind: 'worker',
+      appVersion: [1, 0, 0],
+      entrypoint: 'index.js',
+      includes: { pocket: true },
+    });
+    expect(manifestService.parseExecutableManifest(raw, 'worker')).toMatchObject({
+      includes: { chat: false, pocket: true },
+    });
+  });
+
+  it('keeps a malformed pocket section without failing the worker', () => {
+    const raw = JSON.stringify({
+      $v: 1,
+      kind: 'worker',
+      appVersion: [1, 0, 0],
+      entrypoint: 'index.js',
+      includes: { pocket: true },
+      pocket: { cards: 7 },
+    });
+    expect(manifestService.parseExecutableManifest(raw, 'worker')).toMatchObject({ pocket: { cards: 7 } });
+  });
+
   it('rejects manifest whose kind does not match the subname (app under worker subname)', () => {
     const raw = JSON.stringify({ $v: 1, kind: 'app', appVersion: [1, 0, 0] });
     expect(manifestService.parseExecutableManifest(raw, 'worker')).toBeNull();

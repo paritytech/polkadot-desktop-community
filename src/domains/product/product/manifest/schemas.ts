@@ -69,9 +69,9 @@ export const widgetManifestSchema = v.object({
 export type WidgetManifest = v.InferOutput<typeof widgetManifestSchema>;
 
 // Worker manifest — background JS process. `includes` declares which user-facing
-// surfaces it serves. Both `chat` and `pocket` may be false: such a worker
-// exposes no Pocket/Chat affordance and runs purely as background logic, but
-// still launches — so neither flag is required.
+// surfaces it serves. Both flags are optional and default to `false`: a worker
+// that declares neither exposes no Pocket/Chat affordance and runs purely as
+// background logic, but still launches (RFC pocket-modality § Adding a card).
 // RFC-0024 § Declaring what a worker accepts. Optional: a worker without it
 // receives no queries at all and still serves whatever `includes` declares, so
 // every manifest published before this key stays valid. The declaration names
@@ -99,9 +99,11 @@ export const workerManifestSchema = v.object({
   kind: v.literal('worker'),
   entrypoint: v.string(),
   includes: v.object({
-    chat: v.boolean(),
-    pocket: v.boolean(),
+    chat: v.optional(v.boolean(), false),
+    pocket: v.optional(v.boolean(), false),
   }),
+  // Kept raw so a malformed section never drops the worker; `pocketService.pocketCardsOf` applies its shape and every rule.
+  pocket: v.optional(v.unknown()),
   query: v.optional(workerQuerySchema),
 });
 
