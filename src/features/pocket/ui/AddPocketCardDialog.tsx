@@ -55,7 +55,10 @@ export const AddPocketCardDialog = ({ offer, onClose }: Props) => {
             {t('feature.pocket.addCard.description', { product: offer.product.displayName })}
           </Dialog.Description>
         </SurfaceHeader.Root>
-        <div className="w-full rounded-lg border border-stroke-primary p-3">
+        <div
+          data-fixed-theme="berlin-dark"
+          className="w-full rounded-lg border border-stroke-primary bg-bg-surface-main p-3 text-fg-primary"
+        >
           <RendererTree productId={offer.product.baseName} subscribe={subscribe} onAction={ignoreAction} />
         </div>
         <Dialog.Footer>
