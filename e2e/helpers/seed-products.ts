@@ -50,7 +50,6 @@ const APP_DB_NAME = 'polkadot-desktop-app-v1';
 // instead of as three silently empty test assertions.
 const RECENTS_LS_KEY = `polkadot_${RECENT_PRODUCTS_STORAGE_KEY}_value`;
 
-const MAX_WIDGET_WIDTH = 4;
 const MAX_WIDGET_HEIGHT = 8;
 
 export type SeedProductSpec = {
@@ -91,8 +90,6 @@ type DashboardCardRecord = {
   y: number;
   w: number;
   h: number;
-  minW: number;
-  maxW: number;
   minH: number;
   maxH: number;
   resizeHandles: string[];
@@ -138,10 +135,8 @@ function buildWidgetCard(productId: string): DashboardCardRecord {
     i: productId,
     x: 0,
     y: 0,
-    w: 2,
+    w: 1,
     h: 4,
-    minW: 1,
-    maxW: MAX_WIDGET_WIDTH,
     minH: 4,
     maxH: MAX_WIDGET_HEIGHT,
     resizeHandles: ['s', 'w', 'e', 'n', 'sw', 'nw', 'se', 'ne'],

@@ -55,7 +55,7 @@ on result upload.
 14706 | + | TC-3.1.2 Empty dashboard shows empty state with Add Widget CTA
 14707 | + | TC-3.1.3 Home button returns to dashboard page 1
 14708 | - | TC-3.1.4 Pagination dots switch dashboard pages — pages removed: the dashboard is one board
-14709 | + | TC-3.1.5 Dashboard scrolls/paginates on small window width
+14709 | - | TC-3.1.5 Dashboard scrolls/paginates on small window width — the columns fill the window: the dashboard never scrolls sideways
 14710 | - | TC-3.1.6 Cross-page widget drag creates a provisional trailing page — pages removed: the dashboard is one board
 14711 | + | TC-3.2.1 Open Add Widget modal from toolbar
 14712 | + | TC-3.2.2 Add Widget modal lists only widget-capable products not already in a folder

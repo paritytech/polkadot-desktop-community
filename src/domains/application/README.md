@@ -123,9 +123,10 @@ trust boundary, and an unknown palette must not reach the UI kit.
   `items` array is the single placement for their children: index _n_ is cell _n_. There is no per-child coordinate, so a
   child can only be moved relative to its siblings, and every surface rendering the folder (the dashboard widget, the
   fullscreen SPA) reads and writes that one order via `foldersUseCase.reorderFolderItems`.
-- **Widget size** — A `(width, height)` pair from the constrained grid (`MAX_WIDGET_WIDTH`, `MAX_WIDGET_HEIGHT`).
-  Variants like `WidgetSizeIconVariant` drive icon-only fallbacks at small sizes.
-- **Widget size hints** (`WidgetSizeHints`) — the set of sizes a widget declares it supports, as `{ height, width? }`.
+- **Widget size** — A card's `{ w, h }` footprint on the board; `w` is always `CARD_WIDTH` (the domain narrows any wider
+  card it reads, places or resizes) and `h` is one of the size variants `WidgetSizeIconVariant` (small, medium, large: 2, 4
+  and 8 rows).
+- **Widget size hints** (`WidgetSizeHints`) — the set of sizes a widget declares it supports, as `{ height }` of size ids 1, 2 and 4. A manifest's `width` and a `0` height are not read.
   `dashboardLayoutService.sizeHintsToVariants` / `sizeHintsToLayoutRules` interpret these into this domain's variants and
   resize bounds. This is the dashboard's own input contract — the product manifest happens to produce a compatible shape, but
   the `manifest` concept itself stays in `@/domains/product`; features bridge the two.
