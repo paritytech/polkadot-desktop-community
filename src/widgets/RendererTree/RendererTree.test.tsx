@@ -272,7 +272,7 @@ describe('RendererTree', () => {
 
       const root = rootNode(container);
       expect(root).toHaveStyle({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '-2px', borderRadius: '8px' });
-      expect(root.style.outlineColor).toBe('var(--fg-primary)');
+      expect(root.style.outlineColor).toBe('var(--ds-fg-primary)');
       expect(root.style.borderWidth).toBe('');
     });
 
@@ -283,7 +283,7 @@ describe('RendererTree', () => {
 
       const root = rootNode(container);
       expect(root).toHaveStyle({ overflow: 'hidden', borderRadius: '9999px' });
-      expect(root.style.backgroundColor).toBe('var(--bg-surface-container)');
+      expect(root.style.backgroundColor).toBe('var(--ds-bg-surface-container)');
     });
 
     // The background comes first, so a plain "last one wins" fails here.
@@ -451,7 +451,7 @@ describe('RendererTree', () => {
 
       const element = screen.getByText('hi');
       expect(element).toHaveClass('text-base');
-      expect(element.style.color).toBe('var(--fg-primary)');
+      expect(element.style.color).toBe('var(--ds-fg-primary)');
     });
 
     it('draws only the text runs of a Text', () => {

@@ -9,19 +9,17 @@ import {
 } from '@parity/truapi';
 import { type CSSProperties } from 'react';
 
-// v0.8 migrated the custom-renderer design tokens to the hierarchical design-system scale.
-// The on-wire variant order is unchanged — these are TypeScript-level identifier renames, so
-// each new token keeps the CSS variable its v0.7 predecessor mapped to.
+// A product's colour takes the design-system token of the same name, as iOS's `WidgetDesignTokenResolver` pairs them.
 export const COLOR_TOKEN_CSS: Record<ColorToken, string> = {
-  FgPrimary: 'var(--fg-primary)',
-  FgSecondary: 'var(--fg-secondary)',
-  FgTertiary: 'var(--fg-tertiary)',
-  BgSurfaceMain: 'var(--bg-surface-main)',
-  BgSurfaceContainer: 'var(--bg-surface-container)',
-  BgSurfaceNested: 'var(--chrome-surface-nested)',
-  FgError: 'var(--fg-error)',
-  FgSuccess: 'var(--fg-success)',
-  FgWarning: 'var(--fg-warning)',
+  FgPrimary: 'var(--ds-fg-primary)',
+  FgSecondary: 'var(--ds-fg-secondary)',
+  FgTertiary: 'var(--ds-fg-tertiary)',
+  BgSurfaceMain: 'var(--ds-bg-surface-main)',
+  BgSurfaceContainer: 'var(--ds-bg-surface-container)',
+  BgSurfaceNested: 'var(--ds-bg-surface-nested)',
+  FgError: 'var(--ds-fg-error)',
+  FgSuccess: 'var(--ds-fg-success)',
+  FgWarning: 'var(--ds-fg-warning)',
 };
 
 export const ARRANGEMENT_TO_JUSTIFY: Record<Arrangement, string> = {

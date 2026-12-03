@@ -1,6 +1,7 @@
 @import '@fontsource-variable/geist/wght.css';
 @import 'tailwindcss';
 @import './shared/theme/chrome.css';
+@import './shared/theme/designSystem.css';
 
 @config '../tailwind.config.ts';
 
