@@ -1,3 +1,4 @@
+import { type RendererNode } from '@parity/truapi';
 import { describe, expect, it } from 'vitest';
 
 import { type WorkerExecutable } from '../product/manifest/types';
@@ -312,5 +313,21 @@ describe('inCollectionOrder', () => {
     pocketService.inCollectionOrder(entries);
 
     expect(entries.map(entry => entry.cardId)).toEqual(['b', 'a']);
+  });
+});
+
+describe('pocketService.encodeFace and decodeFace', () => {
+  it('round-trips a face', () => {
+    const face: RendererNode = {
+      tag: 'Text',
+      value: { modifiers: [], props: {}, children: [{ tag: 'String', value: { text: 'Loyalty' } }] },
+    };
+
+    expect(pocketService.decodeFace(pocketService.encodeFace(face))).toEqual(face);
+  });
+
+  it('reads bytes that are not a face as null', () => {
+    expect(pocketService.decodeFace(new Uint8Array([0xff]))).toBeNull();
+    expect(pocketService.decodeFace(new Uint8Array())).toBeNull();
   });
 });

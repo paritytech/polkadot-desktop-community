@@ -25,3 +25,13 @@ export type PocketCardOfferOutcome =
   | { status: 'no-cards'; productName: string }
   | { status: 'unknown-card'; productName: string; cardId: string }
   | { status: 'preview-unavailable' };
+
+/** The side of a card a face shows. */
+export type PocketCardSide = 'front' | 'back';
+
+/** Which face of which card of which product: the key a kept face is stored under. */
+export type PocketFaceKey = { productId: string; cardId: string; side: PocketCardSide };
+
+/** The result of fetching and parsing a card's preview face: the face, or why there is none. */
+export type PocketFacePreviewResult =
+  { status: 'parsed'; face: RendererNode } | { status: 'fetch-failed' } | { status: 'too-large' } | { status: 'invalid-face' };

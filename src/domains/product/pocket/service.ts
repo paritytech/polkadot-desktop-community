@@ -1,3 +1,4 @@
+import { RendererNode } from '@parity/truapi';
 import * as v from 'valibot';
 
 import { type WorkerExecutable } from '../product/manifest/types';
@@ -137,6 +138,18 @@ function inCollectionOrder(entries: PocketCardEntry[]): PocketCardEntry[] {
   return entries.toSorted((left, right) => left.addedAt - right.addedAt);
 }
 
+function encodeFace(face: RendererNode): Uint8Array {
+  return RendererNode.enc(face);
+}
+
+function decodeFace(bytes: Uint8Array): RendererNode | null {
+  try {
+    return RendererNode.dec(bytes);
+  } catch {
+    return null;
+  }
+}
+
 export const pocketService = {
   pocketCardsOf,
   cardDefinitionOf,
@@ -144,4 +157,6 @@ export const pocketService = {
   isDroppedPolkadotAppUrl,
   normalizeCardId,
   inCollectionOrder,
+  encodeFace,
+  decodeFace,
 };
