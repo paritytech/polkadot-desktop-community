@@ -40,11 +40,14 @@ export const RendererButton = ({ text, variant, enabled, loading, onPress }: Pro
     type="button"
     disabled={!enabled || loading}
     aria-label={loading ? text : undefined}
-    className={cnTw('grid h-11 w-full place-items-center rounded-xl px-6 active:opacity-50', variantClassName(variant, enabled))}
+    className={cnTw(
+      'grid h-11 w-full place-content-center place-items-center rounded-xl px-6 active:opacity-50',
+      variantClassName(variant, enabled),
+    )}
     style={TYPOGRAPHY_STYLE.BodyLargeRegular}
     onClick={onPress}
   >
-    <span className={cnTw('col-start-1 row-start-1 text-center', loading && 'opacity-0')}>{text}</span>
+    <span className={cnTw('col-start-1 row-start-1 min-w-0 text-center wrap-break-word', loading && 'opacity-0')}>{text}</span>
     {loading && <LoaderCircleIcon className="col-start-1 row-start-1 size-5 animate-spin" />}
   </button>
 );
