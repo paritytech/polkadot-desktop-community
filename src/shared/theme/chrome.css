@@ -8,8 +8,8 @@
  */
 
 /*
- * A subtree marked data-fixed-theme="berlin-dark" is drawn in the Berlin dark palette whatever theme and mode the user
- * picked, as the Pocket RFC asks for card faces. The four blocks that declare Berlin and its derived variables join it.
+ * A subtree marked data-fixed-theme="berlin-dark" keeps the Berlin dark palette whatever theme and mode the user picked.
+ * The four blocks that declare Berlin and its derived variables join it.
  */
 :root,
 [data-fixed-theme='berlin-dark'] {
