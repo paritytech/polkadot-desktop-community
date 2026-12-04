@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 
-import { Button, Dialog, EmptyState, Input, Spinner, SurfaceHeader } from '@/shared/components';
+import { Button, Dialog, EmptyState, Input, SurfaceHeader } from '@/shared/components';
 import {
   CircleExclamationPointIcon,
   LayoutGridIcon,
+  LoaderCircleIcon,
   RotateCwIcon,
   SearchIcon,
   SearchXIcon,
@@ -114,7 +115,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
               data-testid={TEST_IDS.addToFavoritesLoading}
               className="flex min-h-40 flex-1 items-center justify-center text-fg-secondary"
             >
-              <Spinner size={48} />
+              <LoaderCircleIcon className="size-6 animate-spin" />
             </div>
           ) : error || tldError ? (
             <EmptyState

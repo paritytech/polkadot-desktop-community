@@ -1,2 +1,2 @@
 export { RendererTree } from './RendererTree';
-export type { ActionHandler, RendererTreeNode, SubscribeToNode } from './types';
+export type { ActionHandler, RenderStatus, RendererTheme, RendererTreeNode, SubscribeToNode } from './types';

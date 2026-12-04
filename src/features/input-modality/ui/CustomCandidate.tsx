@@ -34,5 +34,10 @@ export const CustomCandidate = ({ productId, content }: Props) => {
     [productId],
   );
 
-  return <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} />;
+  return (
+    // The tree draws from the reading text size, and is at most as wide as the phone's 361 px.
+    <div className="w-full max-w-90.25 text-base">
+      <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} />
+    </div>
+  );
 };

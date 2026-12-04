@@ -1,58 +1,41 @@
-import { type Dimensions, type Modifier, type Shape, type TypographyStyle } from '@parity/truapi';
-import { type CSSProperties, type ReactNode, useId } from 'react';
+import { type Dimensions, type Modifier, type Shape } from '@parity/truapi';
+import { type CSSProperties, type ReactNode } from 'react';
 
-import { Button, Input, Label } from '@/shared/components';
-import { LoaderCircleIcon } from '@/shared/icons';
-import { cnTw } from '@/shared/utils';
 import {
   ALIGN_TO_FLEX,
   ARRANGEMENT_TO_JUSTIFY,
+  BASE_FONT_SIZE_PX,
   BLEND_MODE_CSS,
-  BUTTON_VARIANT,
   COLOR_TOKEN_CSS,
   CONTENT_ALIGNMENT,
+  CONTINUOUS_CORNER_RADIUS_SCALE,
+  CONTINUOUS_CORNER_SHAPE,
+  TYPOGRAPHY_SCALE,
+  TYPOGRAPHY_STYLE,
 } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
+import { RendererButton } from './RendererButton';
 import { RendererImage } from './RendererImage';
+import { RendererTextField } from './RendererTextField';
 
-const px = (v: number | bigint) => `${Number(v)}px`;
+// A wire length is px at the base font size. An `em` resolves against the element's own font size, so a `Text`, which
+// sets its own, passes its type size as the base and every other node the tree's.
+const em = (v: number | bigint, base: number) => `${Number(v) / base}em`;
 
-const textEncoder = new TextEncoder();
-
-function shapeToBorderRadius(shape: Shape | undefined): string | undefined {
+function shapeToBorderRadius(shape: Shape | undefined, base: number): string | undefined {
   if (!shape) return undefined;
   // A capsule, as the mobile hosts draw a circle: `50%` makes an ellipse of a node that is not square.
   if (shape.tag === 'Circle') return '9999px';
   if (shape.tag === 'Square') return '0';
 
-  return px(shape.value);
+  return em(Number(shape.value) * CONTINUOUS_CORNER_RADIUS_SCALE, base);
 }
 
 // CSS shorthand order is top/right/bottom/left; the wire names the horizontal pair
 // `end`/`start` and lets each optional side fall back to its opposite.
-function dimensionsToCss({ top, end, bottom, start }: Dimensions): string {
-  return `${px(top)} ${px(end)} ${px(bottom ?? top)} ${px(start ?? end)}`;
-}
-
-function typographyClassName(style: TypographyStyle): string {
-  switch (style) {
-    case 'HeadlineLarge':
-      return cnTw('text-3xl font-bold');
-    case 'TitleMediumRegular':
-      return cnTw('text-lg');
-    case 'BodyLargeRegular':
-      return cnTw('text-base');
-    case 'BodyMediumRegular':
-      return cnTw('text-sm');
-    case 'BodySmallRegular':
-      return cnTw('text-xs');
-    default: {
-      const unhandled: never = style;
-
-      return unhandled;
-    }
-  }
+function dimensionsToCss({ top, end, bottom, start }: Dimensions, base: number): string {
+  return `${em(top, base)} ${em(end, base)} ${em(bottom ?? top, base)} ${em(start ?? end, base)}`;
 }
 
 type FoldedModifiers = { [M in Modifier as M['tag']]?: M['value'] };
@@ -109,18 +92,18 @@ function foldModifiers(modifiers: Modifier[]): FoldedModifiers {
   return folded;
 }
 
-export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSSProperties {
+export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind, base = BASE_FONT_SIZE_PX): CSSProperties {
   const folded = foldModifiers(modifiers);
   // The wire makes a fixed or minimum size the content's, with padding around it;
   // the Tailwind preflight would put the padding inside.
   const style: CSSProperties = { boxSizing: 'content-box' };
 
-  if (folded.Width !== undefined) style.width = px(folded.Width);
-  if (folded.Height !== undefined) style.height = px(folded.Height);
-  if (folded.MinWidth !== undefined) style.minWidth = px(folded.MinWidth);
-  if (folded.MinHeight !== undefined) style.minHeight = px(folded.MinHeight);
-  if (folded.Margin) style.margin = dimensionsToCss(folded.Margin);
-  if (folded.Padding) style.padding = dimensionsToCss(folded.Padding);
+  if (folded.Width !== undefined) style.width = em(folded.Width, base);
+  if (folded.Height !== undefined) style.height = em(folded.Height, base);
+  if (folded.MinWidth !== undefined) style.minWidth = em(folded.MinWidth, base);
+  if (folded.MinHeight !== undefined) style.minHeight = em(folded.MinHeight, base);
+  if (folded.Margin) style.margin = dimensionsToCss(folded.Margin, base);
+  if (folded.Padding) style.padding = dimensionsToCss(folded.Padding, base);
   if (folded.BlendingMode) style.mixBlendMode = BLEND_MODE_CSS[folded.BlendingMode];
 
   if (folded.Opacity !== undefined) {
@@ -138,15 +121,18 @@ export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSS
   // An inset outline: the wire draws a border inside the node, taking no space, where a
   // CSS border would add to its size.
   if (folded.Border) {
-    const width = px(folded.Border.width);
+    const width = em(folded.Border.width, base);
     style.outlineWidth = width;
     style.outlineStyle = 'solid';
     style.outlineColor = COLOR_TOKEN_CSS[folded.Border.color];
     style.outlineOffset = `-${width}`;
   }
 
-  const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape);
-  if (radius) style.borderRadius = radius;
+  const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape, base);
+  if (radius) {
+    style.borderRadius = radius;
+    style.cornerShape = CONTINUOUS_CORNER_SHAPE;
+  }
 
   // A fixed size wins over a fill.
   const fillsWidth = folded.FillWidth === true && folded.Width === undefined;
@@ -167,43 +153,13 @@ export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind): CSS
   return style;
 }
 
-type TextFieldValue = Extract<RendererTreeNode, { tag: 'TextField' }>['value'];
-
-type RendererTextFieldProps = {
-  parent: ParentKind;
-  modifiers: TextFieldValue['modifiers'];
-  props: TextFieldValue['props'];
-  onAction: ActionHandler;
-};
-
-const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextFieldProps) => {
-  const inputId = useId();
-  const valueChangeAction = props.valueChangeAction;
-  return (
-    <div className="flex flex-col gap-1" style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}>
-      {props.label && <Label htmlFor={inputId}>{props.label}</Label>}
-      {/* Uncontrolled, as on iOS: a controlled value would revert each keystroke until the
-          product's next tree arrives, and a later `text` must not overwrite what was typed. */}
-      <Input
-        id={inputId}
-        defaultValue={props.text}
-        placeholder={props.placeholder}
-        disabled={props.enabled === false}
-        onChange={e => {
-          if (valueChangeAction) onAction(valueChangeAction, textEncoder.encode(e.target.value));
-        }}
-      />
-    </div>
-  );
-};
-
 /**
  * One node of a product-authored render tree, as host UI.
  *
  * The tree is a closed vocabulary — the product names layouts and tokens, never
- * markup, styles or URLs — so everything it can express is drawn from the host's
- * own design system here. That is what keeps a product's own drawing inside the
- * host's look and unable to reach past it.
+ * markup, styles or URLs — so everything it can express is drawn here with the
+ * design system's tokens and the widget's own controls. That keeps a product's
+ * drawing inside what the host lets it express.
  */
 export function renderNode(
   node: RendererTreeNode,
@@ -283,11 +239,15 @@ export function renderNode(
     case 'Text': {
       const { modifiers, props, children } = node.value;
       const typography = props.style ?? 'BodyLargeRegular';
-      const style: CSSProperties = { color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'], ...modifiersToStyle(modifiers, parent) };
+      const style: CSSProperties = {
+        ...TYPOGRAPHY_STYLE[typography],
+        color: COLOR_TOKEN_CSS[props.color ?? 'FgPrimary'],
+        ...modifiersToStyle(modifiers, parent, TYPOGRAPHY_SCALE[typography].size),
+      };
       // Only the text runs, as the iOS host draws a `Text`: a nested node has no stack to lay out in.
       const content = children.map(child => (child.tag === 'String' ? child.value.text : '')).join('');
       return (
-        <span key={key} className={typographyClassName(typography)} style={style}>
+        <span key={key} style={style}>
           {content}
         </span>
       );
@@ -295,7 +255,6 @@ export function renderNode(
 
     case 'Button': {
       const { modifiers, props } = node.value;
-      const variant = BUTTON_VARIANT[props.variant ?? 'Primary'];
       const clickAction = props.clickAction;
       // A frame takes the product's size and padding, so they wrap the control instead of
       // resizing it: the control keeps its own height, centred in a taller frame.
@@ -305,15 +264,13 @@ export function renderNode(
           className="grid items-center"
           style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}
         >
-          <Button
-            variant={variant}
-            horizontalSize="fill"
-            disabled={props.enabled === false || props.loading === true}
-            aria-label={props.loading ? props.text : undefined}
-            onClick={clickAction ? () => onAction(clickAction) : undefined}
-          >
-            {props.loading ? <LoaderCircleIcon className="animate-spin" /> : props.text}
-          </Button>
+          <RendererButton
+            text={props.text}
+            variant={props.variant ?? 'Primary'}
+            enabled={props.enabled !== false}
+            loading={props.loading === true}
+            onPress={clickAction ? () => onAction(clickAction) : undefined}
+          />
         </div>
       );
     }

@@ -16,7 +16,7 @@ export const FloatingSurface = ({ inset = 'none', style, ...rest }: FloatingSurf
         'chrome-rim z-50 animate-float-in bg-chrome-surface text-chrome-text shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150 outline-none data-[side=top]:[--float-slide:0.5rem] data-[state=closed]:animate-float-out motion-reduce:[animation-duration:0.01ms] motion-reduce:data-[state=closed]:[animation-duration:0.01ms]',
         inset === 'none' && 'rounded-surface',
         inset === 'menu' && 'min-w-48 overflow-y-auto rounded-surface p-1',
-        inset === 'tip' && 'rounded-surface px-2.5 py-1.5 text-xs',
+        inset === 'tip' && 'rounded-lg px-2.5 py-1.5 text-xs',
       )}
       style={{ ...style, appRegion: 'no-drag' }}
     />

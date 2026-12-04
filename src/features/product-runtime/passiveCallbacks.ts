@@ -8,7 +8,8 @@ import { observableToAsyncIterable } from '@/shared/rxstate';
 import { watchLocale } from '@/shared/translation';
 import { themeUseCase } from '@/domains/application';
 import { ipfsService, ipfsUseCase } from '@/domains/network';
-import { dotNsService, dotNsUseCase, permissionsService } from '@/domains/product';
+import { dotNsService, dotNsUseCase, permissionsService, pocketService } from '@/domains/product';
+import { openPocketLinkSideEffect } from '@/features/pocket';
 
 type PassiveCallbacks = Pick<
   RequiredHostCallbacks,
@@ -42,9 +43,10 @@ export type NavigateToProduct = (params: { identifier: string; route: string | u
 
 /**
  * The six host callbacks that answer without asking the user anything: where a URL
- * opens, how a notification is delivered, what the theme and locale are, whether the
- * OS still allows a device capability the user already granted, and where preimage
- * bytes come from.
+ * opens (a Pocket link in the Pocket, a dotNS URL in the app, anything else in the
+ * system browser), how a notification is delivered, what the theme and locale are,
+ * whether the OS still allows a device capability the user already granted, and where
+ * preimage bytes come from.
  */
 export function createPassiveCallbacks(navigate: NavigateToProduct): PassiveCallbacks {
   return {
@@ -55,6 +57,21 @@ export function createPassiveCallbacks(navigate: NavigateToProduct): PassiveCall
       // not possible anyway — `navigateTo` carries no product, so the host has
       // nothing to check the grant against.
       navigateTo: async url => {
+        const pocketLink = pocketService.parsePocketLink(url);
+
+        if (pocketLink) {
+          void openPocketLinkSideEffect.apply(pocketLink);
+
+          return;
+        }
+
+        // The same rule as an OS-delivered link: `polkadotapp:` is the Pocket's scheme and opens no product.
+        if (pocketService.isDroppedPolkadotAppUrl(url)) {
+          console.warn('[navigation] not a link desktop serves; dropped', url);
+
+          return;
+        }
+
         // Resolved per call rather than captured: the TLD follows the active
         // network, and a stale one silently sends every in-app target to the
         // browser. A non-null parse is already a validated navigation target

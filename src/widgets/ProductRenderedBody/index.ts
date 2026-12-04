@@ -1,0 +1,1 @@
+export { ProductRenderedBody } from './ProductRenderedBody';

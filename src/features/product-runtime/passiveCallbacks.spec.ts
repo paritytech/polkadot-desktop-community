@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { saveLocale } from '@/shared/translation';
 import { themeResource } from '@/domains/application';
+import { openPocketLinkSideEffect } from '@/features/pocket';
 
 const openExternal = vi.fn();
 const scheduleNotification = vi.fn((_request: { text: string }) => Promise.resolve({ ok: true, id: 7 }));
@@ -50,6 +51,52 @@ describe('navigation callback', () => {
     await result.current.navigation.navigateTo('https://example.com');
 
     expect(openExternal).toHaveBeenCalledWith('https://example.com', '_blank');
+  });
+
+  describe('a Pocket link', () => {
+    const openPocketLink = vi.fn();
+    const handler = { available: () => true, body: openPocketLink };
+
+    beforeEach(() => {
+      openPocketLink.mockClear();
+      openPocketLinkSideEffect.registerHandler(handler);
+    });
+
+    afterEach(() => {
+      openPocketLinkSideEffect.removeHandler(handler);
+    });
+
+    it('goes to the Pocket instead of the router or the system browser', async () => {
+      const result = { current: createPassiveCallbacks(navigateMock) };
+
+      await result.current.navigation.navigateTo('polkadotapp://pocket/add?product=game.dot&card=loyalty');
+
+      expect(openPocketLink).toHaveBeenCalledWith({ action: 'add', productId: 'game.dot', cardId: 'loyalty' });
+      expect(navigateMock).not.toHaveBeenCalled();
+      expect(openExternal).not.toHaveBeenCalled();
+    });
+
+    it('goes to the Pocket when desktop cannot serve its action', async () => {
+      const result = { current: createPassiveCallbacks(navigateMock) };
+
+      await result.current.navigation.navigateTo('polkadotapp://pocket/remove');
+
+      expect(openPocketLink).toHaveBeenCalledWith({ action: 'unsupported' });
+      expect(navigateMock).not.toHaveBeenCalled();
+      expect(openExternal).not.toHaveBeenCalled();
+    });
+
+    it.each(['polkadotapp://game.dot/page', 'PolkadotApp://game.dot/page'])('drops %s, not a Pocket link', async url => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const result = { current: createPassiveCallbacks(navigateMock) };
+
+      await result.current.navigation.navigateTo(url);
+
+      expect(openPocketLink).not.toHaveBeenCalled();
+      expect(navigateMock).not.toHaveBeenCalled();
+      expect(openExternal).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
   });
 });
 

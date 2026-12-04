@@ -34,6 +34,34 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Open' })).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('draws a panel 356 px wide by default', async () => {
+    render(
+      <Popover.Root open>
+        <Popover.Content>
+          <Popover.Panel data-testid="panel">Body</Popover.Panel>
+        </Popover.Content>
+      </Popover.Root>,
+    );
+
+    expect(await screen.findByTestId('panel')).toHaveClass('w-89');
+  });
+
+  it('draws a panel 384 px wide at `lg`', async () => {
+    render(
+      <Popover.Root open>
+        <Popover.Content>
+          <Popover.Panel data-testid="panel" width="lg">
+            Body
+          </Popover.Panel>
+        </Popover.Content>
+      </Popover.Root>,
+    );
+    const panel = await screen.findByTestId('panel');
+
+    expect(panel).toHaveClass('w-96');
+    expect(panel).not.toHaveClass('w-89');
+  });
+
   it('closes on Escape', async () => {
     const user = userEvent.setup();
     renderPopover();

@@ -6,12 +6,12 @@ import { CheckCheckIcon, CheckIcon, ClockIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { type ChatMessage, type ChatMessageStatus, type ReactionAggregate } from '@/domains/chat';
+import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 import { chatService } from '../../service';
 import { getMessagePreview, getPlainText } from '../helpers/message';
 
 import { AttachmentRenderer } from './AttachmentRenderer';
 import { MessageText } from './MessageText';
-import { ProductRenderedBody } from './ProductRenderedBody';
 import { QuotedMessage } from './QuotedMessage';
 import { ReactionPills } from './ReactionPills';
 
@@ -89,7 +89,9 @@ export const MessageBubble = ({
 
   if (message.content.type === 'custom' && renderContext) {
     return (
-      <div className="relative" onContextMenu={onContextMenu}>
+      // The tree draws from the reading text size, and is at most as wide as the phone's 361 px. The message fills its
+      // box with its content leading, as iOS's ProductWidgetChatView does.
+      <div className="relative w-full max-w-90.25 text-base" onContextMenu={onContextMenu}>
         <ProductRenderedBody productId={productId} context={renderContext} payload={message.content.payload} />
         {reactions.length > 0 && (
           <div className="absolute start-3 -bottom-6">

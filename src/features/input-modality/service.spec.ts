@@ -5,7 +5,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { type RankedCandidate } from '@/domains/input-routing';
+import { type RankedCandidate, type RoutedInput } from '@/domains/input-routing';
+import { type PocketLink } from '@/domains/product';
 
 import { inputModalityService } from './service';
 
@@ -198,5 +199,20 @@ describe('groupByProduct', () => {
 
   it('has no groups when nothing answered', () => {
     expect(inputModalityService.groupByProduct([])).toEqual([]);
+  });
+});
+
+describe('scanConsequence', () => {
+  const query: RoutedInput = { type: 'query', query: { type: 'text', text: 'send 5 DOT' } };
+  const app: RoutedInput = { type: 'app', productId: 'wallet', path: '/' };
+
+  it.each<[string, RoutedInput, PocketLink | null, ReturnType<typeof inputModalityService.scanConsequence>]>([
+    ['a query', query, null, { kind: 'ask' }],
+    ['a product', app, null, { kind: 'open', productId: 'wallet' }],
+    ['an add link', app, { action: 'add', productId: 'game', cardId: 'loyalty' }, { kind: 'add-pocket-card', productId: 'game' }],
+    ['the bare collection link', app, { action: 'collection' }, { kind: 'open-pocket' }],
+    ['an unsupported link', app, { action: 'unsupported' }, { kind: 'pocket-link-unsupported' }],
+  ])('shows the consequence of %s', (_name, routed, pocketLink, expected) => {
+    expect(inputModalityService.scanConsequence(routed, pocketLink)).toEqual(expected);
   });
 });

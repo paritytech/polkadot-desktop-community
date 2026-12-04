@@ -5,7 +5,8 @@ import { Button } from '@/shared/components';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { routingUseCase } from '@/domains/input-routing';
-import { useDotNsTld } from '@/domains/product';
+import { pocketService, useDotNsTld } from '@/domains/product';
+import { inputModalityService } from '../service';
 
 type Props = {
   onDecoded: (text: string) => void;
@@ -162,6 +163,28 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
   const { t } = useTranslation();
   const { data: tld } = useDotNsTld();
   const routed = routingUseCase.resolveInput(decoded, tld);
+  const pocketLink = pocketService.parsePocketLink(decoded);
+
+  const scan = inputModalityService.scanConsequence(routed, pocketLink);
+  let consequence: string;
+
+  switch (scan.kind) {
+    case 'ask':
+      consequence = t('feature.inputModality.scanWillAsk');
+      break;
+    case 'open':
+      consequence = t('feature.inputModality.scanWillOpen', { productId: scan.productId });
+      break;
+    case 'add-pocket-card':
+      consequence = t('feature.inputModality.scanWillAddPocketCard', { productId: scan.productId });
+      break;
+    case 'open-pocket':
+      consequence = t('feature.inputModality.scanWillOpenPocket');
+      break;
+    case 'pocket-link-unsupported':
+      consequence = t('feature.inputModality.scanPocketLinkUnsupported');
+      break;
+  }
 
   return (
     // Opaque, not translucent: the string underneath has to be read exactly, and
@@ -170,11 +193,7 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
     <div className="chrome-rim flex w-full flex-col gap-3 rounded-surface bg-chrome-surface p-5 shadow-chrome-pop">
       <span className="text-xs text-fg-secondary">{t('feature.inputModality.scanPrompt')}</span>
       <span className="font-mono text-sm break-all text-fg-primary">{decoded}</span>
-      <span className="text-sm text-fg-secondary">
-        {routed.type === 'query'
-          ? t('feature.inputModality.scanWillAsk')
-          : t('feature.inputModality.scanWillOpen', { productId: routed.productId })}
-      </span>
+      <span className="text-sm text-fg-secondary">{consequence}</span>
     </div>
   );
 };

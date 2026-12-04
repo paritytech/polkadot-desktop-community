@@ -3,8 +3,7 @@ import { useMemo } from 'react';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { type RoomFooter } from '@/domains/chat';
-
-import { ProductRenderedBody } from './ProductRenderedBody';
+import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 
 type Props = {
   roomId: string;
@@ -18,7 +17,8 @@ export const RoomFooterCard = ({ roomId, footer }: Props) => {
   );
 
   return (
-    <div data-testid={TEST_IDS.chatRoomFooterCard}>
+    // The tree draws from the reading text size, and is at most as wide as the phone's 361 px.
+    <div data-testid={TEST_IDS.chatRoomFooterCard} className="w-full max-w-90.25 text-base">
       <ProductRenderedBody productId={footer.productId} context={context} payload={footer.payload} />
     </div>
   );

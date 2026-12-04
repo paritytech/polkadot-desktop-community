@@ -115,3 +115,19 @@ export { dotNsTldResource } from './dotns/resource';
 export { executableCacheResource } from './product/executable-cache/resource';
 export { liveExecutableResource } from './product/manifest/resource';
 export { chainResolveResource } from './product/resource';
+
+// The user's Pocket collection: the cards a product offers and the user added.
+export type { PocketCardDefinition } from './pocket/schemas';
+export type {
+  PocketCardEntry,
+  PocketCardOffer,
+  PocketCardOfferOutcome,
+  PocketCardSide,
+  PocketFaceKey,
+  PocketFacePreviewResult,
+  PocketLink,
+} from './pocket/types';
+export { pocketService } from './pocket/service';
+export { pocketUseCase } from './$usecase/pocket';
+export { useKeptPocketFace, usePocketCards } from './pocket/hooks';
+export { useAddPocketCard, usePreviewPocketFace, useRemovePocketCard } from './$usecase/pocket.hooks';

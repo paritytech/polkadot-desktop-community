@@ -7,6 +7,8 @@ import {
   type DeclinedUpdateRow,
   type DotnsNameListRow,
   type LightClientDatabaseRow,
+  type PocketCardRow,
+  type PocketFaceRow,
   type ProductExecutableCacheRow,
   type ProductPermissionsRow,
   type ProductRow,
@@ -121,6 +123,13 @@ dexie.version(15).stores({ lightClientDatabases: null, lightClientStackDatabases
 // resumes from on the next sync. No `.upgrade()` — a brand-new store has nothing to migrate. The rows are disposable:
 // losing one costs a full sync of that deployment's names.
 dexie.version(16).stores({ dotnsNameLists: 'id' });
+// v17: additive store for the cards in the user's Pocket, keyed by product and card. No `.upgrade()` — a brand-new
+// store has nothing to migrate.
+dexie.version(17).stores({ pocketCards: '[productId+cardId], productId' });
+// v18: additive store for the kept faces of Pocket cards, one row per product, card and side. Faces sit apart from
+// `pocketCards` so a face write does not wake observers of the collection. No `.upgrade()` — a brand-new store has
+// nothing to migrate.
+dexie.version(18).stores({ pocketFaces: '[productId+cardId+side], [productId+cardId]' });
 
 export const appDatabase = dexie;
 
@@ -134,6 +143,8 @@ export const database = {
   themeSettings: dexie.table<ThemeSettingsRow, string>('themeSettings'),
   lightClientStackDatabases: dexie.table<LightClientDatabaseRow, [string, string]>('lightClientStackDatabases'),
   dotnsNameLists: dexie.table<DotnsNameListRow, string>('dotnsNameLists'),
+  pocketCards: dexie.table<PocketCardRow, [string, string]>('pocketCards'),
+  pocketFaces: dexie.table<PocketFaceRow, [string, string, PocketFaceRow['side']]>('pocketFaces'),
 };
 
 export type AppTable<T> = Table<T, string>;

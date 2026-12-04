@@ -4,6 +4,7 @@ import { createChainCallbacks } from './chainCallbacks';
 import { createChatCallbacks } from './chatCallbacks';
 import { createProductOperationsCallbacks } from './operationCallbacks';
 import { createPassiveCallbacks } from './passiveCallbacks';
+import { createPocketCallbacks } from './pocketCallbacks';
 import { createCoreStorageCallbacks, createProductStorageCallbacks } from './storageCallbacks';
 
 import { router } from '@/router';
@@ -42,6 +43,7 @@ export function createHostCallbacks({ prompts, onAuthState }: Deps): RequiredHos
     ...createCoreStorageCallbacks(),
     ...createProductStorageCallbacks(),
     ...createProductOperationsCallbacks(),
+    ...createPocketCallbacks(),
     ...prompts,
     auth: { authStateChanged: onAuthState },
   };

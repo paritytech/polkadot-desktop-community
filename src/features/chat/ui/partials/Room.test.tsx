@@ -146,7 +146,9 @@ describe('Room', () => {
       makeSession(of({ type: 'card', productId: 'coinflip.dot', messageType: 'scoreboard', payload: new Uint8Array([1]) })),
     );
 
-    expect(await screen.findByTestId(TEST_IDS.chatRoomFooterCard)).toBeInTheDocument();
+    const footerCard = await screen.findByTestId(TEST_IDS.chatRoomFooterCard);
+    expect(footerCard).toBeInTheDocument();
+    expect(footerCard).toHaveClass('w-full', 'max-w-90.25', 'text-base');
     expect(screen.queryByTestId(TEST_IDS.chatMessageInput)).toBeNull();
   });
 

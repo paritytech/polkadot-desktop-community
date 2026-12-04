@@ -24,6 +24,7 @@ Import-direction is ESLint-enforced (see above). These remain because a linter c
 
 - **major** — Business logic that mentions a specific entity (account, chain, product, message, tab) placed in a feature instead of a domain. ("Always check whether the change belongs in a domain before touching a feature.")
 - **major** — A piece of code whose _role_ crosses two rows of the artifact table — legal imports, wrong home (e.g. a mutation composing a use case living in `resource.ts`). (Deep cross-layer imports bypassing `index.ts` are already ESLint-caught.)
+- **major** — A new domain for entities that exist only through another domain's entity (keyed by its id, defined by its data), instead of a module of that domain (`code-placement.md` § Which layer?, "A module of an existing domain before a new domain").
 - **major** — Single-feature transient state (wizard step, draft, dropdown) placed in an aggregate instead of `features/{feature}/state/`.
 - **minor** — An "aggregate" whose only public surface is a `Subject` / `RxEvent` — not an aggregate; use `createSideEffect` or keep it feature-local.
 - **major** — UI presentation vocabulary inside a domain (`project-structure.md` § Anti-patterns #8): a domain `service`/`resource`/`types` naming a UI widget (`banner`, `badge`, `toast`), encoding a visibility decision (`null`/absent = "hidden"), or mapping copy/icons. The domain exposes a semantic state; the feature maps it to presentation.

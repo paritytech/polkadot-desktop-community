@@ -1,6 +1,8 @@
 @import '@fontsource-variable/geist/wght.css';
 @import 'tailwindcss';
 @import './shared/theme/chrome.css';
+@import './shared/theme/designSystem.css';
+@import './shared/theme/designSystemFonts.css';
 
 @config '../tailwind.config.ts';
 
@@ -14,7 +16,7 @@
   --spacing-control: 2rem;
   --spacing-control-sm: 1.5rem;
 
-  /* The radius of every surface: the panes in the page and the floating layers, tooltips included. */
+  /* The radius of every surface: the panes in the page and the floating layers. A tooltip, a single line of text, rounds less (`rounded-lg`). */
   --radius-surface: 1rem;
 
   /* The type scale: each step carries its line height, on the 4 px grid. */

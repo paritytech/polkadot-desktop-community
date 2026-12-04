@@ -17,6 +17,7 @@ export type ProductExecutableRow = {
   entrypoint?: string;
   includes?: { chat: boolean; pocket: boolean };
   description?: string;
+  pocket?: unknown;
 };
 
 export type ProductRow = {
@@ -131,6 +132,22 @@ export type DotnsNameListRow = {
   manifests: Record<string, { text: string | null; readAt: number }>;
 };
 
+/** One card in the user's Pocket, keyed by its product's base name and its card id. `addedAt` is milliseconds since the epoch. */
+export type PocketCardRow = {
+  productId: string;
+  cardId: string;
+  addedAt: number;
+};
+
+/** One kept face of one side of a card in the user's Pocket: `face` is the face's `RendererNode` SCALE-encoded, `keptAt` milliseconds since the epoch. */
+export type PocketFaceRow = {
+  productId: string;
+  cardId: string;
+  side: 'front' | 'back';
+  face: Uint8Array;
+  keptAt: number;
+};
+
 export type AppTableName =
   | 'products'
   | 'dashboardLayouts'
@@ -140,4 +157,6 @@ export type AppTableName =
   | 'coreStorage'
   | 'themeSettings'
   | 'lightClientStackDatabases'
-  | 'dotnsNameLists';
+  | 'dotnsNameLists'
+  | 'pocketCards'
+  | 'pocketFaces';

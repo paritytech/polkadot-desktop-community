@@ -1,38 +1,47 @@
 import { type RenderContext } from '@parity/truapi';
 import { toHex } from 'polkadot-api/utils';
-import { useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import * as v from 'valibot';
 
 import { hexString } from '@/shared/types';
 import { useProductWorkerInstance, useWorkerDemand } from '@/aggregates/product-workers';
-import { type ActionHandler, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
+import {
+  type ActionHandler,
+  type RenderStatus,
+  type RendererTheme,
+  type SubscribeToNode,
+  RendererTree,
+} from '@/widgets/RendererTree';
 
 type Props = {
   productId: string;
   context: RenderContext;
   payload: Uint8Array;
+  theme?: RendererTheme;
+  onStatusChange?: (status: RenderStatus) => void;
 };
 
 const NO_SUBSCRIPTION = () => {};
 
 /**
- * A body the product draws itself, for a chat message or a room footer.
+ * A body the product draws itself, for any surface that names it with a `RenderContext`,
+ * such as a chat message or a room footer.
  *
  * Everything about *drawing* — the render tree and the visibility gate — belongs to
- * `RendererTree`, which the input surface uses for the same purpose. What is chat's
- * alone lives here: the tree comes from the product that owns the room, and an action
- * goes back naming the same context the tree was drawn for. The caller memoises `context`
- * so it keeps a stable identity across renders.
+ * `RendererTree`, which the input surface uses for the same purpose. What is the product
+ * worker's lives here: the tree comes from the worker of the product that names the
+ * context, and an action goes back to that worker naming the same context the tree was
+ * drawn for. The caller memoises `context` so it keeps a stable identity across renders.
  *
  * One `RenderContext` addresses both directions. That is the point of the core's
  * addressing — the context that named the body names an action inside it, so the host
  * mints no correlation id of its own.
  *
- * Declaring worker demand is what makes a body in a room whose product is not on
- * screen draw at all: without it there is no running worker to ask, and the core's
- * render reference can keep a worker alive but cannot start one.
+ * Declaring worker demand is what makes a body whose product is not on screen draw at
+ * all: without it there is no running worker to ask, and the core's render reference can
+ * keep a worker alive but cannot start one.
  */
-export const ProductRenderedBody = ({ productId, context, payload }: Props) => {
+export const ProductRenderedBody = memo(({ productId, context, payload, theme, onStatusChange }: Props) => {
   useWorkerDemand(productId);
   const instance = useProductWorkerInstance(productId);
 
@@ -69,11 +78,13 @@ export const ProductRenderedBody = ({ productId, context, payload }: Props) => {
         .catch((error: unknown) => {
           // The action is a user gesture with no reply path; a rejection means the
           // product never heard it. Reporting beats pretending it landed.
-          console.warn('[chat] renderer action was not delivered', { productId, context, actionId, error });
+          console.warn('[product-rendered-body] renderer action was not delivered', { productId, context, actionId, error });
         });
     },
     [instance, context, productId],
   );
 
-  return <RendererTree productId={productId} subscribe={subscribe} onAction={onAction} />;
-};
+  return (
+    <RendererTree productId={productId} theme={theme} subscribe={subscribe} onAction={onAction} onStatusChange={onStatusChange} />
+  );
+});

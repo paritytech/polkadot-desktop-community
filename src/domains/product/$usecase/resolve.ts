@@ -1,5 +1,6 @@
 import { environmentUseCase } from '@/domains/application';
 import { dotNsService } from '../dotns/service';
+import { pocketService } from '../pocket/service';
 import { EXECUTABLE_KINDS } from '../product/manifest/constants';
 import { readFreshExecutable } from '../product/manifest/resource';
 import { type Executable } from '../product/manifest/types';
@@ -118,6 +119,11 @@ function productDiffers(stored: PersistedProduct, fresh: Product): boolean {
     if (!!a !== !!b) return true;
     if (a && b && a.contenthash !== b.contenthash) return true;
   }
+  // A manifest text record can change the cards without a new contenthash, and rows written before the `pocket` field
+  // existed carry none, so the effective card definitions are compared on their own.
+  const storedCards = pocketService.pocketCardsOf(stored.executables.worker);
+  const freshCards = pocketService.pocketCardsOf(fresh.executables.worker);
+  if (JSON.stringify(storedCards) !== JSON.stringify(freshCards)) return true;
   return false;
 }
 

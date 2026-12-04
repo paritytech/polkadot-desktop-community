@@ -1,0 +1,104 @@
+/*
+ * The design system's theme colours, copied, not generated, from paritytech/polkadot-app-design-system at commit
+ * 72aebf530bc05f99346eaccc31306147e53bbf69: source/Theme/*.json resolved through source/Color Primitives/Values.json.
+ * :root carries Berlin Day, the tokyo, lisbon and malta blocks carry their themes, and :root.dark carries Berlin Night.
+ * It comes last, so a dark app in any palette draws Berlin Night, the design system's only dark theme. An element with
+ * data-ds-theme='berlin-night' draws its subtree in Berlin Night whatever theme the app shows.
+ */
+
+:root {
+  --ds-fg-primary: #0b0c0f;
+  --ds-fg-secondary: #585b62;
+  --ds-fg-tertiary: #8c8f98;
+  --ds-fg-primary-inverted: #f4f4f5;
+  --ds-fg-error: #d9363e;
+  --ds-fg-success: #16a34a;
+  --ds-fg-warning: #d17f00;
+  --ds-bg-surface-main: #f7f7f8;
+  --ds-bg-surface-container: #ffffff;
+  --ds-bg-surface-nested: #f7f7f8;
+  --ds-bg-action-primary: #0b0c0f;
+  --ds-bg-action-tertiary: #f4f4f5;
+  --ds-stroke-primary: #dadbe0;
+}
+
+:root[data-theme='tokyo'] {
+  --ds-fg-primary: #4c0519;
+  --ds-fg-secondary: #881337;
+  --ds-fg-tertiary: #d14967;
+  --ds-fg-primary-inverted: #f4f4f5;
+  --ds-fg-error: #d9363e;
+  --ds-fg-success: #16a34a;
+  --ds-fg-warning: #d17f00;
+  --ds-bg-surface-main: #ffe4e6;
+  --ds-bg-surface-container: #fff5f6;
+  --ds-bg-surface-nested: #ffe4e6;
+  --ds-bg-action-primary: #9f1239;
+  --ds-bg-action-tertiary: #ffe4e6;
+  --ds-stroke-primary: #fecdd3;
+}
+
+:root[data-theme='lisbon'] {
+  --ds-fg-primary: #431407;
+  --ds-fg-secondary: #7c2d12;
+  --ds-fg-tertiary: #c24c1b;
+  --ds-fg-primary-inverted: #f4f4f5;
+  --ds-fg-error: #d9363e;
+  --ds-fg-success: #16a34a;
+  --ds-fg-warning: #d17f00;
+  --ds-bg-surface-main: #ffedd5;
+  --ds-bg-surface-container: #fffbf5;
+  --ds-bg-surface-nested: #ffedd5;
+  --ds-bg-action-primary: #d96c21;
+  --ds-bg-action-tertiary: #ffedd5;
+  --ds-stroke-primary: #fed7aa;
+}
+
+:root[data-theme='malta'] {
+  --ds-fg-primary: #022c22;
+  --ds-fg-secondary: #064e3b;
+  --ds-fg-tertiary: #059669;
+  --ds-fg-primary-inverted: #f4f4f5;
+  --ds-fg-error: #d9363e;
+  --ds-fg-success: #16a34a;
+  --ds-fg-warning: #d17f00;
+  --ds-bg-surface-main: #d1fae5;
+  --ds-bg-surface-container: #f5fffa;
+  --ds-bg-surface-nested: #d1fae5;
+  --ds-bg-action-primary: #065f46;
+  --ds-bg-action-tertiary: #d1fae5;
+  --ds-stroke-primary: #a7f3d0;
+}
+
+:root.dark,
+[data-ds-theme='berlin-night'] {
+  --ds-fg-primary: #f4f4f5;
+  --ds-fg-secondary: #8c8f98;
+  --ds-fg-tertiary: #585b62;
+  --ds-fg-primary-inverted: #0b0c0f;
+  --ds-fg-error: #d9363e;
+  --ds-fg-success: #22c55e;
+  --ds-fg-warning: #f59e0b;
+  --ds-bg-surface-main: #0b0c0f;
+  --ds-bg-surface-container: #1a1b20;
+  --ds-bg-surface-nested: #23252a;
+  --ds-bg-action-primary: #dadbe0;
+  --ds-bg-action-tertiary: #2c2e34;
+  --ds-stroke-primary: #23252a;
+}
+
+@theme inline {
+  --color-ds-fg-primary: var(--ds-fg-primary);
+  --color-ds-fg-secondary: var(--ds-fg-secondary);
+  --color-ds-fg-tertiary: var(--ds-fg-tertiary);
+  --color-ds-fg-primary-inverted: var(--ds-fg-primary-inverted);
+  --color-ds-fg-error: var(--ds-fg-error);
+  --color-ds-fg-success: var(--ds-fg-success);
+  --color-ds-fg-warning: var(--ds-fg-warning);
+  --color-ds-bg-surface-main: var(--ds-bg-surface-main);
+  --color-ds-bg-surface-container: var(--ds-bg-surface-container);
+  --color-ds-bg-surface-nested: var(--ds-bg-surface-nested);
+  --color-ds-bg-action-primary: var(--ds-bg-action-primary);
+  --color-ds-bg-action-tertiary: var(--ds-bg-action-tertiary);
+  --color-ds-stroke-primary: var(--ds-stroke-primary);
+}

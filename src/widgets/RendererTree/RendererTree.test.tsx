@@ -6,7 +6,7 @@ import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RendererTree } from './RendererTree';
-import { type RenderSink, type RendererTreeNode } from './types';
+import { type RenderSink, type RenderStatus, type RendererTreeNode } from './types';
 
 // The widget subscribes only while on screen; jsdom/happy-dom report no
 // intersections, so drive the observer directly.
@@ -50,7 +50,7 @@ const textField = (props: TextFieldProps, modifiers: Modifier[] = []): RendererT
 });
 
 function rootNode(container: HTMLElement): HTMLElement {
-  const node = container.firstElementChild?.firstElementChild;
+  const node = container.firstElementChild?.firstElementChild?.firstElementChild;
   if (!(node instanceof HTMLElement)) throw new Error('no root node drawn');
 
   return node;
@@ -63,7 +63,7 @@ function childAt(element: HTMLElement, index: number): HTMLElement {
   return child;
 }
 
-function renderWithSink() {
+function renderWithSink({ onStatusChange }: { onStatusChange?: (status: RenderStatus) => void } = {}) {
   // A holder, not a `let`: TypeScript narrows a closure-assigned local back to its
   // initializer here and the null check below would leave it `never`.
   const holder: { current: Nullable<RenderSink> } = { current: null };
@@ -79,6 +79,7 @@ function renderWithSink() {
         return teardown;
       }}
       onAction={onAction}
+      onStatusChange={onStatusChange}
     />,
   );
 
@@ -159,7 +160,82 @@ describe('RendererTree', () => {
     expect(teardown).toHaveBeenCalledTimes(1);
   });
 
+  it('reports drawn when a tree arrives', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+
+    expect(onStatusChange).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'drawn' }));
+  });
+
+  it('reports the tree it drew', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'drawn', node: text('hi') });
+  });
+
+  it('reports failed when the render fails', () => {
+    const onStatusChange = vi.fn();
+    const { sink } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+    act(() => sink.onError());
+
+    expect(onStatusChange).toHaveBeenLastCalledWith({ status: 'failed' });
+    expect(screen.queryByText('hi')).not.toBeInTheDocument();
+  });
+
+  // Cancellation is the host's own doing, so it must not read as the product failing.
+  it('reports nothing when the host tears the subscription down', () => {
+    const onStatusChange = vi.fn();
+    const { sink, teardown, unmount } = renderWithSink({ onStatusChange });
+
+    act(() => sink.onNode(text('hi')));
+    act(() => unmount());
+
+    expect(teardown).toHaveBeenCalledTimes(1);
+    expect(onStatusChange.mock.calls).toEqual([[{ status: 'drawn', node: expect.anything() }]]);
+  });
+
+  describe('theme', () => {
+    it('pins the colours to the theme it is given', () => {
+      const { container } = render(
+        <RendererTree productId="demo.dot" theme="berlin-night" subscribe={() => () => {}} onAction={() => {}} />,
+      );
+
+      expect(container.firstElementChild).toHaveAttribute('data-ds-theme', 'berlin-night');
+    });
+
+    it("follows the app's theme without one", () => {
+      const { container } = render(<RendererTree productId="demo.dot" subscribe={() => () => {}} onAction={() => {}} />);
+
+      expect(container.firstElementChild).not.toHaveAttribute('data-ds-theme');
+    });
+  });
+
   describe('layout', () => {
+    it("gives the root the parent's height", () => {
+      const { container } = renderWithSink();
+
+      expect(container.firstElementChild).toHaveClass('h-full');
+    });
+
+    it('scales the tree from the font size its host sets', () => {
+      const { container } = renderWithSink();
+
+      const inner = container.firstElementChild?.firstElementChild;
+      expect(container.firstElementChild).not.toHaveClass('@container');
+      if (!(inner instanceof HTMLElement)) throw new Error('no inner tree element');
+      expect(inner.style.fontSize).toBe('1em');
+      expect(inner.style.lineHeight).toBe('1.22');
+      expect(inner.style.fontFamily).toContain('Inter');
+      expect(inner).toHaveClass('flex', 'h-full', 'flex-col', 'items-start');
+    });
+
     it('draws a bare string root', () => {
       const { sink, container } = renderWithSink();
 
@@ -167,7 +243,7 @@ describe('RendererTree', () => {
       expect(screen.getByText('hi')).toBeInTheDocument();
 
       act(() => sink.onNode({ tag: 'Nil' }));
-      expect(container.firstElementChild?.firstElementChild).toBeNull();
+      expect(container.firstElementChild?.firstElementChild?.firstElementChild).toBeNull();
     });
 
     it('stacks Box children in one cell at the top start', () => {
@@ -194,7 +270,7 @@ describe('RendererTree', () => {
     it('hugs the root unless it fills', () => {
       const { sink, container } = renderWithSink();
 
-      expect(container.firstElementChild).toHaveClass('items-start');
+      expect(container.firstElementChild?.firstElementChild).toHaveClass('items-start');
 
       act(() => sink.onNode(box([{ tag: 'FillWidth', value: true }])));
       expect(rootNode(container)).toHaveStyle({ alignSelf: 'stretch' });
@@ -212,7 +288,10 @@ describe('RendererTree', () => {
         ),
       );
 
-      expect(rootNode(container)).toHaveStyle({ boxSizing: 'content-box', width: '100px', padding: '8px 16px' });
+      const root = rootNode(container);
+      expect(root.style.boxSizing).toBe('content-box');
+      expect(root.style.width).toBe('6.25em');
+      expect(root.style.padding).toBe('0.5em 1em');
     });
 
     it('draws a border inside the node', () => {
@@ -223,8 +302,11 @@ describe('RendererTree', () => {
       );
 
       const root = rootNode(container);
-      expect(root).toHaveStyle({ outlineWidth: '2px', outlineStyle: 'solid', outlineOffset: '-2px', borderRadius: '8px' });
-      expect(root.style.outlineColor).toBe('var(--fg-primary)');
+      expect(root.style.outlineWidth).toBe('0.125em');
+      expect(root.style.outlineStyle).toBe('solid');
+      expect(root.style.outlineOffset).toBe('-0.125em');
+      expect(root.style.borderRadius).toBe('0.625em');
+      expect(root.style.outlineColor).toBe('var(--ds-fg-primary)');
       expect(root.style.borderWidth).toBe('');
     });
 
@@ -234,8 +316,9 @@ describe('RendererTree', () => {
       act(() => sink.onNode(box([{ tag: 'Background', value: { color: 'BgSurfaceContainer', shape: { tag: 'Circle' } } }])));
 
       const root = rootNode(container);
-      expect(root).toHaveStyle({ overflow: 'hidden', borderRadius: '9999px' });
-      expect(root.style.backgroundColor).toBe('var(--bg-surface-container)');
+      expect(root.style.overflow).toBe('hidden');
+      expect(root.style.borderRadius).toBe('9999px');
+      expect(root.style.backgroundColor).toBe('var(--ds-bg-surface-container)');
     });
 
     // The background comes first, so a plain "last one wins" fails here.
@@ -251,7 +334,8 @@ describe('RendererTree', () => {
         ),
       );
 
-      expect(rootNode(container)).toHaveStyle({ borderRadius: '12px' });
+      expect(rootNode(container).style.borderRadius).toBe('0.9375em');
+      expect(rootNode(container).style.getPropertyValue('corner-shape')).toBe('superellipse(1.4)');
     });
 
     it("fills along the parent's axis unless sized", () => {
@@ -277,7 +361,8 @@ describe('RendererTree', () => {
 
       const row = rootNode(container);
       expect(childAt(row, 0)).toHaveStyle({ flexGrow: '1' });
-      expect(childAt(row, 1)).toHaveStyle({ width: '40px', flexShrink: '0' });
+      expect(childAt(row, 1).style.width).toBe('2.5em');
+      expect(childAt(row, 1).style.flexShrink).toBe('0');
       expect(childAt(row, 1).style.flexGrow).toBe('');
       expect(childAt(row, 2)).toHaveStyle({ alignSelf: 'stretch' });
 
@@ -325,7 +410,8 @@ describe('RendererTree', () => {
 
       const column = rootNode(container);
       expect(childAt(column, 0)).toHaveStyle({ flexGrow: '1' });
-      expect(childAt(column, 1)).toHaveStyle({ height: '8px', flexShrink: '0' });
+      expect(childAt(column, 1).style.height).toBe('0.5em');
+      expect(childAt(column, 1).style.flexShrink).toBe('0');
       expect(childAt(column, 1).style.flexGrow).toBe('');
 
       act(() =>
@@ -402,8 +488,8 @@ describe('RendererTree', () => {
       act(() => sink.onNode(text('hi')));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveClass('text-base');
-      expect(element.style.color).toBe('var(--fg-primary)');
+      expect(element.style).toMatchObject({ fontSize: '1em', lineHeight: '1.22', fontWeight: '400' });
+      expect(element.style.color).toBe('var(--ds-fg-primary)');
     });
 
     it('draws only the text runs of a Text', () => {
@@ -420,20 +506,39 @@ describe('RendererTree', () => {
       expect(screen.queryByRole('button')).toBeNull();
     });
 
-    it.each<[TypographyStyle, string[]]>([
-      ['HeadlineLarge', ['text-3xl', 'font-bold']],
-      ['TitleMediumRegular', ['text-lg']],
-      ['BodyLargeRegular', ['text-base']],
-      ['BodyMediumRegular', ['text-sm']],
-      ['BodySmallRegular', ['text-xs']],
-    ])('maps each typography style to its type step: %s', (style, classes) => {
+    it.each<[TypographyStyle, Record<string, string>]>([
+      ['HeadlineLarge', { fontSize: '2em', lineHeight: '1.337', fontWeight: '700', letterSpacing: '-0.015625em' }],
+      ['TitleMediumRegular', { fontSize: '1em', lineHeight: '1.3995', fontWeight: '600' }],
+      ['BodyLargeRegular', { fontSize: '1em', lineHeight: '1.22', fontWeight: '400' }],
+      ['BodyMediumRegular', { fontSize: '0.875em', lineHeight: '1.264643', fontWeight: '400' }],
+      ['BodySmallRegular', { fontSize: '0.75em', lineHeight: '1.2825', fontWeight: '400' }],
+    ])("draws each typography style in the iOS host's type: %s", (style, expected) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode({ tag: 'Text', value: { modifiers: [], props: { style }, children: [textTree('hi')] } }));
 
       const element = screen.getByText('hi');
-      expect(element).toHaveClass(...classes);
-      expect(element.style.fontSize).toBe('');
+      expect(element.style).toMatchObject(expected);
+      expect(element.className).toBe('');
+    });
+
+    it('keeps the type scale beside the colour and modifiers', () => {
+      const { sink } = renderWithSink();
+
+      act(() =>
+        sink.onNode({
+          tag: 'Text',
+          value: {
+            modifiers: [{ tag: 'Padding', value: { top: 8, end: 8 } }],
+            props: { style: 'BodySmallRegular', color: 'FgSecondary' },
+            children: [textTree('hi')],
+          },
+        }),
+      );
+
+      const element = screen.getByText('hi');
+      expect(element.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.2825', padding: '0.666667em' });
+      expect(element.style.color).toBe('var(--ds-fg-secondary)');
     });
 
     it('draws an unstyled button as primary, filling its width', () => {
@@ -442,20 +547,64 @@ describe('RendererTree', () => {
       act(() => sink.onNode(button({ text: 'Send' })));
 
       const control = screen.getByRole('button', { name: 'Send' });
-      expect(control).toHaveClass('text-chrome-on-primary');
+      expect(control).toHaveClass(
+        'h-[2.75em]',
+        'rounded-[0.9375em]',
+        'px-[1.5em]',
+        'active:opacity-50',
+        'bg-ds-bg-action-primary',
+        'text-ds-fg-primary-inverted',
+      );
       expect(control.parentElement).toHaveStyle({ alignSelf: 'stretch' });
     });
 
-    it.each<[ButtonVariant, string]>([
-      ['Primary', 'text-chrome-on-primary'],
-      ['Secondary', 'bg-chrome-fill'],
-      ['Text', 'bg-transparent'],
-    ])('maps each button variant: %s', (variant, className) => {
+    it.each<[ButtonVariant, string[]]>([
+      ['Primary', ['bg-ds-bg-action-primary', 'text-ds-fg-primary-inverted']],
+      ['Secondary', ['bg-ds-bg-action-tertiary', 'text-ds-fg-primary']],
+      ['Text', ['bg-transparent', 'text-ds-fg-primary']],
+    ])('maps each button variant: %s', (variant, classes) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode(button({ text: 'Send', variant })));
 
-      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(className);
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(...classes);
+    });
+
+    it('draws a disabled button in its disabled colours and takes no press', () => {
+      const { sink, onAction } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send', variant: 'Primary', enabled: false, clickAction: 'send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toBeDisabled();
+      expect(control).toHaveClass('bg-ds-bg-action-tertiary', 'text-ds-fg-tertiary');
+      expect(control).not.toHaveClass('text-ds-fg-primary-inverted');
+
+      fireEvent.click(control);
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it('reports nothing when a button has no action', () => {
+      const { sink, onAction } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' })));
+
+      const control = screen.getByRole('button', { name: 'Send' });
+      expect(control).toBeEnabled();
+
+      fireEvent.click(control);
+      expect(onAction).not.toHaveBeenCalled();
+    });
+
+    it('labels the button in the system font at 17 pt, as the iOS host does', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send' })));
+
+      const label = screen.getByText('Send');
+      expect(label.style).toMatchObject({ fontSize: '1.0625em', fontWeight: '400' });
+      expect(label.style.fontFamily).toContain('system-ui');
+      expect(screen.getByRole('button', { name: 'Send' }).style.fontSize).toBe('');
     });
 
     it('lets a product size a button', () => {
@@ -466,7 +615,7 @@ describe('RendererTree', () => {
 
       act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Width', value: 120 }])));
       const frame = screen.getByRole('button', { name: 'Send' }).parentElement;
-      expect(frame).toHaveStyle({ width: '120px' });
+      expect(frame?.style.width).toBe('7.5em');
       expect(frame?.style.alignSelf).toBe('');
     });
 
@@ -476,7 +625,7 @@ describe('RendererTree', () => {
       act(() => sink.onNode(button({ text: 'Send' }, [{ tag: 'Padding', value: { top: 8, end: 8 } }])));
 
       const control = screen.getByRole('button', { name: 'Send' });
-      expect(control.parentElement).toHaveStyle({ padding: '8px' });
+      expect(control.parentElement?.style.padding).toBe('0.5em');
       expect(control.style.padding).toBe('');
     });
 
@@ -487,7 +636,10 @@ describe('RendererTree', () => {
 
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toBeDisabled();
-      expect(control.querySelector('svg')).toHaveClass('animate-spin');
+      expect(control.querySelector('svg')).toHaveClass('animate-spin', 'size-[1.25em]');
+      expect(screen.getByText('Send')).toHaveClass('opacity-0');
+      expect(control).toHaveClass('text-ds-fg-primary-inverted');
+      expect(control).not.toHaveClass('text-ds-fg-tertiary');
 
       fireEvent.click(control);
       expect(onAction).not.toHaveBeenCalled();
@@ -526,6 +678,41 @@ describe('RendererTree', () => {
       expect(input).toHaveValue('x');
     });
 
+    it('draws the field the mobile hosts draw', () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: '', label: 'Amount', placeholder: 'DOT' })));
+      const input = screen.getByLabelText('Amount');
+      const label = screen.getByText('Amount');
+
+      expect(input).toHaveClass(
+        'h-[2.75em]',
+        'px-[1em]',
+        'rounded-[0.75em]',
+        'bg-ds-bg-surface-container',
+        'border-[0.0625em]',
+        'border-ds-stroke-primary',
+        'text-ds-fg-primary',
+        'placeholder:text-ds-fg-tertiary',
+      );
+      expect(input).toHaveAttribute('placeholder', 'DOT');
+      expect(input.style).toMatchObject({ fontSize: '1em', lineHeight: '1.22', fontWeight: '400' });
+      expect(label).toHaveClass('text-ds-fg-secondary');
+      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333' });
+      expect(label.nextElementSibling).toBe(input);
+    });
+
+    it("keeps a disabled field's text and takes no input", () => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(textField({ text: 'draft', label: 'Amount', enabled: false })));
+      const input = screen.getByLabelText('Amount');
+
+      expect(input).toBeDisabled();
+      expect(input).toHaveValue('draft');
+      expect(input).toHaveClass('disabled:text-ds-fg-tertiary');
+    });
+
     it("keeps an unresolved image's space", async () => {
       const { sink, container } = renderWithSink();
 
@@ -545,7 +732,8 @@ describe('RendererTree', () => {
       await waitFor(() => {
         const root = rootNode(container);
         expect(root.tagName).toBe('DIV');
-        expect(root).toHaveStyle({ width: '40px', height: '30px' });
+        expect(root.style.width).toBe('2.5em');
+        expect(root.style.height).toBe('1.875em');
         expect(container.querySelector('img')).toBeNull();
       });
     });

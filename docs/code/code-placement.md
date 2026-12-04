@@ -21,6 +21,12 @@ Two questions decide every placement.
 
 Dependencies flow upward only — `domains` and `aggregates` never import from `features`, `widgets`, or `routes`.
 
+**A module of an existing domain before a new domain.** Entities that exist only through another domain's entity, keyed
+by its id and defined by its data, are a module of that domain, not a domain of their own. The Pocket collection is the
+example: each card is `(productId, cardId)` and its definition comes from the product's worker manifest, so it lives in
+`src/domains/product/pocket/`. _Why:_ the owner, on a Pocket collection first placed as its own domain: "it should be
+domains/product/pocket".
+
 **Aggregate ↔ widget**: sibling concepts. Both are cross-feature, cross-domain reusable units. Widget renders; aggregate
 orchestrates. Reach for one when the behaviour is reusable across features, regardless of whether it's UI-shaped or data-shaped.
 

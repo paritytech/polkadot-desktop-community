@@ -52,7 +52,8 @@ text-record-by-text-record and assembles them into the canonical `Product`.
   `description`, `icon` with Bulletin CID). Schema: `RootManifest` in `product/manifest/schemas.ts`.
 - **Executable manifest** — JSON in the `executable` text record on a well-known subname (`app.<base>`, `widget.<base>`,
   `worker.<base>`); carries `appVersion` and kind-specific fields. Schema: `ExecutableManifest` in `product/manifest/schemas.ts`.
-  Each subname also exposes a `contenthash` record pointing at that executable's IPFS bundle.
+  Each subname also exposes a `contenthash` record pointing at that executable's IPFS bundle. The worker's entry may name an
+  optional `pocket.cards` section, the card definitions the product offers.
 - **Product (aggregated)** — Post-resolution struct combining the root manifest, the present subset of executable manifests, and
   optionally the canonical owner address. The canonical `Product` type for the whole renderer.
 - **`fetchProductFromChain`** — `$usecase/resolve.ts`. The canonical chain-resolve entry point: resolve the active environment,
@@ -88,6 +89,23 @@ text-record-by-text-record and assembles them into the canonical `Product`.
   cache (`archiveStoreGateway.warm`, app/widget only — workers run in the renderer, so main never serves them). The IPFS fetcher
   (`archiveGateway.fetchExecutable`) is reused by the pin prefetch, which prefers already-cached bytes via
   `peekExecutableArchive`. Consumed via `useExecutableArchive`.
+
+### Pocket
+
+The product's worker may offer cards for the user's Pocket. The module is `pocket/`; its orchestration is `$usecase/pocket.ts`.
+"Card" here is never the dashboard's `DashboardCard`: code always qualifies it (`PocketCard…`, `pocketCards`).
+
+- **Card** — one entry of the collection, identified by `(productId, cardId)`, where `productId` is the product's `baseName`.
+- **Card definition** — one entry of the worker manifest's `pocket.cards`. An invalid definition drops all of the product's cards.
+- **Collection** — the set of cards the host stores for the user; it survives restarts.
+- **Pocket link** — a URL whose host is `pocket`.
+- **Add link** — the Pocket link with the `add` or `open` action, which act alike. A link to a card in the collection opens the Pocket at that card; a link to any other card offers it. Its card id is screened like a declared card id.
+- **Collection link** — the Pocket link with no path (`polkadotapp://pocket`); it opens the Pocket and ignores its arguments.
+- **Preview** — the static face a definition's `preview` path names inside the worker archive.
+- **Offer** — a card the host has checked and is ready to show in the approval dialog.
+- **Side** — the front or the back of a card.
+- **Face preview** — the development tool that fetches a face file from a URL and draws it inert, writing nothing.
+- **Kept face** — the face the host stored for one side of one card (first the approved preview, then the newest face its product drew), drawn inert until a live face arrives.
 
 ### Reading a product (which hook?)
 
@@ -409,6 +427,7 @@ This domain owns:
   returns an aggregated `Product` struct (root manifest + executable manifests + optional owner).
 - **Catalog discovery** (`catalog/`) — listing published products by executable kind from the dotNS deployment of the active
   environment, mapping listings to preview `Product`s, and enriching stored products with catalog manifest fields.
+- **Pocket collection** (`pocket/`) — the cards the user added, keyed by product and card, and their kept faces; the face preview of a face file fetched from a URL.
 - **Per-executable archive fetching** — pulling each kind's IPFS bundle (CAR archive or directory CID) via
   `@/domains/network/ipfs`, parsing it, and shipping the resulting `ProductArchive` to the main process for `polkadot://` serving.
 - **Sandbox construction and disposal** — `createProductWorker` factory, handler bindings, host-side event wiring. Lifecycle

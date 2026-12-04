@@ -30,5 +30,15 @@ export type RenderSink = {
   onError(): void;
 };
 
+/**
+ * What a render has shown so far: `'drawn'` once a tree arrives, carrying the tree just
+ * drawn, `'failed'` once the render reports an error. A teardown the host starts reports
+ * neither.
+ */
+export type RenderStatus = { status: 'drawn'; node: RendererTreeNode } | { status: 'failed' };
+
 /** The stack a node sits in, which decides how its fill and size modifiers lay it out. */
 export type ParentKind = 'column' | 'row' | 'box';
+
+/** A design-system theme a host pins a tree to, whatever theme the app shows. */
+export type RendererTheme = 'berlin-night';
