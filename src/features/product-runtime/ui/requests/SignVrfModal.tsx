@@ -46,15 +46,15 @@ export const SignVrfModal = ({ review, onDecide }: Props) => {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto">
           <RequestSummaryCard>
             <div className="flex items-start justify-between gap-3">
-              <span className="text-base text-fg-secondary">{t('widget.productContainerBinding.signVrf.account')}</span>
-              <span className="max-w-[65%] truncate font-mono text-base text-fg-primary">
+              <span className="text-base text-chrome-muted">{t('widget.productContainerBinding.signVrf.account')}</span>
+              <span className="max-w-[65%] truncate font-mono text-base text-chrome-text">
                 {productRuntimeService.formatProductAccount(account)}
               </span>
             </div>
 
-            <div className="border-t border-stroke-primary" role="separator" />
+            <div className="border-t border-chrome-line" role="separator" />
 
-            <span className="text-base text-fg-secondary">{t('widget.productContainerBinding.signVrf.transcript')}</span>
+            <span className="text-base text-chrome-muted">{t('widget.productContainerBinding.signVrf.transcript')}</span>
             <RequestTranscriptBlock>
               <RequestTranscriptRow
                 label={t('widget.productContainerBinding.signVrf.transcriptLabel')}

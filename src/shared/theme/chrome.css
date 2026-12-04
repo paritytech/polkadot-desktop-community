@@ -92,6 +92,10 @@
   --chrome-success-text: var(--ds-fg-static-white);
   --chrome-fade: var(--ds-gradient-navigation-overlay-start);
   --chrome-fade-end: var(--ds-gradient-navigation-overlay-end);
+  /* Not --chrome-see-through: a wash behind chrome-text, half the mark's so a banner reads quieter than a match. */
+  --chrome-warn-tint: oklch(from var(--ds-bg-status-warning) l c h / 0.12);
+  /* Not --chrome-see-through: the thumb keeps its quiet 60 %, so it never competes with what it scrolls. */
+  --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l c h / 0.6);
 }
 
 /* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
@@ -215,6 +219,7 @@
   --color-chrome-success-text: var(--chrome-success-text);
   --color-chrome-fade: var(--chrome-fade);
   --color-chrome-fade-end: var(--chrome-fade-end);
+  --color-chrome-warn-tint: var(--chrome-warn-tint);
   --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-tertiary: var(--fg-tertiary);
