@@ -105,12 +105,12 @@
 
 @layer base {
   * {
-    border-color: var(--stroke-primary);
+    border-color: var(--chrome-line);
   }
 
   body {
-    background-color: var(--bg-surface-main);
-    color: var(--fg-primary);
+    background-color: var(--chrome-bottom);
+    color: var(--chrome-text);
   }
 
   button:not(:disabled),
@@ -169,8 +169,8 @@ body {
 
 :root {
   --app-focus-ring-size: 2px;
-  --app-focus-ring-color: color-mix(in srgb, var(--stroke-tertiary) 35%, transparent);
-  --scroll-background-default: color-mix(in srgb, var(--stroke-tertiary) 60%, transparent);
+  --app-focus-ring-color: var(--chrome-focus);
+  --scroll-background-default: var(--chrome-scrollbar);
 }
 
 :where(a[href], button, input, select, textarea, summary, [role='button'], [tabindex]:not([tabindex='-1'])):not([data-slot]):not(
@@ -244,9 +244,9 @@ body {
 .react-grid-layout .react-grid-placeholder,
 .react-grid-placeholder {
   opacity: 1 !important;
-  border: 2px dashed oklch(59.99% 0 0 / 0.5) !important;
+  border: 2px dashed var(--chrome-ring-strong) !important;
   border-radius: var(--radius-surface) !important;
-  background-color: oklch(59.99% 0 0 / 0.18) !important;
+  background-color: var(--chrome-fill) !important;
 }
 
 /* Loading logo pulse animation */

@@ -2,9 +2,9 @@
  * The app's colours, layer 2 of two. Each chrome-* token is a layer-1 token of designSystem.css, that token see-through
  * at --chrome-see-through by relative colour syntax, or a mix of them, and never a colour literal, primitive or ramp
  * step. A var() resolves on :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a
- * [data-ds-theme] pin. The two --fg-*, --bg-* and --stroke-* blocks below, light and dark, are mixed from chrome-*.
- * The floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs, toasts), and keep a 0.01 ms
- * exit animation under reduced motion because Radix unmounts a closing layer on animationend.
+ * [data-ds-theme] pin. The floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs,
+ * toasts), and keep a 0.01 ms exit animation under reduced motion because Radix unmounts a closing layer on
+ * animationend.
  */
 
 :root {
@@ -98,76 +98,6 @@
   --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l c h / 0.6);
 }
 
-/* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
-:root {
-  --bg-surface-main: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-bottom));
-  --bg-surface-container: var(--chrome-top);
-  --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 4%, var(--chrome-top));
-  --bg-selection-container-active: color-mix(in srgb, var(--chrome-text) 8%, var(--chrome-top));
-  --bg-action-secondary: color-mix(in srgb, var(--chrome-text) 10%, var(--chrome-top));
-  --bg-action-secondary-hover: color-mix(in srgb, var(--chrome-text) 14%, var(--chrome-top));
-  --bg-action-tertiary: color-mix(in srgb, var(--chrome-text) 12%, var(--chrome-top));
-  --bg-action-active: color-mix(in srgb, var(--chrome-text) 8%, var(--chrome-top));
-  --bg-illustration-light: color-mix(in srgb, var(--chrome-text) 6%, var(--chrome-top));
-  --stroke-primary: color-mix(in srgb, var(--chrome-text) 10%, var(--chrome-top));
-  --stroke-secondary: color-mix(in srgb, var(--chrome-text) 16%, var(--chrome-top));
-  --stroke-tertiary: color-mix(in srgb, var(--chrome-text) 45%, var(--chrome-top));
-  --fg-primary: var(--chrome-text);
-  --fg-secondary: var(--chrome-text-muted);
-  --fg-tertiary: color-mix(in srgb, var(--chrome-text) 62%, var(--chrome-top));
-  --bg-surface-nested-inverted: color-mix(in srgb, var(--chrome-top) 14%, var(--chrome-text));
-  --bg-selection-container-hover-inverted: color-mix(in srgb, var(--chrome-top) 10%, var(--chrome-text));
-  --bg-action-secondary-inverted: color-mix(in srgb, var(--chrome-top) 20%, var(--chrome-text));
-  --stroke-primary-inverted: color-mix(in srgb, var(--chrome-top) 24%, var(--chrome-text));
-  --bg-illustration-dark: var(--chrome-text);
-  --fg-primary-inverted: var(--chrome-on-primary);
-  --fg-secondary-inverted: color-mix(in srgb, var(--chrome-on-primary) 82%, var(--chrome-text));
-  --fg-tertiary-inverted: color-mix(in srgb, var(--chrome-on-primary) 68%, var(--chrome-text));
-  --bg-action-primary: var(--chrome-primary-bottom);
-  --bg-action-primary-hover: var(--chrome-primary-top);
-  --bg-action-primary-inverted: var(--chrome-top);
-  --fg-static-white: oklch(100% 0 0);
-  --fg-error: var(--chrome-err);
-  --fg-success: var(--chrome-ok);
-  --fg-warning: oklch(54.27% 0.1228 61.75);
-  --fg-link: color-mix(in srgb, var(--chrome-info) 85%, var(--chrome-text));
-  --fg-link-hover: color-mix(in srgb, var(--chrome-info) 70%, var(--chrome-text));
-  --bg-accent: var(--chrome-info);
-  --bg-status-error: oklch(53.49% 0.2026 27.61);
-  --bg-status-error-hover: oklch(50.54% 0.1905 27.52);
-  --bg-status-warning: color-mix(in srgb, var(--fg-warning) 24%, transparent);
-  --stroke-success: var(--chrome-ok);
-  --focus-ring: var(--chrome-focus);
-  --shadow-soft: oklch(0% 0 0 / 0.12);
-}
-
-:root.dark {
-  --bg-surface-main: color-mix(in srgb, var(--chrome-bottom) 95%, var(--chrome-top));
-  --bg-surface-container: color-mix(in srgb, var(--chrome-text) 7%, var(--bg-surface-main));
-  --bg-selection-container-hover: color-mix(in srgb, var(--chrome-text) 10%, var(--bg-surface-main));
-  --bg-selection-container-active: color-mix(in srgb, var(--chrome-text) 15%, var(--bg-surface-main));
-  --bg-action-secondary: color-mix(in srgb, var(--chrome-text) 18%, var(--bg-surface-main));
-  --bg-action-secondary-hover: color-mix(in srgb, var(--chrome-text) 24%, var(--bg-surface-main));
-  --bg-action-tertiary: color-mix(in srgb, var(--chrome-text) 20%, var(--bg-surface-main));
-  --bg-action-active: color-mix(in srgb, var(--chrome-text) 15%, var(--bg-surface-main));
-  --bg-illustration-light: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
-  --stroke-primary: color-mix(in srgb, var(--chrome-text) 12%, var(--bg-surface-main));
-  --stroke-secondary: color-mix(in srgb, var(--chrome-text) 20%, var(--bg-surface-main));
-  --stroke-tertiary: color-mix(in srgb, var(--chrome-text) 45%, var(--bg-surface-main));
-  --fg-secondary: color-mix(in srgb, var(--chrome-text) 40%, var(--chrome-text-muted));
-  --fg-tertiary: color-mix(in srgb, var(--chrome-text) 78%, var(--bg-surface-main));
-  --bg-surface-nested-inverted: color-mix(in srgb, var(--bg-surface-main) 12%, var(--chrome-text));
-  --bg-selection-container-hover-inverted: color-mix(in srgb, var(--bg-surface-main) 8%, var(--chrome-text));
-  --bg-action-secondary-inverted: color-mix(in srgb, var(--bg-surface-main) 16%, var(--chrome-text));
-  --stroke-primary-inverted: color-mix(in srgb, var(--bg-surface-main) 22%, var(--chrome-text));
-  --fg-error: color-mix(in srgb, var(--chrome-err) 70%, var(--chrome-text));
-  --fg-success: color-mix(in srgb, var(--chrome-ok) 70%, var(--chrome-text));
-  --fg-warning: color-mix(in srgb, oklch(75.56% 0.1358 70.09) 70%, var(--chrome-text));
-  --fg-link: color-mix(in srgb, var(--chrome-info) 70%, var(--chrome-text));
-  --fg-link-hover: color-mix(in srgb, var(--chrome-info) 55%, var(--chrome-text));
-  --shadow-soft: oklch(0% 0 0 / 0.4);
-}
-
 @theme inline {
   --color-chrome-top: var(--chrome-top);
   --color-chrome-bottom: var(--chrome-bottom);
@@ -220,44 +150,7 @@
   --color-chrome-fade: var(--chrome-fade);
   --color-chrome-fade-end: var(--chrome-fade-end);
   --color-chrome-warn-tint: var(--chrome-warn-tint);
-  --color-fg-primary: var(--fg-primary);
-  --color-fg-secondary: var(--fg-secondary);
-  --color-fg-tertiary: var(--fg-tertiary);
-  --color-fg-primary-inverted: var(--fg-primary-inverted);
-  --color-fg-secondary-inverted: var(--fg-secondary-inverted);
-  --color-fg-tertiary-inverted: var(--fg-tertiary-inverted);
-  --color-fg-static-white: var(--fg-static-white);
-  --color-fg-error: var(--fg-error);
-  --color-fg-success: var(--fg-success);
-  --color-fg-warning: var(--fg-warning);
-  --color-fg-link: var(--fg-link);
-  --color-fg-link-hover: var(--fg-link-hover);
-  --color-bg-surface-main: var(--bg-surface-main);
-  --color-bg-surface-container: var(--bg-surface-container);
   --color-chrome-surface-nested: var(--chrome-surface-nested);
-  --color-bg-surface-nested-inverted: var(--bg-surface-nested-inverted);
-  --color-bg-selection-container-hover: var(--bg-selection-container-hover);
-  --color-bg-selection-container-active: var(--bg-selection-container-active);
-  --color-bg-selection-container-hover-inverted: var(--bg-selection-container-hover-inverted);
-  --color-bg-action-primary: var(--bg-action-primary);
-  --color-bg-action-primary-hover: var(--bg-action-primary-hover);
-  --color-bg-action-primary-inverted: var(--bg-action-primary-inverted);
-  --color-bg-action-secondary: var(--bg-action-secondary);
-  --color-bg-action-secondary-hover: var(--bg-action-secondary-hover);
-  --color-bg-action-secondary-inverted: var(--bg-action-secondary-inverted);
-  --color-bg-action-tertiary: var(--bg-action-tertiary);
-  --color-bg-action-active: var(--bg-action-active);
-  --color-bg-accent: var(--bg-accent);
-  --color-bg-status-error: var(--bg-status-error);
-  --color-bg-status-error-hover: var(--bg-status-error-hover);
-  --color-bg-status-warning: var(--bg-status-warning);
-  --color-bg-illustration-light: var(--bg-illustration-light);
-  --color-bg-illustration-dark: var(--bg-illustration-dark);
-  --color-stroke-primary: var(--stroke-primary);
-  --color-stroke-secondary: var(--stroke-secondary);
-  --color-stroke-tertiary: var(--stroke-tertiary);
-  --color-stroke-primary-inverted: var(--stroke-primary-inverted);
-  --color-focus-ring: var(--focus-ring);
   --shadow-chrome-raised: var(--chrome-shadow-raised);
   --shadow-chrome-inset: var(--chrome-shadow-inset);
   --shadow-chrome-field-focus: var(--chrome-shadow-field-focus);
