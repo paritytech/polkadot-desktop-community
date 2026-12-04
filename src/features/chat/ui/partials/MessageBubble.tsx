@@ -95,11 +95,7 @@ export const MessageBubble = ({
         <ProductRenderedBody productId={productId} context={renderContext} payload={message.content.payload} />
         {reactions.length > 0 && (
           <div className="absolute start-3 -bottom-6">
-            <ReactionPills
-              reactions={reactions}
-              isMe={isMe}
-              onToggleReaction={emoji => onToggleReaction?.(message.messageId, emoji)}
-            />
+            <ReactionPills reactions={reactions} onToggleReaction={emoji => onToggleReaction?.(message.messageId, emoji)} />
           </div>
         )}
       </div>
@@ -122,7 +118,7 @@ export const MessageBubble = ({
               text={getMessagePreview(quotedMessage)}
               media={
                 quotedBlurhash !== null ? (
-                  <div className="aspect-square shrink-0 self-stretch overflow-hidden rounded-md border border-stroke-primary">
+                  <div className="aspect-square shrink-0 self-stretch overflow-hidden rounded-md border border-chrome-line">
                     <BlurhashCanvas hash={quotedBlurhash} className="size-full object-cover" />
                   </div>
                 ) : null
@@ -153,11 +149,7 @@ export const MessageBubble = ({
       </ChatBubble.Root>
       {reactions.length > 0 && (
         <div className="absolute start-3 -bottom-6">
-          <ReactionPills
-            reactions={reactions}
-            isMe={isMe}
-            onToggleReaction={emoji => onToggleReaction?.(message.messageId, emoji)}
-          />
+          <ReactionPills reactions={reactions} onToggleReaction={emoji => onToggleReaction?.(message.messageId, emoji)} />
         </div>
       )}
     </div>
@@ -170,8 +162,8 @@ type ChatEventItemProps = {
 
 export const ChatEventItem = ({ text }: ChatEventItemProps) => (
   <div className="relative flex w-full items-center justify-center py-2">
-    <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-stroke-secondary" />
-    <span className="relative rounded-full bg-bg-surface-main px-3 py-1 text-center text-xs font-medium text-fg-secondary">
+    <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-chrome-ring" />
+    <span className="relative rounded-full bg-chrome-bottom px-3 py-1 text-center text-xs font-medium text-chrome-muted">
       {text}
     </span>
   </div>
@@ -183,6 +175,6 @@ type DateSeparatorProps = {
 
 export const DateSeparator = ({ text }: DateSeparatorProps) => (
   <div data-testid={TEST_IDS.chatDateSeparator} className="flex w-full items-center justify-center py-2">
-    <span className="text-center text-xs font-medium text-fg-secondary">{text}</span>
+    <span className="text-center text-xs font-medium text-chrome-muted">{text}</span>
   </div>
 );
