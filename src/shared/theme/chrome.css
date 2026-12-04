@@ -2,7 +2,7 @@
  * The app's colours, layer 2 of two. Each chrome-* token is a layer-1 token of designSystem.css, that token see-through
  * at --chrome-see-through by relative colour syntax, or a mix of them, and never a colour literal, primitive or ramp
  * step. A var() resolves on :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a
- * [data-ds-theme] pin. The --fg-*, --bg-* and --stroke-* block below is mixed from chrome-*.
+ * [data-ds-theme] pin. The two --fg-*, --bg-* and --stroke-* blocks below, light and dark, are mixed from chrome-*.
  * The floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs, toasts), and keep a 0.01 ms
  * exit animation under reduced motion because Radix unmounts a closing layer on animationend.
  */
