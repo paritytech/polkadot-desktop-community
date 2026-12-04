@@ -15,7 +15,11 @@ export const SettingsSection = ({ title, meta, layout = 'plain', children }: Pro
           {meta ? <span className="px-1 text-xs text-chrome-muted">{meta}</span> : null}
         </div>
       ) : null}
-      {layout === 'list' ? children : <div className="rounded-xl bg-chrome-group p-3 shadow-chrome-line">{children}</div>}
+      {layout === 'list' ? (
+        children
+      ) : (
+        <div className="rounded-xl bg-chrome-group p-3 outline -outline-offset-1 outline-chrome-line">{children}</div>
+      )}
     </section>
   );
 };

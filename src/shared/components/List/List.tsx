@@ -14,7 +14,7 @@ const ListWell = ({ role, label, testId, children }: ListWellProps) => (
     role={role}
     aria-label={label}
     data-testid={testId}
-    className="flex flex-col overflow-hidden rounded-xl bg-chrome-group shadow-chrome-line *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+    className="flex flex-col overflow-hidden rounded-xl bg-chrome-group outline -outline-offset-1 outline-chrome-line *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
   >
     {children}
   </div>
