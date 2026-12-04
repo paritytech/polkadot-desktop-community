@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntersectionObserver, useLooseRef } from '@/shared/hooks';
 
 import { BASE_FONT_SIZE_PX, REFERENCE_WIDTH_PX, TYPOGRAPHY_STYLE } from './constants';
-import { type ActionHandler, type RenderStatus, type RendererTreeNode, type SubscribeToNode } from './types';
+import { type ActionHandler, type RenderStatus, type RendererTheme, type RendererTreeNode, type SubscribeToNode } from './types';
 import { renderNode } from './ui/renderNode';
 
 type Props = {
   /** The product that authored the tree. Scopes an `Image` node's archive read. */
   productId: string;
+  /** Pins the design-system colours the tree draws in; absent, the tree follows the app's theme. */
+  theme?: RendererTheme;
   subscribe: SubscribeToNode;
   onAction: ActionHandler;
   /** Called with each status the render reports; never on a teardown the host starts. */
@@ -28,10 +30,13 @@ type Props = {
  * The tree scales with its container's width, so the host gives it a definite width and never sizes it by its
  * content. Chat and input hosts cap it at the phone's 361 px (`max-w-90.25`); the Pocket card follows its own width.
  *
+ * Its colours are the design system's `--ds-*` properties. A host may pin them to one theme with `theme`, which
+ * `src/shared/theme/designSystem.css` resolves through the `data-ds-theme` attribute.
+ *
  * Nothing here interprets the product's payload. The product draws; the host
  * frames what it drew and reports what the user did to it.
  */
-export const RendererTree = ({ productId, subscribe, onAction, onStatusChange }: Props) => {
+export const RendererTree = ({ productId, theme, subscribe, onAction, onStatusChange }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [node, setNode] = useState<RendererTreeNode | null>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -66,7 +71,7 @@ export const RendererTree = ({ productId, subscribe, onAction, onStatusChange }:
   // scales with the container's width. 16 px at 361 px is the iPhone Pocket card. The container takes
   // its width from its host, never from its content: a host that sized it by content would collapse it.
   return (
-    <div ref={containerRef} className="@container h-full">
+    <div ref={containerRef} className="@container h-full" data-ds-theme={theme}>
       {/* The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
           In a fixed-height parent the root takes its height, so a root that fills does; in an
           auto-height parent `h-full` resolves to `auto`. */}

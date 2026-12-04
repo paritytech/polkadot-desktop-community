@@ -39,3 +39,6 @@ export type RenderStatus = { status: 'drawn'; node: RendererTreeNode } | { statu
 
 /** The stack a node sits in, which decides how its fill and size modifiers lay it out. */
 export type ParentKind = 'column' | 'row' | 'box';
+
+/** A design-system theme a host pins a tree to, whatever theme the app shows. */
+export type RendererTheme = 'berlin-night';

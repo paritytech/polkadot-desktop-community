@@ -2,7 +2,8 @@
  * The design system's theme colours, copied, not generated, from paritytech/polkadot-app-design-system at commit
  * 72aebf530bc05f99346eaccc31306147e53bbf69: source/Theme/*.json resolved through source/Color Primitives/Values.json.
  * :root carries Berlin Day, the tokyo, lisbon and malta blocks carry their themes, and :root.dark carries Berlin Night.
- * It comes last, so a dark app in any palette draws Berlin Night, the design system's only dark theme.
+ * It comes last, so a dark app in any palette draws Berlin Night, the design system's only dark theme. An element with
+ * data-ds-theme='berlin-night' draws its subtree in Berlin Night whatever theme the app shows.
  */
 
 :root {
@@ -69,7 +70,8 @@
   --ds-stroke-primary: #a7f3d0;
 }
 
-:root.dark {
+:root.dark,
+[data-ds-theme='berlin-night'] {
   --ds-fg-primary: #f4f4f5;
   --ds-fg-secondary: #8c8f98;
   --ds-fg-tertiary: #585b62;

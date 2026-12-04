@@ -202,6 +202,22 @@ describe('RendererTree', () => {
     expect(onStatusChange.mock.calls).toEqual([[{ status: 'drawn', node: expect.anything() }]]);
   });
 
+  describe('theme', () => {
+    it('pins the colours to the theme it is given', () => {
+      const { container } = render(
+        <RendererTree productId="demo.dot" theme="berlin-night" subscribe={() => () => {}} onAction={() => {}} />,
+      );
+
+      expect(container.firstElementChild).toHaveAttribute('data-ds-theme', 'berlin-night');
+    });
+
+    it("follows the app's theme without one", () => {
+      const { container } = render(<RendererTree productId="demo.dot" subscribe={() => () => {}} onAction={() => {}} />);
+
+      expect(container.firstElementChild).not.toHaveAttribute('data-ds-theme');
+    });
+  });
+
   describe('layout', () => {
     it("gives the root the parent's height", () => {
       const { container } = renderWithSink();
