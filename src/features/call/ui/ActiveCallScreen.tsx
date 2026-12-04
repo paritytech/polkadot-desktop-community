@@ -318,7 +318,7 @@ export const ActiveCallScreen = ({
 
           {/* Top scrim — name + call duration over a gradient for legibility. */}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-1 bg-gradient-to-b from-chrome-fade to-chrome-fade-end px-6 pt-6 pb-16 text-center">
-            <span className="text-2xl font-semibold text-chrome-text">{name}</span>
+            <span className="text-2xl font-semibold">{name}</span>
             <span className="text-base text-chrome-subtle">{durationLabel}</span>
           </div>
 
@@ -349,7 +349,7 @@ export const ActiveCallScreen = ({
           <div className="flex flex-1 flex-col items-center justify-center gap-3">
             <Avatar label={name} size="136" />
             <div className="flex flex-col items-center gap-1 text-center">
-              <span className="text-2xl font-semibold text-chrome-text">{name}</span>
+              <span className="text-2xl font-semibold">{name}</span>
               <span className="text-base text-chrome-subtle">{durationLabel}</span>
             </div>
           </div>

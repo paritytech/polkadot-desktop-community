@@ -94,7 +94,9 @@ describe('CallSettings', () => {
     expect(screen.getByRole('menu')).toBeDefined();
     // The backdrop is the outermost element; clicking it dismisses the popover.
     const backdrop = container.firstElementChild;
-    if (backdrop instanceof HTMLElement) await userEvent.click(backdrop);
+    expect(backdrop).toBeInstanceOf(HTMLElement);
+    if (!(backdrop instanceof HTMLElement)) throw new Error('backdrop missing');
+    await userEvent.click(backdrop);
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });

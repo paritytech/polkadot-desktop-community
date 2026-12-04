@@ -20,9 +20,9 @@ type Props = {
 export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
   const { t } = useTranslation();
 
-  // A blurhash card reads as dark (blurred preview + scrim), so the foreground
-  // takes the same "on-dark" tone as an isMe bubble: light text and a light
-  // chip with a dark icon.
+  // A blurhash card draws under a scrim, so its foreground takes the inverted tone
+  // of an outgoing bubble; the chip takes the opposite tone of the card so the
+  // icon never blends in.
   const isDarkCard = isMe || Boolean(blurhash);
 
   return (
