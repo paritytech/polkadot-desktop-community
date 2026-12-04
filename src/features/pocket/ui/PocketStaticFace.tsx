@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 
 import { type ActionHandler, type RendererTreeNode, type SubscribeToNode, RendererTree } from '@/widgets/RendererTree';
+import { POCKET_CARD_THEME } from '../constants';
 
 type Props = {
   productId: string;
@@ -19,5 +20,5 @@ export const PocketStaticFace = memo(({ productId, face }: Props) => {
     [face],
   );
 
-  return <RendererTree productId={productId} subscribe={subscribe} onAction={ignoreAction} />;
+  return <RendererTree productId={productId} theme={POCKET_CARD_THEME} subscribe={subscribe} onAction={ignoreAction} />;
 });

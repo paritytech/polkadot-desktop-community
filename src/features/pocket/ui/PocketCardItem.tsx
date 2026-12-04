@@ -19,6 +19,7 @@ import {
 } from '@/domains/product';
 import { ProductRenderedBody } from '@/widgets/ProductRenderedBody';
 import { type RenderStatus, type RendererTreeNode } from '@/widgets/RendererTree';
+import { POCKET_CARD_THEME } from '../constants';
 
 import { PocketCardFrame } from './PocketCardFrame';
 import { PocketStaticFace } from './PocketStaticFace';
@@ -84,6 +85,7 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
         productId={productId}
         context={context}
         payload={EMPTY_PAYLOAD}
+        theme={POCKET_CARD_THEME}
         onStatusChange={handleStatusChange}
       />
       {/* The kept face and the failure message cover the body instead of replacing it: the body must be on screen to subscribe. */}
@@ -101,7 +103,7 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
       )}
       {status === 'failed' && !kept && (
         <div className="flex flex-col items-center justify-center gap-3 p-4 text-center">
-          <span className="text-sm text-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
+          <span className="text-sm text-ds-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
           <Button size="sm" onClick={handleRetry}>
             {t('feature.pocket.card.retry')}
           </Button>
@@ -127,7 +129,7 @@ const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackPro
   if (pending) return null;
 
   return (
-    <div className="flex items-center justify-center p-4 text-center text-sm text-fg-secondary">
+    <div className="flex items-center justify-center p-4 text-center text-sm text-ds-fg-secondary">
       {failed ? t('feature.pocket.card.loadFailed') : t('feature.pocket.card.unavailable')}
     </div>
   );

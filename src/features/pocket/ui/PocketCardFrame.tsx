@@ -1,6 +1,6 @@
 import { type PropsWithChildren } from 'react';
 
-import { POCKET_CARD_FONT_SIZE } from '../constants';
+import { POCKET_CARD_FONT_SIZE, POCKET_CARD_THEME } from '../constants';
 
 // A card is a pass as Apple Wallet draws one: its width comes from where it sits, and every length on it scales from one
 // font size that follows that width, the metric a product's face scales from. Products author faces against the iOS
@@ -13,6 +13,7 @@ export const PocketCardFrame = ({ children }: PropsWithChildren) => (
     <div
       className="relative grid min-h-[14.625em] overflow-hidden rounded-[1.875em] bg-ds-bg-surface-container text-ds-fg-primary [corner-shape:superellipse(1.4)] *:col-start-1 *:row-start-1"
       style={{ fontSize: POCKET_CARD_FONT_SIZE }}
+      data-ds-theme={POCKET_CARD_THEME}
     >
       {children}
     </div>

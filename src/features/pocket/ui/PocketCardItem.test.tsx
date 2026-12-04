@@ -461,6 +461,46 @@ describe('PocketCardItem', () => {
     expect(provider.render).not.toHaveBeenCalled();
   });
 
+  it('draws the live face in Berlin Night, inside a Berlin Night card', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+
+    const tree = (await screen.findByText('Ten stamps')).closest('[data-ds-theme="berlin-night"]');
+    expect(tree).not.toBeNull();
+    expect(tree?.parentElement?.closest('[data-ds-theme="berlin-night"]')).not.toBeNull();
+  });
+
+  it('draws the kept face in Berlin Night, inside a Berlin Night card', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(text('Kept stamps')));
+    renderCard('loyalty');
+
+    const tree = (await screen.findByText('Kept stamps')).closest('[data-ds-theme="berlin-night"]');
+    expect(tree).not.toBeNull();
+    expect(tree?.parentElement?.closest('[data-ds-theme="berlin-night"]')).not.toBeNull();
+  });
+
+  it("draws the card's own messages in the card's colours", async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onError?.(new Error('render failed')));
+
+    expect(await screen.findByText('This card could not be drawn')).toHaveClass('text-ds-fg-secondary');
+  });
+
+  it("draws the card's fallback message in the card's colours", async () => {
+    setUp();
+    productsResource.instead(() => throwError(() => new Error('db')));
+    renderCard('loyalty');
+
+    expect(await screen.findByText('This card could not be loaded')).toHaveClass('text-ds-fg-secondary');
+  });
+
   it('removes the card after the confirmation', async () => {
     setUp();
     const removeCard = vi.spyOn(pocketUseCase, 'removeCard').mockResolvedValue();
