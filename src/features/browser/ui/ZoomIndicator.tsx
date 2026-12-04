@@ -41,7 +41,7 @@ export const ZoomIndicator = ({ tabId }: Props) => {
   return (
     <div
       data-testid={TEST_IDS.zoomIndicator}
-      className="animate-find-bar-in chrome-rim absolute top-3 left-1/2 z-50 flex h-control -translate-x-1/2 items-center gap-1 rounded-surface bg-chrome-surface px-2 shadow-chrome-pop"
+      className="animate-find-bar-in chrome-rim absolute top-3 left-1/2 z-50 flex h-control -translate-x-1/2 items-center gap-1 rounded-surface bg-chrome-surface px-2 shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150"
       style={{ appRegion: 'no-drag' }}
     >
       <IconButton size="sm" data-testid={TEST_IDS.zoomOut} label={t('feature.browser.zoomOut')} onClick={zoomOut}>

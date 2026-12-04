@@ -55,7 +55,7 @@ export const FindOverlay = ({ tabId }: Props) => {
   return (
     <div
       data-testid={TEST_IDS.findBar}
-      className="animate-find-bar-in chrome-rim absolute end-3 top-3 z-50 flex h-control items-center gap-2 rounded-surface bg-chrome-surface px-3 shadow-chrome-pop"
+      className="animate-find-bar-in chrome-rim absolute end-3 top-3 z-50 flex h-control items-center gap-2 rounded-surface bg-chrome-surface px-3 shadow-chrome-pop backdrop-blur-2xl backdrop-saturate-150"
       style={{ appRegion: 'no-drag' }}
     >
       <SearchIcon className="size-5 shrink-0 text-chrome-muted" />
