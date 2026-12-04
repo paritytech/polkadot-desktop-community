@@ -5,10 +5,10 @@ import { cnTw } from '@/shared/utils';
 
 import { ListChevron, ListDescription, ListIcon, ListLabel, ListMeta, ListRowGrid, ListRowIdsContext } from './ListParts';
 
-type ListWellProps = PropsWithChildren<{ role?: 'radiogroup'; label?: string; testId?: string }>;
+type ListGroupProps = PropsWithChildren<{ role?: 'radiogroup'; label?: string; testId?: string }>;
 
 // The hairline starts at the text column: each row sets `--list-text-start` to its own text inset.
-const ListWell = ({ role, label, testId, children }: ListWellProps) => (
+const ListGroup = ({ role, label, testId, children }: ListGroupProps) => (
   <div
     data-slot="list-root"
     role={role}
@@ -82,14 +82,14 @@ const ListRow = ({ onClick, action, selected, disabled, title, testId, expanded,
 };
 
 const ListRoot = ({ testId, children }: PropsWithChildren<{ testId?: string }>) => (
-  <ListWell testId={testId}>{children}</ListWell>
+  <ListGroup testId={testId}>{children}</ListGroup>
 );
 
 const ListItemRow = (props: ListItemProps) => <ListRow {...props} />;
 
 type ListDisclosureProps = PropsWithChildren<{ details: ReactNode; testId?: string }>;
 
-// The panel repeats the well's hairline classes on purpose: its lines run past its own `pe-3` to the well's edge, so
+// The panel repeats the group's hairline classes on purpose: its lines run past its own `pe-3` to the group's edge, so
 // they end at a different inset, and one shared class set would need a flag.
 const ListDisclosure = ({ details, testId, children }: ListDisclosureProps) => {
   const [open, setOpen] = useState(false);
@@ -145,9 +145,9 @@ const ListRadioGroup = ({ label, value, onValueChange, children }: ListRadioGrou
 
   return (
     <ListRadioGroupContext.Provider value={context}>
-      <ListWell role="radiogroup" label={label}>
+      <ListGroup role="radiogroup" label={label}>
         {children}
-      </ListWell>
+      </ListGroup>
     </ListRadioGroupContext.Provider>
   );
 };
@@ -202,14 +202,14 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
 };
 
 /**
- * A list of rows in a well. Compose `Root` with rows, and each row with the parts `Icon`, `Label`, `Description`,
+ * A list of rows in a group. Compose `Root` with rows, and each row with the parts `Icon`, `Label`, `Description`,
  * `Meta` and `Chevron`. Parts take phrasing content only, since a pressable row renders them inside its button. Author
  * the parts in visual order: the grid places each part in its own cell whatever the order, but the DOM order is the
  * order a screen reader reads.
  */
 export const List = {
   /**
-   * The well: clips its rows and draws a hairline between them, starting at the text column. Its children are rows.
+   * The group: clips its rows and draws a hairline between them, starting at the text column. Its children are rows.
    */
   Root: ListRoot,
   /**
@@ -225,7 +225,7 @@ export const List = {
    */
   Disclosure: ListDisclosure,
   /**
-   * A well of `RadioItem` rows choosing one value: one Tab stop with arrow-key selection, its radios sharing one name.
+   * A group of `RadioItem` rows choosing one value: one Tab stop with arrow-key selection, its radios sharing one name.
    * It shows `value` until its owner changes it.
    */
   RadioGroup: ListRadioGroup,

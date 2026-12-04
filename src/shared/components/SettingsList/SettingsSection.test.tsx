@@ -30,7 +30,7 @@ describe('SettingsSection', () => {
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.
-  it('pads a plain well', () => {
+  it('pads a plain group', () => {
     render(
       <SettingsSection layout="plain" title="Apps">
         <span>row</span>
