@@ -47,6 +47,7 @@ const Viewport = ({ label, stickyHeader, onWheel, onKeyDown, ...props }: Viewpor
   return (
     <MessageScrollerPrimitive.Viewport
       aria-label={label}
+      data-no-app-focus
       className={cnTw(
         'flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain data-pending-scroll:invisible',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus',

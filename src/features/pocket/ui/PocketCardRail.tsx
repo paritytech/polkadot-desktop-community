@@ -27,6 +27,7 @@ export const PocketCardRail = ({ productId, product, loading, onTurn, onRemove, 
         <Tooltip.Root>
           <Tooltip.Trigger
             aria-label={name}
+            data-no-app-focus
             className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
           >
             <AppIcon size="24" src={iconSrc} />
