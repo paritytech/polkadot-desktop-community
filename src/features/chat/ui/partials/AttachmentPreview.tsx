@@ -31,8 +31,8 @@ export const AttachmentPreview = ({ attachments, onRemove }: Props) => {
             <img src={attachment.previewUrl} alt={attachment.file.name} className="size-16 rounded-lg object-cover" />
           ) : (
             <div className="flex size-16 flex-col items-center justify-center gap-1 rounded-xl bg-chrome-surface-nested">
-              <FileTextIcon className="size-5 text-fg-tertiary" />
-              <span className="max-w-14 truncate text-2xs font-medium text-fg-tertiary">
+              <FileTextIcon className="size-5 text-chrome-subtle" />
+              <span className="max-w-14 truncate text-2xs font-medium text-chrome-subtle">
                 {formatFileSize(attachment.file.size)}
               </span>
             </div>
@@ -45,7 +45,7 @@ export const AttachmentPreview = ({ attachments, onRemove }: Props) => {
               className="flex size-control-sm pressable items-center justify-center rounded-full bg-chrome-surface-inverted pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
               onClick={() => onRemove(attachment.id)}
             >
-              <XIcon className="size-3 text-fg-primary-inverted" />
+              <XIcon className="size-3 text-chrome-on-inverted" />
             </button>
           </span>
         </div>

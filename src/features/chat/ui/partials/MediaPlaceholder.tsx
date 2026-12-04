@@ -30,7 +30,7 @@ export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
       data-testid={TEST_IDS.chatMediaPlaceholder}
       className={cnTw(
         'relative flex w-60 max-w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl px-6 py-8 text-center',
-        isDarkCard ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
+        isDarkCard ? 'bg-chrome-surface-nested-inverted' : 'bg-chrome-surface',
       )}
     >
       {blurhash ? (
@@ -48,9 +48,9 @@ export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
           isDarkCard ? 'bg-chrome-surface' : 'bg-chrome-surface-inverted',
         )}
       >
-        <ImageIcon className={cnTw('size-6', isDarkCard ? 'text-fg-tertiary' : 'text-fg-tertiary-inverted')} />
+        <ImageIcon className={cnTw('size-6', isDarkCard ? 'text-chrome-subtle' : 'text-chrome-on-inverted-subtle')} />
       </span>
-      <span className={cnTw('relative text-sm', isDarkCard ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}>
+      <span className={cnTw('relative text-sm', isDarkCard ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted')}>
         {t('feature.chat.mediaMobileOnly')}
       </span>
     </div>

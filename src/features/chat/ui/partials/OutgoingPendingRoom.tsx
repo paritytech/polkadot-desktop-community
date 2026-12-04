@@ -48,14 +48,14 @@ export const OutgoingPendingRoom = ({ request, onCancel }: Props) => {
           <div className="flex flex-col gap-1 px-4 py-4">
             <DateSeparator text={dayLabel} />
             <div className="flex w-full items-center justify-center py-2">
-              <span className="text-center text-xs font-medium text-fg-secondary">
+              <span className="text-center text-xs font-medium text-chrome-muted">
                 <FormattedMessage id="feature.chat.request.youSent" values={{ b: boldName }} />
               </span>
             </div>
             {request.welcomeMessage && (
               <div className="flex w-full flex-col items-end">
                 <div className="max-w-130 rounded-2xl bg-chrome-surface-inverted px-3 pt-2 pb-3">
-                  <p className="text-base text-fg-primary-inverted">{request.welcomeMessage}</p>
+                  <p className="text-base text-chrome-on-inverted">{request.welcomeMessage}</p>
                 </div>
               </div>
             )}

@@ -42,18 +42,18 @@ const bannerCopy: Record<RenderedStatus, BannerCopy> = {
 
 const SyncStatusIcon = ({ status }: { status: RenderedStatus }) => {
   if (status === 'syncing') {
-    return <RefreshCwIcon className="size-4 shrink-0 animate-spin text-fg-primary" />;
+    return <RefreshCwIcon className="size-4 shrink-0 animate-spin text-chrome-text" />;
   }
 
   if (status === 'error') {
-    return <CircleExclamationPointIcon className="size-4 shrink-0 text-fg-primary" />;
+    return <CircleExclamationPointIcon className="size-4 shrink-0 text-chrome-text" />;
   }
 
   if (status === 'synced') {
-    return <SmartphoneIcon className="size-4 shrink-0 text-fg-primary" />;
+    return <SmartphoneIcon className="size-4 shrink-0 text-chrome-text" />;
   }
 
-  return <SmartphoneOffIcon16 className="size-4 shrink-0 text-fg-primary" />;
+  return <SmartphoneOffIcon16 className="size-4 shrink-0 text-chrome-text" />;
 };
 
 export const SyncStatusBanner = () => {
@@ -69,14 +69,14 @@ export const SyncStatusBanner = () => {
   return (
     <div className="px-2 pb-2">
       <div
-        className="flex items-center gap-2 rounded-lg border border-stroke-primary px-3 py-2"
+        className="flex items-center gap-2 rounded-lg border border-chrome-line px-3 py-2"
         data-testid={TEST_IDS.chatSyncStatusBanner}
         data-sync-state={status}
       >
         <SyncStatusIcon status={status} />
         <div className="min-w-0 flex-1 text-start">
-          <p className="text-sm font-medium text-fg-primary">{t(copy.titleKey)}</p>
-          <p className="text-xs text-fg-secondary">{t(copy.subtitleKey)}</p>
+          <p className="text-sm font-medium text-chrome-text">{t(copy.titleKey)}</p>
+          <p className="text-xs text-chrome-muted">{t(copy.subtitleKey)}</p>
         </div>
       </div>
     </div>

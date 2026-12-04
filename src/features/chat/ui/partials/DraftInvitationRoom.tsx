@@ -37,9 +37,9 @@ export const DraftInvitationRoom = ({ name, onSend, onCancel, sendError }: Draft
           description={t('feature.chat.request.inviteHint')}
         />
 
-        <div className="shrink-0 border-t border-stroke-primary">
+        <div className="shrink-0 border-t border-chrome-line">
           <div className="flex flex-col gap-2 p-2">
-            {sendError && <p className="px-1 text-xs text-fg-error">{sendError}</p>}
+            {sendError && <p className="px-1 text-xs text-chrome-err-text">{sendError}</p>}
             <MessageInput ref={inputRef} submitAction={onSend} />
           </div>
         </div>

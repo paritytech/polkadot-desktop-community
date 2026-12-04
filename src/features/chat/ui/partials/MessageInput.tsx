@@ -125,7 +125,7 @@ export const MessageInput = ({ ref, initialText, preview, submitAction }: Props)
       {/* Concentric with the surface: its 16px radius less the 8px padding of the footer that holds the composer. */}
       <div
         style={{ appRegion: 'no-drag' }}
-        className="flex w-full flex-col rounded-lg bg-chrome-well shadow-chrome-inset transition-shadow has-[textarea:focus-visible]:shadow-chrome-field-focus"
+        className="flex w-full flex-col rounded-lg bg-chrome-field shadow-chrome-inset transition-shadow has-[textarea:focus-visible]:shadow-chrome-field-focus"
       >
         {preview && (
           <div className="px-1 pt-1">

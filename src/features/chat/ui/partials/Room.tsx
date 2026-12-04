@@ -329,19 +329,19 @@ export const Room = ({ session, initialSearch, onDeleted }: ChatConversationView
         )}
 
         {footer.type === 'none' ? null : (
-          <div className="shrink-0 border-t border-stroke-primary">
+          <div className="shrink-0 border-t border-chrome-line">
             {footer.type === 'card' ? (
               <RoomFooterCard roomId={session.roomId} footer={footer} />
             ) : isBlocked ? (
               <div className="flex items-center justify-between gap-3 p-3">
-                <p className="text-sm text-fg-secondary">{t('feature.chat.blockedNotice', { name: sessionName })}</p>
+                <p className="text-sm text-chrome-muted">{t('feature.chat.blockedNotice', { name: sessionName })}</p>
                 <Button variant="ghost" size="sm" onClick={handleToggleBlocked}>
                   {t('feature.chat.unblock')}
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col gap-2 p-2">
-                {sendError && <p className="px-1 text-xs text-fg-error">{sendError}</p>}
+                {sendError && <p className="px-1 text-xs text-chrome-err-text">{sendError}</p>}
                 <MessageInput
                   ref={inputRef}
                   initialText={editingMessage?.text}

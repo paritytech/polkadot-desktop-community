@@ -28,12 +28,12 @@ const RecentChip = ({ session, onSelect }: { session: ChatSession; onSelect: Voi
   return (
     <button
       type="button"
-      className="flex w-16 shrink-0 pressable flex-col items-center gap-1 rounded-lg p-1 hover:bg-bg-selection-container-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
+      className="flex w-16 shrink-0 pressable flex-col items-center gap-1 rounded-lg p-1 hover:bg-chrome-row-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
       data-no-app-focus
       onClick={onSelect}
     >
       <Avatar label={name} size="48" />
-      <span className="w-full truncate text-center text-xs text-fg-secondary">{name}</span>
+      <span className="w-full truncate text-center text-xs text-chrome-muted">{name}</span>
     </button>
   );
 };

@@ -32,7 +32,7 @@ export const CallMessageBubble = ({ message, content, state, isMe, isSeen = fals
 
   const CallIcon = isVideo ? VideoIcon : PhoneIcon;
   const StatusArrow = isMissedOrDeclined ? ArrowDownLeftIcon : ArrowUpRightIcon;
-  const statusArrowColor = isMissedOrDeclined ? 'text-fg-error' : 'text-fg-success';
+  const statusArrowColor = isMissedOrDeclined ? 'text-chrome-err-text' : 'text-chrome-ok';
 
   return (
     <ChatBubble.Root direction={isMe ? 'outgoing' : 'incoming'} onContextMenu={onContextMenu}>
@@ -41,19 +41,19 @@ export const CallMessageBubble = ({ message, content, state, isMe, isSeen = fals
           <div
             className={cnTw(
               'flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full',
-              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
+              isMe ? 'bg-chrome-surface-nested-inverted' : 'bg-chrome-surface',
             )}
           >
-            <CallIcon className={cnTw('size-5', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')} />
+            <CallIcon className={cnTw('size-5', isMe ? 'text-chrome-on-inverted' : 'text-chrome-text')} />
           </div>
           <div className="flex flex-col items-start justify-center">
-            <p className={cnTw('text-base whitespace-nowrap', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')}>{title}</p>
+            <p className={cnTw('text-base whitespace-nowrap', isMe ? 'text-chrome-on-inverted' : 'text-chrome-text')}>{title}</p>
             <div className="flex items-center gap-0.5">
               <StatusArrow className={cnTw('size-4 shrink-0', statusArrowColor)} />
               <p
                 className={cnTw(
                   'text-xs font-medium whitespace-nowrap',
-                  isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+                  isMe ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted',
                 )}
               >
                 {subtitle}

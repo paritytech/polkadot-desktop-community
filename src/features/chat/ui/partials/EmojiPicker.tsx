@@ -24,7 +24,7 @@ export const EmojiPicker = ({ onSelect, onClose }: EmojiPickerProps) => {
 
   return (
     <div data-testid={TEST_IDS.chatEmojiPicker} className="flex h-96 w-80 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center border-b border-stroke-primary px-2 py-1.5">
+      <div className="flex shrink-0 items-center border-b border-chrome-line px-2 py-1.5">
         <div className="flex flex-1 gap-0.5 overflow-x-auto">
           {EMOJI_CATEGORIES.map((category, index) => (
             <IconButton

@@ -11,12 +11,12 @@ export const UnreadCount = ({ count = 0, reaction }: Props) => {
   return (
     <span className="flex items-center gap-1">
       {reaction ? (
-        <span className="flex size-5 items-center justify-center rounded-full bg-bg-illustration-dark">
-          <HeartIcon className="size-3 fill-current text-fg-primary-inverted" />
+        <span className="flex size-5 items-center justify-center rounded-full bg-chrome-badge">
+          <HeartIcon className="size-3 fill-current text-chrome-on-inverted" />
         </span>
       ) : null}
       {count > 0 ? (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-bg-illustration-dark px-1 text-2xs font-semibold text-fg-primary-inverted">
+        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-chrome-badge px-1 text-2xs font-semibold text-chrome-on-inverted">
           {count}
         </span>
       ) : null}

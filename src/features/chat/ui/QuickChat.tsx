@@ -131,12 +131,12 @@ export const QuickChat = memo(({ open, onOpenChange, children }: QuickChatProps)
               />
 
               {selectedSession && footer.type !== 'none' ? (
-                <div className="shrink-0 border-t border-stroke-primary p-2">
+                <div className="shrink-0 border-t border-chrome-line p-2">
                   {footer.type === 'card' ? (
                     <RoomFooterCard roomId={selectedSession.roomId} footer={footer} />
                   ) : (
                     <>
-                      {sendError && <p className="px-1 pb-1 text-xs text-fg-error">{sendError}</p>}
+                      {sendError && <p className="px-1 pb-1 text-xs text-chrome-err-text">{sendError}</p>}
                       <MessageInput ref={inputRef} submitAction={handleSendMessage} />
                     </>
                   )}
