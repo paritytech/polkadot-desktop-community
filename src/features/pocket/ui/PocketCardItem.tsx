@@ -1,12 +1,11 @@
 import { type RenderContext } from '@parity/truapi';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 
 import { Button, IconButton, toast } from '@/shared/components';
 import { RotateCwIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
-import { nonNullable } from '@/shared/utils';
 import {
   type PocketCardEntry,
   type PocketCardSide,
@@ -27,24 +26,18 @@ import { PocketStaticFace } from './PocketStaticFace';
 
 type FaceStatus = 'pending' | RenderStatus['status'];
 
+// What the card shows: its live face's status, or, while there is no live face, why not.
+type CardStatus = FaceStatus | 'loadFailed' | 'unavailable';
+
 const EMPTY_PAYLOAD = new Uint8Array();
 
-type FaceProps = {
-  productId: string;
-  cardId: string;
-  side: PocketCardSide;
+type LiveFaceProps = PocketFaceKey & {
   onStatusChange: (status: FaceStatus) => void;
 };
 
-const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
-  const { t } = useTranslation();
-  const [status, setStatus] = useState<FaceStatus>('pending');
-  const [attempt, setAttempt] = useState(0);
-  const { data: kept } = useKeptPocketFace({ productId, cardId, side });
+// The side drawn by the product's worker. Every face it draws is kept, so the card has a face to show while it loads.
+const LiveFace = ({ productId, cardId, side, onStatusChange }: LiveFaceProps) => {
   const faces = useRef<Subject<RendererTreeNode> | null>(null);
-
-  // Reported on mount too, so a face remounted by a turn starts its side as pending.
-  useEffect(() => onStatusChange(status), [status, onStatusChange]);
 
   useEffect(() => {
     const subject = new Subject<RendererTreeNode>();
@@ -59,8 +52,6 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
     };
   }, [productId, cardId, side]);
 
-  const keepFace = useCallback((face: RendererTreeNode) => faces.current?.next(face), []);
-
   const context = useMemo<RenderContext>(
     () => (side === 'front' ? { tag: 'PocketCard', value: { cardId } } : { tag: 'PocketCardBack', value: { cardId } }),
     [side, cardId],
@@ -68,73 +59,35 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
 
   const handleStatusChange = useCallback(
     (event: RenderStatus) => {
-      setStatus(event.status);
-      if (event.status === 'drawn') keepFace(event.node);
+      if (event.status === 'drawn') faces.current?.next(event.node);
+      onStatusChange(event.status);
     },
-    [keepFace],
+    [onStatusChange],
   );
-
-  const handleRetry = () => {
-    setAttempt(current => current + 1);
-    setStatus('pending');
-  };
 
   return (
-    <>
-      <ProductRenderedBody
-        key={attempt}
-        productId={productId}
-        context={context}
-        payload={EMPTY_PAYLOAD}
-        theme={POCKET_CARD_THEME}
-        onStatusChange={handleStatusChange}
-      />
-      {/* The kept face and the failure message cover the body instead of replacing it: the body must be on screen to subscribe. */}
-      {status !== 'drawn' && kept && (
-        <div className="bg-ds-bg-surface-container">
-          <PocketStaticFace productId={productId} face={kept} />
-        </div>
-      )}
-      {status === 'failed' && kept && (
-        <div className="absolute end-2 top-2">
-          <IconButton size="sm" label={t('feature.pocket.card.retry')} onClick={handleRetry}>
-            <RotateCwIcon />
-          </IconButton>
-        </div>
-      )}
-      {status === 'failed' && !kept && (
-        <div className="flex flex-col items-center justify-center gap-3 p-4 text-center">
-          <span className="text-sm text-ds-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
-          <Button size="sm" onClick={handleRetry}>
-            {t('feature.pocket.card.retry')}
-          </Button>
-        </div>
-      )}
-    </>
+    <ProductRenderedBody
+      productId={productId}
+      context={context}
+      payload={EMPTY_PAYLOAD}
+      theme={POCKET_CARD_THEME}
+      onStatusChange={handleStatusChange}
+    />
   );
 };
 
-type FallbackProps = PocketFaceKey & {
-  pending: boolean;
-  failed: boolean;
+type MessageProps = {
+  text: string;
+  children?: ReactNode;
 };
 
-const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackProps) => {
-  const { t } = useTranslation();
-  const { data: kept } = useKeptPocketFace({ productId, cardId, side });
-
-  if ((pending || failed) && kept) {
-    return <PocketStaticFace productId={productId} face={kept} />;
-  }
-
-  if (pending) return null;
-
-  return (
-    <div className="flex items-center justify-center p-4 text-center text-sm text-ds-fg-secondary">
-      {failed ? t('feature.pocket.card.loadFailed') : t('feature.pocket.card.unavailable')}
-    </div>
-  );
-};
+// A message that covers the card's face, with the actions it offers below it.
+const CardMessage = ({ text, children }: MessageProps) => (
+  <div className="relative z-10 flex flex-col items-center justify-center gap-3 bg-ds-bg-surface-container p-4 text-center">
+    <span className="text-sm text-ds-fg-secondary">{text}</span>
+    {children}
+  </div>
+);
 
 type Props = {
   entry: PocketCardEntry;
@@ -143,28 +96,38 @@ type Props = {
 };
 
 export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
+  const { productId, cardId } = entry;
   const { t } = useTranslation();
-  const { data: product, pending: productPending, error: productError } = useDisplayedProduct(entry.productId);
+  const { data: product, pending: productPending, error: productError } = useDisplayedProduct(productId);
   const removeCard = useRemovePocketCard();
   const [side, setSide] = useState<PocketCardSide>('front');
-  const [confirming, setConfirming] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [faceStatus, setFaceStatus] = useState<FaceStatus>('pending');
+  const [confirming, setConfirming] = useState(false);
+  const { data: kept } = useKeptPocketFace({ productId, cardId, side });
 
   const definition = useMemo(
-    () => pocketService.cardDefinitionOf(product?.executables.worker ?? null, entry.cardId),
-    [product, entry.cardId],
+    () => pocketService.cardDefinitionOf(product?.executables.worker ?? null, cardId),
+    [product, cardId],
   );
 
-  const title = definition?.title ?? entry.cardId;
-  const loading = productPending || (definition !== null && faceStatus === 'pending');
+  const status: CardStatus = definition ? faceStatus : productPending ? 'pending' : productError ? 'loadFailed' : 'unavailable';
+  const title = definition?.title ?? cardId;
   // A removal that succeeded keeps the buttons disabled until the live collection drops the card and unmounts it.
   const removing = removeCard.status === 'pending' || removeCard.status === 'success';
 
-  const handleTurn = () => setSide(current => (current === 'front' ? 'back' : 'front'));
+  // Turning and retrying both draw a new live face, which starts pending.
+  const drawAgain = () => {
+    setFaceStatus('pending');
+    setAttempt(current => current + 1);
+  };
+
+  const handleTurn = () => {
+    setSide(current => (current === 'front' ? 'back' : 'front'));
+    drawAgain();
+  };
 
   const handleRemove = () => {
-    const { productId, cardId } = entry;
-
     removeCard.run({ productId, cardId }).subscribe({
       error: (error: unknown) => {
         console.warn('[pocket] remove failed', { productId, cardId, error });
@@ -179,19 +142,32 @@ export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
       <div className="min-w-0 flex-1">
         <PocketCardFrame>
           {definition ? (
-            <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} onStatusChange={setFaceStatus} />
-          ) : (
-            <FrameFallback
-              productId={entry.productId}
-              cardId={entry.cardId}
-              side={side}
-              pending={productPending}
-              failed={nonNullable(productError)}
-            />
-          )}
+            <LiveFace key={attempt} productId={productId} cardId={cardId} side={side} onStatusChange={setFaceStatus} />
+          ) : null}
+          {/* The kept face covers the live face instead of replacing it: the live face must be on screen to subscribe. */}
+          {kept && status !== 'drawn' && status !== 'unavailable' ? (
+            <div className="bg-ds-bg-surface-container">
+              <PocketStaticFace productId={productId} face={kept} />
+            </div>
+          ) : null}
+          {status === 'failed' && kept ? (
+            <div className="absolute end-2 top-2">
+              <IconButton size="sm" label={t('feature.pocket.card.retry')} onClick={drawAgain}>
+                <RotateCwIcon />
+              </IconButton>
+            </div>
+          ) : null}
+          {status === 'failed' && !kept ? (
+            <CardMessage text={t('feature.pocket.card.drawFailed')}>
+              <Button size="sm" onClick={drawAgain}>
+                {t('feature.pocket.card.retry')}
+              </Button>
+            </CardMessage>
+          ) : null}
+          {status === 'loadFailed' && !kept ? <CardMessage text={t('feature.pocket.card.loadFailed')} /> : null}
+          {status === 'unavailable' ? <CardMessage text={t('feature.pocket.card.unavailable')} /> : null}
           {confirming ? (
-            <div className="relative z-10 flex flex-col items-center justify-center gap-3 bg-ds-bg-surface-container p-4 text-center">
-              <span className="text-sm text-ds-fg-primary">{t('feature.pocket.card.removeQuestion')}</span>
+            <CardMessage text={t('feature.pocket.card.removeQuestion')}>
               <div className="flex gap-2">
                 <Button size="sm" disabled={removing} onClick={() => setConfirming(false)}>
                   {t('feature.pocket.card.cancel')}
@@ -200,15 +176,15 @@ export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
                   {t('feature.pocket.card.confirmRemove')}
                 </Button>
               </div>
-            </div>
+            </CardMessage>
           ) : null}
         </PocketCardFrame>
       </div>
       {readOnly ? null : (
         <PocketCardRail
-          productId={entry.productId}
+          productId={productId}
           product={product}
-          loading={loading}
+          loading={status === 'pending'}
           removing={removing}
           onTurn={definition?.back ? handleTurn : undefined}
           onRemove={() => setConfirming(true)}
