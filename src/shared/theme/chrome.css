@@ -1,15 +1,17 @@
 /*
  * The app's colours, layer 2 of two. Each chrome-* token is a layer-1 token of designSystem.css, that token see-through
  * at --chrome-see-through by relative colour syntax, or at a fixed alpha, or, for a neutral role, with its chroma
- * scaled by --chrome-calm, or a mix of them, and never a colour literal, primitive or ramp step. A var() resolves on
- * :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a [data-ds-theme] pin. The
- * floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs, toasts), and keep a 0.01 ms
- * exit animation under reduced motion because Radix unmounts a closing layer on animationend.
+ * scaled by --chrome-calm, or a mix of them, and never a colour literal, primitive or ramp step. --chrome-calm is 1 on
+ * :root, so light mode is not calmed, and the :root.dark block sets its dark value, the one per-mode value here. A
+ * var() resolves on :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a
+ * [data-ds-theme] pin. The floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs,
+ * toasts), and keep a 0.01 ms exit animation under reduced motion because Radix unmounts a closing layer on
+ * animationend.
  */
 
 :root {
   --chrome-see-through: 0.8;
-  --chrome-calm: 0.4;
+  --chrome-calm: 1;
   --chrome-top: oklch(from var(--ds-bg-surface-container) l calc(c * var(--chrome-calm)) h);
   --chrome-bottom: oklch(from var(--ds-bg-surface-main) l calc(c * var(--chrome-calm)) h);
   --chrome-text: var(--ds-fg-primary);
@@ -102,6 +104,10 @@
   /* Not --chrome-see-through: the thumb keeps its quiet 60 %, so it never competes with what it scrolls. */
   --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l calc(c * var(--chrome-calm)) h / 0.6);
   --chrome-indicator: oklch(from var(--ds-bg-action-secondary) l calc(c * var(--chrome-calm)) h);
+}
+
+:root.dark {
+  --chrome-calm: 0.7;
 }
 
 @theme inline {
