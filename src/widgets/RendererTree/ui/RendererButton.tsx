@@ -2,7 +2,7 @@ import { type ButtonVariant } from '@parity/truapi';
 
 import { LoaderCircleIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
-import { TYPOGRAPHY_STYLE } from '../constants';
+import { BUTTON_LABEL_STYLE } from '../constants';
 
 type Props = {
   text: string;
@@ -46,10 +46,14 @@ export const RendererButton = ({ text, variant, enabled, loading, onPress }: Pro
       'grid h-[2.75em] w-full place-content-center place-items-center rounded-[0.75em] px-[1.5em] active:opacity-50',
       variantClassName(variant, enabled),
     )}
-    style={TYPOGRAPHY_STYLE.BodyLargeRegular}
     onClick={onPress}
   >
-    <span className={cnTw('col-start-1 row-start-1 min-w-0 text-center wrap-break-word', loading && 'opacity-0')}>{text}</span>
+    <span
+      className={cnTw('col-start-1 row-start-1 min-w-0 text-center wrap-break-word', loading && 'opacity-0')}
+      style={BUTTON_LABEL_STYLE}
+    >
+      {text}
+    </span>
     {loading && <LoaderCircleIcon className="col-start-1 row-start-1 size-[1.25em] animate-spin" />}
   </button>
 );

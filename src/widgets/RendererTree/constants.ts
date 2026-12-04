@@ -27,29 +27,62 @@ export const BASE_FONT_SIZE_PX = 16;
 // The width the iOS host draws a Pocket card at on a 393 pt iPhone, less 16 pt each side.
 export const REFERENCE_WIDTH_PX = 361;
 
-type TypeScaleEntry = { size: number; lineHeight: number; weight: number; tracking: number };
+type FontFamily = 'sans' | 'accent';
 
-// The design system's type scale the mobile hosts draw, in px, copied from `source/Typography/Polkadot App Default.json`
-// of paritytech/polkadot-app-design-system at 72aebf530bc05f99346eaccc31306147e53bbf69. It is not the app's type steps,
-// so a change to those never moves a product's face.
-export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
-  HeadlineLarge: { size: 32, lineHeight: 40, weight: 700, tracking: -0.5 }, // Typescale.Headline Large
-  TitleMediumRegular: { size: 16, lineHeight: 24, weight: 600, tracking: 0 }, // Typescale.Title Medium
-  BodyLargeRegular: { size: 16, lineHeight: 24, weight: 400, tracking: 0 }, // Typescale.Body Large
-  BodyMediumRegular: { size: 14, lineHeight: 20, weight: 400, tracking: 0 }, // Typescale.Body Medium
-  BodySmallRegular: { size: 12, lineHeight: 16, weight: 400, tracking: 0 }, // Typescale.Body Small
+// The design system's families as the iOS host loads them: `sans` is Inter, `accent` Manrope
+// (paritytech/polkadot-app-design-system-ios `PolkadotDefaultTypography`).
+const FONT_FAMILY_CSS: Record<FontFamily, string> = {
+  sans: "'Inter Variable', sans-serif",
+  accent: "'Manrope Variable', sans-serif",
 };
 
-function typographyStyle({ size, lineHeight, weight, tracking }: TypeScaleEntry): CSSProperties {
+// Each family's own line height (hhea ascender plus descender, over the em), which is the line height SwiftUI gives a
+// `Text` before the host adjusts it.
+const NATURAL_LINE_HEIGHT: Record<FontFamily, number> = { sans: 1.21, accent: 1.366 };
+
+type TypeScaleEntry = { family: FontFamily; size: number; lineHeight: number; weight: number; tracking: number };
+
+// The type each product style draws in on the iOS host, in pt (host-rust-core `RendererNode+WidgetNode.swift`,
+// `TrUAPIHostTypographyStyle.labelStyle`). The headline and the title take the design system's typescale
+// (polkadot-app-design-system-ios `TypographyTypescale.swift`); the body styles take the host's own label styles
+// (`PolkadotUI` `LabelStyle+extension.swift`), whose line heights differ from the typescale's.
+export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
+  HeadlineLarge: { family: 'accent', size: 32, lineHeight: 40, weight: 700, tracking: -0.5 }, // .headlineLarge
+  TitleMediumRegular: { family: 'accent', size: 16, lineHeight: 24, weight: 600, tracking: 0 }, // .titleMedium
+  BodyLargeRegular: { family: 'sans', size: 16, lineHeight: 20, weight: 400, tracking: 0 }, // body16Regular
+  BodyMediumRegular: { family: 'sans', size: 14, lineHeight: 20, weight: 400, tracking: 0 }, // body14Regular
+  BodySmallRegular: { family: 'sans', size: 12, lineHeight: 18, weight: 400, tracking: 0 }, // caption12Regular
+};
+
+// The iOS host does not set a label style's line height: `Text.textStyle` keeps the font's own line height and raises
+// the baseline by a quarter of the difference (PolkadotUI `Text+Extension.swift`), so a line is that much taller.
+function lineHeightOf({ family, size, lineHeight }: TypeScaleEntry): number {
+  const natural = NATURAL_LINE_HEIGHT[family] * size;
+
+  return (natural + (lineHeight - natural) / 4) / size;
+}
+
+function typographyStyle(entry: TypeScaleEntry): CSSProperties {
+  const { family, size, weight, tracking } = entry;
   const style: CSSProperties = {
+    fontFamily: FONT_FAMILY_CSS[family],
     fontSize: `${size / BASE_FONT_SIZE_PX}em`,
-    lineHeight: String(lineHeight / size),
+    lineHeight: String(lineHeightOf(entry)),
     fontWeight: weight,
   };
   if (tracking !== 0) style.letterSpacing = `${tracking / size}em`;
 
   return style;
 }
+
+// A button label is a plain `Text` on the iOS host (`NodeButtonView`), so it draws in the system font at the
+// default 17 pt.
+export const BUTTON_LABEL_STYLE: CSSProperties = {
+  fontFamily: 'system-ui, -apple-system, sans-serif',
+  fontSize: `${17 / BASE_FONT_SIZE_PX}em`,
+  lineHeight: 'normal',
+  fontWeight: 400,
+};
 
 export const TYPOGRAPHY_STYLE: Record<TypographyStyle, CSSProperties> = {
   HeadlineLarge: typographyStyle(TYPOGRAPHY_SCALE.HeadlineLarge),

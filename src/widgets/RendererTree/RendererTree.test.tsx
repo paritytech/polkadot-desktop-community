@@ -216,7 +216,8 @@ describe('RendererTree', () => {
       expect(container.firstElementChild).toHaveClass('@container', 'h-full');
       if (!(inner instanceof HTMLElement)) throw new Error('no inner tree element');
       expect(inner.style.fontSize).toBe(`calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`);
-      expect(inner.style.lineHeight).toBe('1.5');
+      expect(inner.style.lineHeight).toBe('1.22');
+      expect(inner.style.fontFamily).toContain('Inter Variable');
       expect(inner).toHaveClass('flex', 'h-full', 'flex-col', 'items-start');
     });
 
@@ -471,7 +472,7 @@ describe('RendererTree', () => {
       act(() => sink.onNode(text('hi')));
 
       const element = screen.getByText('hi');
-      expect(element.style).toMatchObject({ fontSize: '1em', lineHeight: '1.5', fontWeight: '400' });
+      expect(element.style).toMatchObject({ fontSize: '1em', lineHeight: '1.22', fontWeight: '400' });
       expect(element.style.color).toBe('var(--ds-fg-primary)');
     });
 
@@ -490,12 +491,12 @@ describe('RendererTree', () => {
     });
 
     it.each<[TypographyStyle, Record<string, string>]>([
-      ['HeadlineLarge', { fontSize: '2em', lineHeight: '1.25', fontWeight: '700', letterSpacing: '-0.015625em' }],
-      ['TitleMediumRegular', { fontSize: '1em', lineHeight: '1.5', fontWeight: '600' }],
-      ['BodyLargeRegular', { fontSize: '1em', lineHeight: '1.5', fontWeight: '400' }],
-      ['BodyMediumRegular', { fontSize: '0.875em', lineHeight: '1.428571', fontWeight: '400' }],
-      ['BodySmallRegular', { fontSize: '0.75em', lineHeight: '1.333333', fontWeight: '400' }],
-    ])("draws each typography style in the design system's type scale: %s", (style, expected) => {
+      ['HeadlineLarge', { fontSize: '2em', lineHeight: '1.337', fontWeight: '700', letterSpacing: '-0.015625em' }],
+      ['TitleMediumRegular', { fontSize: '1em', lineHeight: '1.3995', fontWeight: '600' }],
+      ['BodyLargeRegular', { fontSize: '1em', lineHeight: '1.22', fontWeight: '400' }],
+      ['BodyMediumRegular', { fontSize: '0.875em', lineHeight: '1.264643', fontWeight: '400' }],
+      ['BodySmallRegular', { fontSize: '0.75em', lineHeight: '1.2825', fontWeight: '400' }],
+    ])("draws each typography style in the iOS host's type: %s", (style, expected) => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode({ tag: 'Text', value: { modifiers: [], props: { style }, children: [textTree('hi')] } }));
@@ -520,7 +521,7 @@ describe('RendererTree', () => {
       );
 
       const element = screen.getByText('hi');
-      expect(element.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333', padding: '0.666667em' });
+      expect(element.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.2825', padding: '0.666667em' });
       expect(element.style.color).toBe('var(--ds-fg-secondary)');
     });
 
@@ -579,16 +580,15 @@ describe('RendererTree', () => {
       expect(onAction).not.toHaveBeenCalled();
     });
 
-    it('labels the button in the body type', () => {
+    it('labels the button in the system font at 17 pt, as the iOS host does', () => {
       const { sink } = renderWithSink();
 
       act(() => sink.onNode(button({ text: 'Send' })));
 
-      expect(screen.getByRole('button', { name: 'Send' }).style).toMatchObject({
-        fontSize: '1em',
-        lineHeight: '1.5',
-        fontWeight: '400',
-      });
+      const label = screen.getByText('Send');
+      expect(label.style).toMatchObject({ fontSize: '1.0625em', fontWeight: '400' });
+      expect(label.style.fontFamily).toContain('system-ui');
+      expect(screen.getByRole('button', { name: 'Send' }).style.fontSize).toBe('');
     });
 
     it('lets a product size a button', () => {
@@ -680,9 +680,9 @@ describe('RendererTree', () => {
         'placeholder:text-ds-fg-tertiary',
       );
       expect(input).toHaveAttribute('placeholder', 'DOT');
-      expect(input.style).toMatchObject({ fontSize: '1em', lineHeight: '1.5', fontWeight: '400' });
+      expect(input.style).toMatchObject({ fontSize: '1em', lineHeight: '1.22', fontWeight: '400' });
       expect(label).toHaveClass('text-ds-fg-secondary');
-      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333' });
+      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.2825' });
       expect(label.nextElementSibling).toBe(input);
     });
 
