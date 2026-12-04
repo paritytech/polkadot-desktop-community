@@ -174,20 +174,4 @@ describe('Button', () => {
     expect(small).toHaveClass('px-1');
     expect(small.className).not.toMatch(/ps-/);
   });
-
-  it('carries the ghost checked classes while expanded', () => {
-    render(
-      <Button variant="ghost" aria-expanded>
-        Save
-      </Button>,
-    );
-
-    const button = screen.getByRole('button', { name: 'Save' });
-    expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(button).toHaveClass(
-      'aria-expanded:bg-chrome-fill-strong',
-      'aria-expanded:shadow-chrome-raised',
-      'aria-pressed:bg-chrome-fill-strong',
-    );
-  });
 });

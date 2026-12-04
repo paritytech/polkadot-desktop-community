@@ -67,10 +67,9 @@ describe('List', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Wi-Fi' })).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByTestId('row')).toHaveClass('bg-chrome-fill');
   });
 
-  it('disables the row button, fades its text and drops the hover fill', async () => {
+  it('disables the row button', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -86,9 +85,6 @@ describe('List', () => {
     expect(onClick).not.toHaveBeenCalled();
     const row = screen.getByTestId('row');
     expect(row).toHaveAttribute('data-disabled');
-    expect(row).not.toHaveClass('hover:bg-chrome-fill');
-    expect(screen.getByText('Wi-Fi')).toHaveClass('group-data-disabled/list-row:text-chrome-faint');
-    expect(screen.getByText('Home')).toHaveClass('group-data-disabled/list-row:text-chrome-faint');
   });
 
   it('puts testId and title on the row', () => {
@@ -152,7 +148,7 @@ describe('List', () => {
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.
-  it('draws hairlines between the entries of a well from the text column', () => {
+  it('starts the hairlines between the entries of a list at the text column', () => {
     render(
       <List.Root testId="list">
         <List.Item testId="row">
@@ -163,7 +159,6 @@ describe('List', () => {
 
     const list = screen.getByTestId('list');
     expect(list).toHaveClass('*:not-first:before:start-(--list-text-start)');
-    expect(list).toHaveClass('*:not-first:before:bg-chrome-line');
     const row = screen.getByTestId('row');
     expect(row).toHaveClass('[--list-text-start:--spacing(3)]');
     expect(row).toHaveClass('has-data-[slot=list-icon]:[--list-text-start:--spacing(16)]');

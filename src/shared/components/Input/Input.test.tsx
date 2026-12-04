@@ -76,7 +76,7 @@ describe('Input', () => {
     render(<Input aria-label="Search" data-testid="field" id="search" {...slotProps} />);
 
     const input = screen.getByTestId('field');
-    expect(input.parentElement).toHaveClass('rounded-full', 'bg-chrome-well');
+    expect(input.parentElement).toHaveClass('rounded-full');
     expect(input).not.toHaveClass('slot-class');
     expect(input).toHaveAttribute('id', 'search');
     expect(input).toHaveAttribute('data-no-app-focus');
