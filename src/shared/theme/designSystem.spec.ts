@@ -116,7 +116,10 @@ describe('designSystem.css', () => {
   it('draws every token from a primitive', () => {
     for (const selector of THEMES) {
       for (const token of tokensOf(selector)) {
-        expect(token.value, `${selector} ${token.name}`).toMatch(/^var\(--ds-[a-z0-9-]+\)$/);
+        const reference = token.value.match(/^var\((--ds-[a-z0-9-]+)\)$/);
+
+        expect(reference, `${selector} ${token.name}`).not.toBeNull();
+        expect(isToken(reference?.[1] ?? ''), `${selector} ${token.name} points at a token`).toBe(false);
       }
     }
   });
