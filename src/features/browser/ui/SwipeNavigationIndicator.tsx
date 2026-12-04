@@ -29,12 +29,12 @@ export const SwipeNavigationIndicator = ({ indicator }: Props) => {
       aria-hidden
       className={cnTw(
         'pointer-events-none absolute top-1/2 z-50 flex size-10 items-center justify-center rounded-full',
-        'shadow-md',
+        'shadow-chrome-raised',
         edge === 'left' ? 'left-0' : 'right-0',
       )}
       style={{
         opacity: Math.min(progress * 2, 1),
-        backgroundColor: `color-mix(in oklab, var(--bg-action-primary) ${Math.round(progress * 100)}%, var(--chrome-surface-nested))`,
+        backgroundColor: `color-mix(in oklab, var(--chrome-primary-bottom) ${Math.round(progress * 100)}%, var(--chrome-surface-nested))`,
         transform: `translate(${edge === 'left' ? travel : -travel}px, -50%) scale(${scale})`,
       }}
     >
@@ -42,7 +42,7 @@ export const SwipeNavigationIndicator = ({ indicator }: Props) => {
         className={cnTw(
           'rtl:-scale-x-100',
           'size-5 transition-colors duration-100',
-          complete ? 'text-fg-primary-inverted' : 'text-fg-secondary',
+          complete ? 'text-chrome-on-primary' : 'text-chrome-muted',
         )}
       />
     </div>

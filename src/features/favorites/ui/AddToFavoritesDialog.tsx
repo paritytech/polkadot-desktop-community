@@ -113,7 +113,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
               role="status"
               aria-label={t('feature.favorites.addDialog.loadingAria')}
               data-testid={TEST_IDS.addToFavoritesLoading}
-              className="flex min-h-40 flex-1 items-center justify-center text-fg-secondary"
+              className="flex min-h-40 flex-1 items-center justify-center text-chrome-muted"
             >
               <LoaderCircleIcon className="size-6 animate-spin" />
             </div>
@@ -169,7 +169,7 @@ export const AddToFavoritesDialog = ({ isOpen, onClose }: Props) => {
                         aria-pressed={isFavorite}
                         className={cnTw(
                           'flex size-control pressable cursor-pointer items-center justify-center rounded-full pressable-compact',
-                          'bg-bg-action-active text-fg-primary hover:brightness-95',
+                          'bg-chrome-fill text-chrome-text hover:bg-chrome-fill-strong',
                         )}
                         onClick={() => toggle(product.baseName)}
                       >

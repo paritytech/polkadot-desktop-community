@@ -17,7 +17,7 @@ export const FavoriteCard = ({ title, iconUrl, onOpen, action }: Props) => {
   return (
     <div
       data-testid={TEST_IDS.favoritesCard}
-      className="group/favorite-card relative flex flex-col overflow-hidden rounded-xl border border-stroke-primary bg-chrome-surface"
+      className="group/favorite-card relative flex flex-col overflow-hidden rounded-xl border border-chrome-line bg-chrome-surface"
     >
       <button
         type="button"
@@ -35,7 +35,7 @@ export const FavoriteCard = ({ title, iconUrl, onOpen, action }: Props) => {
       ) : null}
 
       <div className="flex w-full items-center justify-center overflow-hidden p-2">
-        <span className="max-w-full truncate text-xs font-semibold text-fg-primary">{title}</span>
+        <span className="max-w-full truncate text-xs font-semibold text-chrome-text">{title}</span>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ export const FavoriteTile = ({ iconUrl, iconNode, name }: Props) => {
       <AppIcon size="44" src={iconUrl} alt={name}>
         {iconNode ? <span className="flex size-7 items-center justify-center overflow-hidden rounded-sm">{iconNode}</span> : null}
       </AppIcon>
-      <span className="max-w-full truncate text-xs text-fg-primary">{name}</span>
+      <span className="max-w-full truncate text-xs text-chrome-text">{name}</span>
     </span>
   );
 };

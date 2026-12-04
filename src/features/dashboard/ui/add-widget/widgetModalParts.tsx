@@ -21,7 +21,7 @@ export const AddWidgetFavoritesButton = ({ isInFavorites, onAdd }: { isInFavorit
       size="sm"
       disabled={isInFavorites}
       aria-label={label}
-      icon={<StarIcon className={isInFavorites ? 'fill-current text-fg-secondary' : 'text-fg-primary'} strokeWidth={1.75} />}
+      icon={<StarIcon className={isInFavorites ? 'fill-current text-chrome-muted' : 'text-chrome-text'} strokeWidth={1.75} />}
       onClick={onAdd}
     >
       {label}
@@ -41,12 +41,12 @@ export const WidgetCardPreview = ({ variant }: { variant: Nullable<WidgetSizeIco
   return (
     <div className="flex h-full w-full rounded-sm bg-chrome-surface-nested p-2">
       <svg viewBox="0 0 232 142" className="h-full w-full" aria-hidden focusable="false">
-        <rect x="0" y="0" width="232" height="142" rx="4" fill="var(--bg-surface-container)" />
+        <rect x="0" y="0" width="232" height="142" rx="4" fill="var(--chrome-top)" />
 
         <circle cx="14.3" cy="14.3" r="2.05" fill="#FF736A" />
         <circle cx="21" cy="14.3" r="2.05" fill="#FEBC2E" />
         <circle cx="27.7" cy="14.3" r="2.05" fill="#19C332" />
-        <rect x="84" y="11" width="80" height="6" rx="2" fill="rgba(0,0,0,0.08)" />
+        <rect x="84" y="11" width="80" height="6" rx="2" fill="var(--chrome-field)" />
 
         {variant ? (
           <rect
@@ -55,8 +55,8 @@ export const WidgetCardPreview = ({ variant }: { variant: Nullable<WidgetSizeIco
             width="56"
             height={PREVIEW_BLOCK_HEIGHT[variant]}
             rx="4"
-            fill="color-mix(in srgb, var(--fg-success) 8%, transparent)"
-            stroke="var(--stroke-success)"
+            fill="color-mix(in srgb, var(--chrome-ok) 8%, transparent)"
+            stroke="var(--chrome-ok)"
             strokeWidth="0.5"
             strokeDasharray="2 2"
           />
@@ -91,26 +91,26 @@ export const AddWidgetModalCard = ({
   const description = copy?.description ?? t(card.descriptionKey);
 
   return (
-    <article className="flex items-stretch overflow-hidden rounded-lg border border-stroke-primary bg-chrome-surface">
+    <article className="flex items-stretch overflow-hidden rounded-lg border border-chrome-line bg-chrome-surface">
       <div className="flex h-39.5 w-62 shrink-0 bg-chrome-surface-nested">
         <WidgetCardPreview variant={sizeStatus === 'supported' ? selectedVariant : null} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-9.5 p-4">
         <div className="flex flex-col gap-1 pt-1">
-          <div className="text-base font-semibold text-fg-primary">{title}</div>
-          <div className="text-sm font-normal text-fg-secondary">{description}</div>
+          <div className="text-base font-semibold text-chrome-text">{title}</div>
+          <div className="text-sm font-normal text-chrome-muted">{description}</div>
         </div>
 
         {sizeStatus === 'pending' ? (
-          <div role="status" className="flex h-control w-full items-center gap-2 pb-0.5 text-sm text-fg-secondary">
+          <div role="status" className="flex h-control w-full items-center gap-2 pb-0.5 text-sm text-chrome-muted">
             <LoaderCircleIcon className="size-4 shrink-0 animate-spin" />
             {t('feature.dashboard.addWidget.loadingSizes')}
           </div>
         ) : sizeStatus === 'supported' ? (
           <div className="flex w-full items-center justify-between gap-4 pb-0.5">
             {card.sizeVariants.length === 1 ? (
-              <p className="text-sm text-fg-primary">{t(WIDGET_SIZE_CONFIG[selectedVariant].labelKey)}</p>
+              <p className="text-sm text-chrome-text">{t(WIDGET_SIZE_CONFIG[selectedVariant].labelKey)}</p>
             ) : (
               <SegmentedControl.Root
                 label={t('feature.dashboard.widgetMenu.sizeLabel')}
@@ -141,7 +141,7 @@ export const AddWidgetModalCard = ({
           </div>
         ) : (
           <div className="flex w-full items-center pb-0.5">
-            <p className="text-sm font-normal text-fg-secondary">{t('feature.dashboard.addWidget.noSupportedSizes')}</p>
+            <p className="text-sm font-normal text-chrome-muted">{t('feature.dashboard.addWidget.noSupportedSizes')}</p>
           </div>
         )}
       </div>

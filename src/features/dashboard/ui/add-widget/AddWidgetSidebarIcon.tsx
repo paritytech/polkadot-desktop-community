@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { SquareDashedIcon } from '@/shared/icons';
 import { cnTw } from '@/shared/utils';
 
-const iconSlotClassName = cnTw('flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-fg-secondary');
+const iconSlotClassName = cnTw('flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md text-chrome-muted');
 
 type AddWidgetSidebarIconProps = {
   alt: string;

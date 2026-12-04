@@ -87,7 +87,7 @@ export const NewTab = () => {
           <div className="flex w-full flex-col items-center gap-6">
             <div className="flex w-full flex-col items-center gap-8">
               <span data-testid={TEST_IDS.newTabWordmark}>
-                <PolkadotWordmark className="h-16.75 w-70 text-fg-primary" />
+                <PolkadotWordmark className="h-16.75 w-70 text-chrome-text" />
               </span>
               <AddressBar size="md" />
             </div>
@@ -100,7 +100,7 @@ export const NewTab = () => {
           {recentProducts.length > 0 && (
             <div className="flex w-full flex-col items-start gap-4">
               <div className="flex w-full items-center gap-2">
-                <h2 className="flex-1 text-2xl font-semibold text-fg-primary">{t('feature.browser.recentlyOpened')}</h2>
+                <h2 className="flex-1 text-2xl font-semibold text-chrome-text">{t('feature.browser.recentlyOpened')}</h2>
                 <Button variant="ghost" size="sm" data-testid={TEST_IDS.newTabClearRecents} onClick={handleClear}>
                   {t('feature.browser.clearRecent')}
                 </Button>
@@ -144,17 +144,17 @@ const AppCard = ({ product, onOpen }: AppCardProps) => {
       type="button"
       data-testid={TEST_IDS.newTabPinnedCard}
       className={cnTw(
-        'flex w-full flex-col items-start overflow-hidden rounded-xl border border-stroke-primary bg-chrome-surface select-none',
-        'transition-colors hover:bg-fg-primary/5',
+        'flex w-full flex-col items-start overflow-hidden rounded-xl border border-chrome-line bg-chrome-surface select-none',
+        'transition-colors hover:bg-chrome-row-hover',
       )}
       onClick={() => onOpen(product)}
     >
-      <div className="flex w-full items-center justify-center bg-fg-primary/5 py-6">
+      <div className="flex w-full items-center justify-center bg-chrome-surface-nested py-6">
         <IconSlab icon={product.icon} size="large" />
       </div>
       <div className="flex w-full items-center gap-2 p-2">
         <IconSlab icon={product.icon} size="small" />
-        <span className="truncate text-sm font-semibold text-fg-primary">{displayName}</span>
+        <span className="truncate text-sm font-semibold text-chrome-text">{displayName}</span>
       </div>
     </button>
   );
@@ -174,17 +174,17 @@ const RecentCard = ({ product, onOpen }: RecentCardProps) => {
       type="button"
       data-testid={TEST_IDS.newTabRecentCard}
       className={cnTw(
-        'flex w-full items-center gap-2 overflow-hidden rounded-lg border border-stroke-primary bg-chrome-surface p-3 select-none',
-        'text-start transition-colors hover:bg-fg-primary/5',
+        'flex w-full items-center gap-2 overflow-hidden rounded-lg border border-chrome-line bg-chrome-surface p-3 select-none',
+        'text-start transition-colors hover:bg-chrome-row-hover',
       )}
       onClick={() => onOpen(product.baseName)}
     >
-      <div className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-fg-primary text-bg-surface-main">
+      <div className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-md bg-chrome-surface-inverted text-chrome-on-inverted">
         <ProductIcon icon={product.icon} className="size-5" />
       </div>
       <div className="flex min-w-0 flex-col items-start">
-        <span className="w-full truncate text-sm font-semibold text-fg-primary">{displayName}</span>
-        <span className="w-full truncate text-sm text-fg-primary">{product.baseName}</span>
+        <span className="w-full truncate text-sm font-semibold text-chrome-text">{displayName}</span>
+        <span className="w-full truncate text-sm text-chrome-muted">{product.baseName}</span>
       </div>
     </button>
   );
@@ -202,7 +202,7 @@ const IconSlab = ({ icon, size }: IconSlabProps) => {
   return (
     <div
       className={cnTw(
-        'flex shrink-0 items-center justify-center overflow-hidden bg-fg-primary text-bg-surface-main',
+        'flex shrink-0 items-center justify-center overflow-hidden bg-chrome-surface-inverted text-chrome-on-inverted',
         wrapperSize,
       )}
     >
@@ -224,12 +224,12 @@ const ClearedToast = ({ secondsLeft, onUndo, onDismiss }: ClearedToastProps) => 
     <div
       data-testid={TEST_IDS.newTabRecentToast}
       className={cnTw(
-        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-surface bg-chrome-surface p-3 shadow-chrome-pop',
+        'chrome-rim fixed end-4 top-4 z-50 flex max-w-80 items-center gap-2 rounded-surface bg-(image:--chrome-glass) p-3 shadow-chrome-pop',
         'duration-200 animate-in fade-in slide-in-from-top-2',
       )}
     >
-      <CheckIcon className="size-4 shrink-0 text-fg-success" />
-      <div className="flex-1 text-sm text-fg-primary">{t('feature.browser.recentClearedTitle')}</div>
+      <CheckIcon className="size-4 shrink-0 text-chrome-ok" />
+      <div className="flex-1 text-sm text-chrome-text">{t('feature.browser.recentClearedTitle')}</div>
       <Button variant="ghost" size="sm" data-testid={TEST_IDS.newTabRecentUndo} onClick={onUndo}>
         {t('feature.browser.undoLabel', { seconds: secondsLeft })}
       </Button>

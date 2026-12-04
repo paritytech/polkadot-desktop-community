@@ -15,7 +15,7 @@ export const ShortcutIcon = ({ onClick, customIcon, label }: ShortcutIconProps) 
       onClick={onClick}
     >
       {customIcon}
-      {label && <span className="truncate text-xs text-fg-secondary">{label}</span>}
+      {label && <span className="truncate text-xs text-chrome-muted">{label}</span>}
     </div>
   );
 };

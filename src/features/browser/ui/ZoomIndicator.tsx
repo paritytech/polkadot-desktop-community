@@ -41,7 +41,7 @@ export const ZoomIndicator = ({ tabId }: Props) => {
   return (
     <div
       data-testid={TEST_IDS.zoomIndicator}
-      className="animate-find-bar-in chrome-rim absolute top-3 left-1/2 z-50 flex h-control -translate-x-1/2 items-center gap-1 rounded-surface bg-chrome-surface-nested px-2 shadow-chrome-pop"
+      className="animate-find-bar-in chrome-rim absolute top-3 left-1/2 z-50 flex h-control -translate-x-1/2 items-center gap-1 rounded-surface bg-chrome-surface px-2 shadow-chrome-pop"
       style={{ appRegion: 'no-drag' }}
     >
       <IconButton size="sm" data-testid={TEST_IDS.zoomOut} label={t('feature.browser.zoomOut')} onClick={zoomOut}>
@@ -52,7 +52,7 @@ export const ZoomIndicator = ({ tabId }: Props) => {
         role="status"
         aria-live="polite"
         data-testid={TEST_IDS.zoomPercent}
-        className="w-12 text-center text-sm text-fg-primary tabular-nums"
+        className="w-12 text-center text-sm text-chrome-text tabular-nums"
       >
         {t('feature.browser.zoomPercent', { percent })}
       </span>

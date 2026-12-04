@@ -55,10 +55,10 @@ export const FindOverlay = ({ tabId }: Props) => {
   return (
     <div
       data-testid={TEST_IDS.findBar}
-      className="animate-find-bar-in chrome-rim absolute end-3 top-3 z-50 flex h-control items-center gap-2 rounded-surface bg-chrome-surface-nested px-3 shadow-chrome-pop"
+      className="animate-find-bar-in chrome-rim absolute end-3 top-3 z-50 flex h-control items-center gap-2 rounded-surface bg-chrome-surface px-3 shadow-chrome-pop"
       style={{ appRegion: 'no-drag' }}
     >
-      <SearchIcon className="size-5 shrink-0 text-fg-secondary" />
+      <SearchIcon className="size-5 shrink-0 text-chrome-muted" />
 
       <input
         ref={inputRef}
@@ -72,7 +72,7 @@ export const FindOverlay = ({ tabId }: Props) => {
         // Some screen readers don't promote `placeholder` to the accessible name,
         // so name the input explicitly. Keep the placeholder for sighted users.
         aria-label={t('feature.browser.findPlaceholder')}
-        className="h-full w-44 min-w-0 bg-transparent text-sm text-fg-primary outline-none placeholder:text-fg-secondary"
+        className="h-full w-44 min-w-0 bg-transparent text-sm text-chrome-text outline-none placeholder:text-chrome-muted"
         onChange={e => setQuery(e.target.value)}
         onKeyDown={handleKeyDown}
       />
@@ -91,7 +91,7 @@ export const FindOverlay = ({ tabId }: Props) => {
         <span
           data-testid={TEST_IDS.findCount}
           title={noResults ? t('feature.browser.findNoResults') : undefined}
-          className="w-14 text-end text-sm text-fg-primary tabular-nums"
+          className="w-14 text-end text-sm text-chrome-text tabular-nums"
         >
           {hasQuery ? t('feature.browser.findCount', { current: session.activeMatchOrdinal, total: session.matches }) : null}
         </span>
