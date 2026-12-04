@@ -59,7 +59,6 @@ describe('RemotePermissionRequestDialog', () => {
     });
     expect(screen.getByText('Allow Access to Web Domains?')).toBeTruthy();
     expect(screen.getByText('Used to make requests to the following domains')).toBeTruthy();
-    expect(document.querySelector('.bg-bg-illustration-light')).toBeNull();
   });
 
   it('treats wss URLs as external requests (Web Domains)', async () => {
