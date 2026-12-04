@@ -14,8 +14,6 @@
   --chrome-text: var(--ds-fg-primary);
   --chrome-text-muted: var(--ds-fg-secondary);
   --chrome-text-faint: var(--ds-fg-disabled);
-  --chrome-well: oklch(from var(--ds-bg-surface-nested) l c h / var(--chrome-see-through));
-  --chrome-well-strong: oklch(from var(--ds-bg-selection-container-active) l c h / var(--chrome-see-through));
   --chrome-fill: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
   --chrome-fill-strong: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
   --chrome-line: oklch(from var(--ds-stroke-primary) l c h / var(--chrome-see-through));
@@ -92,6 +90,8 @@
   --chrome-success-text: var(--ds-fg-static-white);
   --chrome-fade: var(--ds-gradient-navigation-overlay-start);
   --chrome-fade-end: var(--ds-gradient-navigation-overlay-end);
+  --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
+  --chrome-shadow-card: 0 1px 2px var(--ds-shadow-soft);
 }
 
 /* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
@@ -167,8 +167,6 @@
 @theme inline {
   --color-chrome-top: var(--chrome-top);
   --color-chrome-bottom: var(--chrome-bottom);
-  --color-chrome-well: var(--chrome-well);
-  --color-chrome-well-strong: var(--chrome-well-strong);
   --color-chrome-fill: var(--chrome-fill);
   --color-chrome-fill-strong: var(--chrome-fill-strong);
   --color-chrome-line: var(--chrome-line);
@@ -216,6 +214,7 @@
   --color-chrome-success-text: var(--chrome-success-text);
   --color-chrome-fade: var(--chrome-fade);
   --color-chrome-fade-end: var(--chrome-fade-end);
+  --color-chrome-field-hover: var(--chrome-field-hover);
   --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-tertiary: var(--fg-tertiary);
@@ -266,6 +265,7 @@
   --shadow-chrome-line: var(--chrome-shadow-line);
   --shadow-chrome-danger: var(--chrome-shadow-danger);
   --shadow-chrome-pop: var(--chrome-shadow-pop);
+  --shadow-chrome-card: var(--chrome-shadow-card);
 }
 
 /*
