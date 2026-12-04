@@ -1,6 +1,7 @@
 import { type FormEvent, memo, useState } from 'react';
 
-import { Button, Input, SettingsList, SettingsSection, Spinner } from '@/shared/components';
+import { Button, Input, SettingsList, SettingsSection } from '@/shared/components';
+import { LoaderCircleIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
 import { type PocketFacePreviewResult, usePreviewPocketFace } from '@/domains/product';
 
@@ -30,7 +31,7 @@ export const PocketFacePreview = memo(() => {
 
   const renderResult = () => {
     if (preview.pending) {
-      return <Spinner size={24} />;
+      return <LoaderCircleIcon className="size-4 animate-spin text-fg-tertiary" />;
     }
 
     if (!preview.data) {

@@ -2,8 +2,8 @@ import { type RenderContext } from '@parity/truapi';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 
-import { Button, IconButton, Spinner, toast } from '@/shared/components';
-import { CaretsToAxisDashedHorizontalIcon, RotateCwIcon, TrashIcon } from '@/shared/icons';
+import { Button, IconButton, toast } from '@/shared/components';
+import { CaretsToAxisDashedHorizontalIcon, LoaderCircleIcon, RotateCwIcon, TrashIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { nonNullable } from '@/shared/utils';
@@ -86,9 +86,9 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
         payload={EMPTY_PAYLOAD}
         onStatusChange={handleStatusChange}
       />
-      {/* The kept face and the placeholder cover the body instead of replacing it: the body must be on screen to subscribe. */}
+      {/* The kept face and the failure message cover the body instead of replacing it: the body must be on screen to subscribe. */}
       {status !== 'drawn' && kept && (
-        <div className="absolute inset-0 bg-ds-bg-surface-container">
+        <div className="bg-ds-bg-surface-container">
           <PocketStaticFace productId={productId} face={kept} />
         </div>
       )}
@@ -100,7 +100,7 @@ const CardFace = ({ productId, cardId, side, onStatusChange }: FaceProps) => {
         </div>
       )}
       {status === 'failed' && !kept && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+        <div className="flex flex-col items-center justify-center gap-3 p-4 text-center">
           <span className="text-sm text-fg-secondary">{t('feature.pocket.card.drawFailed')}</span>
           <Button size="sm" onClick={handleRetry}>
             {t('feature.pocket.card.retry')}
@@ -127,7 +127,7 @@ const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackPro
   if (pending) return null;
 
   return (
-    <div className="flex h-full items-center justify-center p-4 text-center text-sm text-fg-secondary">
+    <div className="flex items-center justify-center p-4 text-center text-sm text-fg-secondary">
       {failed ? t('feature.pocket.card.loadFailed') : t('feature.pocket.card.unavailable')}
     </div>
   );
@@ -182,7 +182,7 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
           <>
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className="min-w-0 truncate text-sm font-medium text-fg-primary">{title}</span>
-              {loading ? <Spinner size={16} /> : null}
+              {loading ? <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-fg-tertiary" /> : null}
             </div>
             {definition?.back ? (
               <IconButton size="sm" label={t('feature.pocket.card.turn')} onClick={handleTurn}>

@@ -134,7 +134,8 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(captionSpinner('Loyalty')).not.toBeNull();
+    // A plain turning circle, not the Polkadot petal mark, which is the app's own loading screen.
+    expect(captionSpinner('Loyalty')).toHaveClass('animate-spin');
 
     act(() => latest().sink.onUpdate(text('Ten stamps')));
 
