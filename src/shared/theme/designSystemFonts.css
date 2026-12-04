@@ -1,0 +1,30 @@
+/*
+ * The design system's fonts, copied, not packaged, from paritytech/polkadot-app-design-system-ios at commit
+ * f1bcd66441495479a039433ac852ca5a637a0e9d (Sources/DesignSystem/Resources/Fonts): the same files the iOS host draws a
+ * product's face in (Inter 3.019, Manrope 4.504), so a face lays out and wraps as it does on the phone. Licensed under
+ * the SIL Open Font License, beside them in fonts/.
+ */
+
+@font-face {
+  font-style: normal;
+  font-weight: 400;
+  src: url('./fonts/Inter-Regular.ttf') format('truetype');
+  font-family: 'Inter';
+  font-display: swap;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 600;
+  src: url('./fonts/Manrope-SemiBold.ttf') format('truetype');
+  font-family: 'Manrope';
+  font-display: swap;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/Manrope-Bold.ttf') format('truetype');
+  font-family: 'Manrope';
+  font-display: swap;
+}
