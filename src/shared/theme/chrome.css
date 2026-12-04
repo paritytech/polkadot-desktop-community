@@ -82,6 +82,16 @@
   --chrome-fill-disabled: oklch(from var(--ds-bg-action-disabled) l c h / var(--chrome-see-through));
   --chrome-checked: var(--ds-bg-action-primary);
   --chrome-switch-track-on: var(--ds-fg-success);
+  --chrome-surface-nested-inverted: var(--ds-bg-surface-nested-inverted);
+  --chrome-on-inverted-subtle: var(--ds-fg-tertiary-inverted);
+  --chrome-badge: var(--ds-bg-illustration-dark);
+  /* Not --chrome-see-through: chrome-text, white in a dark mode, must read on the highlight. */
+  --chrome-mark: oklch(from var(--ds-bg-status-warning) l c h / 0.24);
+  --chrome-success-fill: var(--ds-bg-status-success);
+  --chrome-success-fill-strong: var(--ds-bg-status-success-hover);
+  --chrome-success-text: var(--ds-fg-static-white);
+  --chrome-fade: var(--ds-gradient-navigation-overlay-start);
+  --chrome-fade-end: var(--ds-gradient-navigation-overlay-end);
 }
 
 /* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
@@ -197,6 +207,15 @@
   --color-chrome-fill-disabled: var(--chrome-fill-disabled);
   --color-chrome-checked: var(--chrome-checked);
   --color-chrome-switch-track-on: var(--chrome-switch-track-on);
+  --color-chrome-surface-nested-inverted: var(--chrome-surface-nested-inverted);
+  --color-chrome-on-inverted-subtle: var(--chrome-on-inverted-subtle);
+  --color-chrome-badge: var(--chrome-badge);
+  --color-chrome-mark: var(--chrome-mark);
+  --color-chrome-success-fill: var(--chrome-success-fill);
+  --color-chrome-success-fill-strong: var(--chrome-success-fill-strong);
+  --color-chrome-success-text: var(--chrome-success-text);
+  --color-chrome-fade: var(--chrome-fade);
+  --color-chrome-fade-end: var(--chrome-fade-end);
   --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-tertiary: var(--fg-tertiary);
