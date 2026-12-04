@@ -46,7 +46,7 @@ export const PocketCardRail = ({ productId, product, loading, onTurn, onRemove, 
       ) : null}
       {loading ? (
         <span className="flex size-control-sm items-center justify-center">
-          <LoaderCircleIcon className="size-4 animate-spin text-fg-tertiary" />
+          <LoaderCircleIcon className="size-4 animate-spin text-chrome-subtle" />
         </span>
       ) : null}
       <div className="mt-auto">

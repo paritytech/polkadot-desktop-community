@@ -12,7 +12,7 @@ type Props = PropsWithChildren<{
 // `h-screen`, not `min-h-screen`: `html` and `body` clip their overflow, so this root is the only element that can
 // scroll the stacked narrow layout.
 export const OnboardingLayout = ({ pane, paneKey, keepPaneOnNarrow, actions, children }: Props) => (
-  <div className="grid h-screen w-screen grid-cols-1 overflow-y-auto bg-bg-surface-main text-fg-primary lg:grid-cols-2">
+  <div className="grid h-screen w-screen grid-cols-1 overflow-y-auto bg-chrome-bottom text-chrome-text lg:grid-cols-2">
     <aside
       style={{ appRegion: 'drag' }}
       className={cnTw(

@@ -101,7 +101,7 @@ export const QrScanner = ({ onDecoded, onCancel }: Props) => {
       data-testid={TEST_IDS.inputModalityScanner}
       className="animate-spotlight-scanner-in mx-auto flex w-fit flex-col gap-2 p-3"
     >
-      {error && <span className="px-1 text-sm text-fg-error">{error}</span>}
+      {error && <span className="px-1 text-sm text-chrome-err-text">{error}</span>}
 
       {/* A fixed square, cropped rather than letterboxed: a camera hands back
           whatever aspect ratio it likes, and a viewfinder that changes shape with
@@ -191,9 +191,9 @@ const ScannedPreview = ({ decoded }: { decoded: string }) => {
     // a blurred camera frame showing through the character it is being compared
     // against is the wrong place to be clever.
     <div className="chrome-rim flex w-full flex-col gap-3 rounded-surface bg-chrome-surface p-5 shadow-chrome-pop">
-      <span className="text-xs text-fg-secondary">{t('feature.inputModality.scanPrompt')}</span>
-      <span className="font-mono text-sm break-all text-fg-primary">{decoded}</span>
-      <span className="text-sm text-fg-secondary">{consequence}</span>
+      <span className="text-xs text-chrome-muted">{t('feature.inputModality.scanPrompt')}</span>
+      <span className="font-mono text-sm break-all text-chrome-text">{decoded}</span>
+      <span className="text-sm text-chrome-muted">{consequence}</span>
     </div>
   );
 };

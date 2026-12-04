@@ -9,8 +9,8 @@ type Props = {
 export const StepCopy = ({ title, description, lead, children }: PropsWithChildren<Props>) => (
   <div className="flex min-w-0 flex-col gap-4">
     {lead}
-    <h1 className="text-4xl font-semibold tracking-[-0.01em] text-balance wrap-break-word text-fg-primary">{title}</h1>
-    <p className="text-base font-medium text-pretty text-fg-secondary">{description}</p>
+    <h1 className="text-4xl font-semibold tracking-[-0.01em] text-balance wrap-break-word text-chrome-text">{title}</h1>
+    <p className="text-base font-medium text-pretty text-chrome-muted">{description}</p>
     {children}
   </div>
 );

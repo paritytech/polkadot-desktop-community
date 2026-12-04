@@ -40,7 +40,7 @@ pocketFeature.inject(settingsDevelopmentNavSlot, {
   },
 });
 
-const POCKET_TOPBAR_ICON = <WalletCardsIcon className="size-4 text-fg-primary" />;
+const POCKET_TOPBAR_ICON = <WalletCardsIcon className="size-4 text-chrome-text" />;
 
 const POCKET_ADD_WIDGET_ICON = <WalletCardsIcon className="size-full" />;
 const POCKET_LABEL = <FormattedMessage id="feature.pocket.widget.title" />;

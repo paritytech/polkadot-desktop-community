@@ -24,21 +24,21 @@ export const AttachmentPicker = ({ attachment, recipients, onPick }: Props) => {
 
   return (
     <div data-testid={TEST_IDS.inputModalityPicker} className="flex flex-col gap-1 rounded-2xl bg-chrome-surface-nested p-2">
-      <span className="px-1 text-xs text-fg-secondary">
+      <span className="px-1 text-xs text-chrome-muted">
         {t('feature.inputModality.pickerPrompt', { fileName: attachment.routed.data.fileName })}
       </span>
 
       {recipients.length === 0 ? (
         // No fallback: the host does not open the attachment itself, and no
         // bytes leave the host.
-        <span className="px-1 py-2 text-sm text-fg-secondary">{t('feature.inputModality.pickerEmpty')}</span>
+        <span className="px-1 py-2 text-sm text-chrome-muted">{t('feature.inputModality.pickerEmpty')}</span>
       ) : (
         recipients.map(recipient => (
           <button
             key={recipient.productId}
             type="button"
             data-testid={TEST_IDS.inputModalityPickerOption}
-            className="flex h-control items-center gap-2 rounded-xl px-2 text-left transition-colors hover:bg-bg-selection-container-hover"
+            className="flex h-control items-center gap-2 rounded-xl px-2 text-left transition-colors hover:bg-chrome-row-hover"
             onClick={() => onPick(recipient.productId)}
           >
             <ProductIdentity prominent productId={recipient.productId} />

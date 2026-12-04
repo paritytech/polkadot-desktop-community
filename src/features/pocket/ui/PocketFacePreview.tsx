@@ -31,11 +31,11 @@ export const PocketFacePreview = memo(() => {
 
   const renderResult = () => {
     if (preview.pending) {
-      return <LoaderCircleIcon className="size-4 animate-spin text-fg-tertiary" />;
+      return <LoaderCircleIcon className="size-4 animate-spin text-chrome-subtle" />;
     }
 
     if (!preview.data) {
-      return <p className="text-sm text-fg-secondary">{t('feature.pocket.facePreview.empty')}</p>;
+      return <p className="text-sm text-chrome-muted">{t('feature.pocket.facePreview.empty')}</p>;
     }
 
     if (preview.data.status === 'parsed') {
@@ -47,7 +47,7 @@ export const PocketFacePreview = memo(() => {
       );
     }
 
-    return <p className="text-sm text-fg-secondary">{reasonOf(preview.data)}</p>;
+    return <p className="text-sm text-chrome-muted">{reasonOf(preview.data)}</p>;
   };
 
   return (

@@ -15,13 +15,13 @@ export const CrashOverlay = ({ crash, onReload }: Props) => {
   const timestamp = new Date(crash.at).toLocaleTimeString();
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-bg-surface-main p-12">
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-chrome-bottom p-12">
       <div className="flex flex-col items-center gap-2 self-stretch">
         <div className="pb-4">
-          <OctagonXIcon className="h-8 w-8 text-fg-primary" strokeWidth={1} />
+          <OctagonXIcon className="h-8 w-8 text-chrome-text" strokeWidth={1} />
         </div>
-        <h1 className="w-full text-center text-base font-medium text-fg-primary">{t('widget.webview.crash.title')}</h1>
-        <p className="w-full text-center text-sm font-normal text-fg-secondary">{t('widget.webview.crash.subtitle')}</p>
+        <h1 className="w-full text-center text-base font-medium text-chrome-text">{t('widget.webview.crash.title')}</h1>
+        <p className="w-full text-center text-sm font-normal text-chrome-muted">{t('widget.webview.crash.subtitle')}</p>
       </div>
 
       <div className="flex flex-col items-center gap-4 self-stretch" style={{ appRegion: 'no-drag' }}>
@@ -30,7 +30,7 @@ export const CrashOverlay = ({ crash, onReload }: Props) => {
         </Button>
       </div>
 
-      <details className="w-full max-w-sm text-xs text-fg-tertiary" data-testid="crash-overlay-details">
+      <details className="w-full max-w-sm text-xs text-chrome-subtle" data-testid="crash-overlay-details">
         <summary className="cursor-pointer select-none">{t('widget.webview.crash.advanced')}</summary>
         <div className="mt-2 flex flex-col gap-1 break-all">
           <span>{t('widget.webview.crash.reason', { reason: crash.reason })}</span>

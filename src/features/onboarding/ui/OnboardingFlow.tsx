@@ -53,7 +53,7 @@ export const OnboardingFlow: FC<Props> = ({ startsWithIntro }) => {
         showsPairing ? (
           <PairingPane card={pairing.card} networkLocked={pairing.networkLocked} onRetry={pairing.retry} />
         ) : (
-          <PetalProgress lit={pairing.finalePetals ?? steps.index + 1} className="size-90 text-fg-primary" />
+          <PetalProgress lit={pairing.finalePetals ?? steps.index + 1} className="size-90 text-chrome-text" />
         )
       }
       paneKey={showsPairing ? 'pairing' : 'mark'}
