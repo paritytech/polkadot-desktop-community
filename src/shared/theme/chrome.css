@@ -1,6 +1,6 @@
 /*
  * The app's colours, layer 2 of two. Each chrome-* token is a layer-1 token of designSystem.css, that token see-through
- * at --chrome-see-through by relative colour syntax, or at a fixed alpha, or, for a large surface, with its chroma
+ * at --chrome-see-through by relative colour syntax, or at a fixed alpha, or, for a neutral role, with its chroma
  * scaled by --chrome-calm, or a mix of them, and never a colour literal, primitive or ramp step. A var() resolves on
  * :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a [data-ds-theme] pin. The
  * floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs, toasts), and keep a 0.01 ms
@@ -13,21 +13,21 @@
   --chrome-top: oklch(from var(--ds-bg-surface-container) l calc(c * var(--chrome-calm)) h);
   --chrome-bottom: oklch(from var(--ds-bg-surface-main) l calc(c * var(--chrome-calm)) h);
   --chrome-text: var(--ds-fg-primary);
-  --chrome-text-muted: var(--ds-fg-secondary);
-  --chrome-text-faint: var(--ds-fg-disabled);
-  --chrome-fill: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
-  --chrome-fill-strong: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
-  --chrome-line: oklch(from var(--ds-stroke-primary) l c h / var(--chrome-see-through));
-  --chrome-ring: oklch(from var(--ds-stroke-secondary) l c h / var(--chrome-see-through));
-  --chrome-ring-strong: oklch(from var(--ds-stroke-tertiary) l c h / var(--chrome-see-through));
-  --chrome-rim-line: oklch(from var(--ds-bg-surface-container-inverted) l c h / 0.12);
-  --chrome-inset-line: oklch(from var(--ds-bg-surface-container-inverted) l c h / 0.06);
+  --chrome-text-muted: oklch(from var(--ds-fg-secondary) l calc(c * var(--chrome-calm)) h);
+  --chrome-text-faint: oklch(from var(--ds-fg-disabled) l calc(c * var(--chrome-calm)) h);
+  --chrome-fill: oklch(from var(--ds-bg-action-tertiary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-fill-strong: oklch(from var(--ds-bg-action-secondary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-line: oklch(from var(--ds-stroke-primary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-ring: oklch(from var(--ds-stroke-secondary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-ring-strong: oklch(from var(--ds-stroke-tertiary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-rim-line: oklch(from var(--ds-bg-surface-container-inverted) l calc(c * var(--chrome-calm)) h / 0.12);
+  --chrome-inset-line: oklch(from var(--ds-bg-surface-container-inverted) l calc(c * var(--chrome-calm)) h / 0.06);
   --chrome-sheen: oklch(from var(--ds-fg-static-white) l c h / 0.12);
   --chrome-focus: var(--ds-fg-link);
   --chrome-ok: var(--ds-fg-success);
   --chrome-warn: var(--ds-fg-warning);
-  --chrome-idle: var(--ds-fg-tertiary);
-  --chrome-action-dim: var(--ds-bg-action-disabled);
+  --chrome-idle: oklch(from var(--ds-fg-tertiary) l calc(c * var(--chrome-calm)) h);
+  --chrome-action-dim: oklch(from var(--ds-bg-action-disabled) l calc(c * var(--chrome-calm)) h);
   --chrome-warn-text: var(--ds-fg-warning);
   --chrome-err-text: var(--ds-fg-error);
   --chrome-glass: linear-gradient(180deg, var(--chrome-top) 0%, var(--chrome-bottom) 100%);
@@ -44,7 +44,7 @@
   --chrome-danger-fill-strong: var(--ds-bg-status-error-hover);
   --chrome-danger-ring: var(--ds-bg-status-error-hover);
   --chrome-danger-text: var(--ds-fg-static-white);
-  --chrome-switch-track: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
+  --chrome-switch-track: oklch(from var(--ds-bg-action-secondary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
   --chrome-knob: var(--ds-fg-static-white);
   --chrome-primary-top: color-mix(in oklab, var(--ds-bg-action-primary) 84%, var(--ds-fg-static-white));
   --chrome-primary-bottom: var(--ds-bg-action-primary);
@@ -71,16 +71,20 @@
   --chrome-shadow-pop:
     0 24px 48px oklch(from var(--ds-shadow-soft) l c h / calc(alpha * 0.75)),
     0 2px 8px oklch(from var(--ds-shadow-soft) l c h / calc(alpha * 0.5));
-  --chrome-text-subtle: var(--ds-fg-tertiary);
+  --chrome-text-subtle: oklch(from var(--ds-fg-tertiary) l calc(c * var(--chrome-calm)) h);
   --chrome-on-inverted: var(--ds-fg-primary-inverted);
   --chrome-on-inverted-muted: var(--ds-fg-secondary-inverted);
-  --chrome-field: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
-  --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
+  --chrome-field: oklch(from var(--ds-bg-action-tertiary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
   --chrome-group: oklch(from var(--ds-bg-surface-container) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
   --chrome-track: oklch(from var(--ds-bg-surface-nested) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
-  --chrome-row-hover: oklch(from var(--ds-bg-selection-container-hover) l c h / var(--chrome-see-through));
-  --chrome-row-selected: oklch(from var(--ds-bg-selection-container-active) l c h / var(--chrome-see-through));
-  --chrome-fill-disabled: oklch(from var(--ds-bg-action-disabled) l c h / var(--chrome-see-through));
+  --chrome-row-hover: oklch(
+    from var(--ds-bg-selection-container-hover) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through)
+  );
+  --chrome-row-selected: oklch(
+    from var(--ds-bg-selection-container-active) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through)
+  );
+  --chrome-fill-disabled: oklch(from var(--ds-bg-action-disabled) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
   --chrome-checked: var(--ds-bg-action-primary);
   --chrome-switch-track-on: var(--ds-fg-success);
   --chrome-surface-nested-inverted: var(--ds-bg-surface-nested-inverted);
@@ -96,8 +100,8 @@
   /* Not --chrome-see-through: a wash behind chrome-text, half the mark's so a banner reads quieter than a match. */
   --chrome-warn-tint: oklch(from var(--ds-bg-status-warning) l c h / 0.12);
   /* Not --chrome-see-through: the thumb keeps its quiet 60 %, so it never competes with what it scrolls. */
-  --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l c h / 0.6);
-  --chrome-indicator: var(--ds-bg-action-secondary);
+  --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l calc(c * var(--chrome-calm)) h / 0.6);
+  --chrome-indicator: oklch(from var(--ds-bg-action-secondary) l calc(c * var(--chrome-calm)) h);
 }
 
 @theme inline {
