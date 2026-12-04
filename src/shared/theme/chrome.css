@@ -1,7 +1,8 @@
 /*
  * The app's colours, layer 2 of two. Each chrome-* token is a layer-1 token of designSystem.css, that token see-through
- * at --chrome-see-through by relative colour syntax, or at a fixed alpha, or a mix of them, and never a colour literal, primitive or ramp
- * step. A var() resolves on :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a
+ * at --chrome-see-through by relative colour syntax, or at a fixed alpha, or, for a large surface, with its chroma
+ * scaled by --chrome-calm, or a mix of them, and never a colour literal, primitive or ramp step. A var() resolves on
+ * :root, so the tokens follow the app's palette and mode, and keep the app's theme inside a
  * [data-ds-theme] pin. The floating layers draw on --chrome-surface (anchored layers) and --chrome-glass (dialogs,
  * toasts), and keep a 0.01 ms exit animation under reduced motion because Radix unmounts a closing layer on
  * animationend.
@@ -9,8 +10,9 @@
 
 :root {
   --chrome-see-through: 0.8;
-  --chrome-top: var(--ds-bg-surface-container);
-  --chrome-bottom: var(--ds-bg-surface-main);
+  --chrome-calm: 0.4;
+  --chrome-top: oklch(from var(--ds-bg-surface-container) l calc(c * var(--chrome-calm)) h);
+  --chrome-bottom: oklch(from var(--ds-bg-surface-main) l calc(c * var(--chrome-calm)) h);
   --chrome-text: var(--ds-fg-primary);
   --chrome-text-muted: var(--ds-fg-secondary);
   --chrome-text-faint: var(--ds-fg-disabled);
@@ -61,7 +63,7 @@
   --chrome-shadow-danger: inset 0 0 0 1px var(--chrome-danger-ring);
   --chrome-surface: color-mix(in srgb, color-mix(in srgb, var(--chrome-top) 75%, var(--chrome-bottom)) 90%, transparent);
   --chrome-surface-inverted: oklch(from var(--ds-bg-surface-container-inverted) l c h / 0.9);
-  --chrome-surface-nested: var(--ds-bg-surface-nested);
+  --chrome-surface-nested: oklch(from var(--ds-bg-surface-nested) l calc(c * var(--chrome-calm)) h);
   --chrome-scrim: var(--ds-bg-surface-overlay);
   --chrome-danger-ink: var(--ds-fg-error);
   --chrome-err: var(--ds-fg-error);
@@ -75,8 +77,8 @@
   --chrome-on-inverted-muted: var(--ds-fg-secondary-inverted);
   --chrome-field: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
   --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
-  --chrome-group: oklch(from var(--ds-bg-surface-container) l c h / var(--chrome-see-through));
-  --chrome-track: oklch(from var(--ds-bg-surface-nested) l c h / var(--chrome-see-through));
+  --chrome-group: oklch(from var(--ds-bg-surface-container) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
+  --chrome-track: oklch(from var(--ds-bg-surface-nested) l calc(c * var(--chrome-calm)) h / var(--chrome-see-through));
   --chrome-row-hover: oklch(from var(--ds-bg-selection-container-hover) l c h / var(--chrome-see-through));
   --chrome-row-selected: oklch(from var(--ds-bg-selection-container-active) l c h / var(--chrome-see-through));
   --chrome-fill-disabled: oklch(from var(--ds-bg-action-disabled) l c h / var(--chrome-see-through));
@@ -96,6 +98,7 @@
   --chrome-warn-tint: oklch(from var(--ds-bg-status-warning) l c h / 0.12);
   /* Not --chrome-see-through: the thumb keeps its quiet 60 %, so it never competes with what it scrolls. */
   --chrome-scrollbar: oklch(from var(--ds-stroke-tertiary) l c h / 0.6);
+  --chrome-indicator: var(--ds-bg-action-secondary);
 }
 
 @theme inline {
@@ -150,6 +153,7 @@
   --color-chrome-fade: var(--chrome-fade);
   --color-chrome-fade-end: var(--chrome-fade-end);
   --color-chrome-warn-tint: var(--chrome-warn-tint);
+  --color-chrome-indicator: var(--chrome-indicator);
   --color-chrome-surface-nested: var(--chrome-surface-nested);
   --shadow-chrome-raised: var(--chrome-shadow-raised);
   --shadow-chrome-inset: var(--chrome-shadow-inset);

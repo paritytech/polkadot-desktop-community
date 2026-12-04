@@ -211,7 +211,7 @@ const SegmentedControlRoot = ({
             data-segment-indicator
             data-placed={indicatorPlaced ? '' : undefined}
             className={cnTw(
-              'pointer-events-none absolute top-0 left-0 rounded-full bg-chrome-fill-strong shadow-chrome-raised transition-[transform,width,height] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
+              'pointer-events-none absolute top-0 left-0 rounded-full bg-chrome-indicator shadow-chrome-raised transition-[transform,width,height] duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none',
               !indicatorPlaced && 'hidden',
             )}
             style={
@@ -262,7 +262,7 @@ const SegmentedControlItem = ({ value, disabled = false, testId, children }: Seg
       className={cnTw(
         'relative flex h-control-sm min-w-0 flex-auto cursor-pointer items-center justify-center rounded-full px-2 text-xs font-medium whitespace-nowrap text-chrome-muted transition-[color,background-color,box-shadow] select-none hover:text-chrome-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-chrome-focus disabled:cursor-default disabled:text-chrome-faint disabled:hover:text-chrome-faint',
         pressed && 'text-chrome-text',
-        filled && 'bg-chrome-fill-strong shadow-chrome-raised',
+        filled && 'bg-chrome-indicator shadow-chrome-raised',
       )}
       onClick={() => {
         if (!pressed) context.onChange(value);
