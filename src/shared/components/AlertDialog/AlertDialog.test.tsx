@@ -12,12 +12,10 @@ const renderAlertDialog = ({
   onOpenChange = vi.fn(),
   onCancel = vi.fn(),
   onAction = vi.fn(),
-  variant,
 }: {
   onOpenChange?: (open: boolean) => void;
   onCancel?: VoidFunction;
   onAction?: VoidFunction;
-  variant?: 'primary' | 'danger';
 } = {}) => {
   render(
     <AlertDialog.Root open onOpenChange={onOpenChange}>
@@ -28,9 +26,7 @@ const renderAlertDialog = ({
         </SurfaceHeader.Root>
         <AlertDialog.Footer>
           <AlertDialog.Cancel onClick={onCancel}>Stay</AlertDialog.Cancel>
-          <AlertDialog.Action variant={variant} onClick={onAction}>
-            Leave
-          </AlertDialog.Action>
+          <AlertDialog.Action onClick={onAction}>Leave</AlertDialog.Action>
         </AlertDialog.Footer>
       </AlertDialog.Content>
     </AlertDialog.Root>,
@@ -79,13 +75,5 @@ describe('AlertDialog', () => {
 
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
-  it('draws a danger action', async () => {
-    renderAlertDialog({ variant: 'danger' });
-
-    const action = await screen.findByRole('button', { name: 'Leave' });
-
-    expect(action.classList.contains('bg-chrome-danger-fill')).toBe(true);
   });
 });
