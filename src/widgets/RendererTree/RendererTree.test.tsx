@@ -682,7 +682,7 @@ describe('RendererTree', () => {
       expect(input).toHaveAttribute('placeholder', 'DOT');
       expect(input.style).toMatchObject({ fontSize: '1em', lineHeight: '1.22', fontWeight: '400' });
       expect(label).toHaveClass('text-ds-fg-secondary');
-      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.2825' });
+      expect(label.style).toMatchObject({ fontSize: '0.75em', lineHeight: '1.333333' });
       expect(label.nextElementSibling).toBe(input);
     });
 

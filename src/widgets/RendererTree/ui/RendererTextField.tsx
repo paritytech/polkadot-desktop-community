@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { TYPOGRAPHY_STYLE } from '../constants';
+import { TEXT_FIELD_LABEL_STYLE, TYPOGRAPHY_STYLE } from '../constants';
 import { type ActionHandler, type ParentKind, type RendererTreeNode } from '../types';
 
 import { modifiersToStyle } from './renderNode';
@@ -29,7 +29,7 @@ export const RendererTextField = ({ parent, modifiers, props, onAction }: Render
       style={modifiersToStyle([{ tag: 'FillWidth', value: true }, ...modifiers], parent)}
     >
       {props.label && (
-        <label htmlFor={inputId} className="text-ds-fg-secondary" style={TYPOGRAPHY_STYLE.BodySmallRegular}>
+        <label htmlFor={inputId} className="text-ds-fg-secondary" style={TEXT_FIELD_LABEL_STYLE}>
           {props.label}
         </label>
       )}

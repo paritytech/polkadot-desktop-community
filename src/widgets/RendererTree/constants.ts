@@ -45,7 +45,8 @@ type TypeScaleEntry = { family: FontFamily; size: number; lineHeight: number; we
 // The type each product style draws in on the iOS host, in pt (host-rust-core `RendererNode+WidgetNode.swift`,
 // `TrUAPIHostTypographyStyle.labelStyle`). The headline and the title take the design system's typescale
 // (polkadot-app-design-system-ios `TypographyTypescale.swift`); the body styles take the host's own label styles
-// (`PolkadotUI` `LabelStyle+extension.swift`), whose line heights differ from the typescale's.
+// (`ScaleWidget+WidgetNode.swift` `ScaleTypographyStyle.toLabelStyle`, then `PolkadotUI` `LabelStyle+extension.swift`),
+// whose line heights differ from the typescale's.
 export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
   HeadlineLarge: { family: 'accent', size: 32, lineHeight: 40, weight: 700, tracking: -0.5 }, // .headlineLarge
   TitleMediumRegular: { family: 'accent', size: 16, lineHeight: 24, weight: 600, tracking: 0 }, // .titleMedium
@@ -54,8 +55,10 @@ export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
   BodySmallRegular: { family: 'sans', size: 12, lineHeight: 18, weight: 400, tracking: 0 }, // caption12Regular
 };
 
-// The iOS host does not set a label style's line height: `Text.textStyle` keeps the font's own line height and raises
-// the baseline by a quarter of the difference (PolkadotUI `Text+Extension.swift`), so a line is that much taller.
+// The iOS host does not set a label style's line height: `Text.textStyle` keeps the font's own line height and offsets
+// the baseline by a quarter of the difference (PolkadotUI `Text+Extension.swift`), so a line is that much taller, or for
+// a style whose line height is below the font's own (`HeadlineLarge`) that much shorter. The shorter case is the same
+// arithmetic, not checked on a phone.
 function lineHeightOf({ family, size, lineHeight }: TypeScaleEntry): number {
   const natural = NATURAL_LINE_HEIGHT[family] * size;
 
@@ -74,6 +77,15 @@ function typographyStyle(entry: TypeScaleEntry): CSSProperties {
 
   return style;
 }
+
+// A text field's label takes the design system's `.paragraphSmall` on the iOS host (`NodeTextFieldView`), whose
+// `typography` modifier sets its 16 pt line height as is.
+export const TEXT_FIELD_LABEL_STYLE: CSSProperties = {
+  fontFamily: FONT_FAMILY_CSS.sans,
+  fontSize: `${12 / BASE_FONT_SIZE_PX}em`,
+  lineHeight: String(16 / 12),
+  fontWeight: 400,
+};
 
 // A button label is a plain `Text` on the iOS host (`NodeButtonView`), so it draws in the system font at the
 // default 17 pt.
