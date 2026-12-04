@@ -26,7 +26,7 @@ export const IconButton = ({ label, size = 'md', variant = 'ghost', type, disabl
         !disabled &&
           variant === 'primary' &&
           'bg-(image:--chrome-primary) text-chrome-on-primary shadow-chrome-primary hover:bg-(image:--chrome-primary-hover)',
-        disabled && variant === 'primary' && 'bg-chrome-well text-chrome-faint shadow-chrome-ring',
+        disabled && variant === 'primary' && 'bg-chrome-fill-disabled text-chrome-faint shadow-chrome-ring',
       )}
       style={{ appRegion: 'no-drag', ...style }}
       data-no-app-focus

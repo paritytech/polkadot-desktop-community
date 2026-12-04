@@ -14,7 +14,7 @@ const ListWell = ({ role, label, testId, children }: ListWellProps) => (
     role={role}
     aria-label={label}
     data-testid={testId}
-    className="flex flex-col overflow-hidden rounded-xl bg-chrome-well shadow-chrome-inset *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+    className="flex flex-col overflow-hidden rounded-xl bg-chrome-group shadow-chrome-line *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
   >
     {children}
   </div>
@@ -49,8 +49,8 @@ const ListRow = ({ onClick, action, selected, disabled, title, testId, expanded,
       data-disabled={disabled ? '' : undefined}
       className={cnTw(
         'group/list-row relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(3)] has-data-[slot=list-icon]:[--list-text-start:--spacing(16)]',
-        pressable && 'hover:bg-chrome-fill',
-        selected && 'bg-chrome-fill',
+        pressable && 'hover:bg-chrome-row-hover',
+        selected && 'bg-chrome-row-selected',
       )}
     >
       <span className={cnTw('flex min-w-0 flex-1 items-center gap-3', pressable && 'pressable-content pressable-row')}>
@@ -171,7 +171,7 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
       data-slot="list-row"
       data-testid={testId}
       style={{ appRegion: 'no-drag' }}
-      className="group/list-row relative flex min-h-14 w-full cursor-pointer items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(10)] hover:bg-chrome-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-chrome-focus"
+      className="group/list-row relative flex min-h-14 w-full cursor-pointer items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(10)] hover:bg-chrome-row-hover has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-chrome-focus"
     >
       <input
         type="radio"
@@ -189,8 +189,8 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
           aria-hidden
           className={cnTw(
             'col-start-1 row-span-full me-3 flex size-4 shrink-0 items-center justify-center rounded-full',
-            checked && 'bg-chrome-text',
-            !checked && 'inset-ring-2 inset-ring-chrome-muted',
+            checked && 'bg-chrome-checked',
+            !checked && 'inset-ring-2 inset-ring-chrome-ring-strong',
           )}
         >
           {checked && <span className="size-1.5 rounded-full bg-chrome-on-primary" />}

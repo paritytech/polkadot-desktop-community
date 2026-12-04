@@ -50,7 +50,7 @@ export const Button = ({
           variant === 'ghost' &&
           'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong aria-expanded:bg-chrome-fill-strong aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-fill-strong',
         disabled && variant === 'ghost' && 'cursor-default text-chrome-faint',
-        disabled && variant !== 'ghost' && 'cursor-default bg-chrome-well text-chrome-faint shadow-chrome-ring',
+        disabled && variant !== 'ghost' && 'cursor-default bg-chrome-fill-disabled text-chrome-faint shadow-chrome-ring',
       )}
       style={{ appRegion: 'no-drag', ...style }}
       data-no-app-focus

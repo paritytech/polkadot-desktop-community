@@ -16,8 +16,8 @@ const ChatBubbleRoot = ({ direction, tail = false, testId, onContextMenu, childr
     className={cnTw(
       'group/chat-bubble flex max-w-130 flex-col rounded-2xl',
       direction === 'outgoing'
-        ? cnTw('bg-chrome-surface-inverted text-fg-primary-inverted', tail && 'rounded-ee-sm')
-        : cnTw('bg-chrome-surface-nested text-fg-primary', tail && 'rounded-es-sm'),
+        ? cnTw('bg-chrome-surface-inverted text-chrome-on-inverted', tail && 'rounded-ee-sm')
+        : cnTw('bg-chrome-surface-nested text-chrome-text', tail && 'rounded-es-sm'),
     )}
     onContextMenu={onContextMenu}
   >
@@ -38,7 +38,7 @@ type ChatBubbleMetaProps = PropsWithChildren;
 
 // `pb-0.5` lifts the time to the baseline of the last text line, which the row aligns to its bottom edge.
 const ChatBubbleMeta = ({ children }: ChatBubbleMetaProps) => (
-  <div className="flex shrink-0 items-center gap-0.5 pb-0.5 text-xs font-medium whitespace-nowrap text-fg-tertiary group-data-[direction=outgoing]/chat-bubble:text-fg-tertiary-inverted">
+  <div className="flex shrink-0 items-center gap-0.5 pb-0.5 text-xs font-medium whitespace-nowrap text-chrome-subtle group-data-[direction=outgoing]/chat-bubble:text-chrome-on-inverted-muted">
     {children}
   </div>
 );

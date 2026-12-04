@@ -199,7 +199,7 @@ const SegmentedControlRoot = ({
         role="group"
         aria-label={label}
         style={{ appRegion: 'no-drag' }}
-        className="flex min-w-0 rounded-full bg-chrome-well p-1 shadow-chrome-track"
+        className="flex min-w-0 rounded-full bg-chrome-track p-1 shadow-chrome-track"
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       >

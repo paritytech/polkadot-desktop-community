@@ -25,7 +25,7 @@ const Example = ({ caption, children }: PropsWithChildren<{ caption: string }>) 
   </div>
 );
 
-const StatusDot = () => <span className="size-2 rounded-full bg-fg-success" />;
+const StatusDot = () => <span className="size-2 rounded-full bg-chrome-ok" />;
 
 const Nothing = () => null;
 

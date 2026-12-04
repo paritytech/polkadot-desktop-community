@@ -31,7 +31,7 @@ const incomingMeta = <ChatBubble.Meta>2:33</ChatBubble.Meta>;
 
 export const Combinations: Story = {
   render: () => (
-    <div className="flex w-120 flex-col gap-6 bg-bg-surface-main p-4">
+    <div className="flex w-120 flex-col gap-6 bg-chrome-bottom p-4">
       <Example caption="outgoing">
         <div className="flex justify-end">
           <ChatBubble.Root direction="outgoing">

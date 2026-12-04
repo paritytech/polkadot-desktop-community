@@ -45,7 +45,7 @@ export const Set: Story = {
     <div className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-4">
       {entries.map(([name, Icon]) => (
         <div key={name} className="flex flex-col items-center gap-2 text-center">
-          <Icon className={cnTw('text-fg-primary', iconSizeClass[size])} />
+          <Icon className={cnTw('text-chrome-text', iconSizeClass[size])} />
           <span className="text-2xs">{name}</span>
         </div>
       ))}
