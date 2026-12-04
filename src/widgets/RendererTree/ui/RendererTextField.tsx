@@ -37,7 +37,7 @@ export const RendererTextField = ({ parent, modifiers, props, onAction }: Render
           product's next tree arrives, and a later `text` must not overwrite what was typed. */}
       <input
         id={inputId}
-        className="h-[2.75em] rounded-[0.75em] border-[0.0625em] border-ds-stroke-primary bg-ds-bg-surface-container px-[1em] text-ds-fg-primary placeholder:text-ds-fg-tertiary disabled:text-ds-fg-tertiary"
+        className="h-[2.75em] rounded-[0.75em] border-[0.0625em] border-ds-stroke-primary bg-ds-bg-surface-container px-[1em] text-ds-fg-primary placeholder:text-ds-fg-tertiary disabled:text-ds-fg-disabled"
         style={TYPOGRAPHY_STYLE.BodyLargeRegular}
         defaultValue={props.text}
         placeholder={props.placeholder}

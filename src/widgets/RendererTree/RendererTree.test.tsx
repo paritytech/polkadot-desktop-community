@@ -570,6 +570,17 @@ describe('RendererTree', () => {
       expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(...classes);
     });
 
+    it.each<[ButtonVariant, string[]]>([
+      ['Secondary', ['bg-ds-bg-action-tertiary', 'text-ds-fg-disabled']],
+      ['Text', ['bg-transparent', 'text-ds-fg-disabled']],
+    ])('draws a disabled %s button in its disabled colours', (variant, classes) => {
+      const { sink } = renderWithSink();
+
+      act(() => sink.onNode(button({ text: 'Send', variant, enabled: false })));
+
+      expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(...classes);
+    });
+
     it('draws a disabled button in its disabled colours and takes no press', () => {
       const { sink, onAction } = renderWithSink();
 
@@ -577,7 +588,8 @@ describe('RendererTree', () => {
 
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toBeDisabled();
-      expect(control).toHaveClass('bg-ds-bg-action-tertiary', 'text-ds-fg-tertiary');
+      expect(control).toHaveClass('bg-ds-bg-action-disabled', 'text-ds-fg-disabled');
+      expect(control).not.toHaveClass('text-ds-fg-tertiary');
       expect(control).not.toHaveClass('text-ds-fg-primary-inverted');
 
       fireEvent.click(control);
@@ -639,7 +651,7 @@ describe('RendererTree', () => {
       expect(control.querySelector('svg')).toHaveClass('animate-spin', 'size-[1.25em]');
       expect(screen.getByText('Send')).toHaveClass('opacity-0');
       expect(control).toHaveClass('text-ds-fg-primary-inverted');
-      expect(control).not.toHaveClass('text-ds-fg-tertiary');
+      expect(control).not.toHaveClass('text-ds-fg-disabled');
 
       fireEvent.click(control);
       expect(onAction).not.toHaveBeenCalled();
@@ -710,7 +722,7 @@ describe('RendererTree', () => {
 
       expect(input).toBeDisabled();
       expect(input).toHaveValue('draft');
-      expect(input).toHaveClass('disabled:text-ds-fg-tertiary');
+      expect(input).toHaveClass('disabled:text-ds-fg-disabled');
     });
 
     it("keeps an unresolved image's space", async () => {
