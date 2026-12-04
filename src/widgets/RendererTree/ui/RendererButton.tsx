@@ -33,10 +33,10 @@ function variantClassName(variant: ButtonVariant, enabled: boolean): string {
 // Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`, sized in `em` so it scales with the tree (pt at one em
 // of 16 pt): the 44 pt height (2.75em) and the 12 pt continuous corner (`CONTINUOUS_CORNER_RADIUS_SCALE`) are `MainButtonStyle`'s,
 // the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. The iOS host's `NodeButtonView` keeps the
-// enabled colours on a disabled product button, so the renderer draws one with the design system's `bg-action-disabled`
-// and `fg-disabled`, the pair the host's own `RoundedButton` disabled style uses (host-rust-core
-// `polkadot-app/Common/Style/RoundedButton+Style.swift`), since with no hover on desktop nothing else would say the button
-// is off. The label stays in the grid's one cell while loading, hidden under the spinner, so the button keeps its width.
+// enabled colours on a disabled product button, so the renderer draws every disabled variant's label in `fg-disabled` and
+// a disabled `Primary` also fills `bg-action-disabled`, the pair the host's own `RoundedButton` disabled style uses
+// (host-rust-core `polkadot-app/Common/Style/RoundedButton+Style.swift`), since with no hover on desktop nothing else
+// would say the button is off. The label stays in the grid's one cell while loading, hidden under the spinner, so the button keeps its width.
 export const RendererButton = ({ text, variant, enabled, loading, onPress }: Props) => (
   <button
     type="button"
