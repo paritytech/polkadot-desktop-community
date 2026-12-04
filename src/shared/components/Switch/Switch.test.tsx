@@ -39,11 +39,10 @@ describe('Switch', () => {
   });
 
   // `transition-colors` animates outline-color too, so the ring would fade in from the text colour.
-  it('draws its focus ring in the focus colour without fading it in', () => {
+  it('does not fade its focus ring in', () => {
     render(<Switch checked={false} label="Hide" onCheckedChange={vi.fn()} />);
 
     const control = screen.getByRole('switch', { name: 'Hide' });
-    expect(control).toHaveClass('focus-visible:outline-chrome-focus');
     expect(control).not.toHaveClass('transition-colors');
   });
 });

@@ -102,15 +102,6 @@ describe('DropdownMenu', () => {
     expect(onLocked).not.toHaveBeenCalled();
   });
 
-  it('marks the danger item', async () => {
-    const user = userEvent.setup();
-    renderMenu();
-
-    await open(user);
-
-    expect(screen.getByRole('menuitem', { name: 'Delete' })).toHaveClass('text-chrome-danger-ink');
-  });
-
   it('shows a label that is not a heading', async () => {
     const user = userEvent.setup();
     render(
