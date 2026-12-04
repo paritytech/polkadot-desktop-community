@@ -217,7 +217,7 @@ describe('RendererTree', () => {
       if (!(inner instanceof HTMLElement)) throw new Error('no inner tree element');
       expect(inner.style.fontSize).toBe(`calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`);
       expect(inner.style.lineHeight).toBe('1.22');
-      expect(inner.style.fontFamily).toContain('Inter Variable');
+      expect(inner.style.fontFamily).toContain('Inter');
       expect(inner).toHaveClass('flex', 'h-full', 'flex-col', 'items-start');
     });
 
@@ -290,7 +290,7 @@ describe('RendererTree', () => {
       expect(root.style.outlineWidth).toBe('0.125em');
       expect(root.style.outlineStyle).toBe('solid');
       expect(root.style.outlineOffset).toBe('-0.125em');
-      expect(root.style.borderRadius).toBe('0.5em');
+      expect(root.style.borderRadius).toBe('0.625em');
       expect(root.style.outlineColor).toBe('var(--ds-fg-primary)');
       expect(root.style.borderWidth).toBe('');
     });
@@ -319,7 +319,8 @@ describe('RendererTree', () => {
         ),
       );
 
-      expect(rootNode(container).style.borderRadius).toBe('0.75em');
+      expect(rootNode(container).style.borderRadius).toBe('0.9375em');
+      expect(rootNode(container).style.getPropertyValue('corner-shape')).toBe('superellipse(1.4)');
     });
 
     it("fills along the parent's axis unless sized", () => {
@@ -533,7 +534,7 @@ describe('RendererTree', () => {
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toHaveClass(
         'h-[2.75em]',
-        'rounded-[0.75em]',
+        'rounded-[0.9375em]',
         'px-[1.5em]',
         'active:opacity-50',
         'bg-ds-bg-action-primary',

@@ -8,6 +8,8 @@ import {
   BLEND_MODE_CSS,
   COLOR_TOKEN_CSS,
   CONTENT_ALIGNMENT,
+  CONTINUOUS_CORNER_RADIUS_SCALE,
+  CONTINUOUS_CORNER_SHAPE,
   TYPOGRAPHY_SCALE,
   TYPOGRAPHY_STYLE,
 } from '../constants';
@@ -27,7 +29,7 @@ function shapeToBorderRadius(shape: Shape | undefined, base: number): string | u
   if (shape.tag === 'Circle') return '9999px';
   if (shape.tag === 'Square') return '0';
 
-  return em(shape.value, base);
+  return em(Number(shape.value) * CONTINUOUS_CORNER_RADIUS_SCALE, base);
 }
 
 // CSS shorthand order is top/right/bottom/left; the wire names the horizontal pair
@@ -127,7 +129,10 @@ export function modifiersToStyle(modifiers: Modifier[], parent: ParentKind, base
   }
 
   const radius = shapeToBorderRadius(folded.Background?.shape ?? folded.Border?.shape, base);
-  if (radius) style.borderRadius = radius;
+  if (radius) {
+    style.borderRadius = radius;
+    style.cornerShape = CONTINUOUS_CORNER_SHAPE;
+  }
 
   // A fixed size wins over a fill.
   const fillsWidth = folded.FillWidth === true && folded.Width === undefined;

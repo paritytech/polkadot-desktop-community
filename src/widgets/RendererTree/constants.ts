@@ -30,10 +30,11 @@ export const REFERENCE_WIDTH_PX = 361;
 type FontFamily = 'sans' | 'accent';
 
 // The design system's families as the iOS host loads them: `sans` is Inter, `accent` Manrope
-// (paritytech/polkadot-app-design-system-ios `PolkadotDefaultTypography`).
+// (paritytech/polkadot-app-design-system-ios `PolkadotDefaultTypography`), from the same font files
+// (`src/shared/theme/designSystemFonts.css`).
 const FONT_FAMILY_CSS: Record<FontFamily, string> = {
-  sans: "'Inter Variable', sans-serif",
-  accent: "'Manrope Variable', sans-serif",
+  sans: 'Inter, sans-serif',
+  accent: 'Manrope, sans-serif',
 };
 
 // Each family's own line height (hhea ascender plus descender, over the em), which is the line height SwiftUI gives a
@@ -77,6 +78,12 @@ function typographyStyle(entry: TypeScaleEntry): CSSProperties {
 
   return style;
 }
+
+// SwiftUI draws a `RoundedRectangle` with continuous corners, whose curve runs past the radius along each edge. Chromium's
+// `superellipse(1.4)` at 1.25 times the radius matches it: fitted against the iOS Pocket card's 24 pt corner in a
+// screenshot of the iOS host, it stays within 0.2 pt of it at every row.
+export const CONTINUOUS_CORNER_SHAPE = 'superellipse(1.4)';
+export const CONTINUOUS_CORNER_RADIUS_SCALE = 1.25;
 
 // A text field's label takes the design system's `.paragraphSmall` on the iOS host (`NodeTextFieldView`), whose
 // `typography` modifier sets its 16 pt line height as is.
