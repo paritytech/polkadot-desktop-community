@@ -59,7 +59,7 @@ export const PocketCardList = ({ readOnly, targetCard, onTargetDone }: Props) =>
   }
 
   return (
-    <div className="flex flex-col gap-3 px-3 pb-3">
+    <div className="flex flex-col gap-3 ps-3 pe-2 pb-3">
       {entries.map(entry => (
         <div key={`${entry.productId}/${entry.cardId}`} ref={isTarget(entry) ? scrollToTarget : undefined}>
           <PocketCardItem entry={entry} readOnly={readOnly} />

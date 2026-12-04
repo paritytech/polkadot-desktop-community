@@ -175,7 +175,7 @@ export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
   };
 
   return (
-    <div role="group" aria-label={title} className="flex gap-2" data-testid={TEST_IDS.pocketCard}>
+    <div role="group" aria-label={title} className="flex gap-1" data-testid={TEST_IDS.pocketCard}>
       <div className="min-w-0 flex-1">
         <PocketCardFrame>
           {definition ? (
