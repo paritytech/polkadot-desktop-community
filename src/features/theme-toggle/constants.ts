@@ -1,11 +1,12 @@
 import { type ThemeName } from '@/domains/application';
 
-// Each palette as it renders: its light-mode --chrome-bottom and dark-mode --chrome-top from
-// src/shared/theme/chrome.css. The picker shows all four palettes at once, so it cannot read their tokens;
-// change these with chrome.css.
+// Each palette as its --ds-bg-action-secondary in light and in dark mode, the colour iOS draws a theme's swatch in.
+// The values are the primitives src/shared/theme/designSystem.css gives that token (dark Tokyo, Lisbon and Malta
+// through their ramp blocks). The picker shows every palette while the app is in one, so they are copied as hex and
+// MUST change with that file.
 export const THEME_SWATCHES: Record<ThemeName, { light: string; dark: string }> = {
-  berlin: { light: '#fafafb', dark: '#2c2e34' },
-  tokyo: { light: '#fff0f1', dark: '#2b2533' },
-  lisbon: { light: '#fff7eb', dark: '#302a24' },
-  malta: { light: '#eafef4', dark: '#2a322f' },
+  berlin: { light: '#c9cad0', dark: '#404249' },
+  tokyo: { light: '#fda4af', dark: '#9f1239' },
+  lisbon: { light: '#fdba74', dark: '#9a3412' },
+  malta: { light: '#6ee7b7', dark: '#065f46' },
 };
