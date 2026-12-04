@@ -41,7 +41,7 @@ const ActionRow = ({ icon, label, testId, onClick }: ActionRowProps) => (
     type="button"
     data-testid={testId}
     data-no-app-focus
-    className="flex min-h-control w-full items-center gap-2 rounded-lg border-0 bg-transparent px-4 text-sm font-medium text-fg-primary transition-colors outline-none hover:bg-chrome-surface-nested focus:outline-none focus-visible:outline-none"
+    className="flex min-h-control w-full items-center gap-2 rounded-lg border-0 bg-transparent px-4 text-sm font-medium text-chrome-text transition-colors outline-none hover:bg-chrome-row-hover focus:outline-none focus-visible:outline-none"
     onClick={onClick}
   >
     <span className="flex-1 text-start">{label}</span>
@@ -86,7 +86,7 @@ export const UserInfoPopover = memo(({ session, name, defaultOpen, children }: P
       <Popover.Content sideOffset={8} align="end" alignOffset={8}>
         <div className="flex w-64 flex-col gap-2 p-2">
           <UserHeader session={session} name={name} />
-          <div className="h-px w-full bg-stroke-primary" />
+          <div className="h-px w-full bg-chrome-line" />
           <div className="flex w-full flex-col">
             <ActionRow
               icon={<SettingsIcon className="size-4" />}

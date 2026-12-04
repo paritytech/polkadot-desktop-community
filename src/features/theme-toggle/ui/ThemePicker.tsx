@@ -19,6 +19,7 @@ export const ThemePicker = () => {
             type="button"
             role="radio"
             aria-checked={selected}
+            data-no-app-focus
             aria-label={t(`feature.themeToggle.${name}`)}
             className="group flex min-w-0 flex-1 pressable flex-col items-center gap-2 rounded-2xl focus-visible:outline-none"
             onClick={() => setName(name)}
@@ -26,10 +27,10 @@ export const ThemePicker = () => {
             <span
               className={cnTw(
                 'flex h-22 w-full items-center justify-center rounded-2xl bg-chrome-surface-nested transition-all',
-                'group-focus-visible:ring-2 group-focus-visible:ring-focus-ring/50',
+                'group-focus-visible:ring-2 group-focus-visible:ring-chrome-focus',
                 selected
-                  ? 'ring-1 ring-stroke-tertiary ring-offset-2 ring-offset-bg-surface-main'
-                  : 'ring-1 ring-transparent hover:ring-stroke-secondary',
+                  ? 'outline outline-offset-2 outline-chrome-ring-strong'
+                  : 'ring-1 ring-transparent hover:ring-chrome-ring',
               )}
             >
               <span aria-hidden className="relative flex size-12 overflow-hidden rounded-full">
@@ -43,7 +44,7 @@ export const ThemePicker = () => {
                 )}
               </span>
             </span>
-            <span className={cnTw('text-sm font-medium', selected ? 'text-fg-primary' : 'text-fg-secondary')}>
+            <span className={cnTw('text-sm font-medium', selected ? 'text-chrome-text' : 'text-chrome-muted')}>
               {t(`feature.themeToggle.${name}`)}
             </span>
           </button>

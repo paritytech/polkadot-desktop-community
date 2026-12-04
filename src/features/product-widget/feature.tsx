@@ -146,7 +146,7 @@ const FullscreenAction = ({ productId }: { productId: string }) => {
 const WebFallback = () => {
   const { t } = useTranslation();
   return (
-    <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-fg-secondary">
+    <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-chrome-muted">
       {t('feature.browser.webVersionNotification')}
     </div>
   );

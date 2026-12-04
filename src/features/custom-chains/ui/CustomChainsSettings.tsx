@@ -137,7 +137,9 @@ export const CustomChainsSettings = memo(() => {
           </SettingsSection>
         )}
 
-        {entryList.length === 0 && <p className="text-center text-xs text-fg-tertiary">{t('feature.customChains.emptyState')}</p>}
+        {entryList.length === 0 && (
+          <p className="text-center text-xs text-chrome-subtle">{t('feature.customChains.emptyState')}</p>
+        )}
       </div>
     </SettingsList>
   );
