@@ -89,9 +89,9 @@ export const MessageBubble = ({
 
   if (message.content.type === 'custom' && renderContext) {
     return (
-      // The tree scales with its container, which takes its width from here: at most the phone's 361 px, so a product
-      // draws 1:1 at most. The message fills its box with its content leading, as iOS's ProductWidgetChatView does.
-      <div className="relative w-full max-w-90.25" onContextMenu={onContextMenu}>
+      // The tree draws from the reading text size, and is at most as wide as the phone's 361 px. The message fills its
+      // box with its content leading, as iOS's ProductWidgetChatView does.
+      <div className="relative w-full max-w-90.25 text-base" onContextMenu={onContextMenu}>
         <ProductRenderedBody productId={productId} context={renderContext} payload={message.content.payload} />
         {reactions.length > 0 && (
           <div className="absolute start-3 -bottom-6">

@@ -6,7 +6,6 @@ import { act, useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { RendererTree } from './RendererTree';
-import { BASE_FONT_SIZE_PX, REFERENCE_WIDTH_PX } from './constants';
 import { type RenderSink, type RenderStatus, type RendererTreeNode } from './types';
 
 // The widget subscribes only while on screen; jsdom/happy-dom report no
@@ -225,13 +224,13 @@ describe('RendererTree', () => {
       expect(container.firstElementChild).toHaveClass('h-full');
     });
 
-    it('scales the tree with its container', () => {
+    it('scales the tree from the font size its host sets', () => {
       const { container } = renderWithSink();
 
       const inner = container.firstElementChild?.firstElementChild;
-      expect(container.firstElementChild).toHaveClass('@container', 'h-full');
+      expect(container.firstElementChild).not.toHaveClass('@container');
       if (!(inner instanceof HTMLElement)) throw new Error('no inner tree element');
-      expect(inner.style.fontSize).toBe(`calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`);
+      expect(inner.style.fontSize).toBe('1em');
       expect(inner.style.lineHeight).toBe('1.22');
       expect(inner.style.fontFamily).toContain('Inter');
       expect(inner).toHaveClass('flex', 'h-full', 'flex-col', 'items-start');

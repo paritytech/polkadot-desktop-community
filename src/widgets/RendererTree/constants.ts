@@ -22,10 +22,9 @@ export const COLOR_TOKEN_CSS: Record<ColorToken, string> = {
   FgWarning: 'var(--ds-fg-warning)',
 };
 
+// The points one em of the tree stands for: a product authors in pt against a 16 pt body, and the tree draws every
+// length as `em` of the font size its host sets.
 export const BASE_FONT_SIZE_PX = 16;
-
-// The width the iOS host draws a Pocket card at on a 393 pt iPhone, less 16 pt each side.
-export const REFERENCE_WIDTH_PX = 361;
 
 type FontFamily = 'sans' | 'accent';
 

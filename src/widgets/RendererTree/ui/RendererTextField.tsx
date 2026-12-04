@@ -17,8 +17,8 @@ type RendererTextFieldProps = {
 const textEncoder = new TextEncoder();
 
 // Two hosts, one field: the label above the field follows iOS's `NodeTextFieldView`, the bordered field follows
-// Android's `NovaTextField`. Sizes are `em` so they scale with the tree (px at the 361 px reference
-// width). Tokens: `Space.spaceTiny` (label gap), `Space.spaceMediumIncreased` (side padding), `Radius.radiusExtraMedium`,
+// Android's `NovaTextField`. Sizes are `em` so they scale with the tree (pt at one em
+// of 16 pt). Tokens: `Space.spaceTiny` (label gap), `Space.spaceMediumIncreased` (side padding), `Radius.radiusExtraMedium`,
 // `Border.borderDefault`.
 export const RendererTextField = ({ parent, modifiers, props, onAction }: RendererTextFieldProps) => {
   const inputId = useId();

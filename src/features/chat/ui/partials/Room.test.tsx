@@ -148,7 +148,7 @@ describe('Room', () => {
 
     const footerCard = await screen.findByTestId(TEST_IDS.chatRoomFooterCard);
     expect(footerCard).toBeInTheDocument();
-    expect(footerCard).toHaveClass('w-full', 'max-w-90.25');
+    expect(footerCard).toHaveClass('w-full', 'max-w-90.25', 'text-base');
     expect(screen.queryByTestId(TEST_IDS.chatMessageInput)).toBeNull();
   });
 

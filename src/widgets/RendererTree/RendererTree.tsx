@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useIntersectionObserver, useLooseRef } from '@/shared/hooks';
 
-import { BASE_FONT_SIZE_PX, REFERENCE_WIDTH_PX, TYPOGRAPHY_STYLE } from './constants';
+import { TYPOGRAPHY_STYLE } from './constants';
 import { type ActionHandler, type RenderStatus, type RendererTheme, type RendererTreeNode, type SubscribeToNode } from './types';
 import { renderNode } from './ui/renderNode';
 
@@ -27,8 +27,9 @@ type Props = {
  * nobody is looking at, so the observer starts each subscription when its element
  * scrolls in and drops it when it leaves.
  *
- * The tree scales with its container's width, so the host gives it a definite width and never sizes it by its
- * content. Chat and input hosts cap it at the phone's 361 px (`max-w-90.25`); the Pocket card follows its own width.
+ * The tree's one metric is the font size it inherits: every length inside it is `em`, one em standing for the
+ * 16 pt a product authors against, so the host sets the scale by the font size of the element it puts the tree in.
+ * Chat and input hosts draw it from `text-base`; the Pocket card sets a font size that follows the card's width.
  *
  * Its colours are the design system's `--ds-*` properties. A host may pin them to one theme with `theme`, which
  * `src/shared/theme/designSystem.css` resolves through the `data-ds-theme` attribute.
@@ -67,21 +68,12 @@ export const RendererTree = ({ productId, theme, subscribe, onAction, onStatusCh
   // re-renders on every message, and the input surface on every keystroke.
   const tree = useMemo(() => (node ? renderNode(node, 'column', productId, onAction) : null), [node, productId, onAction]);
 
-  // The tree's one metric is this font size: every length inside it is `em`, so the whole drawing
-  // scales with the container's width. 16 px at 361 px is the iPhone Pocket card. The container takes
-  // its width from its host, never from its content: a host that sized it by content would collapse it.
   return (
-    <div ref={containerRef} className="@container h-full" data-ds-theme={theme}>
+    <div ref={containerRef} className="h-full" data-ds-theme={theme}>
       {/* The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
           In a fixed-height parent the root takes its height, so a root that fills does; in an
           auto-height parent `h-full` resolves to `auto`. */}
-      <div
-        className="flex h-full flex-col items-start"
-        style={{
-          ...TYPOGRAPHY_STYLE.BodyLargeRegular,
-          fontSize: `calc(100cqw * ${BASE_FONT_SIZE_PX} / ${REFERENCE_WIDTH_PX})`,
-        }}
-      >
+      <div className="flex h-full flex-col items-start" style={TYPOGRAPHY_STYLE.BodyLargeRegular}>
         {tree}
       </div>
     </div>

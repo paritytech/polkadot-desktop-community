@@ -30,8 +30,8 @@ function variantClassName(variant: ButtonVariant, enabled: boolean): string {
   }
 }
 
-// Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`, sized in `em` so it scales with the tree (px at the
-// 361 px reference width): the 44 px height (2.75em) and the 12 pt continuous corner (`CONTINUOUS_CORNER_RADIUS_SCALE`) are `MainButtonStyle`'s,
+// Copied from the iOS host's `NodeButtonView` with `MainButtonStyle`, sized in `em` so it scales with the tree (pt at one em
+// of 16 pt): the 44 pt height (2.75em) and the 12 pt continuous corner (`CONTINUOUS_CORNER_RADIUS_SCALE`) are `MainButtonStyle`'s,
 // the radius `Radius.radiusExtraMedium` and the side padding `Space.spaceLarge`. A disabled button takes the
 // iOS host's `MainButtonStyle` presets `mainWhite44` and `mainDark44` (host-rust-core
 // `PolkadotUI/Sources/Extensions/SwfitUI/MainButtonStyle.swift`) where the host keeps the enabled ones: with no hover

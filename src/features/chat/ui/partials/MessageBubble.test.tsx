@@ -115,7 +115,7 @@ describe('MessageBubble', () => {
     );
 
     await waitFor(() => {
-      expect(container.firstElementChild).toHaveClass('relative', 'w-full', 'max-w-90.25');
+      expect(container.firstElementChild).toHaveClass('relative', 'w-full', 'max-w-90.25', 'text-base');
     });
   });
 });
