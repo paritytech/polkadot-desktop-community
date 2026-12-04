@@ -104,7 +104,7 @@ Not every line needs the full context of the system around it. When in doubt, le
   colour syntax at `--chrome-see-through` (`oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through))`),
   or a mix of them, and never a colour literal, a primitive (`--ds-zinc-950`) or a ramp step (`--ds-ramp-*`), so one
   `:root` block follows every palette and mode. App code draws with `chrome-*`. Layer-1 tokens are drawn directly only
-  by a product-drawn tree and the Pocket card, its ground and its own messages (below). A role the chrome has no token for gets a new
+  by a product-drawn tree and the Pocket card, its ground and its own messages (below), and by the theme picker's swatches (`THEME_SWATCHES` in `src/features/theme-toggle/constants.ts`), hex copies of each palette's `--ds-bg-action-secondary`, since the picker shows every palette while the app is in one. A role the chrome has no token for gets a new
   `chrome-*` token. _Why:_ the owner: "i believe theming in app should be layered. 1 layer - basic tokens from design
   system", "all this chrome tokens should be derived from basic tokens", "why chrome-\* tokens considered old? i said
   to you that that's second layer", and on see-through controls: "keep see-through, adopt new tokens and just make
