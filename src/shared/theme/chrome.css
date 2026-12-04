@@ -71,6 +71,17 @@
   --chrome-shadow-pop:
     0 24px 48px oklch(from var(--ds-shadow-soft) l c h / calc(alpha * 0.75)),
     0 2px 8px oklch(from var(--ds-shadow-soft) l c h / calc(alpha * 0.5));
+  --chrome-text-subtle: var(--ds-fg-tertiary);
+  --chrome-on-inverted: var(--ds-fg-primary-inverted);
+  --chrome-on-inverted-muted: var(--ds-fg-secondary-inverted);
+  --chrome-field: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
+  --chrome-group: oklch(from var(--ds-bg-surface-container) l c h / var(--chrome-see-through));
+  --chrome-track: oklch(from var(--ds-bg-surface-nested) l c h / var(--chrome-see-through));
+  --chrome-row-hover: oklch(from var(--ds-bg-selection-container-hover) l c h / var(--chrome-see-through));
+  --chrome-row-selected: oklch(from var(--ds-bg-selection-container-active) l c h / var(--chrome-see-through));
+  --chrome-fill-disabled: oklch(from var(--ds-bg-action-disabled) l c h / var(--chrome-see-through));
+  --chrome-checked: var(--ds-bg-action-primary);
+  --chrome-switch-track-on: var(--ds-fg-success);
 }
 
 /* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
@@ -175,6 +186,17 @@
   --color-chrome-danger-ink: var(--chrome-danger-ink);
   --color-chrome-err: var(--chrome-err);
   --color-chrome-info: var(--chrome-info);
+  --color-chrome-subtle: var(--chrome-text-subtle);
+  --color-chrome-on-inverted: var(--chrome-on-inverted);
+  --color-chrome-on-inverted-muted: var(--chrome-on-inverted-muted);
+  --color-chrome-field: var(--chrome-field);
+  --color-chrome-group: var(--chrome-group);
+  --color-chrome-track: var(--chrome-track);
+  --color-chrome-row-hover: var(--chrome-row-hover);
+  --color-chrome-row-selected: var(--chrome-row-selected);
+  --color-chrome-fill-disabled: var(--chrome-fill-disabled);
+  --color-chrome-checked: var(--chrome-checked);
+  --color-chrome-switch-track-on: var(--chrome-switch-track-on);
   --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-tertiary: var(--fg-tertiary);
