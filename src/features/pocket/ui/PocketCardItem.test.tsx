@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
 import { type ButtonProps } from '@parity/truapi';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NEVER, Observable, Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -62,14 +63,14 @@ const button = (props: ButtonProps): RendererTreeNode => ({
   value: { modifiers: [], props, children: [] },
 });
 
-// The spinner is an aria-hidden svg with no name, so it is found as the one svg beside the title outside a button.
-const captionSpinner = (title: string) =>
-  [...(screen.getByText(title).closest('div')?.querySelectorAll('svg') ?? [])].find(svg => !svg.closest('button')) ?? null;
+// The spinner is an aria-hidden svg with no name, so it is found as the turning svg in the rail, the card's last column.
+const railSpinner = (title: string) =>
+  screen.getByRole('group', { name: title }).querySelector(':scope > :last-child svg.animate-spin');
 
-function renderCard(cardId: string) {
+function renderCard(cardId: string, readOnly?: boolean) {
   return render(
     <TranslationProvider locale="en">
-      <PocketCardItem entry={entryOf(cardId)} />
+      <PocketCardItem entry={entryOf(cardId)} readOnly={readOnly} />
     </TranslationProvider>,
   );
 }
@@ -120,30 +121,31 @@ afterEach(() => {
 });
 
 describe('PocketCardItem', () => {
-  it('draws no title inside the frame while the face is pending', async () => {
+  it('names the card by its title without drawing the title', async () => {
     const { provider } = setUp();
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(await screen.findAllByText('Loyalty')).toHaveLength(1);
+    expect(await screen.findByRole('group', { name: 'Loyalty' })).toBeInTheDocument();
+    expect(screen.queryByText('Loyalty')).toBeNull();
     expect(screen.queryByText('This card could not be drawn')).toBeNull();
   });
 
-  it('shows a spinner beside the title while the face is pending and none once it is drawn', async () => {
+  it('shows a spinner in the rail while the face is pending and none once it is drawn', async () => {
     const { provider, latest } = setUp();
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
     // A plain turning circle, not the Polkadot petal mark, which is the app's own loading screen.
-    expect(captionSpinner('Loyalty')).toHaveClass('animate-spin');
+    expect(railSpinner('Loyalty')).toHaveClass('animate-spin');
 
     act(() => latest().sink.onUpdate(text('Ten stamps')));
 
     await screen.findByText('Ten stamps');
-    expect(captionSpinner('Loyalty')).toBeNull();
+    expect(railSpinner('Loyalty')).toBeNull();
   });
 
-  it('shows no spinner beside the title once the face fails, and keeps its failure text and Try again', async () => {
+  it('shows no spinner in the rail once the face fails, and keeps its failure text and Try again', async () => {
     const { provider, latest } = setUp();
     renderCard('loyalty');
 
@@ -152,18 +154,18 @@ describe('PocketCardItem', () => {
 
     expect(await screen.findByText('This card could not be drawn')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-    expect(captionSpinner('Loyalty')).toBeNull();
+    expect(railSpinner('Loyalty')).toBeNull();
   });
 
-  it('shows a spinner beside the title, and none inside the frame, while its product loads', async () => {
+  it('shows a spinner in the rail, and none inside the frame, while its product loads', async () => {
     setUp();
     productsResource.instead(() => NEVER);
     const { container } = renderCard('loyalty');
 
-    await screen.findByText('loyalty');
-    expect(captionSpinner('loyalty')).not.toBeNull();
+    await screen.findByRole('group', { name: 'loyalty' });
+    expect(railSpinner('loyalty')).not.toBeNull();
     const frameSvgs = [...container.querySelectorAll('svg')].filter(svg => !svg.closest('button'));
-    expect(frameSvgs).toEqual([captionSpinner('loyalty')]);
+    expect(frameSvgs).toEqual([railSpinner('loyalty')]);
   });
 
   it('starts the turned side as pending', async () => {
@@ -173,12 +175,12 @@ describe('PocketCardItem', () => {
     await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(1));
     act(() => latest().sink.onUpdate(text('Front stamps')));
     await screen.findByText('Front stamps');
-    expect(captionSpinner('Ticket')).toBeNull();
+    expect(railSpinner('Ticket')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Turn card' }));
 
     await waitFor(() => expect(provider.render).toHaveBeenCalledTimes(2));
-    expect(captionSpinner('Ticket')).not.toBeNull();
+    expect(railSpinner('Ticket')).not.toBeNull();
   });
 
   it('draws the front on the PocketCard context with an empty payload', async () => {
@@ -194,7 +196,7 @@ describe('PocketCardItem', () => {
     act(() => latest().sink.onUpdate(text('Ten stamps')));
 
     expect(await screen.findByText('Ten stamps')).toBeInTheDocument();
-    expect(screen.getAllByText('Loyalty')).toHaveLength(1);
+    expect(screen.getByRole('group', { name: 'Loyalty' })).toBeInTheDocument();
   });
 
   it('shows the failure and draws again on Try again', async () => {
@@ -219,8 +221,8 @@ describe('PocketCardItem', () => {
 
     expect(await screen.findByText('Kept stamps')).toBeInTheDocument();
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(screen.getAllByText('Loyalty')).toHaveLength(1);
-    expect(captionSpinner('Loyalty')).not.toBeNull();
+    expect(screen.getByRole('group', { name: 'Loyalty' })).toBeInTheDocument();
+    expect(railSpinner('Loyalty')).not.toBeNull();
   });
 
   it('replaces the kept face with the live face', async () => {
@@ -288,14 +290,14 @@ describe('PocketCardItem', () => {
     expect(screen.queryByText('Kept front')).toBeNull();
   });
 
-  it('shows the caption spinner when the kept face cannot be read', async () => {
+  it('shows the rail spinner when the kept face cannot be read', async () => {
     const { provider } = setUp();
     pocketFaceResource.instead(() => throwError(() => new Error('db')));
     renderCard('loyalty');
 
     await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    expect(await screen.findAllByText('Loyalty')).toHaveLength(1);
-    expect(captionSpinner('Loyalty')).not.toBeNull();
+    expect(await screen.findByRole('group', { name: 'Loyalty' })).toBeInTheDocument();
+    expect(railSpinner('Loyalty')).not.toBeNull();
   });
 
   it('ignores a press inside the kept face', async () => {
@@ -313,7 +315,7 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
     renderCard('ticket');
 
-    await screen.findAllByText('Ticket');
+    await screen.findByRole('group', { name: 'Ticket' });
 
     expect(screen.getAllByRole('button', { name: 'Turn card' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Remove card' })).toHaveLength(2);
@@ -373,7 +375,7 @@ describe('PocketCardItem', () => {
     productsResource.instead(() => NEVER);
     renderCard('loyalty');
 
-    expect(await screen.findByText('loyalty')).toBeInTheDocument();
+    expect(await screen.findByRole('group', { name: 'loyalty' })).toBeInTheDocument();
     expect(screen.queryByText('This card is no longer available')).toBeNull();
     expect(screen.queryByText('This card could not be loaded')).toBeNull();
     expect(provider.render).not.toHaveBeenCalled();
@@ -446,7 +448,7 @@ describe('PocketCardItem', () => {
     expect(await screen.findByText('This card could not be loaded')).toBeInTheDocument();
   });
 
-  it('keeps the caption spinner while its product loads and the kept face cannot be read', async () => {
+  it('keeps the rail spinner while its product loads and the kept face cannot be read', async () => {
     const { provider } = setUp();
     productsResource.instead(() => NEVER);
     const readKeptFace = vi.fn(() => throwError(() => new Error('db')));
@@ -454,7 +456,7 @@ describe('PocketCardItem', () => {
     renderCard('loyalty');
 
     await waitFor(() => expect(readKeptFace).toHaveBeenCalled());
-    expect(captionSpinner('loyalty')).not.toBeNull();
+    expect(railSpinner('loyalty')).not.toBeNull();
     expect(screen.queryByText('Kept stamps')).toBeNull();
     expect(screen.queryByText('This card could not be loaded')).toBeNull();
     expect(screen.queryByText('This card is no longer available')).toBeNull();
@@ -505,7 +507,7 @@ describe('PocketCardItem', () => {
     setUp();
     const removeCard = vi.spyOn(pocketUseCase, 'removeCard').mockResolvedValue();
     renderCard('loyalty');
-    await screen.findAllByText('Loyalty');
+    await screen.findByRole('group', { name: 'Loyalty' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove card' }));
     expect(screen.getByText('Remove from Pocket?')).toBeInTheDocument();
@@ -522,7 +524,7 @@ describe('PocketCardItem', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.spyOn(pocketUseCase, 'removeCard').mockRejectedValue(new Error('dexie'));
     renderCard('loyalty');
-    await screen.findAllByText('Loyalty');
+    await screen.findByRole('group', { name: 'Loyalty' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove card' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
@@ -539,12 +541,56 @@ describe('PocketCardItem', () => {
     setUp();
     const removeCard = vi.spyOn(pocketUseCase, 'removeCard').mockResolvedValue();
     renderCard('loyalty');
-    await screen.findAllByText('Loyalty');
+    await screen.findByRole('group', { name: 'Loyalty' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove card' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(await screen.findByRole('button', { name: 'Remove card' })).toBeInTheDocument();
+    expect(screen.queryByText('Remove from Pocket?')).toBeNull();
     expect(removeCard).not.toHaveBeenCalled();
+  });
+
+  it("stacks the product's icon, Turn and Remove in the card's rail", async () => {
+    const { provider, latest } = setUp();
+    renderCard('ticket');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Front stamps')));
+    await screen.findByText('Front stamps');
+
+    const card = screen.getByRole('group', { name: 'Ticket' });
+    expect(
+      within(card)
+        .getAllByRole('button')
+        .map(element => element.getAttribute('aria-label')),
+    ).toEqual(['Game', 'Turn card', 'Remove card']);
+  });
+
+  it("names the product and its address in the icon's tooltip", async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(text('Ten stamps')));
+    await screen.findByText('Ten stamps');
+
+    await userEvent.setup().tab();
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(document.querySelector('[data-side]')).toHaveAttribute('data-side', 'right');
+    expect(tooltip).toHaveTextContent('Game');
+    expect(tooltip).toHaveTextContent('game.dot');
+  });
+
+  it('draws no rail when read-only: no icon, no Turn, no Remove and no spinner', async () => {
+    const { provider } = setUp();
+    renderCard('ticket', true);
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+
+    const card = screen.getByRole('group', { name: 'Ticket' });
+    expect(within(card).queryAllByRole('button')).toEqual([]);
+    expect(card.querySelector('svg.animate-spin')).toBeNull();
   });
 });

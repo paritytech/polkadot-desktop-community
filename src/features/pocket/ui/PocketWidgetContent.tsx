@@ -21,7 +21,7 @@ export const PocketWidgetContent = (props: CardRenderProps) => {
       onCleanupCards={props.onCleanupCards}
     >
       <div className="flex h-full flex-col overflow-y-auto">
-        <PocketCardList />
+        <PocketCardList readOnly />
       </div>
     </DashboardCardChrome>
   );

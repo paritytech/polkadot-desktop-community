@@ -3,7 +3,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Subject } from 'rxjs';
 
 import { Button, IconButton, toast } from '@/shared/components';
-import { CaretsToAxisDashedHorizontalIcon, LoaderCircleIcon, RotateCwIcon, TrashIcon } from '@/shared/icons';
+import { RotateCwIcon } from '@/shared/icons';
 import { TEST_IDS } from '@/shared/test-ids';
 import { useTranslation } from '@/shared/translation';
 import { nonNullable } from '@/shared/utils';
@@ -22,6 +22,7 @@ import { type RenderStatus, type RendererTreeNode } from '@/widgets/RendererTree
 import { POCKET_CARD_THEME } from '../constants';
 
 import { PocketCardFrame } from './PocketCardFrame';
+import { PocketCardRail } from './PocketCardRail';
 import { PocketStaticFace } from './PocketStaticFace';
 
 type FaceStatus = 'pending' | RenderStatus['status'];
@@ -135,7 +136,13 @@ const FrameFallback = ({ productId, cardId, side, pending, failed }: FallbackPro
   );
 };
 
-export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
+type Props = {
+  entry: PocketCardEntry;
+  /** Draws the card alone, without its rail, for a surface that shows the collection without acting on it. */
+  readOnly?: boolean;
+};
+
+export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
   const { t } = useTranslation();
   const { data: product, pending: productPending, error: productError } = useDisplayedProduct(entry.productId);
   const removeCard = useRemovePocketCard();
@@ -168,48 +175,45 @@ export const PocketCardItem = memo(({ entry }: { entry: PocketCardEntry }) => {
   };
 
   return (
-    <div className="flex flex-col gap-1" data-testid={TEST_IDS.pocketCard}>
-      <div className="flex h-control items-center gap-1">
-        {confirming ? (
-          <>
-            <span className="min-w-0 flex-1 truncate text-sm text-fg-primary">{t('feature.pocket.card.removeQuestion')}</span>
-            <Button size="sm" disabled={removing} onClick={() => setConfirming(false)}>
-              {t('feature.pocket.card.cancel')}
-            </Button>
-            <Button size="sm" variant="danger" disabled={removing} onClick={handleRemove}>
-              {t('feature.pocket.card.confirmRemove')}
-            </Button>
-          </>
-        ) : (
-          <>
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="min-w-0 truncate text-sm font-medium text-fg-primary">{title}</span>
-              {loading ? <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-fg-tertiary" /> : null}
+    <div role="group" aria-label={title} className="flex gap-2" data-testid={TEST_IDS.pocketCard}>
+      <div className="min-w-0 flex-1">
+        <PocketCardFrame>
+          {definition ? (
+            <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} onStatusChange={setFaceStatus} />
+          ) : (
+            <FrameFallback
+              productId={entry.productId}
+              cardId={entry.cardId}
+              side={side}
+              pending={productPending}
+              failed={nonNullable(productError)}
+            />
+          )}
+          {confirming ? (
+            <div className="relative z-10 flex flex-col items-center justify-center gap-3 bg-ds-bg-surface-container p-4 text-center">
+              <span className="text-sm text-ds-fg-primary">{t('feature.pocket.card.removeQuestion')}</span>
+              <div className="flex gap-2">
+                <Button size="sm" disabled={removing} onClick={() => setConfirming(false)}>
+                  {t('feature.pocket.card.cancel')}
+                </Button>
+                <Button size="sm" variant="danger" disabled={removing} onClick={handleRemove}>
+                  {t('feature.pocket.card.confirmRemove')}
+                </Button>
+              </div>
             </div>
-            {definition?.back ? (
-              <IconButton size="sm" label={t('feature.pocket.card.turn')} onClick={handleTurn}>
-                <CaretsToAxisDashedHorizontalIcon />
-              </IconButton>
-            ) : null}
-            <IconButton size="sm" label={t('feature.pocket.card.remove')} onClick={() => setConfirming(true)}>
-              <TrashIcon />
-            </IconButton>
-          </>
-        )}
+          ) : null}
+        </PocketCardFrame>
       </div>
-      <PocketCardFrame>
-        {definition ? (
-          <CardFace key={side} productId={entry.productId} cardId={entry.cardId} side={side} onStatusChange={setFaceStatus} />
-        ) : (
-          <FrameFallback
-            productId={entry.productId}
-            cardId={entry.cardId}
-            side={side}
-            pending={productPending}
-            failed={nonNullable(productError)}
-          />
-        )}
-      </PocketCardFrame>
+      {readOnly ? null : (
+        <PocketCardRail
+          productId={entry.productId}
+          product={product}
+          loading={loading}
+          removing={removing}
+          onTurn={definition?.back ? handleTurn : undefined}
+          onRemove={() => setConfirming(true)}
+        />
+      )}
     </div>
   );
 });

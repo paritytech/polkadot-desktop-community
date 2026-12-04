@@ -52,9 +52,18 @@ describe('PocketWidgetContent', () => {
     pocketCardsResource.instead(() => of([entryA, entryB]));
     renderWidget();
 
-    await screen.findAllByText('Ticket');
+    await screen.findByRole('group', { name: 'Ticket' });
 
     expect(screen.getAllByTestId(TEST_IDS.pocketCard)).toHaveLength(2);
+  });
+
+  it('draws the cards read-only, without their rails', async () => {
+    pocketCardsResource.instead(() => of([entryA, entryB]));
+    renderWidget();
+
+    await screen.findByRole('group', { name: 'Ticket' });
+
+    for (const card of screen.getAllByTestId(TEST_IDS.pocketCard)) expect(card.children).toHaveLength(1);
   });
 
   it('shows the empty state for an empty collection', async () => {

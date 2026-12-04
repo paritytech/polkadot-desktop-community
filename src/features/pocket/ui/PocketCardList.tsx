@@ -8,11 +8,13 @@ import { type PocketCardEntry, usePocketCards } from '@/domains/product';
 import { PocketCardItem } from './PocketCardItem';
 
 type Props = {
+  /** Draws every card without its rail (`PocketCardItem`'s `readOnly`). */
+  readOnly?: boolean;
   targetCard?: Nullable<Pick<PocketCardEntry, 'productId' | 'cardId'>>;
   onTargetDone?: VoidFunction;
 };
 
-export const PocketCardList = ({ targetCard, onTargetDone }: Props) => {
+export const PocketCardList = ({ readOnly, targetCard, onTargetDone }: Props) => {
   const { t } = useTranslation();
   const { data: entries, error, fulfilled, refresh } = usePocketCards();
 
@@ -60,7 +62,7 @@ export const PocketCardList = ({ targetCard, onTargetDone }: Props) => {
     <div className="flex flex-col gap-3 px-3 pb-3">
       {entries.map(entry => (
         <div key={`${entry.productId}/${entry.cardId}`} ref={isTarget(entry) ? scrollToTarget : undefined}>
-          <PocketCardItem entry={entry} />
+          <PocketCardItem entry={entry} readOnly={readOnly} />
         </div>
       ))}
     </div>

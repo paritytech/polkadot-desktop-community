@@ -78,12 +78,12 @@ describe('PocketPopover', () => {
     pocketCardsResource.instead(() => of([entryA, entryB]));
     await open();
 
-    await screen.findAllByText('Ticket');
+    await screen.findByRole('group', { name: 'Ticket' });
     const cards = screen.getAllByTestId(TEST_IDS.pocketCard);
 
     expect(cards).toHaveLength(2);
-    expect(within(cards[0]!).getAllByText('Loyalty').length).toBeGreaterThan(0);
-    expect(within(cards[1]!).getAllByText('Ticket').length).toBeGreaterThan(0);
+    expect(cards[0]!).toHaveAccessibleName('Loyalty');
+    expect(cards[1]!).toHaveAccessibleName('Ticket');
     expect(screen.queryByText('Your Pocket is empty')).toBeNull();
   });
 
@@ -96,7 +96,7 @@ describe('PocketPopover', () => {
     pocketCardsResource.instead(() => of([entryA]));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    await screen.findAllByText('Loyalty');
+    await screen.findByRole('group', { name: 'Loyalty' });
     expect(screen.getAllByTestId(TEST_IDS.pocketCard)).toHaveLength(1);
     expect(screen.queryByText('Your Pocket could not be loaded')).toBeNull();
   });
@@ -107,7 +107,7 @@ describe('PocketPopover', () => {
     pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'ticket' });
     await open();
 
-    await screen.findAllByText('Ticket');
+    await screen.findByRole('group', { name: 'Ticket' });
     const cards = screen.getAllByTestId(TEST_IDS.pocketCard);
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
@@ -120,7 +120,7 @@ describe('PocketPopover', () => {
     const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
     pocketCardsResource.instead(() => of([entryA, entryB]));
     await open();
-    await screen.findAllByText('Ticket');
+    await screen.findByRole('group', { name: 'Ticket' });
 
     act(() => {
       pocketPopoverTargetCard.set({ productId: entryB.productId, cardId: entryB.cardId });
@@ -137,7 +137,7 @@ describe('PocketPopover', () => {
     pocketPopoverTargetCard.set({ productId: 'game.dot', cardId: 'gift' });
     await open();
 
-    await screen.findAllByText('Loyalty');
+    await screen.findByRole('group', { name: 'Loyalty' });
 
     expect(pocketPopoverTargetCard.get()).toBeNull();
     expect(scrollIntoView).not.toHaveBeenCalled();
