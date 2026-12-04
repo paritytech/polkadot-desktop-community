@@ -33,6 +33,7 @@ These are file-role rules _within_ a package — ESLint's boundaries plugin work
 - **minor** — A `.mock(fn)` body importing a fixture module instead of returning an inline literal. Mocks ship in the production bundle, so the fixtures ship with them.
 - **minor** — A spec exercising a resource through `read$` / `cache$` rather than the request body and key function exported from `resource.ts` (`style.md` § Files and tests). Driving the resource tests `@/shared/resource`'s caching and lifecycle, which that library already covers, not the domain. Fix: export the request body and assert it directly.
 - **minor** — A spec reaching for `vi.mock` on a domain barrel to stub a read that a resource's `instead(fn)` already covers (`style.md` § Files and tests). `instead` is type-checked against the real signature and self-resets; a module mock is neither.
+- **major** — A test of a stylesheet or of how something looks: a spec that reads a CSS file, or an assertion on a class name, an inline style or a computed style that only says how an element is drawn (`style.md` § Files and tests). Fix: delete it; assert behaviour, and check the look in the running app.
 
 ## Feature UI (`project-structure.md` § Feature, `style.md` § React)
 

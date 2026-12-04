@@ -28,6 +28,7 @@ Most rules below are enforced by ESLint (`eslint.config.js`) — `npm run lint` 
   `vi.mock` that has earned its place is one that cuts a genuine host boundary the code cannot take as an argument (Electron
   IPC, a native module, the module graph cycle behind a barrel), and it says why in a comment right above it.
 - A `useRead` resource re-renders when it settles, a tick after mount, often from a hook deep in the subtree. Assert synchronously and that settle warns `not wrapped in act`. Await it: `await screen.findBy…` / `await waitFor(() => expect(...))` flushes the settle inside `act`, even an invisible one, for the whole subtree. Don't mock the child's read hook to dodge it, and don't drain a bare microtask (`await act(async () => {})`). When the test itself triggers the update, wrap that call in `act(() => ...)`.
+- No tests for CSS files or for styles. A spec never reads a stylesheet, and a test never asserts a class name, an inline style or a computed style for how something looks. A test asserts behaviour: what the user can do and what the code reports. How a change looks is checked in the running app (the `run-app` skill), and a stylesheet is checked by building it. _Why:_ the owner, on a spec that checked a theme stylesheet and on colour-class assertions in a renderer test: "please stop writing tests for css files and styles in general, it's increatably stupid".
 
 ## Imports
 
