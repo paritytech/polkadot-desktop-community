@@ -55,6 +55,7 @@
     inset 0 1px 0 oklch(from var(--ds-fg-static-white) l c h / 0.16),
     0 1px 3px oklch(from var(--ds-shadow-soft) l c h / calc(alpha * 0.75));
   --chrome-shadow-knob: 0 1px 2px var(--ds-shadow-soft);
+  --chrome-shadow-card: 0 1px 2px var(--ds-shadow-soft);
   --chrome-shadow-ring: inset 0 0 0 1px var(--chrome-ring);
   --chrome-shadow-line: inset 0 0 0 1px var(--chrome-line);
   --chrome-shadow-danger: inset 0 0 0 1px var(--chrome-danger-ring);
@@ -73,6 +74,7 @@
   --chrome-on-inverted: var(--ds-fg-primary-inverted);
   --chrome-on-inverted-muted: var(--ds-fg-secondary-inverted);
   --chrome-field: oklch(from var(--ds-bg-action-tertiary) l c h / var(--chrome-see-through));
+  --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
   --chrome-group: oklch(from var(--ds-bg-surface-container) l c h / var(--chrome-see-through));
   --chrome-track: oklch(from var(--ds-bg-surface-nested) l c h / var(--chrome-see-through));
   --chrome-row-hover: oklch(from var(--ds-bg-selection-container-hover) l c h / var(--chrome-see-through));
@@ -90,8 +92,6 @@
   --chrome-success-text: var(--ds-fg-static-white);
   --chrome-fade: var(--ds-gradient-navigation-overlay-start);
   --chrome-fade-end: var(--ds-gradient-navigation-overlay-end);
-  --chrome-field-hover: oklch(from var(--ds-bg-action-secondary) l c h / var(--chrome-see-through));
-  --chrome-shadow-card: 0 1px 2px var(--ds-shadow-soft);
 }
 
 /* TODO(theme-tokens): delete this block, its dark block and their @theme entries when no call site uses them. */
@@ -198,6 +198,7 @@
   --color-chrome-on-inverted: var(--chrome-on-inverted);
   --color-chrome-on-inverted-muted: var(--chrome-on-inverted-muted);
   --color-chrome-field: var(--chrome-field);
+  --color-chrome-field-hover: var(--chrome-field-hover);
   --color-chrome-group: var(--chrome-group);
   --color-chrome-track: var(--chrome-track);
   --color-chrome-row-hover: var(--chrome-row-hover);
@@ -214,7 +215,6 @@
   --color-chrome-success-text: var(--chrome-success-text);
   --color-chrome-fade: var(--chrome-fade);
   --color-chrome-fade-end: var(--chrome-fade-end);
-  --color-chrome-field-hover: var(--chrome-field-hover);
   --color-fg-primary: var(--fg-primary);
   --color-fg-secondary: var(--fg-secondary);
   --color-fg-tertiary: var(--fg-tertiary);
@@ -261,11 +261,11 @@
   --shadow-chrome-track: var(--chrome-shadow-track);
   --shadow-chrome-primary: var(--chrome-shadow-primary);
   --shadow-chrome-knob: var(--chrome-shadow-knob);
+  --shadow-chrome-card: var(--chrome-shadow-card);
   --shadow-chrome-ring: var(--chrome-shadow-ring);
   --shadow-chrome-line: var(--chrome-shadow-line);
   --shadow-chrome-danger: var(--chrome-shadow-danger);
   --shadow-chrome-pop: var(--chrome-shadow-pop);
-  --shadow-chrome-card: var(--chrome-shadow-card);
 }
 
 /*
