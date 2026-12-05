@@ -64,7 +64,7 @@ Feature: Dashboard
     And the user searches the Add Widget catalog for "Chat"
     Then the Add Widget catalog lists a matching entry "Chat"
     When the user searches the Add Widget catalog for "zzzqqxno"
-    Then the Add Widget catalog shows no results
+    Then the Add Widget catalog lists nothing
 
   # @skip: blocked by the deployment, not by the app — see the note in
   # `products/product-actions.feature` (no widget-capable product is published on

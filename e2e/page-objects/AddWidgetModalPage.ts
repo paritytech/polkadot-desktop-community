@@ -49,8 +49,12 @@ export class AddWidgetModalPage {
     await expect(this.sidebarItems.filter({ hasText: label }).first()).toBeVisible({ timeout: LONG_TIMEOUT });
   }
 
-  async expectNoResults() {
-    await expect(this.noResults).toBeVisible({ timeout: DEFAULT_TIMEOUT });
+  /**
+   * Nothing is listed, and the list says so or shows its loading row: while the dotNS catalog still syncs, a search
+   * shows the loading row instead of the no-results message, since the sync may yet find a match.
+   */
+  async expectNothingListed() {
+    await expect(this.noResults.or(this.dialog.getByRole('status'))).toBeVisible({ timeout: DEFAULT_TIMEOUT });
     await expect(this.sidebarItems).toHaveCount(0);
   }
 

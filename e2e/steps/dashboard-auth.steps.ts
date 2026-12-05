@@ -127,8 +127,8 @@ Then('the Add Widget catalog lists a matching entry {string}', async ({ authenti
   await new AddWidgetModalPage(authenticatedApp.window).expectMatchVisible(label);
 });
 
-Then('the Add Widget catalog shows no results', async ({ authenticatedApp }) => {
-  await new AddWidgetModalPage(authenticatedApp.window).expectNoResults();
+Then('the Add Widget catalog lists nothing', async ({ authenticatedApp }) => {
+  await new AddWidgetModalPage(authenticatedApp.window).expectNothingListed();
 });
 
 When('the user adds the open product to the dashboard as a {string} widget', async ({ authenticatedApp }, sizeLabel: string) => {
