@@ -7,14 +7,15 @@ import { ListChevron, ListDescription, ListIcon, ListLabel, ListMeta, ListRowGri
 
 type ListGroupProps = PropsWithChildren<{ role?: 'radiogroup'; label?: string; testId?: string }>;
 
-// The hairline starts at the text column: each row sets `--list-text-start` to its own text inset.
+// The hairline starts at the text column: each row sets `--list-text-start` to its own text inset. The edge is an overlay
+// above the rows, not an outline on the group: a hovered or selected row's fill would paint over the outline.
 const ListGroup = ({ role, label, testId, children }: ListGroupProps) => (
   <div
     data-slot="list-root"
     role={role}
     aria-label={label}
     data-testid={testId}
-    className="flex flex-col overflow-hidden rounded-xl bg-chrome-group outline -outline-offset-1 outline-chrome-line *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+    className="relative flex flex-col overflow-hidden rounded-xl bg-chrome-group *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:border after:border-chrome-line"
   >
     {children}
   </div>
