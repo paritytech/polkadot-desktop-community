@@ -217,6 +217,57 @@ describe('RendererTree', () => {
     });
   });
 
+  describe('readOnly', () => {
+    const controls: RendererTreeNode = {
+      tag: 'Column',
+      value: {
+        modifiers: [],
+        props: {},
+        children: [
+          button({ text: 'Vote', clickAction: 'vote' }),
+          textField({ text: '', label: 'Amount', valueChangeAction: 'amount' }),
+        ],
+      },
+    };
+
+    function renderControls(readOnly?: boolean) {
+      render(
+        <RendererTree
+          productId="demo.dot"
+          readOnly={readOnly}
+          subscribe={sink => {
+            sink.onNode(controls);
+
+            return () => {};
+          }}
+          onAction={() => {}}
+        />,
+      );
+    }
+
+    it('lets no control take focus in a read-only tree', () => {
+      renderControls(true);
+
+      const vote = screen.getByRole('button', { name: 'Vote' });
+      const amount = screen.getByLabelText('Amount');
+      act(() => vote.focus());
+      expect(vote).not.toHaveFocus();
+      act(() => amount.focus());
+      expect(amount).not.toHaveFocus();
+    });
+
+    it('lets its controls take focus in a tree that is not read-only', () => {
+      renderControls();
+
+      const vote = screen.getByRole('button', { name: 'Vote' });
+      const amount = screen.getByLabelText('Amount');
+      act(() => vote.focus());
+      expect(vote).toHaveFocus();
+      act(() => amount.focus());
+      expect(amount).toHaveFocus();
+    });
+  });
+
   describe('layout', () => {
     it("gives the root the parent's height", () => {
       const { container } = renderWithSink();

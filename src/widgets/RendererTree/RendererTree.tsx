@@ -11,6 +11,8 @@ type Props = {
   productId: string;
   /** Pins the design-system colours the tree draws in; absent, the tree follows the app's theme. */
   theme?: RendererTheme;
+  /** Draws the tree as a still picture: it takes no press, focus, typing or text selection, and sends no action. */
+  readOnly?: boolean;
   subscribe: SubscribeToNode;
   onAction: ActionHandler;
   /** Called with each status the render reports; never on a teardown the host starts. */
@@ -34,10 +36,12 @@ type Props = {
  * Its colours are the design system's `--ds-*` properties. A host may pin them to one theme with `theme`, which
  * `src/shared/theme/designSystem.css` resolves through the `data-ds-theme` attribute.
  *
+ * A host may draw the tree read-only with `readOnly`, which makes the whole tree `inert`, so the product's controls do not react.
+ *
  * Nothing here interprets the product's payload. The product draws; the host
  * frames what it drew and reports what the user did to it.
  */
-export const RendererTree = ({ productId, theme, subscribe, onAction, onStatusChange }: Props) => {
+export const RendererTree = ({ productId, theme, readOnly, subscribe, onAction, onStatusChange }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [node, setNode] = useState<RendererTreeNode | null>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -69,7 +73,7 @@ export const RendererTree = ({ productId, theme, subscribe, onAction, onStatusCh
   const tree = useMemo(() => (node ? renderNode(node, 'column', productId, onAction) : null), [node, productId, onAction]);
 
   return (
-    <div ref={containerRef} className="h-full" data-ds-theme={theme}>
+    <div ref={containerRef} className="h-full" data-ds-theme={theme} inert={readOnly}>
       {/* The root sits in a column and hugs its content unless it fills, as on the mobile hosts.
           In a fixed-height parent the root takes its height, so a root that fills does; in an
           auto-height parent `h-full` resolves to `auto`. */}
