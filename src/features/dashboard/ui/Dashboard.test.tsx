@@ -3,12 +3,12 @@
 import 'fake-indexeddb/auto';
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TEST_IDS } from '@/shared/test-ids';
 import { TranslationProvider } from '@/shared/translation';
-import { type DashboardCard, cardsUseCase, mainDashboardResource } from '@/domains/application';
+import { type DashboardCard, type MainDashboard, cardsUseCase, mainDashboardResource } from '@/domains/application';
 
 import { Dashboard } from './Dashboard';
 
@@ -52,6 +52,20 @@ describe('Dashboard', () => {
 
     const row = await screen.findByTestId(TEST_IDS.dashboardFavoritesRow);
     expect(screen.getByTestId(TEST_IDS.dashboardGrid)).toContainElement(row);
+  });
+
+  it('keeps the open Add Widget search when the empty board gets its first card', async () => {
+    const board = new BehaviorSubject<MainDashboard>({ board: [], favorites: [] });
+    mainDashboardResource.instead(() => board);
+
+    renderDashboard();
+
+    fireEvent.click(await screen.findByTestId(TEST_IDS.dashboardAddWidgetButton));
+    fireEvent.change(await screen.findByTestId(TEST_IDS.addWidgetSearchInput), { target: { value: 'weather' } });
+    act(() => board.next({ board: [widgetCard], favorites: [] }));
+
+    await screen.findByTestId(TEST_IDS.dashboardGrid);
+    expect(screen.getByTestId(TEST_IDS.addWidgetSearchInput)).toHaveValue('weather');
   });
 
   it('cleans up the board from the context menu', async () => {
