@@ -36,7 +36,8 @@ type Props = {
  * Its colours are the design system's `--ds-*` properties. A host may pin them to one theme with `theme`, which
  * `src/shared/theme/designSystem.css` resolves through the `data-ds-theme` attribute.
  *
- * A host may draw the tree read-only with `readOnly`, which makes the whole tree `inert`, so the product's controls do not react.
+ * A host may draw the tree read-only with `readOnly`, which makes the whole tree `inert`, so the product's controls
+ * do not react.
  *
  * Nothing here interprets the product's payload. The product draws; the host
  * frames what it drew and reports what the user did to it.
