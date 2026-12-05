@@ -32,11 +32,12 @@ type CardStatus = FaceStatus | 'loadFailed' | 'unavailable';
 const EMPTY_PAYLOAD = new Uint8Array();
 
 type LiveFaceProps = PocketFaceKey & {
+  readOnly: boolean;
   onStatusChange: (status: FaceStatus) => void;
 };
 
 // The side drawn by the product's worker. Every face it draws is kept, so the card has a face to show while it loads.
-const LiveFace = ({ productId, cardId, side, onStatusChange }: LiveFaceProps) => {
+const LiveFace = ({ productId, cardId, side, readOnly, onStatusChange }: LiveFaceProps) => {
   const faces = useRef<Subject<RendererTreeNode> | null>(null);
 
   useEffect(() => {
@@ -71,6 +72,7 @@ const LiveFace = ({ productId, cardId, side, onStatusChange }: LiveFaceProps) =>
       context={context}
       payload={EMPTY_PAYLOAD}
       theme={POCKET_CARD_THEME}
+      readOnly={readOnly}
       onStatusChange={handleStatusChange}
     />
   );
@@ -142,12 +144,19 @@ export const PocketCardItem = memo(({ entry, readOnly = false }: Props) => {
       <div className="min-w-0 flex-1">
         <PocketCardFrame>
           {definition ? (
-            <LiveFace key={attempt} productId={productId} cardId={cardId} side={side} onStatusChange={setFaceStatus} />
+            <LiveFace
+              key={attempt}
+              productId={productId}
+              cardId={cardId}
+              side={side}
+              readOnly={readOnly}
+              onStatusChange={setFaceStatus}
+            />
           ) : null}
           {/* The kept face covers the live face instead of replacing it: the live face must be on screen to subscribe. */}
           {kept && status !== 'drawn' && status !== 'unavailable' ? (
             <div className="bg-ds-bg-surface-container">
-              <PocketStaticFace productId={productId} face={kept} />
+              <PocketStaticFace productId={productId} face={kept} readOnly={readOnly} />
             </div>
           ) : null}
           {status === 'failed' && kept ? (

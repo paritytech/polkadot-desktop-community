@@ -575,4 +575,48 @@ describe('PocketCardItem', () => {
     expect(within(card).queryAllByRole('button')).toEqual([]);
     expect(card.querySelector('svg.animate-spin')).toBeNull();
   });
+
+  it('lets the live face of a read-only card take no focus', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty', true);
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(button({ text: 'Redeem', clickAction: 'redeem' })));
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).not.toHaveFocus();
+  });
+
+  it('lets the live face of a card that is not read-only take focus', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(button({ text: 'Redeem', clickAction: 'redeem' })));
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).toHaveFocus();
+  });
+
+  it('lets the kept face of a read-only card take no focus', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(button({ text: 'Redeem', clickAction: 'redeem' })));
+    renderCard('loyalty', true);
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).not.toHaveFocus();
+  });
+
+  it('lets the kept face of a card that is not read-only take focus', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(button({ text: 'Redeem', clickAction: 'redeem' })));
+    renderCard('loyalty');
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).toHaveFocus();
+  });
 });

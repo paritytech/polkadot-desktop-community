@@ -6,12 +6,13 @@ import { POCKET_CARD_THEME } from '../constants';
 type Props = {
   productId: string;
   face: RendererTreeNode;
+  readOnly?: boolean;
 };
 
-// A face drawn from a stored tree is inert: no worker sits behind it to receive the user's actions.
+// A face drawn from a stored tree ignores the user's actions: no worker sits behind it to receive them.
 const ignoreAction: ActionHandler = () => {};
 
-export const PocketStaticFace = memo(({ productId, face }: Props) => {
+export const PocketStaticFace = memo(({ productId, face, readOnly }: Props) => {
   const subscribe = useCallback<SubscribeToNode>(
     sink => {
       sink.onNode(face);
@@ -20,5 +21,13 @@ export const PocketStaticFace = memo(({ productId, face }: Props) => {
     [face],
   );
 
-  return <RendererTree productId={productId} theme={POCKET_CARD_THEME} subscribe={subscribe} onAction={ignoreAction} />;
+  return (
+    <RendererTree
+      productId={productId}
+      theme={POCKET_CARD_THEME}
+      readOnly={readOnly}
+      subscribe={subscribe}
+      onAction={ignoreAction}
+    />
+  );
 });

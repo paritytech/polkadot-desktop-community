@@ -18,6 +18,7 @@ type Props = {
   context: RenderContext;
   payload: Uint8Array;
   theme?: RendererTheme;
+  readOnly?: boolean;
   onStatusChange?: (status: RenderStatus) => void;
 };
 
@@ -41,7 +42,7 @@ const NO_SUBSCRIPTION = () => {};
  * all: without it there is no running worker to ask, and the core's render reference can
  * keep a worker alive but cannot start one.
  */
-export const ProductRenderedBody = memo(({ productId, context, payload, theme, onStatusChange }: Props) => {
+export const ProductRenderedBody = memo(({ productId, context, payload, theme, readOnly, onStatusChange }: Props) => {
   useWorkerDemand(productId);
   const instance = useProductWorkerInstance(productId);
 
@@ -85,6 +86,13 @@ export const ProductRenderedBody = memo(({ productId, context, payload, theme, o
   );
 
   return (
-    <RendererTree productId={productId} theme={theme} subscribe={subscribe} onAction={onAction} onStatusChange={onStatusChange} />
+    <RendererTree
+      productId={productId}
+      theme={theme}
+      readOnly={readOnly}
+      subscribe={subscribe}
+      onAction={onAction}
+      onStatusChange={onStatusChange}
+    />
   );
 });
