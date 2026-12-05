@@ -48,7 +48,7 @@ export const Button = ({
           'bg-chrome-danger-fill text-chrome-danger-text shadow-chrome-danger hover:bg-chrome-danger-fill-strong',
         !disabled &&
           variant === 'ghost' &&
-          'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong aria-expanded:bg-chrome-fill-strong aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-fill-strong',
+          'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong aria-expanded:bg-chrome-indicator aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-indicator aria-pressed:shadow-chrome-raised',
         disabled && variant === 'ghost' && 'cursor-default text-chrome-faint',
         disabled && variant !== 'ghost' && 'cursor-default bg-chrome-fill-disabled text-chrome-faint shadow-chrome-ring',
       )}
