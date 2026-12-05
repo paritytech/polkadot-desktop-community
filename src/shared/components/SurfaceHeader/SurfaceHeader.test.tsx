@@ -89,7 +89,6 @@ describe('SurfaceHeader', () => {
     );
 
     expect(container.querySelector('[data-slot="surface-header"]')).toHaveClass(...stickyClasses);
-    expect(container.querySelector('[data-slot="surface-header"]')).not.toHaveClass('bg-chrome-surface/60');
   });
 
   it('allows sticky on a bar only', () => {

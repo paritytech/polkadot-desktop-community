@@ -178,32 +178,32 @@ export class DashboardPage {
   }
 
   /**
-   * True when every card's right edge sits inside the grid: reads card positions, not `scrollWidth`, since the grid
-   * clips sideways (`overflow-x-hidden`).
+   * True when the grid layout element is `width` px wide and the first card is one column of it, both within 1 px:
+   * (width - 5 * 8 px of margin and padding) / 4 columns.
    */
-  async cardsFitGridWidth(): Promise<boolean> {
-    return this.grid.evaluate(el => {
-      const items = [...el.querySelectorAll('.react-grid-item')];
-      const gridRight = el.getBoundingClientRect().right;
-      return items.length > 0 && items.every(item => item.getBoundingClientRect().right <= gridRight + 1);
-    });
-  }
-
-  /**
-   * True when the grid layout element is as wide as the grid's viewport and the first card is one column wide, both
-   * within 1 px: (grid width - 5 * 8 px of margin and padding) / 4 columns.
-   */
-  async gridLayoutFillsWidth(): Promise<boolean> {
-    return this.grid.evaluate(el => {
+  async gridLayoutHasWidth(width: number): Promise<boolean> {
+    return this.grid.evaluate((el, expected) => {
       const layout = el.querySelector('.react-grid-layout');
       const item = el.querySelector('.react-grid-item');
       if (layout === null || item === null) return false;
-      const oneColumn = (el.clientWidth - 5 * 8) / 4;
+      const oneColumn = (expected - 5 * 8) / 4;
       return (
-        Math.abs(layout.getBoundingClientRect().width - el.clientWidth) <= 1 &&
+        Math.abs(layout.getBoundingClientRect().width - expected) <= 1 &&
         Math.abs(item.getBoundingClientRect().width - oneColumn) <= 1
       );
-    });
+    }, width);
+  }
+
+  /**
+   * Turn the mouse wheel sideways over the grid's top-right corner, clear of the cards, which may be product webviews
+   * that take the wheel themselves, and report whether the grid moved.
+   */
+  async scrollGridSidewaysByWheel(): Promise<boolean> {
+    const box = await this.grid.boundingBox();
+    if (box === null) return false;
+    await this.page.mouse.move(box.x + box.width - 16, box.y + 16);
+    await this.page.mouse.wheel(400, 0);
+    return this.grid.evaluate(el => el.scrollLeft > 0);
   }
 
   /**

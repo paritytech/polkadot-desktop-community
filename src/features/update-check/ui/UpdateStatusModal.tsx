@@ -54,7 +54,7 @@ export const UpdateStatusModal = memo(
         description = t('feature.updateCheck.downloadingHint');
         break;
       case 'up-to-date':
-        icon = <CircleCheckBigIcon className="text-fg-success" />;
+        icon = <CircleCheckBigIcon className="text-chrome-ok" />;
         title = t('feature.updateCheck.upToDate');
         // Omit the version clause until the running version is known, to avoid "Version  installed".
         description = currentVersion
@@ -66,7 +66,7 @@ export const UpdateStatusModal = memo(
         description = t('feature.updateCheck.readyToInstallHint');
         break;
       case 'error':
-        icon = <CircleExclamationPointIcon className="text-fg-error" />;
+        icon = <CircleExclamationPointIcon className="text-chrome-err" />;
         title = t('feature.updateCheck.error');
         description = errorMessage || t('feature.updateCheck.errorHint');
         break;
@@ -91,14 +91,14 @@ export const UpdateStatusModal = memo(
           {status === 'downloading' && (
             <div className="mt-4 flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <p className="text-xs text-fg-secondary">{t('feature.updateCheck.progress')}</p>
-                <p className="text-xs font-medium text-fg-primary">
+                <p className="text-xs text-chrome-muted">{t('feature.updateCheck.progress')}</p>
+                <p className="text-xs font-medium text-chrome-text">
                   {t('feature.updateCheck.downloadingPercent', { percent: Math.round(downloadProgress) })}
                 </p>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-chrome-surface-nested">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-chrome-track">
                 <div
-                  className="h-full rounded-full bg-fg-primary transition-all duration-300"
+                  className="h-full rounded-full bg-chrome-text transition-all duration-300"
                   style={{ width: `${downloadProgress}%` }}
                 />
               </div>

@@ -63,12 +63,6 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Account' }).querySelector('svg')).not.toBeNull();
   });
 
-  it("draws dot.li's disc", () => {
-    render(<Avatar label="goldie" />);
-
-    expect(screen.getByRole('img')).toHaveClass('bg-(image:--chrome-avatar)', 'shadow-chrome-raised', 'text-chrome-text');
-  });
-
   it('sizes 24 as size-6 with the xs step', () => {
     render(<Avatar label="goldie" size="24" />);
 

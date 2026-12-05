@@ -29,7 +29,7 @@ const labels = {
 const setup = (overrides: Partial<Parameters<typeof CallSettings>[0]> = {}) => {
   const onSelect = vi.fn();
   const onClose = vi.fn();
-  render(
+  const { container } = render(
     <CallSettings
       devices={devices}
       selection={{ cameraId: 'cam-2', microphoneId: null, outputId: null }}
@@ -39,7 +39,7 @@ const setup = (overrides: Partial<Parameters<typeof CallSettings>[0]> = {}) => {
       {...overrides}
     />,
   );
-  return { onSelect, onClose };
+  return { container, onSelect, onClose };
 };
 
 describe('CallSettings', () => {
@@ -89,12 +89,14 @@ describe('CallSettings', () => {
   });
 
   it('closes an open popover when clicking the backdrop', async () => {
-    setup();
+    const { container } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Microphone' }));
     expect(screen.getByRole('menu')).toBeDefined();
     // The backdrop is the outermost element; clicking it dismisses the popover.
-    const backdrop = document.querySelector('.bg-black\\/60');
-    if (backdrop instanceof HTMLElement) await userEvent.click(backdrop);
+    const backdrop = container.firstElementChild;
+    expect(backdrop).toBeInstanceOf(HTMLElement);
+    if (!(backdrop instanceof HTMLElement)) throw new Error('backdrop missing');
+    await userEvent.click(backdrop);
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });

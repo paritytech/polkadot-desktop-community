@@ -82,69 +82,62 @@ export const Dashboard = () => {
     return <PageLoadingState />;
   }
 
-  const addWidgetModal = (
-    <AddWidgetModalDb
-      dashboardCards={cards}
-      favoriteProductIds={favoriteProductIds}
-      isOpen={isAddModalOpen}
-      onClose={closeAddModal}
-      onViewDashboard={closeAddModal}
-    />
-  );
+  const isEmpty = Boolean(error) || cards.length === 0;
 
-  if (error || cards.length === 0) {
-    return (
-      <DashboardContextMenu showCleanup={false} onAddWidget={openAddModal} onCleanup={cleanUpCards}>
-        <div className="flex h-full min-h-0 flex-col">
-          <FavoritesRow />
-
-          <div className="min-h-0 flex-1">
-            <EmptyDashboardView onAddWidget={openAddModal} />
-          </div>
-
-          <DashboardToolbar onAddWidget={openAddModal} />
-
-          {addWidgetModal}
-        </div>
-      </DashboardContextMenu>
-    );
-  }
-
+  // The toolbar and the modal keep one place in the tree whether the board is empty or not: the board getting its
+  // first card (the first-run seed, or an add from the open modal) would otherwise remount the open modal and drop its
+  // search and selection.
   return (
-    <DashboardContextMenu showCleanup onAddWidget={openAddModal} onCleanup={cleanUpCards}>
+    <DashboardContextMenu showCleanup={!isEmpty} onAddWidget={openAddModal} onCleanup={cleanUpCards}>
       <div className="flex h-full min-h-0 flex-col">
-        <div className="flex min-h-0 flex-1 flex-col">
-          <DashboardGrid
-            layout={cards}
-            header={<FavoritesRow />}
-            rowHeight={DEFAULT_ROW_HEIGHT}
-            margin={DEFAULT_MARGIN}
-            fitRows={MAX_WIDGET_HEIGHT}
-            onLayoutChange={arrangeCards}
-          >
-            {cards.map(card => {
-              const menuId = `card:${card.i}`;
+        {isEmpty ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <FavoritesRow />
 
-              return (
-                <div key={card.i} className="h-full">
-                  <CardRenderer
-                    card={card}
-                    menuId={menuId}
-                    isMenuOpen={openMenuId === menuId}
-                    onMenuOpenChange={handleMenuOpenChange}
-                    onResizeCard={handleResizeCard}
-                    onRemoveCard={handleRemoveCard}
-                    onCleanupCards={cleanUpCards}
-                  />
-                </div>
-              );
-            })}
-          </DashboardGrid>
-        </div>
+            <div className="min-h-0 flex-1">
+              <EmptyDashboardView onAddWidget={openAddModal} />
+            </div>
+          </div>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <DashboardGrid
+              layout={cards}
+              header={<FavoritesRow />}
+              rowHeight={DEFAULT_ROW_HEIGHT}
+              margin={DEFAULT_MARGIN}
+              fitRows={MAX_WIDGET_HEIGHT}
+              onLayoutChange={arrangeCards}
+            >
+              {cards.map(card => {
+                const menuId = `card:${card.i}`;
+
+                return (
+                  <div key={card.i} className="h-full">
+                    <CardRenderer
+                      card={card}
+                      menuId={menuId}
+                      isMenuOpen={openMenuId === menuId}
+                      onMenuOpenChange={handleMenuOpenChange}
+                      onResizeCard={handleResizeCard}
+                      onRemoveCard={handleRemoveCard}
+                      onCleanupCards={cleanUpCards}
+                    />
+                  </div>
+                );
+              })}
+            </DashboardGrid>
+          </div>
+        )}
 
         <DashboardToolbar onAddWidget={openAddModal} />
 
-        {addWidgetModal}
+        <AddWidgetModalDb
+          dashboardCards={cards}
+          favoriteProductIds={favoriteProductIds}
+          isOpen={isAddModalOpen}
+          onClose={closeAddModal}
+          onViewDashboard={closeAddModal}
+        />
       </div>
     </DashboardContextMenu>
   );

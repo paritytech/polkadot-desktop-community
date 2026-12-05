@@ -66,22 +66,22 @@ export const CoinageTransferMessageBubble = ({ message, content, isMe, isSeen = 
     <ChatBubble.Root direction={isMe ? 'outgoing' : 'incoming'} tail onContextMenu={onContextMenu}>
       <div className="flex w-62.5 flex-col items-start gap-2 ps-3 pe-2 pt-3 pb-2">
         <div className="flex w-full flex-col items-start gap-2 pe-1">
-          <p className={cnTw('w-full text-sm', isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}>{headerLabel}</p>
+          <p className={cnTw('w-full text-sm', isMe ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted')}>{headerLabel}</p>
           <div
             className={cnTw(
               'flex w-full flex-col items-center justify-center rounded-xl p-4',
-              isMe ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
+              isMe ? 'bg-chrome-surface-nested-inverted' : 'bg-chrome-surface',
             )}
           >
             <p
-              className={cnTw('text-3xl font-semibold whitespace-nowrap', isMe ? 'text-fg-primary-inverted' : 'text-fg-primary')}
+              className={cnTw('text-3xl font-semibold whitespace-nowrap', isMe ? 'text-chrome-on-inverted' : 'text-chrome-text')}
             >
               {formattedAmount}
             </p>
             <p
               className={cnTw(
                 'text-sm font-medium tracking-wide whitespace-nowrap',
-                isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+                isMe ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted',
               )}
             >
               {asset.symbol}
@@ -92,13 +92,13 @@ export const CoinageTransferMessageBubble = ({ message, content, isMe, isSeen = 
           <StatusRowIcon
             className={cnTw(
               'size-3 shrink-0',
-              statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+              statusRow?.isClaimed ? 'text-chrome-ok' : isMe ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted',
             )}
           />
           <p
             className={cnTw(
               'text-sm whitespace-nowrap',
-              statusRow?.isClaimed ? 'text-fg-success' : isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary',
+              statusRow?.isClaimed ? 'text-chrome-ok' : isMe ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted',
             )}
           >
             {statusLabel}

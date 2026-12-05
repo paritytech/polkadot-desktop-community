@@ -22,7 +22,7 @@ export function highlightMatch(text: string, query: string): ReactNode {
   return parts.map((part, i) =>
     part.match ? (
       // eslint-disable-next-line react/no-array-index-key -- positional segments of one static string
-      <mark key={i} className="bg-bg-status-warning text-fg-primary">
+      <mark key={i} className="bg-chrome-mark text-chrome-text">
         {part.text}
       </mark>
     ) : (

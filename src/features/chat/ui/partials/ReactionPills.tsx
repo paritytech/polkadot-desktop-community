@@ -6,12 +6,10 @@ import { type ReactionAggregate } from '@/domains/chat';
 
 type ReactionPillsProps = {
   reactions: ReactionAggregate[];
-  // Reactions render inverted (dark) on the sender's own dark bubbles, light on incoming ones.
-  isMe: boolean;
   onToggleReaction: (emoji: string) => void;
 };
 
-export const ReactionPills = ({ reactions, isMe, onToggleReaction }: ReactionPillsProps) => {
+export const ReactionPills = ({ reactions, onToggleReaction }: ReactionPillsProps) => {
   const { t } = useTranslation();
 
   if (reactions.length === 0) return null;
@@ -27,27 +25,15 @@ export const ReactionPills = ({ reactions, isMe, onToggleReaction }: ReactionPil
                 data-testid={TEST_IDS.chatReactionPill}
                 data-no-app-focus
                 className={cnTw(
-                  'flex h-control-sm pressable items-center gap-1 rounded-full border px-2 pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus',
-                  isMe
-                    ? cnTw(
-                        'border-stroke-primary-inverted hover:bg-bg-selection-container-hover-inverted',
-                        reaction.reactedByMe ? 'bg-bg-action-secondary-inverted' : 'bg-chrome-surface-inverted',
-                      )
-                    : cnTw(
-                        'border-stroke-secondary hover:bg-bg-selection-container-hover',
-                        reaction.reactedByMe ? 'bg-bg-action-secondary' : 'bg-chrome-surface',
-                      ),
+                  'flex h-control-sm pressable items-center gap-1 rounded-full border border-chrome-line px-2 pressable-compact focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus',
+                  reaction.reactedByMe
+                    ? 'bg-chrome-fill hover:bg-chrome-fill-strong'
+                    : 'bg-chrome-group hover:bg-chrome-row-hover',
                 )}
                 onClick={() => onToggleReaction(reaction.emoji)}
               >
                 <span className="text-base leading-none">{reaction.emoji}</span>
-                {reaction.count > 1 && (
-                  <span
-                    className={cnTw('min-w-3 text-center text-2xs', isMe ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}
-                  >
-                    {reaction.count}
-                  </span>
-                )}
+                {reaction.count > 1 && <span className="min-w-3 text-center text-2xs text-chrome-muted">{reaction.count}</span>}
               </button>
             </Tooltip.Trigger>
             <Tooltip.Content side="top" sideOffset={4}>

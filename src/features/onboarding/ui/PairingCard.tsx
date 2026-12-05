@@ -42,7 +42,7 @@ const CardContent = ({ card, onRetry }: Props) => {
       return (
         <div data-testid={TEST_IDS.onboardingCompletingPairing} role="status" className="flex flex-col items-center gap-8">
           <Spinner size={120} />
-          <p className="text-center text-base font-medium text-fg-secondary">{t('feature.onboarding.completingPairing')}</p>
+          <p className="text-center text-base font-medium text-chrome-muted">{t('feature.onboarding.completingPairing')}</p>
         </div>
       );
     case 'error':
@@ -82,7 +82,7 @@ export const PairingCard = ({ card, onRetry }: Props) => (
     // local `truapi-host` signer. `undefined` rather than null/'' so React omits the attribute
     // entirely outside autotest — the harness waits on its presence.
     data-pairing-deeplink={AUTOTEST_ENABLED && card.kind === 'qr' ? card.deeplink : undefined}
-    className="box-border flex size-100.5 shrink-0 items-center justify-center rounded-4xl border border-stroke-primary bg-chrome-surface p-6 shadow-[0_0.0625rem_0.125rem_0_var(--shadow-soft)]"
+    className="box-border flex size-100.5 shrink-0 items-center justify-center rounded-4xl border border-chrome-line bg-chrome-surface p-6 shadow-chrome-card"
   >
     <div
       key={contentKeyOf(card)}

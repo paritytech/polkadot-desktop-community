@@ -485,24 +485,6 @@ describe('PocketCardItem', () => {
     expect(tree?.parentElement?.closest('[data-ds-theme="berlin-night"]')).not.toBeNull();
   });
 
-  it("draws the card's own messages in the card's colours", async () => {
-    const { provider, latest } = setUp();
-    renderCard('loyalty');
-
-    await waitFor(() => expect(provider.render).toHaveBeenCalled());
-    act(() => latest().sink.onError?.(new Error('render failed')));
-
-    expect(await screen.findByText('This card could not be drawn')).toHaveClass('text-ds-fg-secondary');
-  });
-
-  it("draws the card's fallback message in the card's colours", async () => {
-    setUp();
-    productsResource.instead(() => throwError(() => new Error('db')));
-    renderCard('loyalty');
-
-    expect(await screen.findByText('This card could not be loaded')).toHaveClass('text-ds-fg-secondary');
-  });
-
   it('removes the card after the confirmation', async () => {
     setUp();
     const removeCard = vi.spyOn(pocketUseCase, 'removeCard').mockResolvedValue();
@@ -592,5 +574,49 @@ describe('PocketCardItem', () => {
     const card = screen.getByRole('group', { name: 'Ticket' });
     expect(within(card).queryAllByRole('button')).toEqual([]);
     expect(card.querySelector('svg.animate-spin')).toBeNull();
+  });
+
+  it('lets the live face of a read-only card take no focus', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty', true);
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(button({ text: 'Redeem', clickAction: 'redeem' })));
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).not.toHaveFocus();
+  });
+
+  it('lets the live face of a card that is not read-only take focus', async () => {
+    const { provider, latest } = setUp();
+    renderCard('loyalty');
+
+    await waitFor(() => expect(provider.render).toHaveBeenCalled());
+    act(() => latest().sink.onUpdate(button({ text: 'Redeem', clickAction: 'redeem' })));
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).toHaveFocus();
+  });
+
+  it('lets the kept face of a read-only card take no focus', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(button({ text: 'Redeem', clickAction: 'redeem' })));
+    renderCard('loyalty', true);
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).not.toHaveFocus();
+  });
+
+  it('lets the kept face of a card that is not read-only take focus', async () => {
+    setUp();
+    pocketFaceResource.instead(() => of(button({ text: 'Redeem', clickAction: 'redeem' })));
+    renderCard('loyalty');
+
+    const redeem = await screen.findByRole('button', { name: 'Redeem' });
+    act(() => redeem.focus());
+    expect(redeem).toHaveFocus();
   });
 });

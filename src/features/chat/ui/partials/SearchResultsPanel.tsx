@@ -79,7 +79,7 @@ export const SearchResultsPanel = ({
     if (pending) {
       return (
         <div className="flex flex-1 items-center justify-center p-8">
-          <LoaderCircleIcon className="size-4 animate-spin text-fg-tertiary" />
+          <LoaderCircleIcon className="size-4 animate-spin text-chrome-subtle" />
         </div>
       );
     }

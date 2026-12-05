@@ -20,17 +20,15 @@ type Props = {
 export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
   const { t } = useTranslation();
 
-  // A blurhash card reads as dark (blurred preview + scrim), so the foreground
-  // takes the same "on-dark" tone as an isMe bubble: light text and a light
-  // chip with a dark icon.
-  const isDarkCard = isMe || Boolean(blurhash);
+  // A blurhash card draws under a scrim, so it takes the outgoing bubble's inverted tone.
+  const isInvertedCard = isMe || Boolean(blurhash);
 
   return (
     <div
       data-testid={TEST_IDS.chatMediaPlaceholder}
       className={cnTw(
         'relative flex w-60 max-w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl px-6 py-8 text-center',
-        isDarkCard ? 'bg-bg-surface-nested-inverted' : 'bg-chrome-surface',
+        isInvertedCard ? 'bg-chrome-surface-nested-inverted' : 'bg-chrome-surface',
       )}
     >
       {blurhash ? (
@@ -45,12 +43,12 @@ export const MediaPlaceholder = ({ isMe, blurhash }: Props) => {
           'relative flex size-12 items-center justify-center rounded-xl',
           // Chip tone is inverted vs the card so the icon never blends in
           // (no white-on-white / black-on-black).
-          isDarkCard ? 'bg-chrome-surface' : 'bg-chrome-surface-inverted',
+          isInvertedCard ? 'bg-chrome-surface' : 'bg-chrome-surface-inverted',
         )}
       >
-        <ImageIcon className={cnTw('size-6', isDarkCard ? 'text-fg-tertiary' : 'text-fg-tertiary-inverted')} />
+        <ImageIcon className={cnTw('size-6', isInvertedCard ? 'text-chrome-subtle' : 'text-chrome-on-inverted-subtle')} />
       </span>
-      <span className={cnTw('relative text-sm', isDarkCard ? 'text-fg-secondary-inverted' : 'text-fg-secondary')}>
+      <span className={cnTw('relative text-sm', isInvertedCard ? 'text-chrome-on-inverted-muted' : 'text-chrome-muted')}>
         {t('feature.chat.mediaMobileOnly')}
       </span>
     </div>

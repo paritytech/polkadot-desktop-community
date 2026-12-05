@@ -126,9 +126,9 @@ const ViewMoreTile = () => {
       onClick={handleOpen}
     >
       <span className="flex size-11 items-center justify-center">
-        <ArrowUpRightIcon className="size-6 text-fg-primary" />
+        <ArrowUpRightIcon className="size-6 text-chrome-text" />
       </span>
-      <span className="max-w-full truncate text-xs text-fg-primary">{t('feature.dashboard.favorites.viewMore')}</span>
+      <span className="max-w-full truncate text-xs text-chrome-text">{t('feature.dashboard.favorites.viewMore')}</span>
     </button>
   );
 };

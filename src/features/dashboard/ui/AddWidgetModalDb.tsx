@@ -60,15 +60,15 @@ const SidebarItem = ({
       aria-pressed={isSelected}
       className={cnTw(
         'flex min-h-12 w-full items-center rounded-md px-3 py-2 text-start transition-colors',
-        isSelected ? 'bg-bg-selection-container-hover' : 'hover:bg-bg-selection-container-hover',
+        isSelected ? 'bg-chrome-row-selected' : 'hover:bg-chrome-row-hover',
       )}
       onClick={onClick}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
         <SidebarItemIcon entry={entry} />
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-normal text-fg-primary">{label}</span>
-          {caption ? <span className="truncate text-xs text-fg-secondary">{caption}</span> : null}
+          <span className="truncate text-sm font-normal text-chrome-text">{label}</span>
+          {caption ? <span className="truncate text-xs text-chrome-muted">{caption}</span> : null}
         </span>
       </div>
     </button>
@@ -179,7 +179,7 @@ export const AddWidgetModalDb = ({
         aria-labelledby={titleId}
       >
         <div className="flex h-170">
-          <div className="flex w-72 shrink-0 flex-col gap-4 border-e border-stroke-primary pe-6">
+          <div className="flex w-72 shrink-0 flex-col gap-4 border-e border-chrome-line pe-6">
             <SurfaceHeader.Root>
               <SurfaceHeader.Title id={titleId}>{t('feature.dashboard.addWidget.title')}</SurfaceHeader.Title>
             </SurfaceHeader.Root>
@@ -195,7 +195,7 @@ export const AddWidgetModalDb = ({
 
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               {isSearching && catalogError ? (
-                <p className="px-3 py-4 text-sm text-fg-secondary">{t('feature.dashboard.addWidget.loadFailed')}</p>
+                <p className="px-3 py-4 text-sm text-chrome-muted">{t('feature.dashboard.addWidget.loadFailed')}</p>
               ) : (
                 <>
                   {filteredEntries.length > 0 ? (
@@ -212,7 +212,7 @@ export const AddWidgetModalDb = ({
                       ))}
                     </div>
                   ) : showCatalogPending ? null : (
-                    <p className="px-3 py-4 text-sm text-fg-secondary" data-testid={TEST_IDS.addWidgetNoResults}>
+                    <p className="px-3 py-4 text-sm text-chrome-muted" data-testid={TEST_IDS.addWidgetNoResults}>
                       {isSearching
                         ? t('feature.dashboard.addWidget.noSearchResults')
                         : t('feature.dashboard.addWidget.noWidgetsAvailable')}
@@ -229,7 +229,7 @@ export const AddWidgetModalDb = ({
               <SelectedEntryPanel entry={selectedEntry} context={panelContext} />
             </div>
           ) : (
-            <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center ps-6 text-fg-secondary">
+            <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center ps-6 text-chrome-muted">
               <p>{t('feature.dashboard.addWidget.selectWidget')}</p>
             </div>
           )}

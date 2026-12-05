@@ -49,9 +49,9 @@ type ActiveCallScreenProps = {
 
 // Small pill shown near the controls when a participant's mic is muted.
 const MicOffPill = ({ label }: { label: string }) => (
-  <div className="flex items-center gap-2 rounded-full bg-chrome-surface-nested px-3 py-1.5">
-    <MicOffIcon className="size-4 shrink-0 text-fg-primary" />
-    <span className="text-sm text-fg-primary">{label}</span>
+  <div className="flex items-center gap-2 rounded-full bg-chrome-fill px-3 py-1.5">
+    <MicOffIcon className="size-4 shrink-0 text-chrome-text" />
+    <span className="text-sm text-chrome-text">{label}</span>
   </div>
 );
 
@@ -276,7 +276,7 @@ export const ActiveCallScreen = ({
   );
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-neutral-900 text-white">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-chrome-bottom text-chrome-text">
       {/* Remote audio sink — a visually-hidden <video> (reliable remote-audio
           output in Electron, unlike a bare <audio>), always present so sound
           plays on audio-only calls. Kept rendered (offscreen 1px, not
@@ -317,9 +317,9 @@ export const ActiveCallScreen = ({
           </div>
 
           {/* Top scrim — name + call duration over a gradient for legibility. */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-1 bg-gradient-to-b from-black/70 to-transparent px-6 pt-6 pb-16 text-center">
-            <span className="text-2xl font-semibold text-fg-primary">{name}</span>
-            <span className="text-base text-fg-primary">{durationLabel}</span>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center gap-1 bg-gradient-to-b from-chrome-fade to-chrome-fade-end px-6 pt-6 pb-16 text-center">
+            <span className="text-2xl font-semibold">{name}</span>
+            <span className="text-base text-chrome-subtle">{durationLabel}</span>
           </div>
 
           {/* Self-view PiP — bottom-right, orientation opposite the remote frame. */}
@@ -338,7 +338,7 @@ export const ActiveCallScreen = ({
           )}
 
           {/* Bottom scrim — mic-off pills stacked above the controls. */}
-          <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-4 bg-gradient-to-t from-black/70 to-transparent px-6 pt-16 pb-8">
+          <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-center gap-4 bg-gradient-to-t from-chrome-fade to-chrome-fade-end px-6 pt-16 pb-8">
             {micOffPills}
             {controlsRow}
           </div>
@@ -349,8 +349,8 @@ export const ActiveCallScreen = ({
           <div className="flex flex-1 flex-col items-center justify-center gap-3">
             <Avatar label={name} size="136" />
             <div className="flex flex-col items-center gap-1 text-center">
-              <span className="text-2xl font-semibold text-fg-primary">{name}</span>
-              <span className="text-base text-fg-primary">{durationLabel}</span>
+              <span className="text-2xl font-semibold">{name}</span>
+              <span className="text-base text-chrome-subtle">{durationLabel}</span>
             </div>
           </div>
 
@@ -365,8 +365,8 @@ export const ActiveCallScreen = ({
           on a voice call, before the request is sent to the peer. Confirming sends
           the request; the peer then sees its own consent modal below. */}
       {showSwitchDialog && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-chrome-surface p-6 shadow-lg">
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-chrome-scrim p-6">
+          <div className="chrome-rim flex w-full max-w-sm flex-col gap-6 rounded-xl bg-(image:--chrome-glass) p-6 shadow-chrome-pop">
             <SurfaceHeader.Root>
               <SurfaceHeader.Title>{switchTitle}</SurfaceHeader.Title>
               <SurfaceHeader.Description>{switchBody}</SurfaceHeader.Description>
@@ -394,8 +394,8 @@ export const ActiveCallScreen = ({
           other side asks to upgrade the audio call. Accepting turns on our camera
           and continues the same call in video; cancelling keeps it audio. */}
       {pendingUpgrade === 'incoming' && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50 p-6">
-          <div className="flex w-full max-w-sm flex-col gap-6 rounded-xl bg-chrome-surface p-6 shadow-lg">
+        <div className="absolute inset-0 z-30 flex items-center justify-center bg-chrome-scrim p-6">
+          <div className="chrome-rim flex w-full max-w-sm flex-col gap-6 rounded-xl bg-(image:--chrome-glass) p-6 shadow-chrome-pop">
             <SurfaceHeader.Root>
               <SurfaceHeader.Title>{upgradeRequestTitle}</SurfaceHeader.Title>
             </SurfaceHeader.Root>

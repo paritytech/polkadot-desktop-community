@@ -202,7 +202,7 @@ const FabButton = ({ testId, label, count, onClick, children }: FabButtonProps) 
       {children}
     </IconButton>
     {count > 0 && (
-      <span className="pointer-events-none absolute end-1 -top-1 min-w-4 rounded-full bg-bg-action-primary px-1 text-center text-2xs font-medium text-fg-primary-inverted">
+      <span className="pointer-events-none absolute end-1 -top-1 min-w-4 rounded-full bg-chrome-badge px-1 text-center text-2xs font-medium text-chrome-on-inverted">
         {count}
       </span>
     )}

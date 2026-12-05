@@ -27,6 +27,7 @@ export const PocketCardRail = ({ productId, product, loading, onTurn, onRemove, 
         <Tooltip.Root>
           <Tooltip.Trigger
             aria-label={name}
+            data-no-app-focus
             className="flex rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chrome-focus"
           >
             <AppIcon size="24" src={iconSrc} />
@@ -46,7 +47,7 @@ export const PocketCardRail = ({ productId, product, loading, onTurn, onRemove, 
       ) : null}
       {loading ? (
         <span className="flex size-control-sm items-center justify-center">
-          <LoaderCircleIcon className="size-4 animate-spin text-fg-tertiary" />
+          <LoaderCircleIcon className="size-4 animate-spin text-chrome-subtle" />
         </span>
       ) : null}
       <div className="mt-auto">

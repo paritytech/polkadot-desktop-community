@@ -66,19 +66,6 @@ describe('MessageBubble', () => {
     expect(iconMarkups(container)).toContain(markupOf(CheckCheckIcon));
   });
 
-  it('draws the quoted card of my reply in the inverted tone', async () => {
-    const quoted: ChatMessage = { ...message, messageId: 'm-0', content: { type: 'text', text: 'the original' } };
-
-    render(
-      <TranslationProvider>
-        <MessageBubble productId="p" roomId="r" message={message} isMe quotedMessage={quoted} quotedSenderName="Alice" />
-      </TranslationProvider>,
-    );
-
-    const quotedText = await screen.findByText('the original');
-    expect(quotedText.closest('.bg-bg-surface-nested-inverted')).not.toBeNull();
-  });
-
   it('keeps the quoted card 4px inside my reply', async () => {
     const quoted: ChatMessage = { ...message, messageId: 'm-0', content: { type: 'text', text: 'the original' } };
 

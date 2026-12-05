@@ -53,7 +53,7 @@ const UpdateRow = ({ productId, kind, fromVersion, toVersion }: UpdateRowProps) 
       </List.Icon>
       <List.Label>
         <span className="flex items-center gap-2">
-          <span className="size-1.5 shrink-0 rounded-full bg-bg-accent" aria-hidden />
+          <span className="size-1.5 shrink-0 rounded-full bg-chrome-info" aria-hidden />
           <span className="min-w-0 truncate">
             {t('feature.offlineAccess.section.updateTitle', {
               modality: t(`feature.offlineAccess.section.modality.${kind}`),

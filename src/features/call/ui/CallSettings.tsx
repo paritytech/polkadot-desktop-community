@@ -27,9 +27,9 @@ type DeviceOption = { id: Nullable<string>; label: string };
 type Row = { kind: CallDeviceKind; label: string; icon: ReactNode; devices: MediaDeviceInfo[] };
 
 const iconFor = (kind: CallDeviceKind): ReactNode => {
-  if (kind === 'camera') return <VideoIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
-  if (kind === 'microphone') return <MicIcon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
-  return <Volume2Icon className="size-5 shrink-0 text-fg-secondary" strokeWidth={1.75} />;
+  if (kind === 'camera') return <VideoIcon className="size-5 shrink-0 text-chrome-muted" strokeWidth={1.75} />;
+  if (kind === 'microphone') return <MicIcon className="size-5 shrink-0 text-chrome-muted" strokeWidth={1.75} />;
+  return <Volume2Icon className="size-5 shrink-0 text-chrome-muted" strokeWidth={1.75} />;
 };
 
 export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: CallSettingsProps) => {
@@ -67,8 +67,8 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
 
   return (
     // A click anywhere outside a row (backdrop, card chrome) dismisses an open popover.
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/60 p-6" onClick={() => setOpenKind(null)}>
-      <div className="chrome-rim flex w-full max-w-sm flex-col gap-4 rounded-surface bg-chrome-surface p-6 shadow-chrome-pop">
+    <div className="absolute inset-0 z-40 flex items-center justify-center bg-chrome-scrim p-6" onClick={() => setOpenKind(null)}>
+      <div className="chrome-rim flex w-full max-w-sm flex-col gap-4 rounded-surface bg-(image:--chrome-glass) p-6 shadow-chrome-pop">
         <SurfaceHeader.Root>
           <SurfaceHeader.Title>{labels.title}</SurfaceHeader.Title>
           <SurfaceHeader.Trailing>
@@ -88,21 +88,21 @@ export const CallSettings = ({ devices, selection, labels, onSelect, onClose }: 
                   aria-label={row.label}
                   aria-haspopup="menu"
                   aria-expanded={openKind === row.kind}
-                  className="group flex w-full items-center gap-4 rounded-xl bg-chrome-surface-nested px-3 py-2 text-start"
+                  className="group flex w-full items-center gap-4 rounded-xl bg-chrome-field px-3 py-2 text-start"
                   onClick={() => setOpenKind(current => (current === row.kind ? null : row.kind))}
                 >
                   <span className="flex min-w-0 flex-1 items-center gap-3">
                     {row.icon}
                     <span className="flex min-w-0 flex-col">
-                      <span className="truncate text-sm text-fg-primary">{row.label}</span>
-                      <span className="truncate text-xs font-medium text-fg-tertiary">{currentDeviceLabel(row)}</span>
+                      <span className="truncate text-sm text-chrome-text">{row.label}</span>
+                      <span className="truncate text-xs font-medium text-chrome-subtle">{currentDeviceLabel(row)}</span>
                     </span>
                   </span>
                   <span
                     className={cnTw(
-                      'flex size-6 shrink-0 items-center justify-center rounded-full text-fg-tertiary',
-                      'group-hover:bg-bg-illustration-light group-hover:text-fg-primary',
-                      openKind === row.kind && 'bg-bg-illustration-light text-fg-primary',
+                      'flex size-6 shrink-0 items-center justify-center rounded-full text-chrome-subtle',
+                      'group-hover:bg-chrome-fill-strong group-hover:text-chrome-text',
+                      openKind === row.kind && 'bg-chrome-fill-strong text-chrome-text',
                     )}
                   >
                     <ChevronRightIcon className="size-4 rtl:-scale-x-100" />
@@ -140,7 +140,7 @@ const DevicePopover = ({ options, selectedId, onPick }: DevicePopoverProps) => (
           role="menuitemradio"
           aria-checked={selected}
           aria-label={option.label}
-          className="flex h-control items-center gap-2 rounded-xl px-2 text-start text-sm text-fg-primary hover:bg-chrome-surface-nested"
+          className="flex h-control items-center gap-2 rounded-xl px-2 text-start text-sm text-chrome-text hover:bg-chrome-row-hover"
           onClick={() => onPick(option.id)}
         >
           <Radio selected={selected} />
@@ -155,9 +155,9 @@ const Radio = ({ selected }: { selected: boolean }) => (
   <span
     className={cnTw(
       'flex size-4 shrink-0 items-center justify-center rounded-full border',
-      selected ? 'border-fg-primary' : 'border-fg-tertiary',
+      selected ? 'border-chrome-checked bg-chrome-checked' : 'border-chrome-ring-strong',
     )}
   >
-    {selected && <span className="size-2 rounded-full bg-fg-primary" />}
+    {selected && <span className="size-2 rounded-full bg-chrome-on-primary" />}
   </span>
 );

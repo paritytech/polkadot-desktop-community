@@ -18,6 +18,9 @@ const { Given, When, Then, After } = createBdd(authenticatedTest);
 // A narrow window: the width is the 800px window minimum.
 const NARROW_WINDOW = { width: 800, height: 800 };
 
+// The board's minimum width, `GRID_MIN_WIDTH` in `src/shared/components/DashboardGrid/DashboardGrid.tsx`.
+const BOARD_MIN_WIDTH = 1200;
+
 let boundsBeforeNarrowWindow: { width: number; height: number } | null = null;
 
 // Seeds write via raw IndexedDB, which Dexie's liveQuery does NOT observe, so a
@@ -96,15 +99,15 @@ After({ tags: '@narrow-window' }, async ({ authenticatedApp }) => {
     .toBeGreaterThan(NARROW_WINDOW.width);
 });
 
-Then('every dashboard card fits the grid width', async ({ authenticatedApp }) => {
+Then('the dashboard columns keep the board minimum width', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  // The cards' positions ease into place after a resize.
-  await expect.poll(() => dashboard.cardsFitGridWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+  await expect.poll(() => dashboard.gridLayoutHasWidth(BOARD_MIN_WIDTH), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });
 
-Then('the dashboard columns fill the grid width', async ({ authenticatedApp }) => {
+Then('the dashboard grid scrolls sideways', async ({ authenticatedApp }) => {
   const dashboard = new DashboardPage(authenticatedApp.window);
-  await expect.poll(() => dashboard.gridLayoutFillsWidth(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
+  // Each poll turns the wheel again, so a wheel that lands before the narrowed board has laid out is retried.
+  await expect.poll(() => dashboard.scrollGridSidewaysByWheel(), { timeout: DEFAULT_TIMEOUT }).toBe(true);
 });
 
 // --- 3.2 Add Widgets & Favorites --------------------------------------------
@@ -124,8 +127,8 @@ Then('the Add Widget catalog lists a matching entry {string}', async ({ authenti
   await new AddWidgetModalPage(authenticatedApp.window).expectMatchVisible(label);
 });
 
-Then('the Add Widget catalog shows no results', async ({ authenticatedApp }) => {
-  await new AddWidgetModalPage(authenticatedApp.window).expectNoResults();
+Then('the Add Widget catalog lists nothing', async ({ authenticatedApp }) => {
+  await new AddWidgetModalPage(authenticatedApp.window).expectNothingListed();
 });
 
 When('the user adds the open product to the dashboard as a {string} widget', async ({ authenticatedApp }, sizeLabel: string) => {

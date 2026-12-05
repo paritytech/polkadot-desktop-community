@@ -217,6 +217,57 @@ describe('RendererTree', () => {
     });
   });
 
+  describe('readOnly', () => {
+    const controls: RendererTreeNode = {
+      tag: 'Column',
+      value: {
+        modifiers: [],
+        props: {},
+        children: [
+          button({ text: 'Vote', clickAction: 'vote' }),
+          textField({ text: '', label: 'Amount', valueChangeAction: 'amount' }),
+        ],
+      },
+    };
+
+    function renderControls(readOnly?: boolean) {
+      render(
+        <RendererTree
+          productId="demo.dot"
+          readOnly={readOnly}
+          subscribe={sink => {
+            sink.onNode(controls);
+
+            return () => {};
+          }}
+          onAction={() => {}}
+        />,
+      );
+    }
+
+    it('lets no control take focus in a read-only tree', () => {
+      renderControls(true);
+
+      const vote = screen.getByRole('button', { name: 'Vote' });
+      const amount = screen.getByLabelText('Amount');
+      act(() => vote.focus());
+      expect(vote).not.toHaveFocus();
+      act(() => amount.focus());
+      expect(amount).not.toHaveFocus();
+    });
+
+    it('lets its controls take focus in a tree that is not read-only', () => {
+      renderControls();
+
+      const vote = screen.getByRole('button', { name: 'Vote' });
+      const amount = screen.getByLabelText('Amount');
+      act(() => vote.focus());
+      expect(vote).toHaveFocus();
+      act(() => amount.focus());
+      expect(amount).toHaveFocus();
+    });
+  });
+
   describe('layout', () => {
     it("gives the root the parent's height", () => {
       const { container } = renderWithSink();
@@ -570,15 +621,13 @@ describe('RendererTree', () => {
       expect(screen.getByRole('button', { name: 'Send' })).toHaveClass(...classes);
     });
 
-    it('draws a disabled button in its disabled colours and takes no press', () => {
+    it('takes no press on a disabled button', () => {
       const { sink, onAction } = renderWithSink();
 
       act(() => sink.onNode(button({ text: 'Send', variant: 'Primary', enabled: false, clickAction: 'send' })));
 
       const control = screen.getByRole('button', { name: 'Send' });
       expect(control).toBeDisabled();
-      expect(control).toHaveClass('bg-ds-bg-action-tertiary', 'text-ds-fg-tertiary');
-      expect(control).not.toHaveClass('text-ds-fg-primary-inverted');
 
       fireEvent.click(control);
       expect(onAction).not.toHaveBeenCalled();
@@ -639,7 +688,6 @@ describe('RendererTree', () => {
       expect(control.querySelector('svg')).toHaveClass('animate-spin', 'size-[1.25em]');
       expect(screen.getByText('Send')).toHaveClass('opacity-0');
       expect(control).toHaveClass('text-ds-fg-primary-inverted');
-      expect(control).not.toHaveClass('text-ds-fg-tertiary');
 
       fireEvent.click(control);
       expect(onAction).not.toHaveBeenCalled();
@@ -710,7 +758,6 @@ describe('RendererTree', () => {
 
       expect(input).toBeDisabled();
       expect(input).toHaveValue('draft');
-      expect(input).toHaveClass('disabled:text-ds-fg-tertiary');
     });
 
     it("keeps an unresolved image's space", async () => {

@@ -19,7 +19,7 @@ export const DegradedBanner: FC<Props> = ({ reason, onReload }) => {
   return (
     <div
       data-testid="degraded-banner"
-      className="absolute start-0 end-0 top-0 z-10 flex items-center justify-between gap-2 bg-bg-surface-main/95 px-3 py-2 text-sm text-fg-secondary shadow-sm backdrop-blur-sm"
+      className="absolute start-0 end-0 top-0 z-10 flex items-center justify-between gap-2 bg-chrome-surface px-3 py-2 text-sm text-chrome-muted shadow-chrome-edge backdrop-blur-sm"
       style={{ appRegion: 'no-drag' }}
     >
       <span className="flex items-center gap-2">

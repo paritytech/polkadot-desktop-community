@@ -56,7 +56,7 @@ chatFeature.inject(resolveAddressBarProductIconTransformer, ({ productId }) =>
   productId === CHAT ? <ChatAddressBarIcon /> : null,
 );
 
-const CHAT_TOPBAR_ICON = <MessageCircleIcon className="size-4 text-fg-primary" />;
+const CHAT_TOPBAR_ICON = <MessageCircleIcon className="size-4 text-chrome-text" />;
 
 /** Icon slot content for add-widget sidebar/modal — parent components constrain size. */
 const CHAT_ADD_WIDGET_ICON = <MessageCircleIcon className="size-full" />;

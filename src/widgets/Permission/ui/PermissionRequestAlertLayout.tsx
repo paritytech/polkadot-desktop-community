@@ -61,12 +61,12 @@ export const PermissionRequestAlertLayout = ({
 
         {showDomainsBlock ? (
           <div className="mb-8 flex w-full flex-col gap-2">
-            <p className="text-xs font-normal text-fg-secondary">
+            <p className="text-xs font-normal text-chrome-muted">
               {t('feature.productPermissions.permissionRequest.domainsLabel')}
             </p>
-            <div className="flex min-h-9 w-full flex-col rounded-lg border border-stroke-primary bg-chrome-surface-nested p-3">
+            <div className="flex min-h-9 w-full flex-col rounded-lg border border-chrome-line bg-chrome-surface-nested p-3">
               {urlLines.map((line, index) => (
-                <p key={index} className="mb-0 text-sm font-normal break-all text-fg-primary">
+                <p key={index} className="mb-0 text-sm font-normal break-all text-chrome-text">
                   {line}
                 </p>
               ))}

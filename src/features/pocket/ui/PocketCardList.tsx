@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { Button, EmptyState } from '@/shared/components';
 import { TriangleExclamationPointIcon, WalletCardsIcon } from '@/shared/icons';
 import { useTranslation } from '@/shared/translation';
+import { cnTw } from '@/shared/utils';
 import { type PocketCardEntry, usePocketCards } from '@/domains/product';
 
 import { PocketCardItem } from './PocketCardItem';
@@ -59,7 +60,7 @@ export const PocketCardList = ({ readOnly, targetCard, onTargetDone }: Props) =>
   }
 
   return (
-    <div className="flex flex-col gap-3 ps-3 pe-2 pb-3">
+    <div className={cnTw('flex flex-col gap-3 ps-3 pb-3', readOnly ? 'pe-3' : 'pe-2')}>
       {entries.map(entry => (
         <div key={`${entry.productId}/${entry.cardId}`} ref={isTarget(entry) ? scrollToTarget : undefined}>
           <PocketCardItem entry={entry} readOnly={readOnly} />

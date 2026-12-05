@@ -50,7 +50,7 @@ export const AutoUpdateSettings = memo(() => {
                 <Select.Item value="experimental">{t('feature.updateCheck.channel.experimental')}</Select.Item>
               </Select.Content>
             </Select.Root>
-            <span className="text-xs text-fg-secondary">
+            <span className="text-xs text-chrome-muted">
               {channel === 'experimental'
                 ? t('feature.updateCheck.channel.experimentalHint')
                 : t('feature.updateCheck.channel.stableHint')}

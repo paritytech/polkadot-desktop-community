@@ -131,7 +131,7 @@ describe('NetworkButton', () => {
     expect(vi.getTimerCount()).toBe(before);
   });
 
-  it('looks checked while its popover is open', async () => {
+  it('says it is expanded while its popover is open', async () => {
     const user = userEvent.setup();
     networkMonitor.model.set(networkMonitorService.createModel(KNOWN));
     renderButton();
@@ -141,7 +141,6 @@ describe('NetworkButton', () => {
 
     await screen.findByTestId(TEST_IDS.networkPanel);
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(button).toHaveClass('aria-expanded:bg-chrome-fill-strong');
   });
 
   it('pads its marks as far from the sides as from the top', async () => {

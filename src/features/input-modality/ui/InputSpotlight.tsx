@@ -351,7 +351,7 @@ const InputSpotlightSurface = () => {
   return createPortal(
     <div
       ref={rootRef}
-      className="animate-spotlight-backdrop-in fixed inset-0 z-50 flex justify-center bg-black/40 pt-48"
+      className="animate-spotlight-backdrop-in fixed inset-0 z-50 flex justify-center bg-chrome-scrim pt-48"
       style={{ appRegion: 'no-drag' }}
       onPointerDown={() => setOpen(false)}
     >
@@ -369,7 +369,7 @@ const InputSpotlightSurface = () => {
         // interpolates; `max-w-fit` would be intrinsic, and the transition would
         // simply not run.
         className={cnTw(
-          'animate-spotlight-card-in chrome-rim flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-surface bg-chrome-surface shadow-chrome-pop transition-[max-width] duration-300 ease-out',
+          'animate-spotlight-card-in chrome-rim flex h-fit max-h-[60vh] w-full flex-col overflow-hidden rounded-surface bg-(image:--chrome-glass) shadow-chrome-pop transition-[max-width] duration-300 ease-out',
           scanning ? 'max-w-106' : 'max-w-2xl',
         )}
         onPointerDown={event => event.stopPropagation()}
@@ -390,7 +390,7 @@ const InputSpotlightSurface = () => {
             <div className="flex min-h-12 items-center gap-2 px-4 py-2">
               {/* PARKED — product querying: the icon pulsed while a round was pending
                   (`round.kind === 'query' && round.pending && 'animate-pulse'`). */}
-              <SearchIcon className="size-5 shrink-0 text-fg-secondary" />
+              <SearchIcon className="size-5 shrink-0 text-chrome-muted" />
               {/* The field and the completion it would accept, stacked. An input
                   cannot style part of its own value, so the suffix is drawn by a
                   twin behind it: same box, same typography, the already-typed
@@ -405,7 +405,7 @@ const InputSpotlightSurface = () => {
                   // `outline-none` cannot remove. The card is the focus surface here —
                   // a ring around a borderless field inside it just looks broken.
                   data-no-app-focus
-                  className="relative z-10 w-full bg-transparent text-base text-fg-primary outline-none placeholder:text-fg-secondary"
+                  className="relative z-10 w-full bg-transparent text-base text-chrome-text outline-none placeholder:text-chrome-muted"
                   onChange={event => setEntry({ text: event.target.value, source: 'user' })}
                   onKeyDown={onSubmit}
                 />
@@ -415,7 +415,7 @@ const InputSpotlightSurface = () => {
                     className="pointer-events-none absolute inset-0 truncate text-base whitespace-pre text-transparent select-none"
                   >
                     {entry.text}
-                    <span data-testid={TEST_IDS.inputModalityGhostSuffix} className="text-fg-secondary">
+                    <span data-testid={TEST_IDS.inputModalityGhostSuffix} className="text-chrome-muted">
                       {ghostSuffix}
                     </span>
                   </span>
@@ -434,10 +434,10 @@ const InputSpotlightSurface = () => {
               <button
                 type="button"
                 aria-label={t('feature.inputModality.attach')}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full pressable pressable-compact hover:bg-bg-selection-container-hover"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full pressable pressable-compact hover:bg-chrome-fill"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Paperclip className="size-4 text-fg-secondary" aria-hidden />
+                <Paperclip className="size-4 text-chrome-muted" aria-hidden />
               </button>
               */}
               <IconButton
@@ -545,14 +545,14 @@ const SpotlightResults = ({ suggestions, onOpenProduct, resolvedProduct, onOpenT
       // — a scroll container with nothing to scroll. Applied to the children
       // rather than to each row so anything added here inherits it.
       className={cnTw(
-        'flex max-h-[50vh] min-h-0 flex-col gap-1 overflow-y-auto border-t border-stroke-primary p-2 [&>*]:shrink-0',
+        'flex max-h-[50vh] min-h-0 flex-col gap-1 overflow-y-auto border-t border-chrome-line p-2 [&>*]:shrink-0',
         !hasBody && 'hidden',
       )}
     >
       {/* PARKED — product querying: the declined-attachment line, the composer's
           chips, its loading row and the recipient picker.
       {declined.length > 0 && (
-        <p className="px-2 py-1 text-xs text-fg-error">
+        <p className="px-2 py-1 text-xs text-chrome-err-text">
           {t('feature.inputModality.attachmentTooLarge', { fileName: declined.join(', ') })}
         </p>
       )}
@@ -566,7 +566,7 @@ const SpotlightResults = ({ suggestions, onOpenProduct, resolvedProduct, onOpenT
         />
       ))}
       {loadingAttachments && (
-        <span className="px-2 text-xs text-fg-secondary">{t('feature.inputModality.loadingAttachment')}</span>
+        <span className="px-2 text-xs text-chrome-muted">{t('feature.inputModality.loadingAttachment')}</span>
       )}
 
       {picking && <AttachmentPicker attachment={picking} recipients={pickerRecipients} onPick={onPickRecipient} />}
@@ -600,7 +600,7 @@ const SpotlightResults = ({ suggestions, onOpenProduct, resolvedProduct, onOpenT
       An empty context set starts no round at all, so this is the only thing
       that ever renders on a screen with no products on it.
       {noContext && (
-        <span data-testid={TEST_IDS.inputModalityNoContext} className="px-3 py-2 text-sm text-fg-secondary">
+        <span data-testid={TEST_IDS.inputModalityNoContext} className="px-3 py-2 text-sm text-chrome-muted">
           {t('feature.inputModality.noContext')}
         </span>
       )}
@@ -609,7 +609,7 @@ const SpotlightResults = ({ suggestions, onOpenProduct, resolvedProduct, onOpenT
         <>
           {round.candidates.length > 0 && hasSuggestions && (
             <div className="flex h-6 items-center ps-2 pt-1">
-              <span className="text-xs font-medium text-fg-secondary">{t('feature.inputModality.fromThisScreen')}</span>
+              <span className="text-xs font-medium text-chrome-muted">{t('feature.inputModality.fromThisScreen')}</span>
             </div>
           )}
           {inputModalityService.groupByProduct(round.candidates).map((group, index) => (
@@ -618,12 +618,12 @@ const SpotlightResults = ({ suggestions, onOpenProduct, resolvedProduct, onOpenT
           No fallback to a web search: promoting a query to a URL would let a
           string leave the host unasked.
           {round.candidates.length === 0 && !round.pending && !hasOtherContent && (
-            <span data-testid={TEST_IDS.inputModalityNoCandidates} className="px-3 py-2 text-sm text-fg-secondary">
+            <span data-testid={TEST_IDS.inputModalityNoCandidates} className="px-3 py-2 text-sm text-chrome-muted">
               {t('feature.inputModality.noCandidates')}
             </span>
           )}
           {round.asked > 0 && round.pending && (
-            <span className="px-3 py-1 text-xs text-fg-secondary">
+            <span className="px-3 py-1 text-xs text-chrome-muted">
               {t('feature.inputModality.asked', { count: round.asked })}
             </span>
           )}

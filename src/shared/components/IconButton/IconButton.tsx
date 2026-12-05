@@ -20,13 +20,13 @@ export const IconButton = ({ label, size = 'md', variant = 'ghost', type, disabl
         size === 'md' && 'size-control',
         size === 'sm' && 'size-control-sm',
         variant === 'ghost' &&
-          'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong disabled:bg-transparent disabled:text-chrome-faint aria-expanded:bg-chrome-fill-strong aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-fill-strong',
+          'bg-transparent text-chrome-text hover:bg-chrome-fill active:bg-chrome-fill-strong disabled:bg-transparent disabled:text-chrome-faint aria-expanded:bg-chrome-indicator aria-expanded:shadow-chrome-raised aria-pressed:bg-chrome-indicator aria-pressed:shadow-chrome-raised',
         variant === 'raised' &&
           'bg-chrome-surface text-chrome-muted shadow-chrome-raised hover:text-chrome-text disabled:text-chrome-faint',
         !disabled &&
           variant === 'primary' &&
           'bg-(image:--chrome-primary) text-chrome-on-primary shadow-chrome-primary hover:bg-(image:--chrome-primary-hover)',
-        disabled && variant === 'primary' && 'bg-chrome-well text-chrome-faint shadow-chrome-ring',
+        disabled && variant === 'primary' && 'bg-chrome-fill-disabled text-chrome-faint shadow-chrome-ring',
       )}
       style={{ appRegion: 'no-drag', ...style }}
       data-no-app-focus

@@ -37,9 +37,7 @@ export const PermissionListPage = () => {
                   return (
                     <List.Item key={meta.id} onClick={() => handleClick(meta.id)}>
                       <List.Icon>{meta.icon}</List.Icon>
-                      <List.Label>
-                        {hasApps ? t(meta.labelKey) : <span className="font-medium text-chrome-muted">{t(meta.labelKey)}</span>}
-                      </List.Label>
+                      <List.Label>{t(meta.labelKey)}</List.Label>
                       <List.Description>{t(meta.descriptionKey)}</List.Description>
                       {hasApps ? (
                         <List.Meta>

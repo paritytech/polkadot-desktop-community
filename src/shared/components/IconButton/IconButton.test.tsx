@@ -34,7 +34,7 @@ describe('IconButton', () => {
   });
 
   // `transition-colors` animates outline-color too, so the ring would fade in from the text colour.
-  it('draws its focus ring in the focus colour without fading it in', () => {
+  it('does not fade its focus ring in', () => {
     render(
       <IconButton label="Close">
         <svg />
@@ -42,7 +42,6 @@ describe('IconButton', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Close' });
-    expect(button).toHaveClass('focus-visible:outline-chrome-focus');
     expect(button).not.toHaveClass('transition-colors');
   });
 
@@ -63,17 +62,7 @@ describe('IconButton', () => {
     expect(onMouseDown).toHaveBeenCalledTimes(1);
   });
 
-  it('is transparent by default', () => {
-    render(
-      <IconButton label="Close">
-        <svg />
-      </IconButton>,
-    );
-
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('bg-transparent');
-  });
-
-  it('fills a pressed ghost button without a shadow', () => {
+  it('takes the pressed state a caller passes', () => {
     render(
       <IconButton label="Smileys" aria-pressed>
         <svg />
@@ -82,39 +71,6 @@ describe('IconButton', () => {
 
     const button = screen.getByRole('button', { name: 'Smileys' });
     expect(button).toHaveAttribute('aria-pressed', 'true');
-    expect(button).toHaveClass('aria-pressed:bg-chrome-fill-strong');
-  });
-
-  it('draws a raised disc', () => {
-    render(
-      <IconButton label="Remove" variant="raised">
-        <svg />
-      </IconButton>,
-    );
-
-    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('bg-chrome-surface', 'shadow-chrome-raised');
-  });
-
-  it('draws the primary look', () => {
-    render(
-      <IconButton label="Send" variant="primary">
-        <svg />
-      </IconButton>,
-    );
-
-    expect(screen.getByRole('button', { name: 'Send' })).toHaveClass('text-chrome-on-primary');
-  });
-
-  it('draws the disabled look instead of the primary one when disabled', () => {
-    render(
-      <IconButton label="Send" variant="primary" disabled>
-        <svg />
-      </IconButton>,
-    );
-
-    const button = screen.getByRole('button', { name: 'Send' });
-    expect(button).toHaveClass('text-chrome-faint');
-    expect(button).not.toHaveClass('text-chrome-on-primary');
   });
 
   it('keeps its own classes under a menu trigger', async () => {

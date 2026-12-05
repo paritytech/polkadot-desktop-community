@@ -5,16 +5,17 @@ import { cnTw } from '@/shared/utils';
 
 import { ListChevron, ListDescription, ListIcon, ListLabel, ListMeta, ListRowGrid, ListRowIdsContext } from './ListParts';
 
-type ListWellProps = PropsWithChildren<{ role?: 'radiogroup'; label?: string; testId?: string }>;
+type ListGroupProps = PropsWithChildren<{ role?: 'radiogroup'; label?: string; testId?: string }>;
 
-// The hairline starts at the text column: each row sets `--list-text-start` to its own text inset.
-const ListWell = ({ role, label, testId, children }: ListWellProps) => (
+// The hairline starts at the text column: each row sets `--list-text-start` to its own text inset. The edge is an overlay
+// above the rows, not an outline on the group: a hovered or selected row's fill would paint over the outline.
+const ListGroup = ({ role, label, testId, children }: ListGroupProps) => (
   <div
     data-slot="list-root"
     role={role}
     aria-label={label}
     data-testid={testId}
-    className="flex flex-col overflow-hidden rounded-xl bg-chrome-well shadow-chrome-inset *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line"
+    className="relative flex flex-col overflow-hidden rounded-xl bg-chrome-group *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:start-(--list-text-start) *:not-first:before:end-0 *:not-first:before:top-0 *:not-first:before:h-px *:not-first:before:bg-chrome-line after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:border after:border-chrome-line"
   >
     {children}
   </div>
@@ -49,8 +50,8 @@ const ListRow = ({ onClick, action, selected, disabled, title, testId, expanded,
       data-disabled={disabled ? '' : undefined}
       className={cnTw(
         'group/list-row relative flex min-h-14 w-full items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(3)] has-data-[slot=list-icon]:[--list-text-start:--spacing(16)]',
-        pressable && 'hover:bg-chrome-fill',
-        selected && 'bg-chrome-fill',
+        pressable && 'hover:bg-chrome-row-hover',
+        selected && 'bg-chrome-row-selected',
       )}
     >
       <span className={cnTw('flex min-w-0 flex-1 items-center gap-3', pressable && 'pressable-content pressable-row')}>
@@ -82,14 +83,14 @@ const ListRow = ({ onClick, action, selected, disabled, title, testId, expanded,
 };
 
 const ListRoot = ({ testId, children }: PropsWithChildren<{ testId?: string }>) => (
-  <ListWell testId={testId}>{children}</ListWell>
+  <ListGroup testId={testId}>{children}</ListGroup>
 );
 
 const ListItemRow = (props: ListItemProps) => <ListRow {...props} />;
 
 type ListDisclosureProps = PropsWithChildren<{ details: ReactNode; testId?: string }>;
 
-// The panel repeats the well's hairline classes on purpose: its lines run past its own `pe-3` to the well's edge, so
+// The panel repeats the group's hairline classes on purpose: its lines run past its own `pe-3` to the group's edge, so
 // they end at a different inset, and one shared class set would need a flag.
 const ListDisclosure = ({ details, testId, children }: ListDisclosureProps) => {
   const [open, setOpen] = useState(false);
@@ -145,9 +146,9 @@ const ListRadioGroup = ({ label, value, onValueChange, children }: ListRadioGrou
 
   return (
     <ListRadioGroupContext.Provider value={context}>
-      <ListWell role="radiogroup" label={label}>
+      <ListGroup role="radiogroup" label={label}>
         {children}
-      </ListWell>
+      </ListGroup>
     </ListRadioGroupContext.Provider>
   );
 };
@@ -171,7 +172,7 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
       data-slot="list-row"
       data-testid={testId}
       style={{ appRegion: 'no-drag' }}
-      className="group/list-row relative flex min-h-14 w-full cursor-pointer items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(10)] hover:bg-chrome-fill has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-chrome-focus"
+      className="group/list-row relative flex min-h-14 w-full cursor-pointer items-center px-3 py-2 text-start transition-colors [--list-text-start:--spacing(10)] hover:bg-chrome-row-hover has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-6 has-[:focus-visible]:outline-chrome-focus"
     >
       <input
         type="radio"
@@ -189,8 +190,8 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
           aria-hidden
           className={cnTw(
             'col-start-1 row-span-full me-3 flex size-4 shrink-0 items-center justify-center rounded-full',
-            checked && 'bg-chrome-text',
-            !checked && 'inset-ring-2 inset-ring-chrome-muted',
+            checked && 'bg-chrome-checked',
+            !checked && 'inset-ring-2 inset-ring-chrome-ring-strong',
           )}
         >
           {checked && <span className="size-1.5 rounded-full bg-chrome-on-primary" />}
@@ -202,14 +203,14 @@ const ListRadioItem = ({ value, testId, children }: ListRadioItemProps) => {
 };
 
 /**
- * A list of rows in a well. Compose `Root` with rows, and each row with the parts `Icon`, `Label`, `Description`,
+ * A list of rows in a group. Compose `Root` with rows, and each row with the parts `Icon`, `Label`, `Description`,
  * `Meta` and `Chevron`. Parts take phrasing content only, since a pressable row renders them inside its button. Author
  * the parts in visual order: the grid places each part in its own cell whatever the order, but the DOM order is the
  * order a screen reader reads.
  */
 export const List = {
   /**
-   * The well: clips its rows and draws a hairline between them, starting at the text column. Its children are rows.
+   * The group: clips its rows and draws a hairline between them, starting at the text column. Its children are rows.
    */
   Root: ListRoot,
   /**
@@ -225,7 +226,7 @@ export const List = {
    */
   Disclosure: ListDisclosure,
   /**
-   * A well of `RadioItem` rows choosing one value: one Tab stop with arrow-key selection, its radios sharing one name.
+   * A group of `RadioItem` rows choosing one value: one Tab stop with arrow-key selection, its radios sharing one name.
    * It shows `value` until its owner changes it.
    */
   RadioGroup: ListRadioGroup,

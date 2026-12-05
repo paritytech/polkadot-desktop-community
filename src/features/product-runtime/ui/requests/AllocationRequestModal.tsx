@@ -40,10 +40,10 @@ export const AllocationRequestModal = ({ review, onDecide }: Props) => {
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <RequestSummaryCard>
-            <p className="text-base text-fg-secondary">
+            <p className="text-base text-chrome-muted">
               {t('widget.productContainerBinding.allocationRequest.requestedResources')}
             </p>
-            <ul className="flex flex-col gap-2 ps-6 text-base text-fg-primary [&>li]:list-disc">
+            <ul className="flex flex-col gap-2 ps-6 text-base text-chrome-text [&>li]:list-disc">
               {grants.map(grant => (
                 <li key={grant.key}>{t(grant.key, grant.values)}</li>
               ))}

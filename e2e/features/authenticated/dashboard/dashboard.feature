@@ -29,13 +29,13 @@ Feature: Dashboard
     Then the dashboard shows 2 product widgets
     And the second page's widget sits below the first page's widget
 
-  # Extra coverage with no TestOps case. A narrow window shrinks the columns
-  # instead of scrolling the board sideways.
+  # Extra coverage with no TestOps case. A window narrower than the board keeps
+  # the board at its minimum width and scrolls it sideways.
   @narrow-window
-  Scenario: The dashboard columns fill a narrow window
+  Scenario: The dashboard scrolls sideways in a narrow window
     When the user shrinks the window
-    Then the dashboard columns fill the grid width
-    And every dashboard card fits the grid width
+    Then the dashboard columns keep the board minimum width
+    And the dashboard grid scrolls sideways
 
   # Extra coverage with no TestOps case. Four stacked pages of one 4-row widget
   # each make a board twice the rows the visible height holds.
@@ -64,7 +64,7 @@ Feature: Dashboard
     And the user searches the Add Widget catalog for "Chat"
     Then the Add Widget catalog lists a matching entry "Chat"
     When the user searches the Add Widget catalog for "zzzqqxno"
-    Then the Add Widget catalog shows no results
+    Then the Add Widget catalog lists nothing
 
   # @skip: blocked by the deployment, not by the app — see the note in
   # `products/product-actions.feature` (no widget-capable product is published on

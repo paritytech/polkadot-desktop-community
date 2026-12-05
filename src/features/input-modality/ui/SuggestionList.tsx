@@ -30,7 +30,7 @@ const HighlightMatch = ({ text, query }: { text: string; query: string }) => {
   return (
     <>
       {text.slice(0, idx)}
-      <span className="font-semibold text-fg-primary">{text.slice(idx, idx + query.length)}</span>
+      <span className="font-semibold text-chrome-text">{text.slice(idx, idx + query.length)}</span>
       {text.slice(idx + query.length)}
     </>
   );
@@ -79,22 +79,22 @@ export const ProductItem = ({
       style={{ animationDelay: staggerDelay(index) }}
       className={cnTw(
         'animate-spotlight-row-in group flex h-control w-full cursor-pointer items-center gap-1.5 rounded-2xl px-2 text-sm transition-[background-color,transform] active:scale-[0.99]',
-        isActive ? 'bg-bg-selection-container-hover' : 'hover:bg-bg-selection-container-hover',
+        isActive ? 'bg-chrome-row-hover' : 'hover:bg-chrome-row-hover',
       )}
       onMouseDown={preventBlur}
       onClick={() => onSelect(product)}
       onKeyDown={handleKeyDown}
     >
-      <div className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded text-fg-secondary">
+      <div className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded text-chrome-muted">
         <ProductIcon icon={product.icon} className="size-5 rounded" />
       </div>
-      <span className="shrink-0 font-medium text-fg-primary">
+      <span className="shrink-0 font-medium text-chrome-text">
         <HighlightMatch text={displayName} query={query} />
       </span>
-      <span aria-hidden className="shrink-0 font-medium text-fg-primary">
+      <span aria-hidden className="shrink-0 font-medium text-chrome-text">
         {t('feature.inputModality.suggestionSeparator')}
       </span>
-      <span className="min-w-0 flex-1 truncate font-medium text-fg-secondary">
+      <span className="min-w-0 flex-1 truncate font-medium text-chrome-muted">
         <HighlightMatch text={product.baseName} query={query} />
       </span>
       {onRemove && (
@@ -115,7 +115,7 @@ export const ProductItem = ({
 
 export const SectionHeader = ({ label, action }: { label: string; action?: ReactNode }) => (
   <div className="flex h-6 items-center gap-2 ps-2">
-    <span className="flex-1 text-xs font-medium text-fg-secondary">{label}</span>
+    <span className="flex-1 text-xs font-medium text-chrome-muted">{label}</span>
     {action}
   </div>
 );

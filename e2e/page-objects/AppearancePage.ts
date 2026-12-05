@@ -16,8 +16,9 @@ import { DashboardPage } from './DashboardPage';
  *
  * Applied-state signals (what the app actually renders, beyond aria-checked / aria-pressed):
  *  - dark/light: `ThemeSyncer` toggles the `dark` class on <html> and mirrors the mode into `color-scheme`;
- *  - theme palette: `ThemeNameSyncer` writes `data-theme` on <html>, and `chrome.css` gives each palette its own
- *    `--chrome-top`; assertions check that the computed value changes.
+ *  - theme palette: `ThemeNameSyncer` writes `data-theme` on <html>, `designSystem.css` gives each palette its own
+ *    layer-1 colours, and `chrome.css` derives `--chrome-top` from them, so its computed value changes with the
+ *    palette; assertions check that it changes.
  */
 export class AppearancePage {
   constructor(private readonly page: Page) {}

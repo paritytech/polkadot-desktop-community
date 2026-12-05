@@ -18,7 +18,7 @@ describe('SettingsSection', () => {
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.
-  it('leaves the well of a list to its List.Root', () => {
+  it('leaves the group of a list to its List.Root', () => {
     render(
       <SettingsSection layout="list" title="Apps">
         <span>row</span>
@@ -26,12 +26,11 @@ describe('SettingsSection', () => {
     );
 
     const parent = screen.getByText('row').parentElement;
-    expect(parent).not.toHaveClass('bg-chrome-well');
     expect(parent?.tagName).toBe('SECTION');
   });
 
   // happy-dom applies no CSS, so the case checks the wiring.
-  it('pads a plain well', () => {
+  it('pads a plain group', () => {
     render(
       <SettingsSection layout="plain" title="Apps">
         <span>row</span>

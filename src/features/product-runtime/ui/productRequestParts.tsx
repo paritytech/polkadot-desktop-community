@@ -27,7 +27,7 @@ const txArgumentsJsonTheme: CSSProperties = {
   '--w-rjv-font-family': 'inherit',
   '--w-rjv-color': 'currentColor',
   '--w-rjv-background-color': 'transparent',
-  '--w-rjv-line-color': 'var(--color-stroke-secondary)',
+  '--w-rjv-line-color': 'var(--chrome-ring)',
   '--w-rjv-arrow-color': 'currentColor',
   '--w-rjv-info-color': 'currentColor',
   '--w-rjv-key-string': '#728806',
@@ -101,27 +101,29 @@ export const TxArgumentsJson = memo(({ value }: { value: unknown }) => {
 TxArgumentsJson.displayName = 'TxArgumentsJson';
 
 /** The muted supporting line under a card or above a footer. */
-export const RequestHint = memo(({ children }: PropsWithChildren) => <p className="text-sm text-fg-secondary">{children}</p>);
+export const RequestHint = memo(({ children }: PropsWithChildren) => <p className="text-sm text-chrome-muted">{children}</p>);
 
 RequestHint.displayName = 'RequestHint';
 
 /** The bordered card a request's summary sits in. */
 export const RequestSummaryCard = memo(({ children }: PropsWithChildren) => (
-  <div className="flex flex-col gap-2 rounded-lg border border-stroke-secondary bg-chrome-surface p-3 shadow-sm">{children}</div>
+  <div className="flex flex-col gap-2 rounded-lg border border-chrome-line bg-chrome-group p-3 shadow-chrome-card">
+    {children}
+  </div>
 ));
 
 RequestSummaryCard.displayName = 'RequestSummaryCard';
 
 /** The muted block that holds bytes: call data, a message, a transcript. */
 export const RequestCodeBlock = memo(({ children }: PropsWithChildren) => (
-  <div className="min-h-9 rounded-lg border border-stroke-primary bg-chrome-surface-nested p-3">{children}</div>
+  <div className="min-h-9 rounded-lg border border-chrome-line bg-chrome-surface-nested p-3">{children}</div>
 ));
 
 RequestCodeBlock.displayName = 'RequestCodeBlock';
 
 /** One line of monospace detail. `wrap` for values that must break rather than scroll. */
 export const RequestMonoLine = memo(({ wrap = false, children }: PropsWithChildren<{ wrap?: boolean }>) => (
-  <div className={cnTw('font-mono text-xs text-fg-primary', wrap ? 'break-all' : 'overflow-x-auto whitespace-nowrap')}>
+  <div className={cnTw('font-mono text-xs text-chrome-text', wrap ? 'break-all' : 'overflow-x-auto whitespace-nowrap')}>
     {children}
   </div>
 ));
@@ -132,7 +134,7 @@ RequestMonoLine.displayName = 'RequestMonoLine';
 export const RequestTranscriptRow = memo(({ label, value }: { label: string; value: string }) => (
   <RequestMonoLine>
     <span className="flex gap-2">
-      <span className="shrink-0 text-fg-secondary">{label}</span>
+      <span className="shrink-0 text-chrome-muted">{label}</span>
       <span className="min-w-0 break-all">{value}</span>
     </span>
   </RequestMonoLine>
@@ -217,13 +219,13 @@ export const RequestAccountDetailsSection = memo(({ label, address, failed = fal
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-base text-fg-secondary">{label}</span>
+        <span className="text-base text-chrome-muted">{label}</span>
         <CopyButton value={address ?? ''} label={t('feature.browser.copyAccountAddress')} disabled={address == null} />
       </div>
       <RequestCodeBlock>
         <RequestMonoLine>
           {address ?? (
-            <span className={failed ? 'text-fg-error' : 'text-fg-secondary'}>
+            <span className={failed ? 'text-chrome-err-text' : 'text-chrome-muted'}>
               {failed ? t('feature.browser.accountAddressUnavailable') : t('common.status.loading')}
             </span>
           )}
@@ -238,8 +240,8 @@ RequestAccountDetailsSection.displayName = 'RequestAccountDetailsSection';
 /** A labelled row in the summary card: label left, value right, value truncated. */
 export const RequestSummaryRow = memo(({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) => (
   <div className="flex items-start justify-between gap-3" data-testid={testId}>
-    <span className="text-base text-fg-secondary">{label}</span>
-    <span className="max-w-[65%] truncate text-end text-base text-fg-primary">{value}</span>
+    <span className="text-base text-chrome-muted">{label}</span>
+    <span className="max-w-[65%] truncate text-end text-base text-chrome-text">{value}</span>
   </div>
 ));
 
@@ -250,10 +252,10 @@ export const RequestSummaryNote = memo(
   ({ tone, children, testId }: PropsWithChildren<{ tone: 'info' | 'warning'; testId?: string }>) => (
     <>
       <div className="flex items-center gap-2" data-testid={testId}>
-        <InfoIcon className={cnTw('size-4 shrink-0', tone === 'warning' ? 'text-fg-warning' : 'text-fg-secondary')} />
+        <InfoIcon className={cnTw('size-4 shrink-0', tone === 'warning' ? 'text-chrome-warn' : 'text-chrome-muted')} />
         <RequestHint>{children}</RequestHint>
       </div>
-      <div className="border-t border-stroke-primary" role="separator" />
+      <div className="border-t border-chrome-line" role="separator" />
     </>
   ),
 );
@@ -274,7 +276,7 @@ export const RequestContextNote = memo(({ context }: { context: string }) => {
   const { t } = useTranslation();
 
   return (
-    <p className="flex gap-1 text-sm font-normal text-fg-secondary">
+    <p className="flex gap-1 text-sm font-normal text-chrome-muted">
       <span>{t('widget.productContainerBinding.aliasPermission.requestedContext')}</span>
       <span className="min-w-0 truncate">{context}</span>
     </p>
@@ -285,9 +287,9 @@ RequestContextNote.displayName = 'RequestContextNote';
 
 /** The standalone warning banner the permission requests end with. */
 export const RequestWarningBanner = memo(({ children }: PropsWithChildren) => (
-  <div className="flex w-full items-start gap-2 rounded-lg border border-stroke-primary bg-bg-status-warning/10 p-3">
-    <TriangleExclamationPointIcon className="mt-0.5 size-5 shrink-0 text-fg-warning" />
-    <p className="text-sm font-medium text-fg-primary">{children}</p>
+  <div className="flex w-full items-start gap-2 rounded-lg border border-chrome-line bg-chrome-warn-tint p-3">
+    <TriangleExclamationPointIcon className="mt-0.5 size-5 shrink-0 text-chrome-warn" />
+    <p className="text-sm font-medium text-chrome-text">{children}</p>
   </div>
 ));
 
@@ -309,7 +311,7 @@ export const RequestDetailSection = memo(
   }>) => (
     <section className="flex flex-col gap-3" data-testid={testId}>
       <div className="flex items-center justify-between gap-3">
-        <span className="text-base text-fg-secondary">{label}</span>
+        <span className="text-base text-chrome-muted">{label}</span>
         <CopyButton value={copyValue} label={copyLabel} />
       </div>
       <RequestCodeBlock>{children}</RequestCodeBlock>

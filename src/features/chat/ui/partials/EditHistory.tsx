@@ -43,11 +43,11 @@ export const EditHistory = ({ isOpen, originalText, entries, onClose }: EditHist
 };
 
 const VersionLabel = ({ children }: { children: string }) => (
-  <span className="px-3 py-1 text-center text-xs font-medium text-fg-secondary">{children}</span>
+  <span className="px-3 py-1 text-center text-xs font-medium text-chrome-muted">{children}</span>
 );
 
 const VersionBubble = ({ text }: { text: string }) => (
-  <div className="w-fit max-w-full self-center rounded-2xl bg-chrome-surface-inverted px-3 pt-2 pb-3 text-base whitespace-pre-line text-fg-primary-inverted">
+  <div className="w-fit max-w-full self-center rounded-2xl bg-chrome-surface-inverted px-3 pt-2 pb-3 text-base whitespace-pre-line text-chrome-on-inverted">
     {text}
   </div>
 );
