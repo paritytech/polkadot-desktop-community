@@ -32,34 +32,38 @@ export class TestProductPage {
   }
 
   /**
-   * Find the webview page among existing windows.
-   * The webview page is any window that is NOT the main app window.
+   * Whether a window is this product's own app webview. Every webview is its own window, a
+   * dashboard widget's included, so "not the main window" is not enough: a fresh dashboard's
+   * widget would pass for the product. An executable is served from `polkadot://<identifier>`,
+   * and an app's identifier is `app.<name>`, or `<name>` for a product with no manifest.
    */
-  private findWebviewPage(): Page | null {
-    const windows = this.app.windows();
-    return windows.find(w => w !== this.page && !w.isClosed()) ?? null;
+  private isProductPage(w: Page, productName: string): boolean {
+    if (w === this.page || w.isClosed()) return false;
+    const host = URL.parse(w.url())?.hostname;
+
+    return host === productName || host === `app.${productName}`;
   }
 
   /**
    * Navigate to a test product by entering its dotNS name in the address bar,
-   * then wait for the webview page to appear.
-   * If the webview is already open, reuses it.
+   * then wait for its webview page to appear.
+   * If the product's webview is already open, reuses it.
    */
   async navigateTo(productName: string) {
     this.lastProductName = productName;
-    // Check if webview already exists (e.g. from a previous test in Background)
-    const existingWebview = this.findWebviewPage();
+    const isProduct = (w: Page) => this.isProductPage(w, productName);
+
+    const existingWebview = this.app.windows().find(isProduct);
     if (existingWebview) {
       this.webviewPage = existingWebview;
       return;
     }
 
-    const windowPromise = this.app.waitForEvent('window', { timeout: LONG_TIMEOUT });
-
     await this.addressBar.submit(productName);
 
-    // The webview spawns a new window — wait for it
-    this.webviewPage = await windowPromise;
+    // Poll for the product's own page: a widget's webview opens a window too, so the next
+    // `window` event is not necessarily the product.
+    this.webviewPage = await this.pollForCandidateWindow(isProduct, LONG_TIMEOUT);
     await this.webviewPage.waitForLoadState('domcontentloaded');
   }
 
@@ -165,7 +169,9 @@ export class TestProductPage {
    */
   async reloadProduct() {
     const oldWebview = this.webviewPage;
-    const isCandidate = (w: Page) => w !== this.page && w !== oldWebview && !w.isClosed();
+    const productName = this.lastProductName;
+    if (!productName) throw new Error('reloadProduct: no product opened. Call navigateTo() first.');
+    const isCandidate = (w: Page) => w !== oldWebview && this.isProductPage(w, productName);
 
     const refreshButton = this.page.getByTestId(TEST_IDS.browserRefreshButton);
     await expect(refreshButton).toBeAttached({ timeout: DEFAULT_TIMEOUT });
