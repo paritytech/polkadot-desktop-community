@@ -10,6 +10,7 @@ import { truapiRuntime, turnServerUseCase } from '@/aggregates/truapi-runtime';
 
 import { sessionIdentityUseCase } from './sessionIdentityUseCase';
 
+// `startDeviceSyncOnIdentity` hands `start` only the `UserIdentity`, so the device identity travels beside it.
 const sessionDevices = new WeakMap<UserIdentity, DeviceIdentity>();
 
 async function loadSessionIdentity(): Promise<UserIdentity | null> {
@@ -44,7 +45,7 @@ function sessionIdentity$(): Observable<UserIdentity | null> {
   );
 }
 
-async function resolveConsumerInfo(accountId: string): Promise<{ chatKey: Uint8Array; username: string } | null> {
+async function resolveConsumerInfo(accountId: string): ReturnType<DeviceSyncWiringDeps['resolveConsumerInfo']> {
   const identity = await consumerIdentityUseCase.getIdentity(accountId);
   if (!identity?.identifierKey) return null;
 

@@ -3,8 +3,8 @@
  *
  * `startDeviceSyncIfReady` is the one-shot start (feature flag + identity check
  * → orchestrator, or a no-op stop). `startDeviceSyncOnIdentity` drives it
- * reactively from `userIdentity$`, sequencing start/stop so a new core
- * session mid-session respawns the orchestrator without an app relaunch — and
+ * reactively from the caller's `identity$`, sequencing start/stop so a new core
+ * session respawns the orchestrator without an app relaunch — and
  * overlapping emissions never leave two orchestrators racing.
  */
 
@@ -40,8 +40,9 @@ export async function startDeviceSyncIfReady(deps: DeviceSyncWiringDeps): Promis
 
   // The orchestrator is peer-agnostic; tell the consumer-side status surface which
   // peer (the authorising PApp/mobile device) the UI should reflect.
-  setTrackedSyncPeer(toHex(deps.userIdentity.peerDeviceStatementAccountId));
-  console.info('[device-sync] starting, tracked peer=%s', toHex(deps.userIdentity.peerDeviceStatementAccountId));
+  const peerHex = toHex(deps.userIdentity.peerDeviceStatementAccountId);
+  setTrackedSyncPeer(peerHex);
+  console.info('[device-sync] starting, tracked peer=%s', peerHex);
 
   const { device, userIdentity, statementStore } = deps;
   const prover = createSlotAccountProver(device.statementAccountSeed);
@@ -85,7 +86,7 @@ export type DeviceSyncIdentityStart = (identity: UserIdentity, signal: AbortSign
  * Reactive device-sync lifecycle: (re)starts the orchestrator as the user
  * identity settles, always tearing the previous run down first.
  *
- * The bare `userIdentity$` subscription this replaces assigned its "stop
+ * A bare subscription to the identity stream this replaces assigned its "stop
  * previous" handle only AFTER the async start resolved (which awaits
  * `fetchInitialPeers` + staggered spawns), so an emission arriving mid-start
  * left the in-flight orchestrator running and spawned a second one. Each

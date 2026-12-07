@@ -161,11 +161,18 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
       subscribe: params.subscribeStatementTopic,
     });
 
-    const peerConn = createPeerConnection({
-      role,
-      dataChannelLabel: 'sync',
-      iceConfig,
-    });
+    // `createChannel` already subscribed to the statement topic, and only closing the channel unsubscribes.
+    let peerConn: ReturnType<typeof createPeerConnection>;
+    try {
+      peerConn = createPeerConnection({
+        role,
+        dataChannelLabel: 'sync',
+        iceConfig,
+      });
+    } catch (e) {
+      session.close();
+      throw e;
+    }
 
     // Restart recovery: on the FIRST spawn after process start, if a previous
     // attempt's offerId is persisted, the peer is told to dispose it so both

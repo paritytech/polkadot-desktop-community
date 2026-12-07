@@ -56,7 +56,7 @@ async function loadDeviceIdentity(): Promise<DeviceIdentity | null> {
   if (!keys) return null;
 
   // The canonical API reads the core's statement account secret and its wasm loads asynchronously. Every signer of
-  // that secret runs in the manager built from this identity, so awaiting here covers them all.
+  // that secret is built from this identity, so awaiting here covers them all.
   await ensureSubstrateSlotSr25519Ready();
 
   const statementAccountPublicKey = deviceIdentityService.deriveStatementAccountPublicKey(keys.statementKey);

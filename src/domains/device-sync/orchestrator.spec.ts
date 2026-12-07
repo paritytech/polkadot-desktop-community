@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 
 import { x25519 } from '@noble/curves/ed25519.js';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type IceConfigParams } from '@/shared/peer-channel';
@@ -626,7 +626,7 @@ describe('startDeviceSyncOrchestrator — respawn backoff', () => {
 
     expect(liveRtcCount).toBe(1);
     expect(lastRtcConfig?.iceServers).toHaveLength(1);
-    expect(warnSpy).toHaveBeenCalled();
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ICE configuration unavailable'), expect.anything(), 'boom');
     handle.stop();
   });
 
@@ -646,5 +646,29 @@ describe('startDeviceSyncOrchestrator — respawn backoff', () => {
     handle.stop();
     // A released slot is not in the set `stop` reports.
     expect(phaseSpy).not.toHaveBeenCalledWith(PEER_ID, 'inactive');
+  });
+
+  it('closes the channel it opened when the peer connection fails to build', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let openSubscriptions = 0;
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      subscribeStatementTopic: () =>
+        new Observable<{ topic: Uint8Array; data: Uint8Array; signer: Uint8Array }>(() => {
+          openSubscriptions++;
+
+          return () => {
+            openSubscriptions--;
+          };
+        }),
+      handshakeTimeoutMs: 40,
+      respawnBackoffMs: 30,
+    });
+    failRtcConstruction = true;
+
+    await vi.waitFor(() => expect(phaseSpy).toHaveBeenCalledWith(PEER_ID, 'error'));
+
+    expect(openSubscriptions).toBe(0);
+    handle.stop();
   });
 });

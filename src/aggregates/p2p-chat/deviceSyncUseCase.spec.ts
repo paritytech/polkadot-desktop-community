@@ -84,7 +84,9 @@ describe('deviceSyncUseCase.watchSession', () => {
   });
 
   it('does not start a second run when the session reports again', async () => {
-    vi.spyOn(sessionIdentityUseCase, 'loadUserIdentity').mockResolvedValue(USER);
+    vi.spyOn(sessionIdentityUseCase, 'loadUserIdentity')
+      .mockResolvedValueOnce(USER)
+      .mockResolvedValue({ ...USER });
     const loadDeviceIdentity = vi.spyOn(sessionIdentityUseCase, 'loadDeviceIdentity').mockResolvedValue(DEVICE);
     const { startRun } = startWatch();
 
