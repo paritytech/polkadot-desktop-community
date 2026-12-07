@@ -82,14 +82,6 @@ export function listAllP2PMessages(): Promise<ChatMessage[]> {
   return p2pChatDatabase.messages.toArray();
 }
 
-export function listRoomsChangedSince(timestamp: number): Promise<P2PRoom[]> {
-  return p2pChatDatabase.rooms.where('lastUpdate').above(timestamp).toArray();
-}
-
-export function listRequestsChangedSince(timestamp: number): Promise<P2PChatRequest[]> {
-  return p2pChatDatabase.requests.where('lastUpdate').above(timestamp).toArray();
-}
-
 // ── Blocking ────────────────────────────────────────────────────────────
 
 /**

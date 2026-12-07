@@ -12,7 +12,7 @@ import { useWidgetAddedToast } from './useWidgetAddedToast';
 import { type WidgetCardDefinition } from './widgetModalConstants';
 import { AddWidgetFavoritesButton, AddWidgetModalCard } from './widgetModalParts';
 
-export type AddWidgetModalNativePanelFavorites = {
+type AddWidgetModalNativePanelFavorites = {
   ids: ReadonlySet<string>;
   onAdd: (entry: AddableDashboardCard) => Promise<{ ok: boolean }>;
 };

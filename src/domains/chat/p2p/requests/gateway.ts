@@ -299,7 +299,7 @@ export type ValidatedRequestCancel = {
   identityProof: Uint8Array;
 };
 
-export type DecodedRequestStatement =
+type DecodedRequestStatement =
   { tag: 'request'; value: ValidatedRequest | ValidatedRequestV2 } | { tag: 'cancel'; value: ValidatedRequestCancel };
 
 export type IncomingRequestHandlers = {

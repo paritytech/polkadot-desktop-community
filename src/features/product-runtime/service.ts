@@ -152,7 +152,7 @@ function toRoomFooter(productId: string, footer: ChatRoomFooter): RoomFooter {
 }
 
 /** The call bytes and the chain they belong to, for the reviews that carry them. */
-export type CallSource = { callData: string; genesisHash: string };
+type CallSource = { callData: string; genesisHash: string };
 
 /** `my-product.dot//3` — how a product account is written wherever one is shown. */
 function formatProductAccount(account: ProductAccountId): string {
@@ -254,7 +254,7 @@ function stringifyCallArguments(value: unknown): string {
 }
 
 /** One requested grant, as a message key the dialog translates. */
-export type ResourceGrant = {
+type ResourceGrant = {
   key: string;
   values?: Record<string, string>;
 };

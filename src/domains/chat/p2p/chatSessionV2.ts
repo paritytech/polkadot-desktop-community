@@ -95,7 +95,7 @@ export type V2ChatPeerSessionParams = {
 };
 
 /** How a seen receipt ended: answered, superseded by a newer receipt, or not delivered. */
-export type SeenReceiptOutcome = 'delivered' | 'replaced' | 'failed';
+type SeenReceiptOutcome = 'delivered' | 'replaced' | 'failed';
 
 export type V2ChatPeerSession = {
   /**

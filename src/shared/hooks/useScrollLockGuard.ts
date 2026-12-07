@@ -46,7 +46,7 @@ const releaseBody = (body: HTMLElement): void => {
   body.style.removeProperty('--removed-body-scroll-bar-size');
 };
 
-export const installScrollLockGuard = () => {
+const installScrollLockGuard = () => {
   if (typeof document === 'undefined') return () => {};
 
   const body = document.body;

@@ -115,7 +115,7 @@ export const RequestSummaryCard = memo(({ children }: PropsWithChildren) => (
 RequestSummaryCard.displayName = 'RequestSummaryCard';
 
 /** The muted block that holds bytes: call data, a message, a transcript. */
-export const RequestCodeBlock = memo(({ children }: PropsWithChildren) => (
+const RequestCodeBlock = memo(({ children }: PropsWithChildren) => (
   <div className="min-h-9 rounded-lg border border-chrome-line bg-chrome-surface-nested p-3">{children}</div>
 ));
 
@@ -151,7 +151,7 @@ export const RequestTranscriptBlock = memo(({ children }: PropsWithChildren) => 
 
 RequestTranscriptBlock.displayName = 'RequestTranscriptBlock';
 
-export const getProductPresentation = (identifier: string, tld: string): { name: string; domain: string } => {
+const getProductPresentation = (identifier: string, tld: string): { name: string; domain: string } => {
   const domain = identifier;
   const lower = identifier.toLowerCase();
 

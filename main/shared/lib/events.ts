@@ -13,7 +13,7 @@ type Message<T> = {
   value: T;
 };
 
-export function createBridgeRequest<Params, Return>(key: string, handler: (value: Params) => Promise<Return>) {
+function createBridgeRequest<Params, Return>(key: string, handler: (value: Params) => Promise<Return>) {
   const callback = async (_: unknown, { requestId, value }: Message<Params>) => {
     const response = await handler(value);
     ipcRenderer.send(responseKey(key), { requestId, value: response } satisfies Message<Return>);

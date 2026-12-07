@@ -1,4 +1,4 @@
-export type AcceptorDevice = {
+type AcceptorDevice = {
   statementAccountId: Uint8Array;
   encryptionPublicKey: Uint8Array;
 };

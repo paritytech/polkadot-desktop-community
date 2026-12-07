@@ -52,7 +52,7 @@ const getHopClient = (endpoints: string[]): HopClient => {
   return cachedHopClient;
 };
 
-export type FileUploadInput = {
+type FileUploadInput = {
   file: File;
   meta: FileMeta;
   hopEndpoints: string[];

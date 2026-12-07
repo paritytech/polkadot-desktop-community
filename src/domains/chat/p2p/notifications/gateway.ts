@@ -16,7 +16,7 @@ import { pushNotificationService } from './service';
 
 type MessageContentType = CodecType<typeof MessageContent>;
 
-export type SendPushNotificationParams = {
+type SendPushNotificationParams = {
   deviceToken: string;
   peerPlatform: 'Android' | 'iOS' | undefined;
   sharedSecret: Uint8Array;

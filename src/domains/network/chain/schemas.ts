@@ -30,7 +30,7 @@ const remoteChainAssetSchema = v.looseObject({
   icon: v.optional(v.nullable(v.string())),
 });
 
-export const remoteChainSchema = v.looseObject({
+const remoteChainSchema = v.looseObject({
   chainId: v.pipe(v.string(), v.nonEmpty()),
   genesisHash: v.optional(v.string()),
   parentId: v.optional(v.nullable(v.string())),

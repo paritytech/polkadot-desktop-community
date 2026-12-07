@@ -7,7 +7,7 @@ import { createScheduler } from './scheduler';
 import { createNotificationStore } from './store';
 import { type NotificationActivatedEvent, type NotificationId, type QueueEntry, type ScheduleRequest } from './types';
 
-export const NOTIFICATION_ACTIVATED_CHANNEL = 'notifications:activated';
+const NOTIFICATION_ACTIVATED_CHANNEL = 'notifications:activated';
 const LEGACY_NOTIFICATION_CLICKED_CHANNEL = 'notification-clicked';
 
 export type SetupNotificationsDeps = {

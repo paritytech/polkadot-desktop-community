@@ -2,7 +2,7 @@ import { type Observable } from 'rxjs';
 
 import { type AccountId } from '@/domains/network';
 
-export type ProductPeer = {
+type ProductPeer = {
   type: 'product';
   productId: string;
   name: string;
@@ -24,18 +24,18 @@ export type P2PPeer = {
 
 export type MessagePeer = ProductPeer | UserPeer | P2PPeer;
 
-export type TextContent = {
+type TextContent = {
   type: 'text';
   text: string;
 };
 
-export type GeneralFileMeta = {
+type GeneralFileMeta = {
   type: 'general';
   mimeType: string;
   fileSize: number;
 };
 
-export type ImageFileMeta = {
+type ImageFileMeta = {
   type: 'image';
   mimeType: string;
   fileSize: number;
@@ -47,7 +47,7 @@ export type ImageFileMeta = {
   blurhash?: string;
 };
 
-export type VideoFileMeta = {
+type VideoFileMeta = {
   type: 'video';
   mimeType: string;
   fileSize: number;
@@ -77,36 +77,36 @@ export type RichTextContent = {
   attachments?: FileAttachment[];
 };
 
-export type CustomContent = {
+type CustomContent = {
   type: 'custom';
   messageType: string;
   payload: Uint8Array;
   alt?: string;
 };
 
-export type ReactionContent = {
+type ReactionContent = {
   type: 'reacted' | 'reactionRemoved';
   messageId: string;
   emoji: string;
 };
 
-export type ReplyContent = {
+type ReplyContent = {
   type: 'reply';
   messageId: string;
   content: MessageContent;
 };
 
-export type EditContent = {
+type EditContent = {
   type: 'edit';
   messageId: string;
   newContent: RichTextContent;
 };
 
-export type ContactAddedContent = {
+type ContactAddedContent = {
   type: 'contactAdded';
 };
 
-export type LeftChatContent = {
+type LeftChatContent = {
   type: 'leftChat';
 };
 
@@ -124,7 +124,7 @@ export type LeftChatContent = {
  * storage. `iOSVoIP` is never stored locally (CallKit-only; desktop can't use
  * it), so `platform` is the 2-variant `'Android' | 'iOS'`.
  */
-export type TokenContent = {
+type TokenContent = {
   type: 'token';
   token: string;
   platform: 'Android' | 'iOS';
@@ -143,7 +143,7 @@ export type TokenContent = {
  * `statementAccountId` and `encryptionPublicKey` are 0x-prefixed hex, matching
  * `Contact.Device.*` storage format.
  */
-export type DeviceChatAcceptedContent = {
+type DeviceChatAcceptedContent = {
   type: 'deviceChatAccepted';
   requestId: string;
   statementAccountId: string;
@@ -162,7 +162,7 @@ export type DeviceChatAcceptedContent = {
  * `statementAccountId` and `encryptionPublicKey` are 0x-prefixed hex, matching
  * `Contact.Device.*` storage format.
  */
-export type DeviceAddedContent = {
+type DeviceAddedContent = {
   type: 'deviceAdded';
   statementAccountId: string;
   encryptionPublicKey: string;
@@ -216,12 +216,12 @@ export type MessageContent =
   | TransferContent
   | CallSignalContent;
 
-export type OutgoingStatus = {
+type OutgoingStatus = {
   direction: 'outgoing';
   state: 'new' | 'sent' | 'delivered';
 };
 
-export type IncomingStatus = {
+type IncomingStatus = {
   direction: 'incoming';
   state: 'new' | 'seen';
 };

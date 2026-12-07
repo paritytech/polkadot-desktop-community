@@ -11,7 +11,7 @@ type RoomPane =
 
 export type ChatItemDensity = 'regular' | 'compact';
 
-export type MessageSegment =
+type MessageSegment =
   | { type: 'text'; text: string }
   | { type: 'product'; text: string; target: DotNsUrl }
   | { type: 'external'; text: string; href: string };

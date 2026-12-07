@@ -4,7 +4,7 @@ export type OnboardingStep = 'welcome' | 'modalities' | 'chat' | 'isolation' | '
 
 export type IntroInfoStep = Exclude<OnboardingStep, 'appearance' | 'signIn'>;
 
-export type PairingErrorKind = 'noFreeSlots' | 'generic';
+type PairingErrorKind = 'noFreeSlots' | 'generic';
 
 export type PairingCardState =
   | { kind: 'loading' }

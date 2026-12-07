@@ -1,1 +1,1 @@
-export { FAVORITES, FAVORITES_PATH } from '@/aggregates/browser-tabs';
+export { FAVORITES } from '@/aggregates/browser-tabs';

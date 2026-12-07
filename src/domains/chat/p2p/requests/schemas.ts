@@ -41,7 +41,7 @@ const PublicKeyCodec = Bytes(32); // X25519 public key (CHAT-RFC-0004)
 
 // ── Request content (versioned) ─────────────────────────────────────────
 
-export const RequestContentV1 = Struct({
+const RequestContentV1 = Struct({
   pushToken: Option(TokenContent),
   welcomeMessage: Option(RichTextContent),
 });
@@ -62,7 +62,7 @@ export const IdentityProofPayload = Struct({
 
 // `proof = kHash(K(A,B), SCALE(IdentityProofPayload))` — 32-byte blake2b-256
 // output. Replaces the v0.1 sr25519 `signature` field.
-export const IdentityProof = Struct({
+const IdentityProof = Struct({
   identityAccountId: AccountIdCodec,
   proof: Bytes(32),
 });
@@ -101,7 +101,7 @@ const RequestMessage = Struct({
 
 // ── Proof ───────────────────────────────────────────────────────────────
 
-export const StatementProofCodec = Enum({
+const StatementProofCodec = Enum({
   sr25519: Struct({ signature: Bytes(64), signer: Bytes(32) }),
   ed25519: Struct({ signature: Bytes(64), signer: Bytes(32) }),
 });

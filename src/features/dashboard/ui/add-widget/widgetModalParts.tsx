@@ -37,7 +37,7 @@ const PREVIEW_BLOCK_HEIGHT: Record<WidgetSizeIconVariant, number> = {
   large: 112,
 };
 
-export const WidgetCardPreview = ({ variant }: { variant: Nullable<WidgetSizeIconVariant> }) => {
+const WidgetCardPreview = ({ variant }: { variant: Nullable<WidgetSizeIconVariant> }) => {
   return (
     <div className="flex h-full w-full rounded-sm bg-chrome-surface-nested p-2">
       <svg viewBox="0 0 232 142" className="h-full w-full" aria-hidden focusable="false">

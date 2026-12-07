@@ -11,7 +11,7 @@ type AppDescriptor = Descriptors[keyof Descriptors];
 
 export type ChainApi = TypedApi<AppDescriptor, false>;
 
-export type ChainStaticApi = Awaited<ReturnType<ChainApi['getStaticApis']>>;
+type ChainStaticApi = Awaited<ReturnType<ChainApi['getStaticApis']>>;
 
 export type TypedClient = {
   client: PolkadotClient;

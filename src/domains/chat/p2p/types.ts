@@ -1,6 +1,3 @@
-import { type MessageContent as MessageContentCodec } from '@novasamatech/host-chat/codec/message';
-import { type CodecType } from 'scale-ts';
-
 import { type MessageContent } from '../session/types';
 
 // P2P chat uses SS58 strings for peer identification (matching polkadot-web),
@@ -16,8 +13,6 @@ export type P2PPeer = {
 // the schema is the source of truth; re-exported here so module-internal
 // consumers keep importing entity types from `types.ts`.
 export type { P2PChatRequest, P2PRoom } from './schemas';
-
-export type MessageContentCodecType = CodecType<typeof MessageContentCodec>;
 
 export type P2PChatManager = {
   readonly isReady: boolean;
