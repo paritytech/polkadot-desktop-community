@@ -1,4 +1,4 @@
-import { type PropsWithChildren, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { type PropsWithChildren } from 'react';
 
 import { Dialog } from '@/shared/components';
 
@@ -11,9 +11,7 @@ import { Dialog } from '@/shared/components';
  * the enter animation and drops focus, which reads as a flash between two different
  * modals.
  *
- * So: no request modal renders its own `Dialog`. A step that needs different dismissal
- * semantics registers them with `useDismissOverride` rather than wrapping itself in
- * another dialog.
+ * So: no request modal renders its own `Dialog`.
  *
  * Every step renders exactly one `Dialog.Title`, inside a `SurfaceHeader.Root`.
  *
@@ -22,52 +20,10 @@ import { Dialog } from '@/shared/components';
  * left is the shell for any request a product makes of the user.
  */
 
-type ProductRequestDialogContextValue = {
-  /** Lets the active step replace what Esc / the X button / an outside click do. */
-  setDismissOverride: (handler: VoidFunction | null) => void;
-};
-
-const ProductRequestDialogContext = createContext<ProductRequestDialogContextValue | null>(null);
-
-function useProductRequestDialogContext(component: string): ProductRequestDialogContextValue {
-  const context = useContext(ProductRequestDialogContext);
-  if (!context) {
-    throw new Error(`ProductRequestDialog.${component} must be rendered inside ProductRequestDialog.Root`);
-  }
-
-  return context;
-}
-
-/**
- * Replace the dialog's dismissal behaviour for as long as the calling step is mounted.
- * Restores the `Root`-level handler on unmount. Takes the setter rather than reading
- * context itself so the caller can take context on its FIRST line — a step rendered
- * outside `Root` should report that, not an intl error.
- */
-export function useDismissOverride(
-  setDismissOverride: ProductRequestDialogContextValue['setDismissOverride'],
-  handler: VoidFunction,
-) {
-  const handlerRef = useRef(handler);
-  handlerRef.current = handler;
-
-  useEffect(() => {
-    // Double arrow, deliberately: `setDismissOverride` is a state setter, so a bare
-    // `() => handlerRef.current()` would be treated as a functional updater and INVOKED
-    // on mount — denying the request the moment this step appears. The outer arrow
-    // returns the handler; it does not call it.
-    setDismissOverride(() => () => handlerRef.current());
-
-    return () => setDismissOverride(null);
-  }, [setDismissOverride]);
-}
-
-export { useProductRequestDialogContext };
-
 type RootProps = PropsWithChildren<{
   /**
-   * Esc / X, unless the active step overrides it. Dismissing never approves; the caller
-   * decides whether it is a denial or no answer at all.
+   * Esc / X. Dismissing never approves; the caller decides whether it is a denial or no
+   * answer at all.
    */
   onDismiss: VoidFunction;
   /** `tall` for the review layouts that scroll; `content` for a single-question prompt. */
@@ -77,13 +33,9 @@ type RootProps = PropsWithChildren<{
 // Always open: a request renders `Root` only while it wants the dialog up, and closes it
 // by unmounting. There is no `open={false}` state to model.
 const Root = ({ onDismiss, height = 'tall', children }: RootProps) => {
-  const [dismissOverride, setDismissOverride] = useState<VoidFunction | null>(null);
-
-  const context = useMemo<ProductRequestDialogContextValue>(() => ({ setDismissOverride }), []);
-
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
-      (dismissOverride ?? onDismiss)();
+      onDismiss();
     }
   };
 
@@ -94,7 +46,7 @@ const Root = ({ onDismiss, height = 'tall', children }: RootProps) => {
         onOpenAutoFocus={event => event.preventDefault()}
         onInteractOutside={event => event.preventDefault()}
       >
-        <ProductRequestDialogContext.Provider value={context}>{children}</ProductRequestDialogContext.Provider>
+        {children}
       </Dialog.Content>
     </Dialog.Root>
   );

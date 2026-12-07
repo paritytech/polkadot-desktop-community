@@ -3,7 +3,7 @@ import { type Chain, type GenesisHash } from '@/domains/network';
 // What the active environment uses a network for. Derived from the environment's
 // role assignment (`VITE_ENVIRONMENTS.roles` resolved through Remote Config) —
 // there is no per-chain field carrying this.
-export type ChainRole = 'identity' | 'apps' | 'transactions';
+type ChainRole = 'identity' | 'apps' | 'transactions';
 
 type EnvironmentRoles = {
   peopleChain: Chain;

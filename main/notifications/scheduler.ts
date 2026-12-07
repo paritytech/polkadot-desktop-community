@@ -12,7 +12,7 @@ export type Scheduler = {
   dispose(): void;
 };
 
-export type TimerHandle = ReturnType<typeof setTimeout>;
+type TimerHandle = ReturnType<typeof setTimeout>;
 
 export type SchedulerDeps = {
   // Indirection so tests can drive time. Defaults to global setTimeout/clearTimeout.

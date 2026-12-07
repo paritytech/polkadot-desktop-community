@@ -3,7 +3,7 @@
  * these are storage / runtime types.
  */
 
-export type KnownUserDeviceStatus = 'active' | 'removed';
+type KnownUserDeviceStatus = 'active' | 'removed';
 
 export type KnownUserDevice = {
   statementAccountId: string; // hex

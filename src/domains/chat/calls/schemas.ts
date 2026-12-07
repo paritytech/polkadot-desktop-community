@@ -19,14 +19,14 @@ import * as v from 'valibot';
 const bytes = v.custom<Uint8Array>(value => value instanceof Uint8Array);
 const purpose = v.picklist(['audio', 'video']);
 
-export const WindowToMainMessageSchema = v.variant('kind', [
+const WindowToMainMessageSchema = v.variant('kind', [
   v.object({ kind: v.literal('publishOffer'), offerId: v.string(), purpose, sdp: bytes }),
   v.object({ kind: v.literal('publishAnswer'), offerId: v.string(), sdp: bytes }),
   v.object({ kind: v.literal('publishCandidates'), offerId: v.string(), candidates: bytes }),
   v.object({ kind: v.literal('publishClosed'), offerId: v.string() }),
 ]);
 
-export const MainToWindowMessageSchema = v.variant('kind', [
+const MainToWindowMessageSchema = v.variant('kind', [
   v.object({
     kind: v.literal('provideIncomingCall'),
     offerId: v.string(),

@@ -31,7 +31,7 @@ function dirname(id: ModuleId): string {
 }
 
 // POSIX-style path join with `.`/`..` collapsing. Bare specifiers pass through.
-export const defaultResolve: DefaultResolve = (specifier, importer) => {
+const defaultResolve: DefaultResolve = (specifier, importer) => {
   const isRelative = specifier.startsWith('./') || specifier.startsWith('../');
   if (!isRelative || importer == null) return specifier;
 

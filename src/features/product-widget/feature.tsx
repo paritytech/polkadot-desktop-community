@@ -15,7 +15,7 @@ import { ProductIcon } from '@/widgets/ProductIcon';
 import { ProductShortcutCard } from './ui/ProductShortcutCard';
 import { ProductWidgetBody } from './ui/ProductWidgetBody';
 
-export const PRODUCT_WIDGET_KIND = 'product:widget';
+const PRODUCT_WIDGET_KIND = 'product:widget';
 
 export const productWidgetFeature = createFeature({
   name: 'product/widget',

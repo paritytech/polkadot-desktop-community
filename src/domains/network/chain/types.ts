@@ -6,7 +6,7 @@ import { type chainAssetId, type genesisHash, type localAssetId } from './schema
 
 export type LocalAssetId = InferOutput<typeof localAssetId>;
 export type ChainAssetId = InferOutput<typeof chainAssetId>;
-export type AssetType = 'native' | 'orml' | 'statemine';
+type AssetType = 'native' | 'orml' | 'statemine';
 
 export type Asset = {
   name: string;
@@ -23,14 +23,14 @@ export type Asset = {
   };
 };
 
-export type StakingType = 'relaychain';
+type StakingType = 'relaychain';
 
-export type StatemineExtras = {
+type StatemineExtras = {
   assetId: ChainAssetId;
   palletName?: string;
 };
 
-export type OrmlExtras = {
+type OrmlExtras = {
   currencyIdScale: ChainAssetId;
   currencyIdType: string;
   existentialDeposit: string;
@@ -70,7 +70,7 @@ export type Chain = {
   additional?: ChainAdditional;
 };
 
-export type ChainAdditional = {
+type ChainAdditional = {
   identityChain: GenesisHash;
   timelineChain: GenesisHash;
 
@@ -80,12 +80,12 @@ export type ChainAdditional = {
 
 export type ChainOptions = 'testnet' | 'governance' | 'multisig' | 'regular_proxy' | 'pure_proxy' | 'ethereum_based';
 
-export type RpcNode = {
+type RpcNode = {
   url: string;
   name: string;
 };
 
-export type Explorer = {
+type Explorer = {
   name: string;
   extrinsic?: string;
   account?: string;

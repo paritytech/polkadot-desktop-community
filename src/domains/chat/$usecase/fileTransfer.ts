@@ -2,7 +2,7 @@ import { environmentUseCase } from '@/domains/application';
 import { fileTransferGateway } from '../p2p/file-transfer/gateway';
 import { type FileAttachment, type FileMeta } from '../session/types';
 
-export type UploadChatFileInput = {
+type UploadChatFileInput = {
   file: File;
   meta: FileMeta;
   onProgress?: (sent: number, total: number) => void;

@@ -1,6 +1,6 @@
 import { type HealthSignal } from '../types';
 
-export type MetricsAttachInput = {
+type MetricsAttachInput = {
   webContentsId: number;
   webContents: { getOSProcessId: () => number; isDestroyed: () => boolean };
   visible: boolean;

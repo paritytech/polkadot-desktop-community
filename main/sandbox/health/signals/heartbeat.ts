@@ -2,7 +2,7 @@ import { type WebContents } from 'electron';
 
 import { type HealthSignal } from '../types';
 
-export type HeartbeatAttachInput = {
+type HeartbeatAttachInput = {
   webContentsId: number;
   webContents: WebContents;
   productId: string | null;

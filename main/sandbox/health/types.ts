@@ -13,8 +13,8 @@ export type HealthReason =
 
 // Per-source verdict for a single sampling event. The state machine combines
 // per-source counters; see stateMachine.ts.
-export type SignalSource = 'heartbeat' | 'metrics' | 'native';
-export type SignalVerdict = 'good' | 'degrade' | 'unresponsive' | 'crashed' | 'responsive';
+type SignalSource = 'heartbeat' | 'metrics' | 'native';
+type SignalVerdict = 'good' | 'degrade' | 'unresponsive' | 'crashed' | 'responsive';
 
 export type HealthSignal = {
   source: SignalSource;
