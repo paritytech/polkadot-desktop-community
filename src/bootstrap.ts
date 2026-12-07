@@ -164,7 +164,6 @@ const runBootstrap = async (): Promise<BootstrapOutcome> => {
     console.error('[bootstrap] network monitor did not start', error);
   });
 
-  // Device sync and the session teardown run in Electron only.
   if (isElectron()) {
     // The watch lives as long as the renderer.
     deviceSyncUseCase.watchSession();

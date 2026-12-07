@@ -18,12 +18,27 @@ import { startDeviceSyncIfReady, startDeviceSyncOnIdentity } from './wiring';
 
 beforeAll(ensureSubstrateSlotSr25519Ready);
 
-// Minimal UserIdentity whose identifying byte fields derive from `seed`, so two
-// calls with the same seed produce content-equal (but reference-distinct)
-// objects — modelling the hydrate+pair double-emit of the SAME identity.
-function makeIdentity(seed: number): UserIdentity {
-  const bytes = (tag: number) => new Uint8Array([seed, tag, 0, 0]);
+type Pair = { userIdentity: UserIdentity; device: DeviceIdentity };
 
+// Minimal identity pair whose identifying byte fields derive from `seed`, so two
+// calls with the same seed produce content-equal (but reference-distinct)
+// objects — modelling the core reporting the SAME session again.
+function makeIdentity(seed: number, deviceSeed = 1): Pair {
+  const bytes = (tag: number) => new Uint8Array([seed, tag, 0, 0]);
+  const deviceBytes = (tag: number) => new Uint8Array([deviceSeed, tag, 0, 0]);
+
+  return {
+    userIdentity: makeUserIdentity(bytes),
+    device: {
+      statementAccountSeed: deviceBytes(1),
+      statementAccountPublicKey: deviceBytes(2),
+      encryptionPrivateKey: deviceBytes(3),
+      encryptionPublicKey: deviceBytes(4),
+    },
+  };
+}
+
+function makeUserIdentity(bytes: (tag: number) => Uint8Array): UserIdentity {
   return {
     identityChatPublicKey: bytes(1),
     identityChatPrivateKey: bytes(2),
@@ -45,7 +60,7 @@ function deferredStart() {
   const promise = new Promise<void>(r => {
     resolve = r;
   });
-  const start = vi.fn(async (_identity: UserIdentity, abortSignal: AbortSignal) => {
+  const start = vi.fn(async (_identity: Pair, abortSignal: AbortSignal) => {
     signal = abortSignal;
     await promise;
     return stop;
@@ -55,8 +70,8 @@ function deferredStart() {
 }
 
 describe('startDeviceSyncOnIdentity', () => {
-  it('starts once when the SAME identity is emitted twice (hydrate + pair)', async () => {
-    const identity$ = new Subject<UserIdentity | null>();
+  it('starts once when the SAME identity is emitted twice', async () => {
+    const identity$ = new Subject<Pair | null>();
     const start = vi.fn(async () => vi.fn());
 
     startDeviceSyncOnIdentity({ identity$, start });
@@ -68,12 +83,25 @@ describe('startDeviceSyncOnIdentity', () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
+  it('starts a second run when the device statement key changes under the same user identity', async () => {
+    const identity$ = new Subject<Pair | null>();
+    const start = vi.fn(async () => vi.fn());
+
+    startDeviceSyncOnIdentity({ identity$, start });
+
+    identity$.next(makeIdentity(1, 1));
+    identity$.next(makeIdentity(1, 2));
+    await Promise.resolve();
+
+    expect(start).toHaveBeenCalledTimes(2);
+  });
+
   it('aborts an in-flight start the moment a newer identity supersedes it', async () => {
-    const identity$ = new Subject<UserIdentity | null>();
+    const identity$ = new Subject<Pair | null>();
     const first = deferredStart();
     const second = deferredStart();
     const start = vi
-      .fn<(identity: UserIdentity, signal: AbortSignal) => Promise<() => void>>()
+      .fn<(identity: Pair, signal: AbortSignal) => Promise<() => void>>()
       .mockImplementationOnce(first.start)
       .mockImplementationOnce(second.start);
 
@@ -103,7 +131,7 @@ describe('startDeviceSyncOnIdentity', () => {
   });
 
   it('stops the orchestrator when identity clears to null', async () => {
-    const identity$ = new Subject<UserIdentity | null>();
+    const identity$ = new Subject<Pair | null>();
     const { start, stop, resolve } = deferredStart();
 
     startDeviceSyncOnIdentity({ identity$, start });
@@ -167,7 +195,7 @@ function makeDevice(): DeviceIdentity {
 }
 
 function makePairedIdentity(peerDeviceStatementAccountId: Uint8Array): UserIdentity {
-  return { ...makeIdentity(1), peerDeviceStatementAccountId, peerDeviceEncPubKey: PEER_ENC_PUB };
+  return { ...makeIdentity(1).userIdentity, peerDeviceStatementAccountId, peerDeviceEncPubKey: PEER_ENC_PUB };
 }
 
 describe('startDeviceSyncIfReady', () => {

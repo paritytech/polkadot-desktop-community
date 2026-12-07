@@ -33,7 +33,7 @@ export type DeviceSyncOrchestratorParams = {
   subscribeStatementTopic: DeviceSessionDeps['subscribe'];
   postStatement: (topic: Uint8Array, data: Uint8Array, channel: Uint8Array) => Promise<void>;
   resolveConsumerInfo: ConsumerInfoLookup;
-  /** SS58 of the device statement account (= `session.localAccount.accountId` for V2 sessions).
+  /** SS58 of the device statement account.
    * Written into `P2PRoom.userId` so the synced room is found by the chat-list hook,
    * which queries rooms by this same SS58. */
   ownUserId: string;

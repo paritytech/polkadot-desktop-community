@@ -147,7 +147,7 @@ describe('deviceSyncUseCase.watchSession', () => {
     expect(loadDeviceIdentity).toHaveBeenCalledTimes(2);
   });
 
-  it('starts the run with the device keys the session report loaded', async () => {
+  it('starts the run with the device keys the pair carries, without reading them again', async () => {
     vi.spyOn(sessionIdentityUseCase, 'loadUserIdentity').mockResolvedValue(USER);
     vi.spyOn(sessionIdentityUseCase, 'loadDeviceIdentity').mockResolvedValueOnce(DEVICE).mockResolvedValue(null);
     const { startRun } = startWatch();

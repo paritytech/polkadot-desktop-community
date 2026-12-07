@@ -10,24 +10,21 @@ import { truapiRuntime, turnServerUseCase } from '@/aggregates/truapi-runtime';
 
 import { sessionIdentityUseCase } from './sessionIdentityUseCase';
 
-// `startDeviceSyncOnIdentity` hands `start` only the `UserIdentity`, so the device identity travels beside it.
-const sessionDevices = new WeakMap<UserIdentity, DeviceIdentity>();
+type SessionIdentity = { userIdentity: UserIdentity; device: DeviceIdentity };
 
-async function loadSessionIdentity(): Promise<UserIdentity | null> {
+async function loadSessionIdentity(): Promise<SessionIdentity | null> {
   const [userIdentity, device] = await Promise.all([
     sessionIdentityUseCase.loadUserIdentity(),
     sessionIdentityUseCase.loadDeviceIdentity(),
   ]);
-  // `startDeviceSyncOnIdentity` collapses a repeated user identity, so emitting it before the device keys exist
+  // `startDeviceSyncOnIdentity` collapses a repeated pair, so emitting a user identity before the device keys exist
   // would leave a later, complete report starting nothing.
   if (!userIdentity || !device) return null;
 
-  sessionDevices.set(userIdentity, device);
-
-  return userIdentity;
+  return { userIdentity, device };
 }
 
-function sessionIdentity$(): Observable<UserIdentity | null> {
+function sessionIdentity$(): Observable<SessionIdentity | null> {
   return truapiRuntime.value$.pipe(
     map(({ authState }) => authState),
     distinctUntilChanged(),
@@ -70,9 +67,8 @@ async function readIceConfig(): Promise<IceConfigParams> {
 function watchSession(startRun: (deps: DeviceSyncWiringDeps) => Promise<VoidFunction> = startDeviceSyncIfReady): Subscription {
   return startDeviceSyncOnIdentity({
     identity$: sessionIdentity$(),
-    start: (userIdentity, signal) => {
-      const device = sessionDevices.get(userIdentity);
-      if (signal.aborted || !device) return Promise.resolve(() => {});
+    start: ({ userIdentity, device }, signal) => {
+      if (signal.aborted) return Promise.resolve(() => {});
 
       return startRun({
         device,
