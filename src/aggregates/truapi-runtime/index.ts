@@ -2,6 +2,7 @@ export { useLoggingOut, useProductAccountAddress, useTruapiAuthState, useTruapiS
 export { truapiRuntime } from './state/runtime';
 export { truapiRuntimeUseCase } from './truapiRuntimeUseCase';
 export { productAccountUseCase } from './productAccountUseCase';
+export { turnServerUseCase } from './turnServerUseCase';
 export type { TruapiHostConfig, TruapiHostRuntime, TruapiRuntimeState } from './types';
 // The provider type `truapiRuntimeUseCase.createProvider` returns, re-exported so
 // consumers depend on this aggregate's surface rather than reaching into the vendor package.
