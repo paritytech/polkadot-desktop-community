@@ -25,7 +25,7 @@ export type DeviceSyncWiringDeps = {
   postStatement: DeviceSyncOrchestratorParams['postStatement'];
   resolveConsumerInfo: DeviceSyncOrchestratorParams['resolveConsumerInfo'];
   ownUserId: DeviceSyncOrchestratorParams['ownUserId'];
-  iceConfig: DeviceSyncOrchestratorParams['iceConfig'];
+  readIceConfig: DeviceSyncOrchestratorParams['readIceConfig'];
   /** Aborts a superseded start before it spawns; see {@link startDeviceSyncOnIdentity}. */
   signal?: AbortSignal;
 };
@@ -53,7 +53,7 @@ export async function startDeviceSyncIfReady(deps: DeviceSyncWiringDeps): Promis
     postStatement: deps.postStatement,
     resolveConsumerInfo: deps.resolveConsumerInfo,
     ownUserId: deps.ownUserId,
-    iceConfig: deps.iceConfig,
+    readIceConfig: deps.readIceConfig,
     signal: deps.signal,
   });
 

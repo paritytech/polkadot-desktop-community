@@ -7,11 +7,11 @@
  */
 
 import { fromHex, toHex } from 'polkadot-api/utils';
-import { type Observable, auditTime } from 'rxjs';
+import { auditTime } from 'rxjs';
 
 import { type IceConfigParams, createPeerConnection } from '@/shared/peer-channel';
 import { deviceIdentityService } from '@/domains/device';
-import { deviceSessionUseCase } from '@/domains/device-session';
+import { type DeviceSessionDeps, deviceSessionUseCase } from '@/domains/device-session';
 
 import { type ConsumerInfoLookup, applySyncEntities } from './applier';
 import { collectChangesSince } from './collector';
@@ -30,14 +30,16 @@ export type DeviceSyncOrchestratorParams = {
     encryptionPublicKey: Uint8Array;
   };
   fetchInitialPeers: () => Promise<{ statementAccountId: Uint8Array; encryptionPublicKey: Uint8Array }[]>;
-  subscribeStatementTopic: (topic: Uint8Array) => Observable<{ topic: Uint8Array; data: Uint8Array; signer: Uint8Array }>;
+  subscribeStatementTopic: DeviceSessionDeps['subscribe'];
   postStatement: (topic: Uint8Array, data: Uint8Array, channel: Uint8Array) => Promise<void>;
   resolveConsumerInfo: ConsumerInfoLookup;
   /** SS58 of the device statement account (= `session.localAccount.accountId` for V2 sessions).
    * Written into `P2PRoom.userId` so the synced room is found by the chat-list hook,
    * which queries rooms by this same SS58. */
   ownUserId: string;
-  iceConfig: IceConfigParams;
+  /** Read on every spawn and respawn, so each peer connection is built with a current TURN credential.
+   * A rejection spawns that peer connection on STUN only. */
+  readIceConfig: () => Promise<IceConfigParams>;
   /** Handshake budget before a stalled connection is torn down and rebuilt.
    * Defaults to {@link DEVICE_SYNC_HANDSHAKE_TIMEOUT_MS}; overridable for tests. */
   handshakeTimeoutMs?: number;
@@ -112,11 +114,37 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
   });
   closers.push(() => localChangeSub.unsubscribe());
 
-  function spawn(peer: KnownUserDevice): void {
+  let stopped = false;
+  const stop = (): void => {
+    if (stopped) return;
+    stopped = true;
+    for (const c of closers) c();
+    for (const peerId of activePeerSignalers) reportPeerSyncPhase(peerId, 'inactive');
+  };
+
+  async function spawn(peer: KnownUserDevice): Promise<void> {
     if (activePeerSignalers.has(peer.statementAccountId)) return;
     activePeerSignalers.add(peer.statementAccountId);
 
     reportAttemptPhase(peer.statementAccountId);
+
+    const iceConfig = await params.readIceConfig().catch((e: unknown): IceConfigParams => {
+      console.warn(
+        'WEBRTC [orchestrator] ICE configuration unavailable peer=%s, using STUN only: %s',
+        peer.statementAccountId,
+        e instanceof Error ? e.message : String(e),
+      );
+      return {};
+    });
+    if (stopped || params.signal?.aborted) {
+      activePeerSignalers.delete(peer.statementAccountId);
+      return;
+    }
+    console.info(
+      'WEBRTC [orchestrator] spawn peer=%s turn=%s',
+      peer.statementAccountId,
+      iceConfig.turnServer ? 'backend' : 'none',
+    );
 
     const peerStmtBytes = fromHex(peer.statementAccountId);
     const peerEncBytes = fromHex(peer.encryptionPublicKey);
@@ -136,7 +164,7 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
     const peerConn = createPeerConnection({
       role,
       dataChannelLabel: 'sync',
-      iceConfig: params.iceConfig,
+      iceConfig,
     });
 
     // Restart recovery: on the FIRST spawn after process start, if a previous
@@ -318,7 +346,15 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
         () => {
           pendingRespawns.delete(timer);
           activePeerSignalers.delete(peer.statementAccountId);
-          spawn(peer);
+          spawn(peer).catch((e: unknown) => {
+            console.warn(
+              'WEBRTC [orchestrator] spawn failed peer=%s — skipping: %s',
+              peer.statementAccountId,
+              e instanceof Error ? e.message : String(e),
+            );
+            reportPeerSyncPhase(peer.statementAccountId, 'error');
+            activePeerSignalers.delete(peer.statementAccountId);
+          });
         },
         options?.immediate ? 0 : respawnBackoffMs,
       );
@@ -370,18 +406,6 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
     );
     await deviceSyncRepository.remove(peer.statementAccountId);
   }
-  // Stagger initial spawns. Each signaler synchronously posts its first
-  // SDP/ICE bundle to the statement-store at construction time; firing them
-  // in parallel saturates the account's per-block submission budget and the
-  // chain returns `AccountFullError`, forcing exponential backoff. A small
-  // delay between spawns lets the budget recover between Offers.
-  let stopped = false;
-  const stop = (): void => {
-    if (stopped) return;
-    stopped = true;
-    for (const c of closers) c();
-    for (const peerId of activePeerSignalers) reportPeerSyncPhase(peerId, 'inactive');
-  };
   // A start superseded by a newer identity is aborted mid-flight: stop spawning
   // and tear down whatever already spawned, so a discarded orchestrator never
   // keeps submitting (two live orchestrators on the same account collide on
@@ -395,13 +419,18 @@ export async function startDeviceSyncOrchestrator(params: DeviceSyncOrchestrator
     return { stop };
   }
 
+  // Stagger initial spawns. Each signaler synchronously posts its first
+  // SDP/ICE bundle to the statement-store at construction time; firing them
+  // in parallel saturates the account's per-block submission budget and the
+  // chain returns `AccountFullError`, forcing exponential backoff. A small
+  // delay between spawns lets the budget recover between Offers.
   const SPAWN_INTERVAL_MS = 600;
   for (let i = 0; i < peers.length; i++) {
     if (params.signal?.aborted) break;
     // One bad peer must not take down sync with every other device: spawn()
-    // synchronously derives ECDH topics and can throw on corrupt key material.
+    // derives ECDH topics and rejects on corrupt key material.
     try {
-      spawn(peers[i]!);
+      await spawn(peers[i]!);
     } catch (e) {
       console.warn(
         'WEBRTC [orchestrator] spawn failed peer=%s — skipping: %s',
