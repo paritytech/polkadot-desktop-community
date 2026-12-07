@@ -27,7 +27,7 @@ export const CallButtons = ({ session }: Props) => {
   const handleCall = async (purpose: CallPurpose) => {
     if (!isElectron()) return;
     // The disabled buttons cover pointer input; this covers programmatic calls.
-    if (inCall) return;
+    if (disabled) return;
     setStarting(true);
     try {
       const offerId = crypto.randomUUID();
