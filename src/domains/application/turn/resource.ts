@@ -19,7 +19,7 @@ function turnCredentialsKey({ backendUrl, publicKey }: Pick<Params, 'backendUrl'
 // `statementKey` stays out of the key: the public key is derived from it, and each login rotates both, so the public
 // key already names the entry (docs/code/project-structure.md § Where each artifact sits, a subsumed parameter).
 // The backend token is used once for `/turn/issue` and not kept; the next read starts from a new challenge.
-// The 5 s timeout ends the request for this key; how long a call waits is bounded by `turnServerUseCase`'s own limit.
+// The 5 s timeout ends the request for this key.
 export const turnCredentialsResource = createQueryResource<Params>({ key: turnCredentialsKey })
   .request<TurnCredentials>(async ({ backendUrl, statementKey, publicKey }) => {
     await ensureSubstrateSlotSr25519Ready();
