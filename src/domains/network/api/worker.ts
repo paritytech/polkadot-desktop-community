@@ -178,6 +178,10 @@ async function buildLightClient(request: InitRequest): Promise<BuiltLightClient>
   const builder = new ChainProviderBuilder();
   builder.setStack(request.pointer, request.descriptor);
 
+  // Peers only over `wss://`: a plain `ws://` socket is readable and forgeable on the wire, and one to localhost lets
+  // whatever listens on this machine pose as a chain peer. dot.li blocks plain `ws://` the same way.
+  builder.setConnectionTypes({ localhost: false, unsecure: false });
+
   // Without a store every chain syncs from its chain-spec checkpoint on every run.
   // The provider reads at most once per chain, on that chain's first add. Two stacks
   // can share a genesis hash, so the store is keyed on the provider's `stack`
