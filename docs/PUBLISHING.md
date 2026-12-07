@@ -24,7 +24,7 @@ build time. Nothing is hardcoded in the source.
 
 Variables prefixed `VITE_` reach the renderer; the rest are injected into the
 main/preload bundles via `vite.config.*.ts` `define` blocks. Features whose
-variables are empty stay disabled (crash reporting, auto-update, TURN relay,
+variables are empty stay disabled (crash reporting, auto-update,
 Remote Config) — the app builds and runs without any of them, but **without
 Remote Config it has no chain catalog and fails to boot** (see section 3).
 
@@ -38,10 +38,9 @@ Remote Config it has no chain catalog and fails to boot** (see section 3).
 
 ### Secrets — set in `.env.local` or the CI environment
 
-| Variable                  | Used for                                              | If empty                                |
-| ------------------------- | ----------------------------------------------------- | --------------------------------------- |
-| `SENTRY_DSN`              | Sentry crash/issue reporting (baked in at build time) | Crash reporting is disabled by default  |
-| `VITE_WEBRTC_TURN_SECRET` | TURN relay credential for device-sync                 | STUN-only fallback (works on most NATs) |
+| Variable     | Used for                                              | If empty                               |
+| ------------ | ----------------------------------------------------- | -------------------------------------- |
+| `SENTRY_DSN` | Sentry crash/issue reporting (baked in at build time) | Crash reporting is disabled by default |
 
 ### Signing & distribution — set in the CI environment (not needed for local dev)
 
@@ -57,7 +56,6 @@ Remote Config it has no chain catalog and fails to boot** (see section 3).
 | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_FIREBASE_API_KEY` / `VITE_FIREBASE_PROJECT_ID` / `VITE_FIREBASE_APP_ID` | Firebase Remote Config client identifiers (public, not secrets). Empty = Remote Config disabled and the app has no chain catalog — see section 3.                                                                    |
 | `VITE_ENVIRONMENTS`                                                           | JSON catalog of environment channels (see `.env.example` for the schema).                                                                                                                                            |
-| `VITE_WEBRTC_TURN_HOST`, `VITE_WEBRTC_TURN_TTL`                               | Your TURN relay host and credential TTL for device-sync.                                                                                                                                                             |
 | `BUILD_TYPE`                                                                  | Which identity set a build takes: `production` uses `APP_ID` / `PRODUCT_NAME` / `APP_NAME`, anything else prefers their `_DEVELOP` variants. Must be identical for the build and the packaging step — see section 4. |
 | `ENABLE_AUTO_UPDATE`                                                          | Must be exactly `true` for the in-app updater to run. Set only by the release pipeline, so local, PR and e2e builds honestly report that they cannot self-update.                                                    |
 | `UPDATE_REPO_OWNER`, `UPDATE_REPO_NAME`                                       | GitHub repository the updater reads releases from. Both default to `paritytech/polkadot-desktop-community`; override to point a build at a different repository.                                                     |

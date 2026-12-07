@@ -218,9 +218,6 @@ jobs:
           firebase_api_key: ${{ secrets.VITE_FIREBASE_API_KEY }}
           firebase_project_id: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           firebase_app_id: ${{ secrets.VITE_FIREBASE_APP_ID }}
-          webrtc_turn_host: ${{ secrets.VITE_WEBRTC_TURN_HOST }}
-          webrtc_turn_secret: ${{ secrets.VITE_WEBRTC_TURN_SECRET }}
-          webrtc_turn_ttl: ${{ secrets.VITE_WEBRTC_TURN_TTL }}
           version: ${{ steps.version.outputs.version }}
           build_type: ${{ env.BUILD_TYPE }}
           enable_auto_update: ${{ env.AUTO_UPDATE_ENABLED }}
@@ -261,9 +258,6 @@ jobs:
           firebase_api_key: ${{ secrets.VITE_FIREBASE_API_KEY }}
           firebase_project_id: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           firebase_app_id: ${{ secrets.VITE_FIREBASE_APP_ID }}
-          webrtc_turn_host: ${{ secrets.VITE_WEBRTC_TURN_HOST }}
-          webrtc_turn_secret: ${{ secrets.VITE_WEBRTC_TURN_SECRET }}
-          webrtc_turn_ttl: ${{ secrets.VITE_WEBRTC_TURN_TTL }}
           update_repo_owner: ${{ vars.UPDATE_REPO_OWNER }}
           update_repo_name: ${{ vars.UPDATE_REPO_NAME }}
 

@@ -278,8 +278,7 @@ composite action into the Vite configurations:
 
 `VITE_ENVIRONMENTS` plus the three Firebase client identifiers are required by
 real CI builds. Each channel MUST name a `stack` bundled in `.trinity/`, or the
-renderer refuses to start. TURN configuration is also passed by the current
-workflows.
+renderer refuses to start.
 Release builds require the Sentry inputs; PR installable builds pass them but do
 not make them mandatory. Every packaged macOS CI build requires the Apple
 inputs, regardless of `build_type`.
@@ -404,9 +403,7 @@ Current integrations and inputs include:
   `APPLE_TEAM_ID`, `CERTIFICATE_OSX_APPLICATION`, `CERTIFICATE_PASSWORD`;
 - Sentry: `SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`;
 - build config: `AUTO_UPDATE_URL`, `VITE_FIREBASE_API_KEY`,
-  `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`,
-  `VITE_WEBRTC_TURN_HOST`, `VITE_WEBRTC_TURN_SECRET`, and
-  `VITE_WEBRTC_TURN_TTL`;
+  `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID`;
 - Allure TestOps: `ALLURE_ENDPOINT`, `ALLURE_PROJECT_ID`, `ALLURE_TOKEN`;
 - distribution: `SCW_ACCESS_KEY`, `SCW_SECRET_KEY`;
 - notifications: `TELEGRAM_TOKEN`, `TELEGRAM_TO`;
