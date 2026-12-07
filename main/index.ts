@@ -6,6 +6,7 @@ import { BrowserWindow, app, ipcMain, net, protocol, shell, systemPreferences, w
 import { REACT_DEVELOPER_TOOLS, installExtension } from 'electron-devtools-installer';
 
 import { type CallWindowLaunch } from '@/shared/call-bridge';
+import { type IceConfigParams } from '@/shared/peer-channel';
 import { type OsDevicePermissionStatus } from '@/domains/product';
 
 import { createCallWindow } from './factories/callWindow';
@@ -142,37 +143,34 @@ runAppSingleInstance(async () => {
 
   setupLogExport();
 
-  ipcMain.handle(
-    'call:open',
-    (_event, launchParams: { launch: CallWindowLaunch; iceConfig: { turnHost?: string; turnSecret?: string } }) => {
-      if (!mainWindow) {
-        console.warn('[call] call:open received but mainWindow is null — ignoring');
-        return;
-      }
-      // A window that died without its 'closed' handler running would otherwise
-      // block every later call.
-      if (activeCallWindow?.isDestroyed()) activeCallWindow = null;
-      // Only one call at a time: the bridge owns a single MessagePort, so a second
-      // window would orphan the first — unreachable by call:focus, yet still firing
-      // call:ended for a call that is still running.
-      if (activeCallWindow) {
-        console.warn('[call] call:open while a call is active — focusing the existing window');
-        if (activeCallWindow.isMinimized()) activeCallWindow.restore();
-        activeCallWindow.show();
-        activeCallWindow.focus();
+  ipcMain.handle('call:open', (_event, launchParams: { launch: CallWindowLaunch; iceConfig: IceConfigParams }) => {
+    if (!mainWindow) {
+      console.warn('[call] call:open received but mainWindow is null — ignoring');
+      return;
+    }
+    // A window that died without its 'closed' handler running would otherwise
+    // block every later call.
+    if (activeCallWindow?.isDestroyed()) activeCallWindow = null;
+    // Only one call at a time: the bridge owns a single MessagePort, so a second
+    // window would orphan the first — unreachable by call:focus, yet still firing
+    // call:ended for a call that is still running.
+    if (activeCallWindow) {
+      console.warn('[call] call:open while a call is active — focusing the existing window');
+      if (activeCallWindow.isMinimized()) activeCallWindow.restore();
+      activeCallWindow.show();
+      activeCallWindow.focus();
 
-        return;
-      }
-      const callWindow = createCallWindow({ ...launchParams, mainWindow });
-      activeCallWindow = callWindow;
-      // When the call window closes (user ended, peer ended + terminal dwell, or
-      // manual close), tell the renderer so it can drop the return-to-call bar.
-      callWindow.on('closed', () => {
-        if (activeCallWindow === callWindow) activeCallWindow = null;
-        mainWindow?.webContents.send('call:ended');
-      });
-    },
-  );
+      return;
+    }
+    const callWindow = createCallWindow({ ...launchParams, mainWindow });
+    activeCallWindow = callWindow;
+    // When the call window closes (user ended, peer ended + terminal dwell, or
+    // manual close), tell the renderer so it can drop the return-to-call bar.
+    callWindow.on('closed', () => {
+      if (activeCallWindow === callWindow) activeCallWindow = null;
+      mainWindow?.webContents.send('call:ended');
+    });
+  });
 
   ipcMain.on('call:focus', () => {
     if (!activeCallWindow) return;

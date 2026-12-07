@@ -28,6 +28,7 @@ import {
   remoteConfigReady,
 } from '@/domains/remote-config';
 import { networkMonitorUseCase } from '@/aggregates/network-monitor';
+import { deviceSyncUseCase } from '@/aggregates/p2p-chat';
 import { productManagementUseCase } from '@/aggregates/product-management';
 import { productWorkersUseCase } from '@/aggregates/product-workers';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
@@ -163,14 +164,9 @@ const runBootstrap = async (): Promise<BootstrapOutcome> => {
     console.error('[bootstrap] network monitor did not start', error);
   });
 
-  // V2 multi-device identity is owned by the SDK (host-papp); the app reads it
-  // back via `@/domains/application`. The device-sync/SSO stack is Electron-only.
   if (isElectron()) {
-    // TODO(truapi): re-wire device-sync to the core's session identity in Task 12.
-    // It was driven by `userIdentity$`, which host-papp's V2 handshake populated;
-    // the core owns the session now and nothing sets that state. Recover the old
-    // wiring with `git show 295585d0:src/bootstrap.ts` when the core can expose
-    // session-derived identity material (docs/_plans/truapi-upstream-issues.md § 2).
+    // The watch lives as long as the renderer.
+    deviceSyncUseCase.watchSession();
 
     // Single local-teardown path, now on the core's auth state.
     truapiRuntimeUseCase.watchSessionTeardown();

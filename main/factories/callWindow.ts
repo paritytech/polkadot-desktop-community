@@ -4,11 +4,12 @@ import { renderer } from '~config';
 import { BrowserWindow, MessageChannelMain } from 'electron';
 
 import { type CallWindowLaunch } from '@/shared/call-bridge';
+import { type IceConfigParams } from '@/shared/peer-channel';
 import { ENVIRONMENT } from '../shared/constants/environment';
 
 type CallWindowParams = {
   launch: CallWindowLaunch;
-  iceConfig: { turnHost?: string; turnSecret?: string };
+  iceConfig: IceConfigParams;
   mainWindow: BrowserWindow;
 };
 

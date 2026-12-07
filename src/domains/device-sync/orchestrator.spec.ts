@@ -1,8 +1,10 @@
 import 'fake-indexeddb/auto';
 
 import { x25519 } from '@noble/curves/ed25519.js';
-import { Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Observable, Subject } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { type IceConfigParams } from '@/shared/peer-channel';
 
 import { startDeviceSyncOrchestrator } from './orchestrator';
 import { deviceSyncDatabase, deviceSyncRepository } from './repository';
@@ -17,6 +19,10 @@ vi.mock('./resource', () => ({
 
 // Count live RTCPeerConnection constructions so a test can assert respawns.
 let liveRtcCount = 0;
+// The configuration the most recent RTCPeerConnection was built with.
+let lastRtcConfig: RTCConfiguration | undefined;
+// Makes the next RTCPeerConnection construction throw, modelling a spawn that fails.
+let failRtcConstruction = false;
 // The most recently created data channel, so a test can drive its open/close.
 let lastDataChannel: { readyState: string; fire: (ev: string) => void } | null = null;
 
@@ -56,8 +62,10 @@ class FakeRtc extends EventTarget {
   addIceCandidate = vi.fn(async () => {});
   close = vi.fn();
 
-  constructor() {
+  constructor(config?: RTCConfiguration) {
     super();
+    if (failRtcConstruction) throw new Error('rtc down');
+    lastRtcConfig = config;
     liveRtcCount++;
   }
 }
@@ -74,12 +82,18 @@ const OWN_ENC_PUB = x25519.getPublicKey(OWN_ENC_PRIV);
 
 beforeEach(async () => {
   liveRtcCount = 0;
+  lastRtcConfig = undefined;
+  failRtcConstruction = false;
   lastDataChannel = null;
   phaseSpy.mockClear();
   // @ts-expect-error global injection for test
   globalThis.RTCPeerConnection = FakeRtc;
   await deviceSyncDatabase.knownUserDevices.clear();
   await deviceSyncDatabase.syncConnectionMeta.clear();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('startDeviceSyncOrchestrator', () => {
@@ -104,7 +118,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     const stored = await deviceSyncRepository.list();
@@ -137,7 +151,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     expect(await deviceSyncRepository.list()).toHaveLength(0);
@@ -173,7 +187,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     // The poisoned row is gone (so chat fanout can't ship it either)…
@@ -198,7 +212,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     expect(typeof handle.stop).toBe('function');
@@ -232,7 +246,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement,
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     await new Promise(r => setTimeout(r, 50));
@@ -264,7 +278,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement,
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
     });
 
     await new Promise(r => setTimeout(r, 50));
@@ -293,7 +307,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
       handshakeTimeoutMs: 80,
       respawnBackoffMs: 10,
     });
@@ -335,7 +349,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement,
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
       signal: controller.signal,
     });
 
@@ -367,7 +381,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
       handshakeTimeoutMs: 80,
       respawnBackoffMs: 10,
       signal: controller.signal,
@@ -406,7 +420,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement: async () => {},
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
       handshakeTimeoutMs: 40,
       respawnBackoffMs: 10,
     });
@@ -459,7 +473,7 @@ describe('startDeviceSyncOrchestrator', () => {
       postStatement,
       resolveConsumerInfo: () => Promise.resolve(null),
       ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-      iceConfig: {},
+      readIceConfig: () => Promise.resolve({}),
       // The data channel never opens, so each timeout respawns.
       handshakeTimeoutMs: 80,
       respawnBackoffMs: 10,
@@ -488,7 +502,7 @@ describe('startDeviceSyncOrchestrator — respawn backoff', () => {
     postStatement: vi.fn(async () => {}),
     resolveConsumerInfo: () => Promise.resolve(null),
     ownUserId: '5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty',
-    iceConfig: {},
+    readIceConfig: () => Promise.resolve({}),
   });
 
   it('waits out the respawn backoff before rebuilding a failed handshake', async () => {
@@ -549,6 +563,112 @@ describe('startDeviceSyncOrchestrator — respawn backoff', () => {
     await new Promise(r => setTimeout(r, 200));
 
     expect(liveRtcCount).toBe(1);
+    handle.stop();
+  });
+
+  const PEER_ID = '0x' + '02'.repeat(32);
+
+  it('builds the peer connection with the ICE configuration the reader returns', async () => {
+    const TURN = { urls: ['turn:turn.example.test:3478'], username: 'u', credential: 'p' };
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      readIceConfig: () => Promise.resolve({ turnServer: TURN }),
+    });
+
+    expect(lastRtcConfig?.iceServers).toContainEqual(TURN);
+    handle.stop();
+  });
+
+  it('reads the ICE configuration again on a respawn', async () => {
+    const readIceConfig = vi.fn(() => Promise.resolve({}));
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      readIceConfig,
+      handshakeTimeoutMs: 40,
+      respawnBackoffMs: 30,
+    });
+
+    await vi.waitFor(() => expect(liveRtcCount).toBeGreaterThanOrEqual(2));
+    // Each construction follows its read within microtasks, so the two counts move together.
+    expect(readIceConfig).toHaveBeenCalledTimes(liveRtcCount);
+    handle.stop();
+  });
+
+  it('builds nothing when stopped while the ICE read is pending', async () => {
+    let resolveRead: (config: IceConfigParams) => void = () => {};
+    const readIceConfig = vi.fn(
+      () =>
+        new Promise<IceConfigParams>(resolve => {
+          resolveRead = resolve;
+        }),
+    );
+    const controller = new AbortController();
+
+    const started = startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      readIceConfig,
+      signal: controller.signal,
+    });
+    await vi.waitFor(() => expect(readIceConfig).toHaveBeenCalled());
+    controller.abort();
+    resolveRead({});
+    await started;
+
+    expect(liveRtcCount).toBe(0);
+  });
+
+  it('spawns on STUN when the ICE read rejects', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      readIceConfig: () => Promise.reject(new Error('boom')),
+    });
+
+    expect(liveRtcCount).toBe(1);
+    expect(lastRtcConfig?.iceServers).toHaveLength(1);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('ICE configuration unavailable'), expect.anything(), 'boom');
+    handle.stop();
+  });
+
+  it('logs and releases the peer when a respawn fails to spawn', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      handshakeTimeoutMs: 40,
+      respawnBackoffMs: 30,
+    });
+    failRtcConstruction = true;
+
+    await vi.waitFor(() =>
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('spawn failed'), expect.anything(), expect.anything()),
+    );
+    expect(phaseSpy).toHaveBeenCalledWith(PEER_ID, 'error');
+    handle.stop();
+    // A released slot is not in the set `stop` reports.
+    expect(phaseSpy).not.toHaveBeenCalledWith(PEER_ID, 'inactive');
+  });
+
+  it('closes the channel it opened when the peer connection fails to build', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    let openSubscriptions = 0;
+    const handle = await startDeviceSyncOrchestrator({
+      ...backoffParams(),
+      subscribeStatementTopic: () =>
+        new Observable<{ topic: Uint8Array; data: Uint8Array; signer: Uint8Array }>(() => {
+          openSubscriptions++;
+
+          return () => {
+            openSubscriptions--;
+          };
+        }),
+      handshakeTimeoutMs: 40,
+      respawnBackoffMs: 30,
+    });
+    failRtcConstruction = true;
+
+    await vi.waitFor(() => expect(phaseSpy).toHaveBeenCalledWith(PEER_ID, 'error'));
+
+    expect(openSubscriptions).toBe(0);
     handle.stop();
   });
 });

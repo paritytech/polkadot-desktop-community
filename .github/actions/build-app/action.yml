@@ -95,15 +95,6 @@ inputs:
   firebase_app_id:
     description: Firebase Remote Config appId (public client id).
     required: true
-  webrtc_turn_host:
-    description: WebRTC TURN relay host for P2P chat.
-    required: true
-  webrtc_turn_secret:
-    description: WebRTC TURN relay secret for P2P chat.
-    required: true
-  webrtc_turn_ttl:
-    description: WebRTC TURN relay secret TTL in seconds for P2P chat.
-    required: true
   include_dist_artifacts:
     description: Include dist artifacts in artifacts.
     required: false
@@ -227,9 +218,6 @@ runs:
         VITE_FIREBASE_API_KEY: ${{ inputs.firebase_api_key }}
         VITE_FIREBASE_PROJECT_ID: ${{ inputs.firebase_project_id }}
         VITE_FIREBASE_APP_ID: ${{ inputs.firebase_app_id }}
-        VITE_WEBRTC_TURN_HOST: ${{ inputs.webrtc_turn_host }}
-        VITE_WEBRTC_TURN_SECRET: ${{ inputs.webrtc_turn_secret }}
-        VITE_WEBRTC_TURN_TTL: ${{ inputs.webrtc_turn_ttl }}
         SENTRY_DSN: ${{ inputs.sentry_dsn }}
         SENTRY_AUTH_TOKEN: ${{ inputs.sentry_auth_token }}
         SENTRY_ORG: ${{ inputs.sentry_org }}
@@ -260,9 +248,6 @@ runs:
         VITE_FIREBASE_API_KEY: ${{ inputs.firebase_api_key }}
         VITE_FIREBASE_PROJECT_ID: ${{ inputs.firebase_project_id }}
         VITE_FIREBASE_APP_ID: ${{ inputs.firebase_app_id }}
-        VITE_WEBRTC_TURN_HOST: ${{ inputs.webrtc_turn_host }}
-        VITE_WEBRTC_TURN_SECRET: ${{ inputs.webrtc_turn_secret }}
-        VITE_WEBRTC_TURN_TTL: ${{ inputs.webrtc_turn_ttl }}
 
     - name: Include dist artifacts
       if: inputs.include_dist_artifacts == true || inputs.include_dist_artifacts == 'true'

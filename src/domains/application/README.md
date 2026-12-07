@@ -54,6 +54,17 @@ pairing.
   already-open provider, and resolves the core's outcome. The pairing deeplink itself arrives separately, as an `AuthState`
   emission. Reached through `sessionUseCase.requestCoreLogin`, never directly — a gateway may not sit on the domain barrel.
 
+### TURN credentials
+
+- **TURN credentials** — The relay servers, opaque username and password, and lifetime (`ttl`, seconds) the identity
+  backend issues at `/api/v1/turn/issue` (`TurnCredentials`).
+- **Backend token** — The identity backend's JWT, got by signing a challenge with this device's statement key. It is used
+  for one issue and never kept.
+- **Client proof** — The base64 signature over `SHA256(challenge bytes ‖ public key ‖ SHA256(body))` that
+  `/api/v1/auth/token` checks.
+- **Reuse window** — Half the credential's lifetime, during which a read returns the cached credentials.
+- **`turnUseCase.readTurnCredentials`** — The entry point; the caller supplies the device's statement key.
+
 ### Theme
 
 The app's own appearance, which the shell, the OS bridge and the TrUAPI theme callback
@@ -150,6 +161,7 @@ This domain owns:
 - The app's theme: the theme preference and the theme name, persisted in the `themeSettings` row, and the variant they
   resolve to.
 - Whether this install went through the intro (the `polkadot_intro_completed` flag), install-wide and kept across logout.
+- Getting TURN credentials for this device from the identity backend.
 
 ## Boundaries
 
@@ -169,5 +181,7 @@ This domain does **not** own:
 - [`environment/README.md`](./environment/README.md) — Per-environment endpoints and the active-id selection model.
 - [`@/domains/network`](../network/README.md) — Where chain clients (consumed lazily by the statement-store and Papp
   surfaces) actually live.
+- [Identity backend API](https://previewnet.substrate.dev/dub/docs) — The `/api/v1/auth/*` and `/api/v1/turn/issue`
+  routes TURN credentials are read from.
 - [project-structure.md](../../../docs/code/project-structure.md) — Layer model and the domain file-contract rules this
   domain follows.

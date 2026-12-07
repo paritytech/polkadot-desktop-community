@@ -1,5 +1,6 @@
 export { p2pChatManager$ } from './state/manager';
 export { p2pChatUseCase } from './p2pChatUseCase';
+export { deviceSyncUseCase } from './deviceSyncUseCase';
 export {
   useAcceptRequest,
   useCancelOutgoingRequest,

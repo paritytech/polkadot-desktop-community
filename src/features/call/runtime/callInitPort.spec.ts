@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { type CallInitDelivery } from './callInitPort';
 
 const LAUNCH = { direction: 'outgoing', purpose: 'video', offerId: 'offer-1', peerName: 'Peer' };
-const ICE_CONFIG = { turnHost: 'turn.example', turnSecret: 'secret' };
+const ICE_CONFIG = { turnServer: { urls: ['turn:turn.example:3478'], username: 'u', credential: 'p' } };
 
 // Re-import per test: the listener is registered once at module load.
 async function loadModule() {

@@ -38,6 +38,8 @@ This domain owns:
   the chat domain's `ChatMessage` codec so envelopes decode identically to the live chat channels.
 - **The replication engine** — peer discovery, WebRTC signaling, the sync state machine, and applying
   inbound / collecting outbound sync entities (the deferred infra layer, below).
+- **The statement wire port** — `gateway.ts`, signed with the device statement key, which the run's
+  signaling rides on.
 - **The user-facing sync status** — the semantic `DeviceSyncStatus` stream (`hooks.ts`).
 
 ## Deferred infra layer (acknowledged, not oversight)
@@ -57,9 +59,10 @@ that produced this README. Until then these files stay as named container-root p
   repositories (`@/domains/chat/p2p/repository`, `@/domains/contact/identity/repository`) with an
   `eslint-disable boundaries/dependencies` — a wasm-load workaround; a use case should reach other
   domains' public surfaces, so this rides the orchestration→`$usecase` migration.
-- **`wiring.ts`** — reactive orchestrator lifecycle: `startDeviceSyncOnIdentity` (re)starts/stops the
-  orchestrator as `userIdentity$` settles, sequencing aborts so two orchestrators never race. That is
-  orchestration, not host `bootstrap.ts` wiring, so it stays here.
+- **`wiring.ts`** — reactive orchestrator lifecycle: it (re)starts/stops the run as the identities the
+  TrUAPI core session provides change, sequencing aborts so two runs never race. The `p2p-chat`
+  aggregate's `deviceSyncUseCase.watchSession` feeds it those identities and is called once from the app
+  bootstrap. That is orchestration, not host `bootstrap.ts` wiring, so it stays here.
 - **`resource.ts`'s `connectionPhase$`** — a module-level `BehaviorSubject` + `trackedPeerId`: in-flight
   runtime state that, per the settled rule, belongs in an aggregate. The strongest single aggregate
   trigger; deferred with the engine.
@@ -71,8 +74,10 @@ that produced this README. Until then these files stay as named container-root p
 
 ## Flows
 
-- **Start / restart** — `startDeviceSyncOnIdentity` subscribes `userIdentity$`; on a settled identity it
-  spawns the orchestrator (tearing down any previous run first). Called once from the app bootstrap.
+- **Start / restart** — the run follows the core session's identities: `deviceSyncUseCase.watchSession`
+  of the `p2p-chat` aggregate, called once from the app bootstrap, starts a run when the session is
+  connected with both identities and stops it when the session leaves that state (tearing down any
+  previous run first).
 - **Inbound sync** — a peer's `SyncMessage` arrives on the transport → the state machine advances →
   `applier.ts` writes the entities to the relevant domain stores.
 - **Outbound sync** — a local mutation calls `signalLocalChange()` → the orchestrator wakes →
@@ -83,8 +88,8 @@ that produced this README. Until then these files stay as named container-root p
 This domain does **not** own:
 
 - **Chat / contact data** — it _replicates_ into those domains' stores; they own the entities.
-- **The user identity / pairing handshake** — owned by `sso` + `application/papp-provider`;
-  device-sync only reads the settled `userIdentity$` to know whom to sync with.
+- **The user identity / pairing handshake** — owned by the TrUAPI core session, read through the
+  `p2p-chat` aggregate; device-sync only receives the identities to know whom to sync with.
 - **The statement-store transport policy** — `signAndSubmitStatement` and the adapter live in
   `@/shared/statement-store` + `application`.
 
