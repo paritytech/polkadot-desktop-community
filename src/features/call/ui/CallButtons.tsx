@@ -7,6 +7,7 @@ import { PhoneIcon, VideoIcon } from '@/shared/icons';
 import { useRxState } from '@/shared/rxstate';
 import { TEST_IDS } from '@/shared/test-ids';
 import { type CallPurpose, type ChatSession } from '@/domains/chat';
+import { turnServerUseCase } from '@/aggregates/truapi-runtime';
 import { callActivityState } from '../state/callActivity';
 
 type Props = { session: ChatSession };
@@ -19,18 +20,23 @@ export const CallButtons = ({ session }: Props) => {
   // Only one call at a time — disabled in every chat, not just this peer's.
   const inCall = activity.status === 'active';
 
-  const handleCall = (purpose: CallPurpose) => {
+  const handleCall = async (purpose: CallPurpose) => {
     if (!isElectron()) return;
     // The disabled buttons cover pointer input; this covers programmatic calls.
     if (inCall) return;
     const offerId = crypto.randomUUID();
-    console.info('[CALL] outgoing %s call → %s (offerId=%s, sessionId=%s)', purpose, peerName, offerId, session.sessionId);
-    void window.App.openCallWindow(
+    const turnServer = await turnServerUseCase.readTurnServer();
+    console.info(
+      '[CALL] outgoing %s call → %s (offerId=%s, sessionId=%s) turn=%s',
+      purpose,
+      peerName,
+      offerId,
+      session.sessionId,
+      turnServer ? 'backend' : 'none',
+    );
+    await window.App.openCallWindow(
       { direction: 'outgoing', purpose, offerId, peerName, peerSessionId: session.sessionId },
-      {
-        turnHost: import.meta.env['VITE_WEBRTC_TURN_HOST'],
-        turnSecret: import.meta.env['VITE_WEBRTC_TURN_SECRET'],
-      },
+      { turnServer: turnServer ?? undefined },
     );
   };
 
@@ -43,7 +49,7 @@ export const CallButtons = ({ session }: Props) => {
           disabled={inCall}
           data-testid={TEST_IDS.callAudioButton}
           label={intl.formatMessage({ id: 'feature.call.audioCall' })}
-          onClick={() => handleCall('audio')}
+          onClick={() => void handleCall('audio')}
         >
           <PhoneIcon className="size-5" strokeWidth={1.75} />
         </IconButton>
@@ -53,7 +59,7 @@ export const CallButtons = ({ session }: Props) => {
           disabled={inCall}
           data-testid={TEST_IDS.callVideoButton}
           label={intl.formatMessage({ id: 'feature.call.videoCall' })}
-          onClick={() => handleCall('video')}
+          onClick={() => void handleCall('video')}
         >
           <VideoIcon className="size-5" strokeWidth={1.75} />
         </IconButton>

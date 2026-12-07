@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 import { type CallWindowLaunch } from '@/shared/call-bridge';
+import { type IceConfigParams } from '@/shared/peer-channel';
 import {
   type DevicePermissionType,
   type ExecutableKind,
@@ -458,7 +459,7 @@ const API = {
     return ipcRenderer.invoke('sandbox:clear-data', productId);
   },
 
-  openCallWindow: (params: CallWindowLaunch, iceConfig: { turnHost?: string; turnSecret?: string }): Promise<void> =>
+  openCallWindow: (params: CallWindowLaunch, iceConfig: IceConfigParams): Promise<void> =>
     ipcRenderer.invoke('call:open', { launch: params, iceConfig }),
   focusCallWindow: (): void => ipcRenderer.send('call:focus'),
   onCallEnded: (callback: () => void): (() => void) => {
