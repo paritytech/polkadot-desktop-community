@@ -87,12 +87,27 @@ describe('CallButtons', () => {
     expect(videoButton()).toBeDisabled();
   });
 
-  it('does not open a second call window while a call is active', async () => {
+  it('clicking a disabled call button during a call opens nothing and fetches no credentials', async () => {
     setCallActive('mysticRiver.88', 's1');
     renderButtons();
     await userEvent.click(videoButton());
     expect(openCallWindow).not.toHaveBeenCalled();
     expect(turnServerUseCase.readTurnServer).not.toHaveBeenCalled();
+  });
+
+  it('disables the buttons while the call is starting', async () => {
+    let resolveTurn: (server: typeof TURN_SERVER) => void = () => {};
+    vi.spyOn(turnServerUseCase, 'readTurnServer').mockReturnValue(new Promise(resolve => (resolveTurn = resolve)));
+    setCallIdle();
+    renderButtons();
+    await userEvent.click(audioButton());
+    expect(audioButton()).toBeDisabled();
+    expect(videoButton()).toBeDisabled();
+
+    await act(async () => resolveTurn(TURN_SERVER));
+    await waitFor(() => expect(openCallWindow).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(audioButton()).toBeEnabled());
+    expect(videoButton()).toBeEnabled();
   });
 
   it('shows no call button in a session without call capabilities', () => {

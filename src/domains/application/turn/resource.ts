@@ -34,6 +34,6 @@ export const turnCredentialsResource = createQueryResource<Params>({ key: turnCr
   .cache<Record<string, TurnCredentials>>({
     initial: {},
     staleAfter: turnService.reuseWindowMs,
-    map: (cache, credentials, params) => ({ ...cache, [turnCredentialsKey(params)]: credentials }),
+    map: (_cache, credentials, params) => ({ [turnCredentialsKey(params)]: credentials }),
   })
   .build();

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useObservable } from 'react-rx';
 
@@ -20,24 +21,32 @@ export const CallButtons = ({ session }: Props) => {
   // Only one call at a time — disabled in every chat, not just this peer's.
   const inCall = activity.status === 'active';
 
+  const [starting, setStarting] = useState(false);
+  const disabled = inCall || starting;
+
   const handleCall = async (purpose: CallPurpose) => {
     if (!isElectron()) return;
     // The disabled buttons cover pointer input; this covers programmatic calls.
     if (inCall) return;
-    const offerId = crypto.randomUUID();
-    const turnServer = await turnServerUseCase.readTurnServer();
-    console.info(
-      '[CALL] outgoing %s call → %s (offerId=%s, sessionId=%s) turn=%s',
-      purpose,
-      peerName,
-      offerId,
-      session.sessionId,
-      turnServer ? 'backend' : 'none',
-    );
-    await window.App.openCallWindow(
-      { direction: 'outgoing', purpose, offerId, peerName, peerSessionId: session.sessionId },
-      { turnServer: turnServer ?? undefined },
-    );
+    setStarting(true);
+    try {
+      const offerId = crypto.randomUUID();
+      const turnServer = await turnServerUseCase.readTurnServer();
+      console.info(
+        '[CALL] outgoing %s call → %s (offerId=%s, sessionId=%s) turn=%s',
+        purpose,
+        peerName,
+        offerId,
+        session.sessionId,
+        turnServer ? 'backend' : 'none',
+      );
+      await window.App.openCallWindow(
+        { direction: 'outgoing', purpose, offerId, peerName, peerSessionId: session.sessionId },
+        { turnServer: turnServer ?? undefined },
+      );
+    } finally {
+      setStarting(false);
+    }
   };
 
   if (!isElectron()) return null;
@@ -46,7 +55,7 @@ export const CallButtons = ({ session }: Props) => {
     <>
       {capabilities.includes('audioCall') && (
         <IconButton
-          disabled={inCall}
+          disabled={disabled}
           data-testid={TEST_IDS.callAudioButton}
           label={intl.formatMessage({ id: 'feature.call.audioCall' })}
           onClick={() => void handleCall('audio')}
@@ -56,7 +65,7 @@ export const CallButtons = ({ session }: Props) => {
       )}
       {capabilities.includes('videoCall') && (
         <IconButton
-          disabled={inCall}
+          disabled={disabled}
           data-testid={TEST_IDS.callVideoButton}
           label={intl.formatMessage({ id: 'feature.call.videoCall' })}
           onClick={() => void handleCall('video')}

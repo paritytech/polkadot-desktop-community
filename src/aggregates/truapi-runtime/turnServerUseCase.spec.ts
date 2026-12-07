@@ -20,6 +20,7 @@ function connect(): void {
 
 describe('turnServerUseCase.readTurnServer', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -57,6 +58,20 @@ describe('turnServerUseCase.readTurnServer', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(turnServerUseCase.readTurnServer()).resolves.toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0]?.[0]).toBe('[turn] TURN credentials unavailable, using STUN only');
+  });
+
+  it('returns null when the read stalls', async () => {
+    connect();
+    vi.useFakeTimers();
+    vi.spyOn(truapiRuntimeUseCase, 'getDeviceKeys').mockReturnValue(new Promise(() => {}));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = turnServerUseCase.readTurnServer();
+    await vi.advanceTimersByTimeAsync(5_001);
+
+    await expect(result).resolves.toBeNull();
     expect(warn).toHaveBeenCalledOnce();
     expect(warn.mock.calls[0]?.[0]).toBe('[turn] TURN credentials unavailable, using STUN only');
   });

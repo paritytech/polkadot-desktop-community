@@ -63,8 +63,7 @@ pairing.
 - **Client proof** — The base64 signature over `SHA256(challenge bytes ‖ public key ‖ SHA256(body))` that
   `/api/v1/auth/token` checks.
 - **Reuse window** — Half the credential's lifetime, during which a read returns the cached credentials.
-- **`turnUseCase.readTurnCredentials`** — The entry point. The session's key reaches it from
-  `turnServerUseCase.readTurnServer` in the `truapi-runtime` aggregate.
+- **`turnUseCase.readTurnCredentials`** — The entry point; the caller supplies the device's statement key.
 
 ### Theme
 
