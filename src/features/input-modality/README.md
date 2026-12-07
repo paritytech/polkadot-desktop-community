@@ -40,8 +40,9 @@ Untouched and still live in the tree, just unreached: `state/round.ts`, `state/c
 `@/domains/input-routing`. `service.spec.ts`, `state/round.spec.ts` and `ProductIdentity.test.tsx` still run, so
 the parked logic cannot rot silently.
 
-`npm run knip` reports the unreached files as unused. That is the expected reading of a parked feature, not
-something to fix by deleting them.
+`knip.json` lists the parked files that nothing imports as `entry` patterns, so `npm run knip` neither reports
+them as unused nor reports what they use. That is the expected reading of a parked feature, not something to fix
+by deleting them.
 
 ## Why it is off
 
@@ -73,7 +74,8 @@ all.
    parked one-liner only knows about suggestions.
 4. Restore the two copy keys under `feature.inputModality` in `src/shared/translation/locales/en.json`:
    `title` → `Ask`, `placeholder` → `Ask anything…`. No other locale carries them.
-5. `npm run types && npm run lint && npx vitest run src/features/input-modality`.
+5. Remove the `src/features/input-modality/…` patterns from `entry` in `knip.json`.
+6. `npm run types && npm run lint && npm run knip && npx vitest run src/features/input-modality`.
 
 The demo handlers in `feature.tsx` are a separate switch. Leaving them commented is the honest default — with no
 handler registered the transformers answer nothing, every product declines, and that is what an unwired host

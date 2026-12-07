@@ -1,7 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/**/index.{ts,tsx}", "main/index.ts", "main/preload.ts"],
-  "project": ["src/**/*.{js,ts,tsx,css}", "main/**/*.{js,ts,tsx}"],
+  "entry": [
+    "src/**/index.{ts,tsx}",
+    "src/features/input-modality/hooks/useInputContext.ts",
+    "src/features/input-modality/state/composer.ts",
+    "src/features/input-modality/ui/{AttachmentChip,AttachmentPicker,CandidateCard}.tsx"
+  ],
+  "project": ["src/**/*.{js,ts,tsx,css,mdx}", "main/**/*.{js,ts,tsx}"],
+  "ignoreBinaries": ["nix"],
   "ignoreDependencies": [
     "@electron/notarize",
     "@svgr/plugin-svgo",
@@ -22,12 +28,18 @@
   "tailwind": true,
   "typescript": true,
   "vitest": {
-    "config": "./vitest.config.ts"
+    "config": ["./vitest.config.ts", "./vitest.main.config.ts", "./vitest.e2e.config.ts"]
   },
   "vite": {
-    "config": ["./vite.config.renderer.ts", "./vite.config.main.ts", "./vite.config.preload.ts"]
+    "config": [
+      "./vite.config.renderer.ts",
+      "./vite.config.main.ts",
+      "./vite.config.preload.ts",
+      "./vite.config.call-window-preload.ts"
+    ]
   },
   "prettier": true,
   "eslint": true,
-  "lint-staged": true
+  "lint-staged": true,
+  "electron-builder": false
 }
