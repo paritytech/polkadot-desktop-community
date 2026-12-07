@@ -1,9 +1,22 @@
+import 'fake-indexeddb/auto';
+
+import { x25519 } from '@noble/curves/ed25519.js';
+import {
+  createInMemoryStatementStore,
+  deriveSlotAccountPublicKey,
+  ensureSubstrateSlotSr25519Ready,
+} from '@novasamatech/statement-store';
+import { substrateSlotSecretFromSeedBytes } from '@novasamatech/substrate-slot-sr25519-wasm';
+import { toHex } from 'polkadot-api/utils';
 import { Subject } from 'rxjs';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type UserIdentity } from '@/domains/device';
+import { type DeviceIdentity, type UserIdentity } from '@/domains/device';
 
-import { startDeviceSyncOnIdentity } from './wiring';
+import { deviceSyncDatabase, deviceSyncRepository } from './repository';
+import { startDeviceSyncIfReady, startDeviceSyncOnIdentity } from './wiring';
+
+beforeAll(ensureSubstrateSlotSr25519Ready);
 
 // Minimal UserIdentity whose identifying byte fields derive from `seed`, so two
 // calls with the same seed produce content-equal (but reference-distinct)
@@ -102,5 +115,139 @@ describe('startDeviceSyncOnIdentity', () => {
 
     identity$.next(null);
     expect(stop).toHaveBeenCalledTimes(1);
+  });
+});
+
+// The configuration of every RTCPeerConnection built, in order.
+let rtcConfigs: (RTCConfiguration | undefined)[] = [];
+
+class FakeRtc extends EventTarget {
+  localDescription = null;
+  remoteDescription = null;
+  signalingState: RTCSignalingState = 'stable';
+  iceConnectionState: RTCIceConnectionState = 'new';
+  // The data channel stays 'connecting' and never opens: the run stops before any handshake would finish.
+  createDataChannel = vi.fn(() => ({
+    label: 'sync',
+    readyState: 'connecting',
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    send: vi.fn(),
+    close: vi.fn(),
+  }));
+  createOffer = vi.fn(() => Promise.resolve({ type: 'offer' as const, sdp: 'fake' }));
+  createAnswer = vi.fn(() => Promise.resolve({ type: 'answer' as const, sdp: 'fake' }));
+  setLocalDescription = vi.fn(async () => {});
+  setRemoteDescription = vi.fn(async () => {});
+  addIceCandidate = vi.fn(async () => {});
+  close = vi.fn();
+
+  constructor(config?: RTCConfiguration) {
+    super();
+    rtcConfigs.push(config);
+  }
+}
+
+const OWN_ENC_PRIV = new Uint8Array(32).fill(0x10);
+const PEER_ENC_PUB = x25519.getPublicKey(new Uint8Array(32).fill(0x20));
+// Above every derived statement account id, so this device is the initiator.
+const INITIATOR_PEER_ID = new Uint8Array(32).fill(0xff);
+// Below every derived statement account id, so this device is the acceptor.
+const ACCEPTOR_PEER_ID = new Uint8Array(32);
+
+function makeDevice(): DeviceIdentity {
+  const seed = substrateSlotSecretFromSeedBytes(new Uint8Array(32).fill(1));
+
+  return {
+    statementAccountSeed: seed,
+    statementAccountPublicKey: deriveSlotAccountPublicKey(seed),
+    encryptionPrivateKey: OWN_ENC_PRIV,
+    encryptionPublicKey: x25519.getPublicKey(OWN_ENC_PRIV),
+  };
+}
+
+function makePairedIdentity(peerDeviceStatementAccountId: Uint8Array): UserIdentity {
+  return { ...makeIdentity(1), peerDeviceStatementAccountId, peerDeviceEncPubKey: PEER_ENC_PUB };
+}
+
+describe('startDeviceSyncIfReady', () => {
+  beforeEach(async () => {
+    rtcConfigs = [];
+    // @ts-expect-error global injection for test
+    globalThis.RTCPeerConnection = FakeRtc;
+    await deviceSyncDatabase.knownUserDevices.clear();
+    await deviceSyncDatabase.syncConnectionMeta.clear();
+  });
+
+  it('seeds the paired wallet device as the first peer', async () => {
+    const stop = await startDeviceSyncIfReady({
+      device: makeDevice(),
+      userIdentity: makePairedIdentity(INITIATOR_PEER_ID),
+      statementStore: createInMemoryStatementStore(),
+      resolveConsumerInfo: () => Promise.resolve(null),
+      readIceConfig: () => Promise.resolve({}),
+    });
+
+    expect(await deviceSyncRepository.get(toHex(INITIATOR_PEER_ID))).toMatchObject({
+      encryptionPublicKey: toHex(PEER_ENC_PUB),
+      status: 'active',
+    });
+    stop();
+  });
+
+  it("opens the wallet device's peer connection with the TURN server the reader returns", async () => {
+    const TURN = { urls: ['turn:turn.example.test:3478'], username: 'u', credential: 'p' };
+    const stop = await startDeviceSyncIfReady({
+      device: makeDevice(),
+      userIdentity: makePairedIdentity(INITIATOR_PEER_ID),
+      statementStore: createInMemoryStatementStore(),
+      resolveConsumerInfo: () => Promise.resolve(null),
+      readIceConfig: () => Promise.resolve({ turnServer: TURN }),
+    });
+
+    expect(rtcConfigs[0]?.iceServers).toContainEqual(TURN);
+    stop();
+  });
+
+  it("posts its first signaling statement signed by the device's statement account", async () => {
+    // An acceptor with a persisted attempt sends the restart-recovery signal at once, with no SDP to wait for.
+    await deviceSyncRepository.upsert({
+      statementAccountId: toHex(ACCEPTOR_PEER_ID),
+      encryptionPublicKey: toHex(PEER_ENC_PUB),
+      status: 'active',
+      lastUpdate: 1,
+      outgoingUpdateTime: 0,
+      lastOfferId: 'persisted-attempt',
+    });
+    const store = createInMemoryStatementStore();
+    const device = makeDevice();
+    const stop = await startDeviceSyncIfReady({
+      device,
+      userIdentity: makePairedIdentity(ACCEPTOR_PEER_ID),
+      statementStore: store,
+      resolveConsumerInfo: () => Promise.resolve(null),
+      readIceConfig: () => Promise.resolve({}),
+    });
+
+    await vi.waitFor(() => expect(store.acceptedStatements()).toHaveLength(1));
+    expect(store.acceptedStatements()[0]?.proof).toMatchObject({
+      type: 'sr25519',
+      value: { signer: toHex(device.statementAccountPublicKey) },
+    });
+    stop();
+  });
+
+  it('starts nothing without a device', async () => {
+    const stop = await startDeviceSyncIfReady({
+      device: null,
+      userIdentity: makePairedIdentity(INITIATOR_PEER_ID),
+      statementStore: createInMemoryStatementStore(),
+      resolveConsumerInfo: () => Promise.resolve(null),
+      readIceConfig: () => Promise.resolve({}),
+    });
+
+    expect(stop).toBeTypeOf('function');
+    expect(rtcConfigs).toHaveLength(0);
+    stop();
   });
 });

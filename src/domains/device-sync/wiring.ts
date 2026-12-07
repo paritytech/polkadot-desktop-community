@@ -3,28 +3,28 @@
  *
  * `startDeviceSyncIfReady` is the one-shot start (feature flag + identity check
  * → orchestrator, or a no-op stop). `startDeviceSyncOnIdentity` drives it
- * reactively from `userIdentity$`, sequencing start/stop so a fresh SSO V2
- * handshake mid-session respawns the orchestrator without an app relaunch — and
+ * reactively from `userIdentity$`, sequencing start/stop so a new core
+ * session mid-session respawns the orchestrator without an app relaunch — and
  * overlapping emissions never leave two orchestrators racing.
  */
 
 import { toHex } from '@novasamatech/scale';
+import { type StatementStoreAdapter, createExpiryAllocator, createSlotAccountProver } from '@novasamatech/statement-store';
+import { AccountId } from '@polkadot-api/substrate-bindings';
 import { type Subscription, EMPTY, Observable, distinctUntilChanged, switchMap } from 'rxjs';
 
 import { FEATURE_FLAGS } from '@/shared/featureFlags';
 import { type DeviceIdentity, type UserIdentity } from '@/domains/device';
 
+import { deviceSyncGateway } from './gateway';
 import { type DeviceSyncOrchestratorParams, startDeviceSyncOrchestrator } from './orchestrator';
 import { setTrackedSyncPeer } from './resource';
 
 export type DeviceSyncWiringDeps = {
   device: DeviceIdentity | null;
   userIdentity: UserIdentity | null;
-  fetchInitialPeers: DeviceSyncOrchestratorParams['fetchInitialPeers'];
-  subscribeStatementTopic: DeviceSyncOrchestratorParams['subscribeStatementTopic'];
-  postStatement: DeviceSyncOrchestratorParams['postStatement'];
+  statementStore: StatementStoreAdapter;
   resolveConsumerInfo: DeviceSyncOrchestratorParams['resolveConsumerInfo'];
-  ownUserId: DeviceSyncOrchestratorParams['ownUserId'];
   readIceConfig: DeviceSyncOrchestratorParams['readIceConfig'];
   /** Aborts a superseded start before it spawns; see {@link startDeviceSyncOnIdentity}. */
   signal?: AbortSignal;
@@ -41,18 +41,32 @@ export async function startDeviceSyncIfReady(deps: DeviceSyncWiringDeps): Promis
   // The orchestrator is peer-agnostic; tell the consumer-side status surface which
   // peer (the authorising PApp/mobile device) the UI should reflect.
   setTrackedSyncPeer(toHex(deps.userIdentity.peerDeviceStatementAccountId));
+  console.info('[device-sync] starting, tracked peer=%s', toHex(deps.userIdentity.peerDeviceStatementAccountId));
+
+  const { device, userIdentity, statementStore } = deps;
+  const prover = createSlotAccountProver(device.statementAccountSeed);
+  // One per run: every post signs with the same account, so one allocator keeps their expiries increasing,
+  // and a given allocator makes the submit skip the floor query.
+  const allocator = createExpiryAllocator();
 
   const handle = await startDeviceSyncOrchestrator({
     ownDevice: {
-      statementAccountId: deps.device.statementAccountPublicKey,
-      encryptionPrivateKey: deps.device.encryptionPrivateKey,
-      encryptionPublicKey: deps.device.encryptionPublicKey,
+      statementAccountId: device.statementAccountPublicKey,
+      encryptionPrivateKey: device.encryptionPrivateKey,
+      encryptionPublicKey: device.encryptionPublicKey,
     },
-    fetchInitialPeers: deps.fetchInitialPeers,
-    subscribeStatementTopic: deps.subscribeStatementTopic,
-    postStatement: deps.postStatement,
+    fetchInitialPeers: () =>
+      Promise.resolve([
+        {
+          statementAccountId: userIdentity.peerDeviceStatementAccountId,
+          encryptionPublicKey: userIdentity.peerDeviceEncPubKey,
+        },
+      ]),
+    subscribeStatementTopic: topic => deviceSyncGateway.subscribeStatementTopic(statementStore, topic),
+    postStatement: (topic, data, channel) =>
+      deviceSyncGateway.postStatement({ statementStore, prover, allocator, topic, data, channel }),
     resolveConsumerInfo: deps.resolveConsumerInfo,
-    ownUserId: deps.ownUserId,
+    ownUserId: AccountId().dec(device.statementAccountPublicKey),
     readIceConfig: deps.readIceConfig,
     signal: deps.signal,
   });
