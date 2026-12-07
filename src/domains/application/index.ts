@@ -26,6 +26,9 @@ export { useActiveEnvironment, useEnvironment } from './$usecase/environment.hoo
 export { web3SummitGateService } from './web3summit-gate/service';
 export { type Web3SummitGateMode, web3SummitGateModeSchema } from './web3summit-gate/schemas';
 export { onUserLoggedOutSideEffect, sessionUseCase } from './$usecase/session';
+export { turnUseCase } from './$usecase/turn';
+export { turnService } from './turn/service';
+export type { TurnCredentials } from './turn/schemas';
 
 export type {
   DashboardCard,
