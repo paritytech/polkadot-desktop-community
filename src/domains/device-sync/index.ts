@@ -15,6 +15,7 @@ export { signalLocalChange } from './localChangeSignal';
 export { useDeviceSyncStatus } from './hooks';
 export type { ChatIdValue, DeviceSyncStatus, KnownUserDevice } from './types';
 export {
+  type DeviceSyncIdentity,
   type DeviceSyncIdentityStart,
   type DeviceSyncWiringDeps,
   startDeviceSyncIfReady,

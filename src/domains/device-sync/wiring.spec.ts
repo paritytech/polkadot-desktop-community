@@ -14,16 +14,14 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type DeviceIdentity, type UserIdentity } from '@/domains/device';
 
 import { deviceSyncDatabase, deviceSyncRepository } from './repository';
-import { startDeviceSyncIfReady, startDeviceSyncOnIdentity } from './wiring';
+import { type DeviceSyncIdentity, startDeviceSyncIfReady, startDeviceSyncOnIdentity } from './wiring';
 
 beforeAll(ensureSubstrateSlotSr25519Ready);
-
-type Pair = { userIdentity: UserIdentity; device: DeviceIdentity };
 
 // Minimal identity pair whose identifying byte fields derive from `seed`, so two
 // calls with the same seed produce content-equal (but reference-distinct)
 // objects — modelling the core reporting the SAME session again.
-function makeIdentity(seed: number, deviceSeed = 1): Pair {
+function makeIdentity(seed: number, deviceSeed = 1): DeviceSyncIdentity {
   const bytes = (tag: number) => new Uint8Array([seed, tag, 0, 0]);
   const deviceBytes = (tag: number) => new Uint8Array([deviceSeed, tag, 0, 0]);
 
@@ -60,7 +58,7 @@ function deferredStart() {
   const promise = new Promise<void>(r => {
     resolve = r;
   });
-  const start = vi.fn(async (_identity: Pair, abortSignal: AbortSignal) => {
+  const start = vi.fn(async (_identity: DeviceSyncIdentity, abortSignal: AbortSignal) => {
     signal = abortSignal;
     await promise;
     return stop;
@@ -71,7 +69,7 @@ function deferredStart() {
 
 describe('startDeviceSyncOnIdentity', () => {
   it('starts once when the SAME identity is emitted twice', async () => {
-    const identity$ = new Subject<Pair | null>();
+    const identity$ = new Subject<DeviceSyncIdentity | null>();
     const start = vi.fn(async () => vi.fn());
 
     startDeviceSyncOnIdentity({ identity$, start });
@@ -84,7 +82,7 @@ describe('startDeviceSyncOnIdentity', () => {
   });
 
   it('starts a second run when the device statement key changes under the same user identity', async () => {
-    const identity$ = new Subject<Pair | null>();
+    const identity$ = new Subject<DeviceSyncIdentity | null>();
     const start = vi.fn(async () => vi.fn());
 
     startDeviceSyncOnIdentity({ identity$, start });
@@ -97,11 +95,11 @@ describe('startDeviceSyncOnIdentity', () => {
   });
 
   it('aborts an in-flight start the moment a newer identity supersedes it', async () => {
-    const identity$ = new Subject<Pair | null>();
+    const identity$ = new Subject<DeviceSyncIdentity | null>();
     const first = deferredStart();
     const second = deferredStart();
     const start = vi
-      .fn<(identity: Pair, signal: AbortSignal) => Promise<() => void>>()
+      .fn<(identity: DeviceSyncIdentity, signal: AbortSignal) => Promise<() => void>>()
       .mockImplementationOnce(first.start)
       .mockImplementationOnce(second.start);
 
@@ -131,7 +129,7 @@ describe('startDeviceSyncOnIdentity', () => {
   });
 
   it('stops the orchestrator when identity clears to null', async () => {
-    const identity$ = new Subject<Pair | null>();
+    const identity$ = new Subject<DeviceSyncIdentity | null>();
     const { start, stop, resolve } = deferredStart();
 
     startDeviceSyncOnIdentity({ identity$, start });

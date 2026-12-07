@@ -3,28 +3,28 @@ import { type Observable, type Subscription, catchError, distinctUntilChanged, f
 
 import { type IceConfigParams } from '@/shared/peer-channel';
 import { statementStoreAdapter } from '@/domains/application';
-import { type DeviceIdentity, type UserIdentity } from '@/domains/device';
-import { type DeviceSyncWiringDeps, startDeviceSyncIfReady, startDeviceSyncOnIdentity } from '@/domains/device-sync';
+import {
+  type DeviceSyncIdentity,
+  type DeviceSyncWiringDeps,
+  startDeviceSyncIfReady,
+  startDeviceSyncOnIdentity,
+} from '@/domains/device-sync';
 import { consumerIdentityUseCase } from '@/domains/network';
 import { truapiRuntime, turnServerUseCase } from '@/aggregates/truapi-runtime';
 
 import { sessionIdentityUseCase } from './sessionIdentityUseCase';
 
-type SessionIdentity = { userIdentity: UserIdentity; device: DeviceIdentity };
-
-async function loadSessionIdentity(): Promise<SessionIdentity | null> {
+async function loadSessionIdentity(): Promise<DeviceSyncIdentity | null> {
   const [userIdentity, device] = await Promise.all([
     sessionIdentityUseCase.loadUserIdentity(),
     sessionIdentityUseCase.loadDeviceIdentity(),
   ]);
-  // `startDeviceSyncOnIdentity` collapses a repeated pair, so emitting a user identity before the device keys exist
-  // would leave a later, complete report starting nothing.
   if (!userIdentity || !device) return null;
 
   return { userIdentity, device };
 }
 
-function sessionIdentity$(): Observable<SessionIdentity | null> {
+function sessionIdentity$(): Observable<DeviceSyncIdentity | null> {
   return truapiRuntime.value$.pipe(
     map(({ authState }) => authState),
     distinctUntilChanged(),

@@ -76,7 +76,7 @@ export async function startDeviceSyncIfReady(deps: DeviceSyncWiringDeps): Promis
 }
 
 /** The inputs of one run: the user identity and the device identity the run signs with. */
-type DeviceSyncIdentity = { userIdentity: UserIdentity; device: DeviceIdentity };
+export type DeviceSyncIdentity = { userIdentity: UserIdentity; device: DeviceIdentity };
 
 /**
  * Starts the orchestrator for the user and device identity pair; resolves to its stop fn. `signal`
