@@ -11,10 +11,10 @@ When('the user opens the testnet endpoint settings', async ({ authenticatedApp }
   const dashboard = new DashboardPage(authenticatedApp.window);
   await dashboard.openSettings();
   await authenticatedApp.window.waitForURL(/settings/, { timeout: DEFAULT_TIMEOUT });
-  const link = authenticatedApp.window.getByRole('link', { name: 'Testnet endpoint', exact: true });
+  const link = authenticatedApp.window.getByRole('link', { name: 'Application', exact: true });
   await expect(link).toBeVisible({ timeout: DEFAULT_TIMEOUT });
   await link.click();
-  await authenticatedApp.window.waitForURL(/settings\/development\/network/, { timeout: DEFAULT_TIMEOUT });
+  await authenticatedApp.window.waitForURL(/settings\/development\/application/, { timeout: DEFAULT_TIMEOUT });
 });
 
 When('the user opens the environment selector', async ({ authenticatedApp }) => {

@@ -3,10 +3,11 @@ import { type Page, expect } from '@playwright/test';
 import { DEFAULT_TIMEOUT } from '../helpers/timeouts';
 
 /**
- * The "Testnet endpoint" settings sub-page: an environment `Select` and the
- * logout-confirmation dialog shown when switching to a different environment
- * while signed in. Options are matched by text relative to the current value,
- * so no environment names are hard-coded.
+ * The Testnet endpoint section of the "Application" settings page: an environment
+ * `Select` (the first combobox of that page) and the logout-confirmation dialog
+ * shown when switching to a different environment while signed in. Options are
+ * matched by text relative to the current value, so no environment names are
+ * hard-coded.
  */
 export class NetworkSettingsPage {
   constructor(private readonly page: Page) {}
