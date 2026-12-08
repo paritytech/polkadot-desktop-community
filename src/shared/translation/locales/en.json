@@ -494,6 +494,11 @@
         "openApp": "Open the Polkadot App",
         "tapScan": "Tap Scan",
         "pointCamera": "Point the camera at the code"
+      },
+      "restart": {
+        "title": "Onboarding",
+        "hint": "Shows the intro again from its first step. You stay signed in.",
+        "action": "Restart onboarding"
       }
     },
     "dashboard": {
@@ -612,6 +617,9 @@
         "preferences": "Preferences",
         "privacy": "Privacy & Security",
         "development": "Development"
+      },
+      "application": {
+        "title": "Application"
       }
     },
     "themeToggle": {

@@ -477,6 +477,11 @@
         "openApp": "Polkadot App 열기",
         "tapScan": "스캔 누르기",
         "pointCamera": "카메라를 코드에 비추기"
+      },
+      "restart": {
+        "title": "온보딩",
+        "hint": "첫 단계부터 소개를 다시 보여 줍니다. 로그인 상태는 유지됩니다.",
+        "action": "온보딩 다시 시작"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "환경설정",
         "privacy": "개인정보 및 보안",
         "development": "개발"
+      },
+      "application": {
+        "title": "애플리케이션"
       }
     },
     "themeToggle": {

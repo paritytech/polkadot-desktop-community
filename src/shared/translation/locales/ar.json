@@ -477,6 +477,11 @@
         "openApp": "افتح Polkadot App",
         "tapScan": "اضغط على مسح",
         "pointCamera": "وجّه الكاميرا نحو الرمز"
+      },
+      "restart": {
+        "title": "الإعداد الأولي",
+        "hint": "يعرض المقدمة مرة أخرى من خطوتها الأولى. ستبقى مسجّلاً الدخول.",
+        "action": "إعادة تشغيل الإعداد الأولي"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "التفضيلات",
         "privacy": "الخصوصية والأمان",
         "development": "التطوير"
+      },
+      "application": {
+        "title": "التطبيق"
       }
     },
     "themeToggle": {

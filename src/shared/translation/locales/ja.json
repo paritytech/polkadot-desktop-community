@@ -477,6 +477,11 @@
         "openApp": "Polkadot App を開く",
         "tapScan": "「スキャン」をタップ",
         "pointCamera": "カメラをコードに向ける"
+      },
+      "restart": {
+        "title": "オンボーディング",
+        "hint": "イントロを最初のステップからもう一度表示します。サインインしたままです。",
+        "action": "オンボーディングをやり直す"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "環境設定",
         "privacy": "プライバシーとセキュリティ",
         "development": "開発"
+      },
+      "application": {
+        "title": "アプリケーション"
       }
     },
     "themeToggle": {
