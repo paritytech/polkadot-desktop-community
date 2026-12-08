@@ -477,6 +477,11 @@
         "openApp": "Polkadot App’i açın",
         "tapScan": "Tara’ya dokunun",
         "pointCamera": "Kamerayı koda doğrultun"
+      },
+      "restart": {
+        "title": "Tanıtım",
+        "hint": "Tanıtımı ilk adımından yeniden gösterir. Oturumunuz açık kalır.",
+        "action": "Tanıtımı yeniden başlat"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "Tercihler",
         "privacy": "Gizlilik ve güvenlik",
         "development": "Geliştirme"
+      },
+      "application": {
+        "title": "Uygulama"
       }
     },
     "themeToggle": {

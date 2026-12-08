@@ -23,7 +23,6 @@ export {
   CircleExclamationPointIcon,
   ClipboardIcon,
   ClockIcon,
-  CodeXmlIcon,
   CogIcon,
   CopyIcon,
   DownloadIcon,

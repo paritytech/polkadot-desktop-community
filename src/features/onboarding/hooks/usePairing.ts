@@ -76,6 +76,9 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
 
       return;
     }
+    // A signed-in user replaying the intro is `Connected` from its first step, and leaves only
+    // once the sign-in step is reached.
+    if (!active) return;
 
     if (!sawPairing) {
       getOnConnected()();
@@ -90,7 +93,7 @@ export const usePairing = ({ active, onConnected }: Params): Pairing => {
       clearTimeout(light);
       clearTimeout(done);
     };
-  }, [authState?.tag, sawPairing, getOnConnected]);
+  }, [active, authState?.tag, sawPairing, getOnConnected]);
 
   // The core owns the device identity and mints fresh pairing material per attempt, so a
   // retry is just another login.

@@ -477,6 +477,11 @@
         "openApp": "打开 Polkadot App",
         "tapScan": "点按“扫描”",
         "pointCamera": "将相机对准代码"
+      },
+      "restart": {
+        "title": "新手引导",
+        "hint": "从第一步重新显示介绍。你将保持登录状态。",
+        "action": "重新开始新手引导"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "偏好设置",
         "privacy": "隐私与安全",
         "development": "开发"
+      },
+      "application": {
+        "title": "应用"
       }
     },
     "themeToggle": {

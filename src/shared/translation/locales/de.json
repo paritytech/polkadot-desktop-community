@@ -477,6 +477,11 @@
         "openApp": "Öffne die Polkadot App",
         "tapScan": "Tippe auf Scannen",
         "pointCamera": "Richte die Kamera auf den Code"
+      },
+      "restart": {
+        "title": "Onboarding",
+        "hint": "Zeigt die Einführung erneut ab dem ersten Schritt. Du bleibst angemeldet.",
+        "action": "Onboarding neu starten"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "Präferenzen",
         "privacy": "Datenschutz & Sicherheit",
         "development": "Entwicklung"
+      },
+      "application": {
+        "title": "Anwendung"
       }
     },
     "themeToggle": {

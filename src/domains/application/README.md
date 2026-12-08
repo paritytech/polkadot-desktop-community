@@ -97,9 +97,11 @@ trust boundary, and an unknown palette must not reach the UI kit.
   "wizard" or "tour".
 - **Intro completed** — this install has been through the intro to the sign-in step. Stored in `localStorage` under
   `polkadot_intro_completed`, so it survives logout and is wiped by "reset app data". It is install-wide, not per
-  user.
-- **`useIntroCompleted` / `useCompleteIntro`** — the read (`null` until the stored value is read)
-  and the write.
+  user. The development settings can clear it to show the intro again, and a signed-in user with it cleared may open
+  the onboarding.
+- **`useIntroCompleted` / `useCompleteIntro` / `useResetIntro`** — the read (`null` until the stored value is read),
+  the write and the clear.
+- **`readIntroCompleted`** — the read for the one caller that cannot use a hook (the `/onboarding` route loader).
 
 ### Papp provider
 

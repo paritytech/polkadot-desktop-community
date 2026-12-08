@@ -477,6 +477,11 @@
         "openApp": "Abra o Polkadot App",
         "tapScan": "Toque em Escanear",
         "pointCamera": "Aponte a câmera para o código"
+      },
+      "restart": {
+        "title": "Introdução",
+        "hint": "Mostra a introdução de novo a partir do primeiro passo. Você continua conectado.",
+        "action": "Reiniciar a introdução"
       }
     },
     "dashboard": {
@@ -595,6 +600,9 @@
         "preferences": "Preferências",
         "privacy": "Privacidade e segurança",
         "development": "Desenvolvimento"
+      },
+      "application": {
+        "title": "Aplicação"
       }
     },
     "themeToggle": {
