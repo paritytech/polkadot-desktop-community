@@ -1,7 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { firstValueFrom } from 'rxjs';
 
-import { introCompletedResource } from '@/domains/application';
+import { readIntroCompleted } from '@/domains/application';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
 import { OnboardingScreen } from '@/features/onboarding';
 
@@ -14,7 +13,7 @@ export const Route = createFileRoute('/_app/onboarding')({
   // settings restart, or on an install that signed in before the flag existed) they stay to see the intro.
   loader: async () => {
     const auth = await truapiRuntimeUseCase.whenAuthResolved();
-    if (auth.tag === 'Connected' && (await firstValueFrom(introCompletedResource.read$()))) {
+    if (auth.tag === 'Connected' && (await readIntroCompleted())) {
       redirect({ to: '/dashboard', throw: true });
     }
   },

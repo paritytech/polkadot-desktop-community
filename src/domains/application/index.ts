@@ -13,7 +13,7 @@ export {
   useThemeVariant,
 } from './theme/hooks';
 export { useCompleteIntro, useIntroCompleted, useResetIntro } from './intro/hooks';
-export { introCompletedResource } from './intro/resource';
+export { readIntroCompleted } from './intro/resource';
 export { commandsService } from './commands/service';
 export { useSubmitError } from './statement-store/hooks';
 export type { Command } from './commands/types';

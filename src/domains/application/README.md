@@ -101,6 +101,8 @@ trust boundary, and an unknown palette must not reach the UI kit.
   the onboarding.
 - **`useIntroCompleted` / `useCompleteIntro` / `useResetIntro`** — the read (`null` until the stored value is read),
   the write and the clear.
+- **`readIntroCompleted`** — `intro/resource.ts`, beside the resource. It serves the one caller that cannot use a hook
+  (the `/onboarding` route loader).
 
 ### Papp provider
 
