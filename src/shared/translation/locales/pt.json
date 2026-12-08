@@ -480,7 +480,7 @@
       },
       "restart": {
         "title": "Introdução",
-        "hint": "Mostra a introdução novamente desde o primeiro passo. Você continua com a sessão iniciada.",
+        "hint": "Mostra a introdução de novo a partir do primeiro passo. Você continua conectado.",
         "action": "Reiniciar a introdução"
       }
     },

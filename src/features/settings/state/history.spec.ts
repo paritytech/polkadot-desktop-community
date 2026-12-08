@@ -43,8 +43,8 @@ describe('recordNavigation', () => {
       entries: ['/settings/appearance', '/settings/privacy/permissions', '/settings/privacy/apps'],
       index: 1,
     };
-    const next = recordNavigation(prev, '/settings/development/network');
-    expect(next.entries).toEqual(['/settings/appearance', '/settings/privacy/permissions', '/settings/development/network']);
+    const next = recordNavigation(prev, '/settings/development/application');
+    expect(next.entries).toEqual(['/settings/appearance', '/settings/privacy/permissions', '/settings/development/application']);
     expect(next.index).toBe(2);
   });
 

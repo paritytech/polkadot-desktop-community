@@ -479,9 +479,9 @@
         "pointCamera": "Apunta la cámara al código"
       },
       "restart": {
-        "title": "Incorporación",
+        "title": "Introducción",
         "hint": "Muestra la introducción de nuevo desde el primer paso. Sigues con la sesión iniciada.",
-        "action": "Reiniciar la incorporación"
+        "action": "Reiniciar la introducción"
       }
     },
     "dashboard": {

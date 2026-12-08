@@ -10,7 +10,10 @@ export const OnboardingRestartSection = () => {
   const { run, pending } = useResetIntro();
 
   const restart = () => {
-    run().subscribe({ complete: () => navigate({ to: '/onboarding' }) });
+    run().subscribe({
+      complete: () => navigate({ to: '/onboarding' }),
+      error: error => console.error('[onboarding] could not restart the intro', error),
+    });
   };
 
   return (
