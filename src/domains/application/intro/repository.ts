@@ -18,7 +18,16 @@ function writeCompleted(): void {
   }
 }
 
+function clearCompleted(): void {
+  try {
+    localStorage.removeItem(INTRO_COMPLETED_KEY);
+  } catch (error) {
+    console.warn('[intro] could not clear whether the intro was completed', error);
+  }
+}
+
 export const introRepository = {
   readCompleted,
   writeCompleted,
+  clearCompleted,
 };

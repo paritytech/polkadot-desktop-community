@@ -14,3 +14,10 @@ export function completeIntro(): Promise<void> {
 
   return Promise.resolve();
 }
+
+export function resetIntro(): Promise<void> {
+  introRepository.clearCompleted();
+  introCompletedResource.invalidateAll();
+
+  return Promise.resolve();
+}
