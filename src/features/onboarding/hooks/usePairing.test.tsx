@@ -128,6 +128,18 @@ describe('usePairing', () => {
     expect(result.current.finalePetals).toBeNull();
   });
 
+  it('waits for the sign-in step before leaving a signed-in session', async () => {
+    const onConnected = vi.fn();
+    const { result, rerender } = renderPairing(false, onConnected);
+    await settle(result);
+
+    publish(connected);
+    expect(onConnected).not.toHaveBeenCalled();
+
+    rerender({ active: true });
+    expect(onConnected).toHaveBeenCalledTimes(1);
+  });
+
   it('plays the finale after a shown QR', async () => {
     const onConnected = vi.fn();
     const { result } = renderPairing(true, onConnected);
