@@ -6,8 +6,8 @@ import { nonNullable } from '@/shared/utils';
  * Join two TrUAPI wire providers back to back: every frame one side emits is
  * posted to the other, and a close on either side disposes its peer.
  *
- * The host sits between a product transport (a webview channel, a worker port)
- * and a core provider from the WASM runtime. Both ends speak the same SCALE
+ * The host sits between a product transport (a webview channel, a worker's host
+ * transport) and a core provider from the WASM runtime. Both ends speak the same SCALE
  * wire, so the host never decodes — it only forwards.
  *
  * `subscribeClose` is optional on `WireProvider`; a provider without it simply
