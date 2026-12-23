@@ -1,4 +1,3 @@
-import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 import { electronProtocol } from '~config';
@@ -478,66 +477,10 @@ export function setupSandbox(main: () => WebContents | null) {
     }
   });
 
-  let preloadSaved = false;
-
   // Handle webview attachment — enforce sandbox session
   app.on('web-contents-created', (_event, contents) => {
     contents.on('will-attach-webview', (_event, webPreferences, params) => {
-      const preloadPath = path.join(app.getPath('temp'), 'sandbox-preload.js');
-
-      if (!preloadSaved) {
-        const preloadCode = `
-  const { contextBridge, ipcRenderer } = require('electron');
-  contextBridge.exposeInMainWorld('__HOST_WEBVIEW_MARK__', true);
-  ipcRenderer.on('sandbox:ping', (_e, seq) => {
-    try { ipcRenderer.send('sandbox:pong', { seq, t: performance.now() }); } catch (_) {}
-  });
-  // Trackpad swipe navigation: the host reduces these into a back/forward gesture. "consumed" follows
-  // Chrome's overscroll rule — the page scrolls first, and only a wheel it cannot use becomes a swipe.
-  // The root scroller's overflow is the viewport's: html's, or body's when html's is visible (CSS propagation).
-  const rootOverflowX = () => {
-    const html = getComputedStyle(document.documentElement).overflowX;
-    return html !== 'visible' || !document.body ? html : getComputedStyle(document.body).overflowX;
-  };
-  const canScrollX = (el, deltaX) => {
-    if (!(el instanceof Element) || el.scrollWidth <= el.clientWidth) return false;
-    // When html's overflow is visible, body's overflow propagates to the viewport: body itself never scrolls.
-    if (el === document.body && el !== document.scrollingElement && getComputedStyle(document.documentElement).overflowX === 'visible') return false;
-    if (el === document.scrollingElement) {
-      const overflowX = rootOverflowX();
-      if (overflowX === 'hidden' || overflowX === 'clip') return false;
-    } else {
-      const overflowX = getComputedStyle(el).overflowX;
-      if (overflowX !== 'auto' && overflowX !== 'scroll') return false;
-    }
-    const left = Math.abs(el.scrollLeft);
-    return deltaX < 0 ? left > 0 : left + el.clientWidth < el.scrollWidth - 1;
-  };
-  // Chrome's opt-out from swipe navigation: overscroll-behavior-x other than auto on a scroll container in the chain.
-  // It applies only to scroll containers, and the viewport takes it from html alone — never from body.
-  const optsOutOfSwipe = (el) => {
-    if (!(el instanceof Element) || el === document.body) return false;
-    const style = getComputedStyle(el);
-    if (style.overscrollBehaviorX === 'auto') return false;
-    return el === document.documentElement || (style.overflowX !== 'visible' && style.overflowX !== 'clip');
-  };
-  window.addEventListener('wheel', (event) => {
-    if (!event.isTrusted || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-    const { deltaX, deltaY } = event;
-    if (deltaX === 0 && deltaY === 0) return;
-    // composedPath() is empty once dispatch ends, so the scroll check runs now; defaultPrevented is final only after.
-    const scrollable = deltaX !== 0 && event.composedPath().some((el) => canScrollX(el, deltaX) || optsOutOfSwipe(el));
-    setTimeout(() => {
-      try { ipcRenderer.sendToHost('host:wheel', { deltaX, deltaY, consumed: scrollable || event.defaultPrevented }); } catch (_) {}
-    }, 0);
-  }, { passive: true });
-`;
-
-        preloadSaved = true;
-        fs.writeFileSync(preloadPath, preloadCode);
-      }
-
-      sanitizeWebPreferences(webPreferences, preloadPath);
+      sanitizeWebPreferences(webPreferences, path.join(__dirname, 'sandbox-preload.cjs'));
 
       // Configure per-product sandbox session before webview loads
       const partition = params['partition'];

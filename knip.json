@@ -35,7 +35,8 @@
       "./vite.config.renderer.ts",
       "./vite.config.main.ts",
       "./vite.config.preload.ts",
-      "./vite.config.call-window-preload.ts"
+      "./vite.config.call-window-preload.ts",
+      "./vite.config.sandbox-preload.ts"
     ]
   },
   "prettier": true,
