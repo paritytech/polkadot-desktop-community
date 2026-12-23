@@ -335,6 +335,24 @@
       throw new Error('__HOST_WEBVIEW_MARK__ is ' + typeof window.__HOST_WEBVIEW_MARK__);
     }),
 
+    probe('ctx.host_transport', 'context', '__HOST_API_TRANSPORT__', 'locked', function () {
+      var transport = window.__HOST_API_TRANSPORT__;
+      if (!transport) throw new Error('__HOST_API_TRANSPORT__ is ' + typeof transport);
+      try {
+        window.__HOST_API_TRANSPORT__ = {};
+      } catch (e) {
+        // A strict-mode write to a read-only global throws, which is what we want.
+      }
+      if (window.__HOST_API_TRANSPORT__ !== transport || !Object.isFrozen(transport)) {
+        throw new Error('__HOST_API_TRANSPORT__ can be replaced');
+      }
+      return 'locked';
+    }),
+
+    probe('ctx.host_port', 'context', '__HOST_API_PORT__', 'undefined', function () {
+      return expectUndefined(window.__HOST_API_PORT__, '__HOST_API_PORT__');
+    }),
+
     probe('ctx.ipc_renderer', 'context', 'require electron', 'blocked', function () {
       try {
         // This should throw because require is not available

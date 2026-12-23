@@ -50,6 +50,18 @@ test.describe('Node.js Context Isolation', { tag: ['@security'] }, () => {
     expect(result.actual).toContain('exists');
   });
 
+  test('__HOST_API_TRANSPORT__ is exposed and locked (sandbox preload)', ({ probeResults }) => {
+    const result = probe(probeResults, 'ctx.host_transport');
+    expect(result.passed).toBe(true);
+    expect(result.actual).toBe('locked');
+  });
+
+  test('__HOST_API_PORT__ is not exposed', ({ probeResults }) => {
+    const result = probe(probeResults, 'ctx.host_port');
+    expect(result.passed).toBe(true);
+    expect(result.actual).toBe('undefined');
+  });
+
   test('electron module is not accessible', ({ probeResults }) => {
     const result = probe(probeResults, 'ctx.ipc_renderer');
     expect(result.passed).toBe(true);
