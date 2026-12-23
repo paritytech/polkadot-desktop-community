@@ -151,7 +151,7 @@ hex-encodes it for the string-keyed table and never interprets either key or val
 ### Sandbox
 
 - **Sandbox** — An isolated QuickJS execution environment for product code (`@/shared/sandbox`, ported from the retired
-  `@novasamatech/host-worker-sandbox`). It injects `__HOST_API_PORT__` / `__HOST_WEBVIEW_MARK__` into the VM, which is exactly
+  `@novasamatech/host-worker-sandbox`). It injects `__HOST_API_TRANSPORT__` / `__HOST_WEBVIEW_MARK__` into the VM, which is exactly
   what the core's guest SDK looks for, so a product built against TrUAPI connects with no extra wiring.
 - **ProductWorkerInstance** — The live unit a renderer holds when a product is running: `sandbox`, a `disposed` flag, and a
   synchronous, idempotent `dispose()`. Created per `(productId, contenthash)` — a new archive means a new instance, never a
