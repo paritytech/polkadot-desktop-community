@@ -35,7 +35,7 @@
     "sandbox-preload:prod": "vite build --mode production --logLevel warn -c vite.config.sandbox-preload.ts",
     "main:dev": "vite build --mode development --logLevel warn -c vite.config.main.ts",
     "main:dev:watch": "vite build --mode development --logLevel warn -c vite.config.main.ts --watch",
-    "main:dev:watch:electron": "concurrently \"npm run main:dev:watch\" \"npm run preload:dev:watch\" \"npm run electron\"",
+    "main:dev:watch:electron": "concurrently \"npm run main:dev:watch\" \"npm run preload:dev:watch\" \"npm run sandbox-preload:dev:watch\" \"npm run electron\"",
     "main:staging": "vite build --mode staging --logLevel warn -c vite.config.main.ts",
     "main:prod": "vite build --mode production --logLevel warn -c vite.config.main.ts",
     "build": "npm run r clean:prod main:prod preload:prod callwin-preload:prod sandbox-preload:prod renderer:prod",
