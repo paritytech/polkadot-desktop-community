@@ -39,10 +39,11 @@ describe('createSandbox host transport', () => {
       try { globalThis.__HOST_API_TRANSPORT__ = {}; } catch {}
       report(__HOST_API_TRANSPORT__ === transport);
       report(Object.isFrozen(transport));
+      report(Object.getOwnPropertyDescriptor(globalThis, '__HOST_API_TRANSPORT__').configurable);
       report(typeof globalThis.__HOST_API_PORT__);
     `);
 
-    expect(reports).toEqual(['true', 'true', 'undefined']);
+    expect(reports).toEqual(['true', 'true', 'false', 'undefined']);
   });
 
   it('is connected from the start', async () => {
@@ -69,6 +70,31 @@ describe('createSandbox host transport', () => {
     expect(reports).toEqual(['second 7,8']);
   });
 
+  it('keeps the later subscriber when an earlier one unsubscribes', async () => {
+    const { sandbox, reports } = await runReporting(`
+      const unsubscribe = __HOST_API_TRANSPORT__.subscribe(() => report('first'));
+      __HOST_API_TRANSPORT__.subscribe(() => report('second'));
+      unsubscribe();
+    `);
+
+    sandbox.provider.postMessage(new Uint8Array([1]));
+
+    expect(reports).toEqual(['second']);
+  });
+
+  it('runs the promise work a frame starts', async () => {
+    const { sandbox, reports } = await runReporting(`
+      __HOST_API_TRANSPORT__.subscribe(async frame => {
+        await null;
+        report('got ' + frame[0]);
+      });
+    `);
+
+    sandbox.provider.postMessage(new Uint8Array([1]));
+
+    expect(reports).toEqual(['got 1']);
+  });
+
   it('survives a product that throws on a frame', async () => {
     const onError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { sandbox, reports } = await runReporting(`
@@ -88,9 +114,11 @@ describe('createSandbox host transport', () => {
   it('delivers nothing after dispose', async () => {
     const { sandbox, reports } = await runReporting(`__HOST_API_TRANSPORT__.subscribe(() => report('late'));`);
     sandbox.dispose();
+    const onError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     expect(() => sandbox.provider.postMessage(new Uint8Array([1]))).not.toThrow();
     expect(reports).toEqual([]);
+    expect(onError).not.toHaveBeenCalled();
   });
 });
 
