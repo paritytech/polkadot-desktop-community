@@ -60,6 +60,40 @@ describe('createGuestTransport', () => {
     await vi.waitFor(() => expect(onFrame).toHaveBeenCalledWith(new Uint8Array([5])));
   });
 
+  // Node starts a port as soon as it gets a `message` listener and a browser does not, so only the call itself shows it.
+  it('starts the port only once the product subscribes', () => {
+    const { guest } = createChannel();
+    const start = vi.spyOn(guest, 'start');
+    const { transport, attach } = createGuestTransport();
+
+    attach(guest);
+    expect(start).not.toHaveBeenCalled();
+
+    transport.subscribe(() => {});
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('starts the port at once when the product subscribed before it arrived', () => {
+    const { guest } = createChannel();
+    const start = vi.spyOn(guest, 'start');
+    const { transport, attach } = createGuestTransport();
+    transport.subscribe(() => {});
+
+    attach(guest);
+
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('resets a call sent before the port arrives', () => {
+    const { transport } = createGuestTransport();
+    const onReset = vi.fn();
+    transport.subscribeReset(onReset);
+
+    transport.postMessage(new Uint8Array([1]));
+
+    expect(onReset).toHaveBeenCalledExactlyOnceWith(new Error('The host connection is not open yet'));
+  });
+
   it('reports connecting, connected and disconnected', async () => {
     const { host, guest } = createChannel();
     const { transport, attach } = createGuestTransport();

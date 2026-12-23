@@ -1,5 +1,5 @@
 import { type WebviewTag } from 'electron';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { createWebviewProvider } from './webviewProvider';
 
@@ -38,6 +38,10 @@ function createFakeWebview() {
   };
 }
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('createWebviewProvider', () => {
   it('answers a page with a port and the token it sent', () => {
     const fake = createFakeWebview();
@@ -46,6 +50,18 @@ describe('createWebviewProvider', () => {
     const port = fake.connectPage('token-1');
 
     expect(fake.postMessage).toHaveBeenCalledExactlyOnceWith({ __hostConnect: 'token-1' }, '*', [port]);
+  });
+
+  // Node starts a port as soon as it gets a `message` listener and a browser does not, so only the call itself shows it.
+  it('starts its own end of the channel and leaves the other to the page', () => {
+    const start = vi.spyOn(MessagePort.prototype, 'start');
+    const fake = createFakeWebview();
+    createWebviewProvider({ webview: fake.webview });
+
+    const port = fake.connectPage('token-1');
+
+    expect(start).toHaveBeenCalledOnce();
+    expect(start.mock.contexts[0]).not.toBe(port);
   });
 
   it('ignores the other messages of the guest preload', () => {
@@ -90,12 +106,16 @@ describe('createWebviewProvider', () => {
     const provider = createWebviewProvider({ webview: fake.webview });
     const onOldPageFrame = vi.fn();
     const onNewPageFrame = vi.fn();
-    fake.connectPage('token-1').onmessage = event => onOldPageFrame(event.data);
+    const onOldPortClose = vi.fn();
+    const oldPort = fake.connectPage('token-1');
+    oldPort.onmessage = event => onOldPageFrame(event.data);
+    oldPort.addEventListener('close', onOldPortClose);
     fake.connectPage('token-2').onmessage = event => onNewPageFrame(event.data);
 
     provider.postMessage(new Uint8Array([4]));
 
     await vi.waitFor(() => expect(onNewPageFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([4])));
+    await vi.waitFor(() => expect(onOldPortClose).toHaveBeenCalledOnce());
     expect(onOldPageFrame).not.toHaveBeenCalled();
   });
 
