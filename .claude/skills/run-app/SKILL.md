@@ -18,7 +18,7 @@ With `RENDERER_SOURCE=localhost` the main process loads the vite dev server
 ## Prerequisites
 
 ```bash
-npm run r main:dev preload:dev callwin-preload:dev   # once, and after any main/ or preload change
+npm run r main:dev preload:dev callwin-preload:dev sandbox-preload:dev   # once, and after any main/ or preload change
 nohup npm run start:web > /tmp/vite-dev.log 2>&1 &   # https://localhost:4000, stays up across turns
 ```
 

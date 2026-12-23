@@ -240,7 +240,7 @@ describe('Webview — lifecycle', () => {
     expect(productLoadingSet).toHaveBeenCalledWith('http://localhost:5173', false);
   });
 
-  // The guest hands its channel over on its own `dom-ready`. A guest that loaded before
+  // The guest asks for its channel as soon as a page starts. A guest that loaded before
   // its core provider existed (a cached archive loads faster than the stored session is
   // restored) would run with no wire and queue calls that nothing answers.
   it('mounts the guest only once its core provider is open', async () => {

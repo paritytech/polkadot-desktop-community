@@ -240,7 +240,7 @@ Its contract is:
   signing/notarization inputs, import the base64 `.p12` through
   [`add_cert_in_keychain.sh`](add_cert_in_keychain.sh), and fail if it does not
   yield a `Developer ID Application` identity;
-- for `build_type=production`, build main/preload/call-window-preload/renderer in
+- for `build_type=production`, build main/preload/call-window-preload/sandbox-preload/renderer in
   production mode and allow hidden sourcemap upload to Sentry;
 - for `build_type=dev`, build development bundles with a filesystem renderer
   and without Sentry sourcemaps;
@@ -270,9 +270,10 @@ composite action into the Vite configurations:
   name, updater gate/feed URL, renderer source, logger flag, and Sentry DSN;
 - [`../vite.config.renderer.ts`](../vite.config.renderer.ts) embeds build mode,
   version/build time, logger/Sentry values and loads `VITE_*` values;
-- [`../vite.config.preload.ts`](../vite.config.preload.ts) and
-  [`../vite.config.call-window-preload.ts`](../vite.config.call-window-preload.ts)
-  produce the two CommonJS preload bundles;
+- [`../vite.config.preload.ts`](../vite.config.preload.ts),
+  [`../vite.config.call-window-preload.ts`](../vite.config.call-window-preload.ts) and
+  [`../vite.config.sandbox-preload.ts`](../vite.config.sandbox-preload.ts)
+  produce the three CommonJS preload bundles;
 - [`../scripts/postbuild.js`](../scripts/postbuild.js) writes the stripped
   `release/build/package.json` used for packaging.
 

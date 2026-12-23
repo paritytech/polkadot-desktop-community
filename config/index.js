@@ -129,6 +129,8 @@ export const folders = {
     // `/call` route in the main renderer bundle (not a separate page); this
     // preload delivers the launch params + MessagePort into that window.
     callWindowPreload: resolve('./main/call-window-preload.ts'),
+    // Runs in every product webview, before the product's own scripts.
+    sandboxPreload: resolve('./main/sandbox/guest-preload.ts'),
   },
 
   root: resolve('./'),

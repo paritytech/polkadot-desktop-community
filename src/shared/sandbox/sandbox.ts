@@ -1,8 +1,7 @@
 import { type WireProvider } from '@parity/truapi';
-import { type QuickJSAsyncContext, type QuickJSContext, type QuickJSHandle, type VmPropertyDescriptor } from 'quickjs-emscripten';
+import { type QuickJSAsyncContext, type QuickJSHandle } from 'quickjs-emscripten';
 import { newQuickJSAsyncWASMModule } from 'quickjs-emscripten';
 
-import { extractBytesFromVm, sendBytesToVm } from './buffers';
 import { injectAbortController } from './globals/AbortController';
 import { injectBlob } from './globals/Blob';
 import { injectDOMGeneric } from './globals/DOMGeneric';
@@ -15,6 +14,7 @@ import { type SubtleResolver } from './globals/cryptoSubtle';
 import { injectCryptoSubtle } from './globals/cryptoSubtle';
 import { type FetchResolver } from './globals/fetch';
 import { injectFetch } from './globals/fetch';
+import { injectHostTransport } from './globals/hostTransport';
 import { injectIntervals, injectQueueMicrotask, injectTimeouts } from './globals/timers';
 import { type Logger, createLogger } from './logger';
 import { type ModuleId, type ModuleResolver } from './moduleLoader';
@@ -42,227 +42,11 @@ export type SandboxOptions = {
   resolveModule?: ModuleResolver;
 };
 
-// Shared mutable state for the onmessage property descriptor.
-// Extracted as a plain object so it can be captured in function expressions
-// without aliasing `this` (which is banned by @typescript-eslint/no-this-alias).
-type OnMessageState = { handle: QuickJSHandle | null };
-
-function makeOnMessageDescriptor(state: OnMessageState, vm: QuickJSContext): VmPropertyDescriptor<QuickJSHandle> {
-  // Regular function expressions have implicit `this: any`, which satisfies
-  // `(this: QuickJSHandle) => QuickJSHandle` without needing an `as` cast.
-  return {
-    configurable: false,
-    enumerable: true,
-    get() {
-      return state.handle?.dup() ?? vm.null;
-    },
-    set(handlerHandle: QuickJSHandle) {
-      state.handle?.dispose();
-      const value = vm.dump(handlerHandle);
-      state.handle = value == null ? null : handlerHandle.dup();
-    },
-  };
-}
-
-// Cap on registered `message` listeners per port. Sandbox code that registers
-// fresh arrow functions in a tight loop would otherwise grow the host-side
-// handle array unbounded — every entry pins a VM-side function, exhausting the
-// QuickJS heap. 32 is far above any legitimate use.
-const MAX_MESSAGE_LISTENERS = 32;
-
-class SandboxPort {
-  private readonly logger: Logger;
-
-  private readonly vm: QuickJSContext;
-  private readonly onMessageState: OnMessageState = { handle: null };
-  private readonly messageListeners: QuickJSHandle[] = [];
-  private readonly subscribers = new Set<(message: Uint8Array) => void>();
-  private readonly toUint8ArrayFn: QuickJSHandle;
-  // VM-side `===` helper. Required because quickjs-emscripten allocates a fresh
-  // heap wrapper per `dup()` of the same VM value, so `Lifetime.value` is not a
-  // reliable identity key for handles to the same JS function.
-  private readonly equalsFn: QuickJSHandle;
-  private disposed = false;
-  private closed = false;
-  readonly provider: WireProvider;
-
-  constructor(productId: string, vm: QuickJSContext, toUint8ArrayFn: QuickJSHandle) {
-    this.logger = createLogger(productId);
-    this.vm = vm;
-    this.toUint8ArrayFn = toUint8ArrayFn;
-
-    const eqResult = vm.evalCode('(a, b) => a === b');
-    if (eqResult.error) {
-      const msg = vm.dump(eqResult.error);
-      eqResult.error.dispose();
-      throw new Error(`Sandbox setup error: ${JSON.stringify(msg)}`);
-    }
-    this.equalsFn = eqResult.value;
-
-    this.provider = this.makeProvider();
-  }
-
-  private isSameHandle(a: QuickJSHandle, b: QuickJSHandle): boolean {
-    const result = this.vm.callFunction(this.equalsFn, this.vm.undefined, a, b);
-    if (result.error) {
-      result.error.dispose();
-      return false;
-    }
-    const dumped = this.vm.dump(result.value);
-    result.value.dispose();
-    return dumped === true;
-  }
-
-  buildHandle(): QuickJSHandle {
-    const { vm } = this;
-    const port = vm.newObject();
-
-    // sandbox → host: extract Uint8Array bytes from the QuickJS handle and notify subscribers
-    const postMessageFn = vm.newFunction('postMessage', dataHandle => {
-      try {
-        const bytes = extractBytesFromVm(vm, dataHandle);
-        for (const subscriber of this.subscribers) {
-          subscriber(bytes);
-        }
-      } catch (e) {
-        this.logger.error('[Sandbox] port.postMessage: failed to extract bytes', e);
-      }
-    });
-    vm.setProp(port, 'postMessage', postMessageFn);
-    postMessageFn.dispose();
-
-    // host → sandbox via addEventListener('message', handler)
-    const addEventListenerFn = vm.newFunction('addEventListener', (typeHandle, handlerHandle) => {
-      if (vm.getString(typeHandle) !== 'message') return;
-      if (vm.typeof(handlerHandle) !== 'function') return;
-      // Spec: EventTarget.addEventListener with the same listener is a no-op.
-      if (this.messageListeners.some(h => this.isSameHandle(h, handlerHandle))) return;
-      if (this.messageListeners.length >= MAX_MESSAGE_LISTENERS) {
-        // Defensive cap: prevent runaway growth from sandbox code registering
-        // fresh closures in a loop. We silently drop additional registrations
-        // rather than throwing — DOM addEventListener is no-throw on dedup, so
-        // a throw here would be the only path to surface "limit reached".
-        this.logger.error(`[Sandbox] port.addEventListener: ignoring listener; cap of ${MAX_MESSAGE_LISTENERS} reached`);
-        return;
-      }
-      this.messageListeners.push(handlerHandle.dup());
-    });
-    vm.setProp(port, 'addEventListener', addEventListenerFn);
-    addEventListenerFn.dispose();
-
-    const removeEventListenerFn = vm.newFunction('removeEventListener', (typeHandle, handlerHandle) => {
-      if (vm.getString(typeHandle) !== 'message') return;
-      const idx = this.messageListeners.findIndex(h => this.isSameHandle(h, handlerHandle));
-      if (idx === -1) return;
-      const removed = this.messageListeners[idx];
-      if (removed) removed.dispose();
-      this.messageListeners.splice(idx, 1);
-    });
-    vm.setProp(port, 'removeEventListener', removeEventListenerFn);
-    removeEventListenerFn.dispose();
-
-    // start() — no-op, exists for API compatibility
-    const startFn = vm.newFunction('start', () => vm.undefined);
-    vm.setProp(port, 'start', startFn);
-    startFn.dispose();
-
-    // close() — frees all stored handles and short-circuits future deliveries.
-    const closeFn = vm.newFunction('close', () => {
-      this.closed = true;
-      this.disposeHandles();
-    });
-    vm.setProp(port, 'close', closeFn);
-    closeFn.dispose();
-
-    // onmessage getter/setter via defineProp.
-    // State is accessed through a plain object ref captured in function expressions.
-    const { onMessageState } = this;
-    vm.defineProp(port, 'onmessage', makeOnMessageDescriptor(onMessageState, vm));
-
-    return port;
-  }
-
-  // Returns a WireProvider implementation backed by this port's QuickJS transport
-  private makeProvider(): WireProvider {
-    return {
-      postMessage: message => {
-        this.deliver(message);
-      },
-      subscribe: callback => {
-        this.subscribers.add(callback);
-        return () => {
-          this.subscribers.delete(callback);
-        };
-      },
-      dispose: () => undefined,
-    };
-  }
-
-  // Delivers raw bytes from the host into the sandbox as a MessageEvent with Uint8Array data
-  private deliver(bytes: Uint8Array): void {
-    if (this.disposed || this.closed) return;
-    const { vm } = this;
-
-    let dataHandle: QuickJSHandle;
-    try {
-      dataHandle = sendBytesToVm(vm, this.toUint8ArrayFn, bytes);
-    } catch (e) {
-      this.logger.error('[Sandbox] port: failed to send bytes to VM', e);
-      return;
-    }
-
-    const event = vm.newObject();
-    try {
-      vm.setProp(event, 'data', dataHandle);
-    } finally {
-      dataHandle.dispose();
-    }
-
-    const handlers: QuickJSHandle[] = [];
-    if (this.onMessageState.handle) handlers.push(this.onMessageState.handle);
-    handlers.push(...this.messageListeners);
-
-    try {
-      for (const handler of handlers) {
-        const result = vm.callFunction(handler, vm.undefined, event);
-        if (result.error) {
-          this.logger.error('[Sandbox] port.onmessage error:', vm.dump(result.error));
-          result.error.dispose();
-        } else {
-          result.value.dispose();
-        }
-      }
-    } finally {
-      event.dispose();
-    }
-
-    const jobResult = vm.runtime.executePendingJobs(-1);
-    if (jobResult.error) {
-      this.logger.error('[Sandbox] job error after port message:', vm.dump(jobResult.error));
-      jobResult.error.dispose();
-    }
-  }
-
-  private disposeHandles(): void {
-    this.onMessageState.handle?.dispose();
-    this.onMessageState.handle = null;
-    for (const h of this.messageListeners) h.dispose();
-    this.messageListeners.length = 0;
-  }
-
-  dispose(): void {
-    this.disposed = true;
-    this.disposeHandles();
-    this.subscribers.clear();
-    this.equalsFn.dispose();
-  }
-}
-
 class QuickJsSandbox implements Sandbox {
   private readonly logger: Logger;
   private readonly vm: QuickJSAsyncContext;
-  private readonly port: SandboxPort;
   private readonly toUint8ArrayFn: QuickJSHandle;
+  private readonly disposeHostTransport: VoidFunction;
   private readonly disposeTimers: VoidFunction;
   private readonly options: SandboxOptions;
   private disposed = false;
@@ -283,8 +67,10 @@ class QuickJsSandbox implements Sandbox {
       throw new Error(`Sandbox setup error: ${JSON.stringify(msg)}`);
     }
     this.toUint8ArrayFn = helperResult.value;
-    this.port = new SandboxPort(productId, vm, this.toUint8ArrayFn);
-    this.provider = this.port.provider;
+
+    const hostTransport = injectHostTransport(vm, this.toUint8ArrayFn, this.logger);
+    this.provider = hostTransport.provider;
+    this.disposeHostTransport = hostTransport.dispose;
 
     this.disposeTimers = this.injectGlobals();
   }
@@ -301,10 +87,7 @@ class QuickJsSandbox implements Sandbox {
       vm.runtime.setModuleLoader(moduleLoader, moduleNormalizer);
     }
 
-    const portHandle = this.port.buildHandle();
     vm.setProp(vm.global, '__HOST_WEBVIEW_MARK__', vm.true);
-    vm.setProp(vm.global, '__HOST_API_PORT__', portHandle);
-    portHandle.dispose();
 
     // `top` and `window` are aliased to globalThis so product code that performs
     // browser-environment checks (e.g. `window === self`) succeeds. They must be
@@ -437,9 +220,9 @@ class QuickJsSandbox implements Sandbox {
     }
 
     try {
-      this.port.dispose();
+      this.disposeHostTransport();
     } catch (e) {
-      this.logger.warn('[Sandbox] port.dispose failed', e);
+      this.logger.warn('[Sandbox] disposeHostTransport failed', e);
     }
 
     try {
