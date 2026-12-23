@@ -2,7 +2,18 @@
 
 import { contextBridge, ipcRenderer } from 'electron';
 
+import { createConnectListener, createGuestTransport } from './guest-transport';
+
 contextBridge.exposeInMainWorld('__HOST_WEBVIEW_MARK__', true);
+
+const { transport, attach } = createGuestTransport();
+contextBridge.exposeInMainWorld('__HOST_API_TRANSPORT__', transport);
+
+// Only the shell can read what `sendToHost` carries, so an answer with this token comes from the shell and not from the
+// product or a frame inside it. `crypto.randomUUID` is missing on a page that is not a secure context.
+const connectToken = crypto.getRandomValues(new Uint32Array(4)).join('-');
+window.addEventListener('message', createConnectListener(connectToken, attach), { capture: true });
+ipcRenderer.sendToHost('host:connect', connectToken);
 
 ipcRenderer.on('sandbox:ping', (_event, seq: number) => {
   try {

@@ -4,126 +4,126 @@ import { describe, expect, it, vi } from 'vitest';
 import { createWebviewProvider } from './webviewProvider';
 
 function createFakeWebview() {
-  const listeners: Record<string, ((event: unknown) => void)[]> = {};
-  let resolveExec: () => void = () => {};
-
-  const postMessage = vi.fn();
-  const executeJavaScript = vi.fn(
-    () =>
-      new Promise<void>(resolve => {
-        resolveExec = resolve;
-      }),
-  );
+  const listeners = new Map<string, Set<(event: unknown) => void>>();
+  const postMessage = vi.fn<(message: unknown, origin: string, ports: MessagePort[]) => void>();
 
   const webview = {
     addEventListener(event: string, handler: (event: unknown) => void) {
-      (listeners[event] ??= []).push(handler);
+      listeners.set(event, (listeners.get(event) ?? new Set()).add(handler));
     },
     removeEventListener(event: string, handler: (event: unknown) => void) {
-      listeners[event] = (listeners[event] ?? []).filter(existing => existing !== handler);
+      listeners.get(event)?.delete(handler);
     },
-    executeJavaScript,
-    openDevTools: vi.fn(),
     contentWindow: { postMessage },
   };
+
+  function emit(event: string, payload: unknown) {
+    for (const handler of listeners.get(event) ?? []) handler(payload);
+  }
 
   return {
     // A minimal stand-in; the provider touches only these members of the webview.
     // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- test double for Electron's WebviewTag, which has no constructible form
     webview: webview as unknown as WebviewTag,
-    emit(event: string, payload?: unknown) {
-      for (const handler of listeners[event] ?? []) handler(payload);
-    },
-    resolveExec: () => resolveExec(),
-    executeJavaScript,
     postMessage,
-    hasListener: (event: string) => (listeners[event] ?? []).length > 0,
+    emit,
+    // What the guest preload does when a page starts. Returns the port the page gets.
+    connectPage(token: string) {
+      emit('ipc-message', { channel: 'host:connect', args: [token] });
+      const port = postMessage.mock.lastCall?.[2][0];
+      if (!port) throw new Error('The page got no port');
+
+      return port;
+    },
   };
 }
 
 describe('createWebviewProvider', () => {
-  it('transfers the port only after the guest listener script has run', async () => {
+  it('answers a page with a port and the token it sent', () => {
     const fake = createFakeWebview();
     createWebviewProvider({ webview: fake.webview });
 
-    fake.emit('dom-ready');
+    const port = fake.connectPage('token-1');
 
-    // The listener-install script is injected, but the port must not be transferred
-    // until it resolves — otherwise the guest can miss the port it never listened for.
-    expect(fake.executeJavaScript).toHaveBeenCalledTimes(1);
+    expect(fake.postMessage).toHaveBeenCalledExactlyOnceWith({ __hostConnect: 'token-1' }, '*', [port]);
+  });
+
+  it('ignores the other messages of the guest preload', () => {
+    const fake = createFakeWebview();
+    createWebviewProvider({ webview: fake.webview });
+
+    fake.emit('ipc-message', { channel: 'host:wheel', args: [{ deltaX: 1 }] });
+
     expect(fake.postMessage).not.toHaveBeenCalled();
-
-    fake.resolveExec();
-
-    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledTimes(1));
   });
 
-  // `pipeProviders` disposes the paired core provider through `subscribeClose`, and
-  // reaches for it optionally — so a provider that does not implement it takes the whole
-  // close leg down silently, and a guest that goes away leaves its core peer alive.
-  it('reports a close to subscribers when disposed', () => {
+  it('carries frames both ways and drops anything that is not a frame', async () => {
     const fake = createFakeWebview();
     const provider = createWebviewProvider({ webview: fake.webview });
-    const onClose = vi.fn();
+    const onHostFrame = vi.fn();
+    const onPageFrame = vi.fn();
+    provider.subscribe(onHostFrame);
 
-    provider.subscribeClose?.(onClose);
-    expect(onClose).not.toHaveBeenCalled();
+    const port = fake.connectPage('token-1');
+    port.onmessage = event => onPageFrame(event.data);
+    port.postMessage('not a frame');
+    port.postMessage(new Uint8Array([1]));
+    provider.postMessage(new Uint8Array([2]));
+
+    await vi.waitFor(() => expect(onHostFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([1])));
+    await vi.waitFor(() => expect(onPageFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([2])));
+  });
+
+  it('holds the frames sent before the first page asks', async () => {
+    const fake = createFakeWebview();
+    const provider = createWebviewProvider({ webview: fake.webview });
+    provider.postMessage(new Uint8Array([3]));
+
+    const onPageFrame = vi.fn();
+    fake.connectPage('token-1').onmessage = event => onPageFrame(event.data);
+
+    await vi.waitFor(() => expect(onPageFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([3])));
+  });
+
+  it('moves to a fresh port when the page reloads', async () => {
+    const fake = createFakeWebview();
+    const provider = createWebviewProvider({ webview: fake.webview });
+    const onOldPageFrame = vi.fn();
+    const onNewPageFrame = vi.fn();
+    fake.connectPage('token-1').onmessage = event => onOldPageFrame(event.data);
+    fake.connectPage('token-2').onmessage = event => onNewPageFrame(event.data);
+
+    provider.postMessage(new Uint8Array([4]));
+
+    await vi.waitFor(() => expect(onNewPageFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([4])));
+    expect(onOldPageFrame).not.toHaveBeenCalled();
+  });
+
+  // One broken iframe in a healthy page fires this event too.
+  it('keeps the channel when a load fails', async () => {
+    const fake = createFakeWebview();
+    const provider = createWebviewProvider({ webview: fake.webview });
+    const onPageFrame = vi.fn();
+    fake.connectPage('token-1').onmessage = event => onPageFrame(event.data);
+
+    fake.emit('did-fail-load', { errorDescription: 'ERR_FAILED', isMainFrame: false });
+    provider.postMessage(new Uint8Array([5]));
+
+    await vi.waitFor(() => expect(onPageFrame).toHaveBeenCalledExactlyOnceWith(new Uint8Array([5])));
+  });
+
+  it('closes the port and answers no page after dispose', async () => {
+    const fake = createFakeWebview();
+    const provider = createWebviewProvider({ webview: fake.webview });
+    const port = fake.connectPage('token-1');
+    const onPortClose = vi.fn();
+    port.addEventListener('close', onPortClose);
+    port.start();
 
     provider.dispose();
+    fake.emit('ipc-message', { channel: 'host:connect', args: ['token-2'] });
 
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  it('reports a close when the guest fails to load', () => {
-    const fake = createFakeWebview();
-    const provider = createWebviewProvider({ webview: fake.webview });
-    const onClose = vi.fn();
-    provider.subscribeClose?.(onClose);
-
-    fake.emit('did-fail-load', { errorDescription: 'ERR_FAILED' });
-
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(onClose.mock.calls[0]?.[0]).toBeInstanceOf(Error);
-  });
-
-  // The contract: a registration after the provider has already closed fires straight
-  // away, so a late subscriber cannot wait forever on an event that already happened.
-  it('reports the close immediately to a subscriber that arrives after it', () => {
-    const fake = createFakeWebview();
-    const provider = createWebviewProvider({ webview: fake.webview });
-    provider.dispose();
-
-    const onClose = vi.fn();
-    provider.subscribeClose?.(onClose);
-
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
-  // A navigation is not a close. The provider survives it and rebinds a fresh channel,
-  // so firing here would tear down a pipe that is about to be reused.
-  it('does not report a close when the guest merely navigates', async () => {
-    const fake = createFakeWebview();
-    const provider = createWebviewProvider({ webview: fake.webview });
-    const onClose = vi.fn();
-    provider.subscribeClose?.(onClose);
-
-    fake.emit('dom-ready');
-    fake.resolveExec();
-    await vi.waitFor(() => expect(fake.postMessage).toHaveBeenCalledTimes(1));
-
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('detaches its webview listeners on dispose', () => {
-    const fake = createFakeWebview();
-    const provider = createWebviewProvider({ webview: fake.webview });
-
-    expect(fake.hasListener('dom-ready')).toBe(true);
-    expect(fake.hasListener('did-fail-load')).toBe(true);
-
-    provider.dispose();
-
-    expect(fake.hasListener('dom-ready')).toBe(false);
-    expect(fake.hasListener('did-fail-load')).toBe(false);
+    await vi.waitFor(() => expect(onPortClose).toHaveBeenCalledOnce());
+    expect(fake.postMessage).toHaveBeenCalledOnce();
   });
 });
