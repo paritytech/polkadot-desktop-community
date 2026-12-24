@@ -1,17 +1,27 @@
 import { type Bytes32 } from '@parity/truapi';
 import { type PermissionAuthorizationStatus, type TrUApiProductProvider } from '@parity/truapi-host';
-import { type Mock, afterEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createStubHostCallbacks } from '@/shared/truapi';
 import { sessionUseCase } from '@/domains/application';
+import { coreStorageUseCase } from '@/domains/product';
 
 import { truapiRuntime } from './state/runtime';
 import { truapiRuntimeUseCase } from './truapiRuntimeUseCase';
 import { type TruapiHostConfig, type TruapiHostRuntime } from './types';
 
-// `watchSessionTeardown` runs the full logout, which ends in a renderer reload. That one
+// A session that ends, at boot or later, runs the full logout, which ends in a renderer reload. That one
 // method is spied in place so the transition can be observed without reloading the runner.
 const performUserLogoutMock = vi.spyOn(sessionUseCase, 'performUserLogout').mockResolvedValue();
+
+// The slot read goes to IndexedDB, which this environment does not have.
+const readSlotMock = vi.spyOn(coreStorageUseCase, 'readSlot');
+const STORED = new Uint8Array([1]);
+
+beforeEach(() => {
+  performUserLogoutMock.mockClear();
+  readSlotMock.mockReset().mockResolvedValue(undefined);
+});
 
 const hostConfig: TruapiHostConfig = {
   host: { name: 'Polkadot Desktop', platform: 'Desktop' },
@@ -215,6 +225,58 @@ describe('truapiRuntimeUseCase', () => {
     truapiRuntimeUseCase.publishAuthState({ tag: 'Disconnected' });
 
     await expect(truapiRuntimeUseCase.whenAuthResolved()).resolves.toMatchObject({ tag: 'Disconnected' });
+  });
+
+  describe('a stored session the core drops at boot', () => {
+    async function bootWithoutSession() {
+      const runtime = fakeRuntime();
+      // The core reports `Disconnected` before the activation settles.
+      runtime.activateStoredSession.mockImplementation(() => {
+        truapiRuntimeUseCase.publishAuthState({ tag: 'Disconnected' });
+
+        return Promise.reject(new Error('stored auth session expired'));
+      });
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+    }
+
+    it('runs the full logout when the session was stored and is gone', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED);
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).toHaveBeenCalledTimes(1);
+      expect(truapiRuntime.get().loggingOut).toBe(true);
+    });
+
+    it('wipes nothing for a user who never paired', async () => {
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing while the session is still stored', async () => {
+      readSlotMock.mockResolvedValue(STORED);
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing when the second read fails', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED).mockRejectedValueOnce(new Error('storage is down'));
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing when the first read fails', async () => {
+      readSlotMock.mockRejectedValueOnce(new Error('storage is down'));
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
   });
 
   // Kept last: `watchSessionTeardown` subscribes for the process lifetime with no

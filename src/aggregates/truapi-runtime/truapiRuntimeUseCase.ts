@@ -1,11 +1,18 @@
 import { asProductId } from '@parity/truapi';
-import { type AuthState, type ExecutableKind, type RequiredHostCallbacks, type TrUApiProductProvider } from '@parity/truapi-host';
+import {
+  type AuthState,
+  type ExecutableKind,
+  type RequiredHostCallbacks,
+  type TrUApiProductProvider,
+  encodeCoreStorageKey,
+} from '@parity/truapi-host';
 import { fromHex } from 'polkadot-api/utils';
 import * as v from 'valibot';
 
 import { promiseWithResolvers } from '@/shared/utils';
 import { HOST_AUTH_PRODUCT_ID, sessionUseCase } from '@/domains/application';
 import { accountId } from '@/domains/network';
+import { coreStorageUseCase } from '@/domains/product';
 
 import { markLoggingOut, setAuthState, truapiRuntime } from './state/runtime';
 import { type CreateRuntime, type TruapiHostConfig, type TruapiHostRuntime } from './types';
@@ -33,6 +40,30 @@ async function defaultCreate(callbacks: RequiredHostCallbacks, config: TruapiHos
   return createWebWorkerPairingHostRuntime(new HostWorker(), callbacks, { hostConfig: config });
 }
 
+/** Whether the core's stored session exists. `unknown` when storage cannot say, which never counts as gone. */
+async function readStoredSession(): Promise<'stored' | 'missing' | 'unknown'> {
+  try {
+    const session = await coreStorageUseCase.readSlot(encodeCoreStorageKey({ tag: 'AuthSession' }));
+
+    return session ? 'stored' : 'missing';
+  } catch (error) {
+    console.warn('[truapi] could not read whether a session is stored', error);
+
+    return 'unknown';
+  }
+}
+
+/** Runs the full user logout, once per page: it ends in a renderer reload. */
+function endUserSession(reason: string): void {
+  if (truapiRuntime.get().loggingOut) return;
+
+  // Raise the splash before the async teardown runs, so the authenticated shell never repaints signed-out. At boot the
+  // core has reported `Disconnected` before this runs, so onboarding can show for a moment first.
+  markLoggingOut();
+  console.info(`[sso] ${reason} — running full user logout`);
+  void sessionUseCase.performUserLogout();
+}
+
 /**
  * Boot the core. Idempotent — concurrent and repeated calls share one runtime.
  *
@@ -53,7 +84,9 @@ async function start(
   const create = options?.create ?? defaultCreate;
   authResolved ??= promiseWithResolvers<AuthState>();
 
-  starting = create(callbacks, config);
+  // Read before the core exists: it starts to restore the session as soon as it is created, and drops an expired one.
+  const storedAtBoot = readStoredSession();
+  starting = storedAtBoot.then(() => create(callbacks, config));
 
   try {
     const runtime = await starting;
@@ -74,6 +107,16 @@ async function start(
     await runtime.activateStoredSession().catch((error: unknown) => {
       console.warn('[truapi] no stored session was activated; treating this boot as signed out', error);
     });
+
+    // A session that ends here never reaches `Connected`, so `watchSessionTeardown` does not see it end. The core sets
+    // this limit: a pairing expires after 30 days, also while the app is closed.
+    if (
+      truapiRuntime.get().authState?.tag !== 'Connected' &&
+      (await storedAtBoot) === 'stored' &&
+      (await readStoredSession()) === 'missing'
+    ) {
+      endUserSession('the stored core session ended at boot');
+    }
 
     // `authStateChanged` fires only on a *change*, so a core with nothing to restore
     // stays silent forever and a host that waits for a first emission waits for good.
@@ -205,22 +248,20 @@ function whenAuthResolved(): Promise<AuthState> {
 }
 
 /**
- * Single local-teardown path: run the full user logout when a session that was
- * established goes away.
+ * Run the full user logout when a session that was established goes away. One that ended
+ * before this boot never gets that far; `start` handles it.
  *
  * Every way out of an authenticated session ends in the core reporting
  * `Disconnected` — the Log Out button, a network switch, or the wallet dropping
  * the pairing from its side.
  *
- * The `sawConnected` latch is load-bearing twice over. `authState` is `null`
- * before the core's first emission and `Disconnected` for a user who has never
- * paired, so without it every cold start would wipe the profile. And
- * `performUserLogout` ends in a renderer reload, so a second emission arriving
- * before that commits must not start a concurrent teardown.
+ * The `sawConnected` latch is load-bearing: `authState` is `null` before the core's
+ * first emission and `Disconnected` for a user who has never paired, so without it
+ * every cold start would wipe the profile. A second emission before the logout's
+ * reload starts no concurrent teardown, because the `loggingOut` flag stops it.
  */
 function watchSessionTeardown(): void {
   let sawConnected = truapiRuntime.get().authState?.tag === 'Connected';
-  let tearingDown = false;
 
   truapiRuntime.value$.subscribe(({ authState }) => {
     if (authState?.tag === 'Connected') {
@@ -229,14 +270,9 @@ function watchSessionTeardown(): void {
       return;
     }
 
-    if (authState?.tag !== 'Disconnected' || !sawConnected || tearingDown) return;
+    if (authState?.tag !== 'Disconnected' || !sawConnected) return;
 
-    tearingDown = true;
-    // Raise the splash before the async teardown runs, so the authenticated shell
-    // never repaints signed-out and the onboarding redirect never flashes.
-    markLoggingOut();
-    console.info('[sso] core session disconnected while authenticated — running full user logout');
-    void sessionUseCase.performUserLogout();
+    endUserSession('core session disconnected while authenticated');
   });
 }
 
