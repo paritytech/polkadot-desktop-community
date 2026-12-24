@@ -21,6 +21,11 @@ const ENVIRONMENT = { peopleChain: PEOPLE, bulletinChain: BULLETIN, dotnsChain: 
 
 const ACTIVE_CHAINS: Chain[] = [RELAY, ASSET_HUB, BULLETIN, PEOPLE];
 
+// Only `blockAnnounces` is the count the app shows, so the others differ from it.
+function peersOf(blockAnnounces: number): ChainLifecycle['peers'] {
+  return { blockAnnounces, transactions: 90, grandpa: 91, statement: 92 };
+}
+
 const poolWatchers = new Set<ChainPoolWatcher<Chain>>();
 const lifecycleListeners = new Set<LifecycleListener>();
 const stops: VoidFunction[] = [];
@@ -242,7 +247,7 @@ describe('The network monitor follows the chains', () => {
     await startHealth();
 
     // When
-    tellLifecycle(RELAY.genesisHash, { phase: { kind: 'ready' }, peers: 7, health: { kind: 'ok' } });
+    tellLifecycle(RELAY.genesisHash, { phase: { kind: 'ready' }, peers: peersOf(7), health: { kind: 'ok' } });
 
     // Then
     expect([findStatus(RELAY).phase, findStatus(RELAY).peers]).toEqual(['ready', 7]);
@@ -286,7 +291,7 @@ describe('The network status', () => {
     useAll();
     tellLifecycle(RELAY.genesisHash, {
       phase: { kind: 'ready' },
-      peers: 3,
+      peers: peersOf(3),
       health: { kind: 'stalled', reason: 'noProgress' },
     });
 

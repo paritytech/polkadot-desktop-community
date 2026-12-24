@@ -38,9 +38,8 @@ const NO_SUBSCRIPTION = () => {};
  * addressing — the context that named the body names an action inside it, so the host
  * mints no correlation id of its own.
  *
- * Declaring worker demand is what makes a body whose product is not on screen draw at
- * all: without it there is no running worker to ask, and the core's render reference can
- * keep a worker alive but cannot start one.
+ * The worker claim is what makes a body whose product is not on screen draw at all: it
+ * starts the worker and it is what keeps it, because an open render holds no reference.
  */
 export const ProductRenderedBody = memo(({ productId, context, payload, theme, readOnly, onStatusChange }: Props) => {
   useWorkerDemand(productId);

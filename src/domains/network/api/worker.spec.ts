@@ -14,6 +14,11 @@ const B = { genesisHash: '0xbb', url: 'https://spec/b' };
 const bytesA = new Uint8Array([1]);
 const bytesB = new Uint8Array([2]);
 
+// Only `blockAnnounces` is the count the app shows, so the others differ from it.
+function peersOf(blockAnnounces: number): ChainLifecycle['peers'] {
+  return { blockAnnounces, transactions: 90, grandpa: 91, statement: 92 };
+}
+
 function bytesFor(url: string): Uint8Array {
   return url === A.url ? bytesA : bytesB;
 }
@@ -119,7 +124,7 @@ const CHAIN = v.parse(genesisHash, '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b
 const OTHER_CHAIN = v.parse(genesisHash, '0x8c27ddf678c2ae9bef0efebfc485a9309f3d735c6d3fbb8d947afc3ace0e80f4');
 
 function lifecycleAt(at: number): ChainLifecycle {
-  return { phase: { kind: 'syncing', at, target: 100 }, peers: 3, health: { kind: 'ok' } };
+  return { phase: { kind: 'syncing', at, target: 100 }, peers: peersOf(3), health: { kind: 'ok' } };
 }
 
 // Each `next()` is a read the spec settles. Awaiting a read after settling it resumes

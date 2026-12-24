@@ -126,6 +126,40 @@ describe('productRuntimeService.toModalProps', () => {
 
     expect(review({ tag: 'NftPurseDrain', value })).toBeNull();
   });
+
+  // The paired phone shows the Honour sheet, and the web core builds no content review.
+  it('opens no surface for an Honour or a content review', () => {
+    const honour = {
+      callingProductId: A,
+      subject: { tag: 'DotNs' as const, value: B },
+      action: { tag: 'Vote' as const, value: 'Up' as const },
+      sheet: { tag: 'Confirm' as const, value: {} },
+    };
+    const content = {
+      requester: { productId: A },
+      origin: {
+        tag: 'ProductAccount' as const,
+        value: { dotNsIdentifier: A, derivationIndex: { tag: 'Index' as const, value: 0 } },
+      },
+      title: { tag: 'Call' as const, value: { palletName: 'System', callName: 'remark' } },
+      blocks: [],
+    };
+
+    expect(review({ tag: 'Honour', value: honour })).toBeNull();
+    expect(review({ tag: 'Content', value: content })).toBeNull();
+  });
+});
+
+describe('productRuntimeService.toCoreStack', () => {
+  it('leaves out the pointer the core refuses', () => {
+    const config = new Uint8Array([1]);
+    const descriptor = new Uint8Array([2]);
+
+    expect(productRuntimeService.toCoreStack({ pointer: 'ipns://stack', config, descriptor })).toStrictEqual({
+      config,
+      descriptor,
+    });
+  });
 });
 
 describe('productRuntimeService.toChatMessageContent', () => {

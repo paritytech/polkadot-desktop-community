@@ -108,7 +108,7 @@ function recordLightClientLifecycle(
   return patchChain(model, located, {
     phase,
     syncShare: readSyncShare(lifecycle.phase) ?? current.syncShare,
-    peers: lifecycle.peers,
+    peers: lifecycle.peers.blockAnnounces,
     lastAt: stopsClock ? null : current.lastAt,
   });
 }

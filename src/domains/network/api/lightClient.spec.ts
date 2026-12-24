@@ -19,6 +19,11 @@ type LightClientWorker = Parameters<typeof connectLightClientWorker>[0];
 type LightClientClient = Awaited<ReturnType<typeof connectLightClientWorker>>;
 type LightClientConnectionEvents = Parameters<LightClientClient['connect']>[1];
 
+// Only `blockAnnounces` is the count the app shows, so the others differ from it.
+function peersOf(blockAnnounces: number): ChainLifecycle['peers'] {
+  return { blockAnnounces, transactions: 90, grandpa: 91, statement: 92 };
+}
+
 type Deferred<T> = {
   promise: Promise<T>;
   resolve: (value: T) => void;
@@ -49,7 +54,7 @@ const INIT = {
 } satisfies LightClientWorkerRequest;
 
 function lifecycleAt(at: number): ChainLifecycle {
-  return { phase: { kind: 'syncing', at, target: 100 }, peers: 3, health: { kind: 'ok' } };
+  return { phase: { kind: 'syncing', at, target: 100 }, peers: peersOf(3), health: { kind: 'ok' } };
 }
 
 function createFakeWorker() {

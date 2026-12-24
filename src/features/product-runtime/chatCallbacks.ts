@@ -1,4 +1,4 @@
-import { type GenericError, type HostChatListSubscribeItem, type Result } from '@parity/truapi';
+import { type ChatRoomConfig, type GenericError, type HostChatListSubscribeItem, type Result } from '@parity/truapi';
 import { type ChatPlatform } from '@parity/truapi-host';
 import { nanoid } from 'nanoid';
 import { err, ok } from 'neverthrow';
@@ -17,6 +17,15 @@ async function resolveUserId() {
   return truapiRuntimeUseCase.toUserId(await truapiRuntimeUseCase.whenAuthResolved());
 }
 
+// The only config this host serves: it stores every room's messages itself and shows no list of who reacted.
+const SERVED_ROOM_CONFIG: ChatRoomConfig = { productSource: false, reactionDetails: false };
+
+function isServedRoomConfig(config: ChatRoomConfig): boolean {
+  return (
+    config.productSource === SERVED_ROOM_CONFIG.productSource && config.reactionDetails === SERVED_ROOM_CONFIG.reactionDetails
+  );
+}
+
 /**
  * The core's Chat capability, served from the host.
  *
@@ -28,11 +37,12 @@ async function resolveUserId() {
 export function createChatCallbacks(): ChatCallbacks {
   return {
     chat: {
-      // The refusal is thrown before the `try` so the catch cannot re-wrap it: a
-      // `PermissionDenied` must reach the product as itself, not as `Unknown`.
-      // TODO(chat): honour the room's config (`productSource`) when truapi-host gives the host a call to
-      // query a product's messages; until then this host stores every room's messages itself.
-      createChatRoom: async (product, roomId) => {
+      // The refusals are thrown as the core's contract names them, and before the `try` so the catch
+      // cannot re-wrap them. The web bridge of truapi-host 0.34 passes a thrown error on as text, so
+      // a product still sees `Unknown`, with the refusal in its reason.
+      createChatRoom: async (product, roomId, request) => {
+        if (!isServedRoomConfig(request.config)) throw { tag: 'UnsupportedConfig' };
+
         // TODO(chat-workers): diagnostic — remove once the worker-send break is pinned.
         console.info('[chat-worker-diag] createChatRoom', { productId: product.productId, roomId });
         const userId = await resolveUserId().catch(() => null);
@@ -108,6 +118,21 @@ export function createChatCallbacks(): ChatCallbacks {
 
         if (result === 'UnknownRoom') throw { tag: 'UnknownRoom' };
       },
+
+      chatRoom: async (product, roomId) => {
+        const userId = await resolveUserId().catch(() => null);
+        if (!userId) throw new Error('No connected session');
+
+        const hosted = await productRoomUseCase.hasProductRoom({ productId: product.productId, roomId, userId });
+
+        return hosted ? { tag: 'Hosted', value: { config: SERVED_ROOM_CONFIG } } : { tag: 'Unknown' };
+      },
+
+      // The core passes `Unsupported` on to the product.
+      setChatRoomMetadata: () => Promise.resolve('Unsupported'),
+      setChatRoomPreview: () => Promise.resolve('Unsupported'),
+      deleteChatRoom: () => Promise.resolve('Unsupported'),
+      updateChatFeed: () => Promise.resolve({ tag: 'Unsupported' }),
 
       subscribeChatRooms: product => subscribeRooms(product.productId),
     },

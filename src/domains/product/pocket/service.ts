@@ -10,7 +10,7 @@ const MAX_CARD_ID_BYTES = 256;
 const MAX_CARD_TITLE_BYTES = 256;
 
 // The core's `is_display_unsafe` and `is_identifier_unsafe` in `host-rust-core` `rust/crates/truapi/src/platform.rs`.
-// `@parity/truapi-host` 0.33 exports neither to web hosts, so these copies MUST follow those lists. A title is screened
+// `@parity/truapi-host` 0.34 exports neither to web hosts, so these copies MUST follow those lists. A title is screened
 // by the display expression alone (`validate_chat_name`). An id is screened by both (`normalize_chat_identifier`).
 const DISPLAY_UNSAFE_CHARACTER = /[\p{Cc}\u061C\u200B\u2028\u2029\u202A-\u202E\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/u;
 const IDENTIFIER_UNSAFE_CHARACTER =

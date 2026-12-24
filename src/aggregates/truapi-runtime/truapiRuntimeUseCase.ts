@@ -15,7 +15,7 @@ import { accountId } from '@/domains/network';
 import { coreStorageUseCase } from '@/domains/product';
 
 import { markLoggingOut, setAuthState, truapiRuntime } from './state/runtime';
-import { type CreateRuntime, type TruapiHostConfig, type TruapiHostRuntime } from './types';
+import { type CreateRuntime, type TruapiHostConfig, type TruapiHostRuntime, type WorkerClaim } from './types';
 
 // Guarding on the in-flight promise rather than the resolved runtime: two callers
 // arriving in the same tick would both see `runtime === null` and boot two cores,
@@ -186,24 +186,18 @@ async function createProvider({
  * Declare that something on screen needs a product's worker running.
  *
  * Deferred like `createProvider`: a surface mounts on its own schedule and the core
- * boots asynchronously, so an early caller waits rather than failing. Pair every
- * acquire with one release.
+ * boots asynchronously, so an early caller waits rather than failing. Release every claim.
  */
-async function acquireWorker(productId: string): Promise<void> {
+async function claimWorker(productId: string): Promise<WorkerClaim> {
   const runtime = await whenRuntimeReady();
-  runtime.acquireWorker(asProductId(productId));
+
+  return runtime.claimWorker(asProductId(productId));
 }
 
 /** Forget one product in the core, once its stored session is restored. */
 async function clearProductState(productId: string): Promise<void> {
   const runtime = await whenSessionActivated();
   await runtime.clearProductState(asProductId(productId));
-}
-
-/** Drop one `acquireWorker` reference. Releasing with none held is a no-op. */
-async function releaseWorker(productId: string): Promise<void> {
-  const runtime = await whenRuntimeReady();
-  runtime.releaseWorker(asProductId(productId));
 }
 
 /**
@@ -343,8 +337,7 @@ export const truapiRuntimeUseCase = {
   watchSessionTeardown,
   requestLogin,
   createProvider,
-  acquireWorker,
-  releaseWorker,
+  claimWorker,
   clearProductState,
   publishAuthState,
   whenAuthResolved,

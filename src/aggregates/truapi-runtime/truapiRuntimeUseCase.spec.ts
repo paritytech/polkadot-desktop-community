@@ -25,7 +25,7 @@ beforeEach(() => {
 
 const hostConfig: TruapiHostConfig = {
   host: { name: 'Polkadot Desktop', platform: 'Desktop' },
-  stack: { pointer: 'polkadotapp://stack?key=0x01&url=https%3A%2F%2Fexample.test', descriptor: new Uint8Array() },
+  stack: { config: new Uint8Array(), descriptor: new Uint8Array() },
   pairing: { deeplinkScheme: 'polkadot' },
 };
 
@@ -56,8 +56,7 @@ function fakeRuntime() {
     getPermissionAuthorizationStatuses: vi.fn((): Promise<PermissionAuthorizationStatus[]> => Promise.resolve([])),
     setPermissionAuthorizationStatus: vi.fn(() => Promise.resolve()),
     getProductSubtreePublicKey: vi.fn((): Promise<Uint8Array | undefined> => Promise.resolve(undefined)),
-    acquireWorker: vi.fn(),
-    releaseWorker: vi.fn(),
+    claimWorker: vi.fn(() => ({ release: vi.fn() })),
     subscribeWorkerDemand: vi.fn(() => () => {}),
     dispose: vi.fn(),
   };

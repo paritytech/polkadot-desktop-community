@@ -97,8 +97,7 @@ function fakeRuntime() {
     getPermissionAuthorizationStatuses: vi.fn((): Promise<PermissionAuthorizationStatus[]> => Promise.resolve([])),
     setPermissionAuthorizationStatus: vi.fn(() => Promise.resolve()),
     getProductSubtreePublicKey: vi.fn(() => Promise.resolve(undefined)),
-    acquireWorker: vi.fn(),
-    releaseWorker: vi.fn(),
+    claimWorker: vi.fn(() => ({ release: vi.fn() })),
     subscribeWorkerDemand: (listener: (change: WorkerDemandChange) => void) => {
       listeners.push(listener);
 
@@ -212,7 +211,7 @@ describe('productWorkersUseCase.watchDemand', () => {
     expect(instances.created).toEqual([]);
   });
 
-  // The bounce `WorkersManager` produces on an account switch: release then acquire
+  // The bounce `WorkersManager` produces on an account switch: release then claim
   // while the first start is still awaiting its archive. Both starts resume; only one
   // instance may survive, and the other must be torn down rather than orphaned.
   it('leaves exactly one live worker when demand bounces mid-start', async () => {
@@ -234,7 +233,7 @@ describe('productWorkersUseCase.watchDemand', () => {
   });
 
   // A dead subscription left in the map reads as "running" and swallows every later
-  // acquire, so the product can never start again for the rest of the session.
+  // claim, so the product can never start again for the rest of the session.
   it('lets a product start again after a failed build', async () => {
     const created: string[] = [];
     let failNext = true;

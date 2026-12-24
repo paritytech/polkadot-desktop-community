@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
 import { act, cleanup, render, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { promiseWithResolvers } from '@/shared/utils';
 import { type ProductWorkerInstance } from '@/domains/product';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
 
@@ -13,10 +14,10 @@ import { productWorkerRegistry } from './state/registry';
 // back whatever the demand watcher registered. Building, registering and disposing is
 // `productWorkersUseCase`'s job and is covered in its own spec.
 //
-// Spied in place rather than mocked: `acquireWorker` awaits a runtime that no test
+// Spied in place rather than mocked: `claimWorker` awaits a runtime that no test
 // here boots, so without a double every call would hang on `whenRuntimeReady`.
-const acquire = vi.spyOn(truapiRuntimeUseCase, 'acquireWorker').mockResolvedValue(undefined);
-const release = vi.spyOn(truapiRuntimeUseCase, 'releaseWorker').mockResolvedValue(undefined);
+const release = vi.fn();
+const claim = vi.spyOn(truapiRuntimeUseCase, 'claimWorker').mockResolvedValue({ release });
 
 function fakeInstance(productId: string): ProductWorkerInstance {
   return {
@@ -51,23 +52,46 @@ describe('useWorkerDemand', () => {
   it('holds one reference for the mount and drops it on unmount', async () => {
     const { unmount } = render(<Probe productId="a.dot" />);
 
-    await waitFor(() => expect(acquire).toHaveBeenCalledWith('a.dot'));
+    await waitFor(() => expect(claim).toHaveBeenCalledWith('a.dot'));
     expect(release).not.toHaveBeenCalled();
 
     unmount();
 
-    expect(release).toHaveBeenCalledExactlyOnceWith('a.dot');
+    await waitFor(() => expect(release).toHaveBeenCalledOnce());
+  });
+
+  it('releases a claim that arrives after the unmount', async () => {
+    const pending = promiseWithResolvers<Awaited<ReturnType<typeof truapiRuntimeUseCase.claimWorker>>>();
+    claim.mockReturnValueOnce(pending.promise);
+    const { unmount } = render(<Probe productId="a.dot" />);
+
+    unmount();
+    expect(release).not.toHaveBeenCalled();
+    pending.resolve({ release });
+
+    await waitFor(() => expect(release).toHaveBeenCalledOnce());
+  });
+
+  it('reports a core that never boots once, also after the unmount', async () => {
+    const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    onTestFinished(() => report.mockRestore());
+    claim.mockRejectedValueOnce(new Error('boom'));
+    const { unmount } = render(<Probe productId="a.dot" />);
+
+    unmount();
+
+    await waitFor(() => expect(report).toHaveBeenCalledOnce());
   });
 
   // A redeploy changes the product's bytes, not which product is wanted. Releasing
-  // and re-acquiring would drop demand to zero and bounce a worker the user is using.
-  it('does not re-acquire while the product id is unchanged', async () => {
+  // and claiming again would drop demand to zero and bounce a worker the user is using.
+  it('does not claim again while the product id is unchanged', async () => {
     const { rerender } = render(<Probe productId="a.dot" />);
-    await waitFor(() => expect(acquire).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(claim).toHaveBeenCalledTimes(1));
 
     rerender(<Probe productId="a.dot" />);
 
-    expect(acquire).toHaveBeenCalledTimes(1);
+    expect(claim).toHaveBeenCalledTimes(1);
     expect(release).not.toHaveBeenCalled();
   });
 });

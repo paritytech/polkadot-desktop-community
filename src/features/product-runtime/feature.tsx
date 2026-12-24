@@ -4,6 +4,7 @@ import { type Environment } from '@/domains/application';
 import { truapiRuntimeUseCase } from '@/aggregates/truapi-runtime';
 
 import { createHostCallbacks } from './createHostCallbacks';
+import { productRuntimeService } from './service';
 import { deferredHostPrompts } from './state/prompts';
 
 /**
@@ -45,7 +46,7 @@ export function bootstrapProductRuntime(environment: Environment): void {
             platform: isElectron() ? 'Desktop' : 'Web',
           },
           platform,
-          stack: environment.stack,
+          stack: productRuntimeService.toCoreStack(environment.stack),
           // The scheme the Polkadot App registers (`AppConfig+DeepLink.swift`), which is
           // what makes the emitted `polkadotapp://pair?handshake=0x…` openable. dotli
           // configures the same value (`packages/ui/src/runtime-config.ts`).

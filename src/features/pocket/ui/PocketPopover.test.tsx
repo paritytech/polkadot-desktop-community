@@ -34,9 +34,8 @@ async function open() {
 
 beforeEach(() => {
   // Spied in place rather than mocked: a card's face declares worker demand, and
-  // `acquireWorker` awaits a runtime that no test here boots.
-  vi.spyOn(truapiRuntimeUseCase, 'acquireWorker').mockResolvedValue(undefined);
-  vi.spyOn(truapiRuntimeUseCase, 'releaseWorker').mockResolvedValue(undefined);
+  // `claimWorker` awaits a runtime that no test here boots.
+  vi.spyOn(truapiRuntimeUseCase, 'claimWorker').mockResolvedValue({ release: vi.fn() });
   productsResource.instead(() => of([product]));
 });
 

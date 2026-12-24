@@ -40,7 +40,7 @@ describe('ProductReviewDialog', () => {
       review: {
         tag: 'Product',
         value: {
-          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0, contacts: [] },
+          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0 },
         },
       },
     });
@@ -60,7 +60,7 @@ describe('ProductReviewDialog', () => {
       review: {
         tag: 'Product',
         value: {
-          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0, contacts: [] },
+          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0 },
         },
       },
     });
@@ -116,7 +116,7 @@ describe('ProductReviewDialog', () => {
       review: {
         tag: 'Product',
         value: {
-          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0, contacts: [] },
+          payload: { signer: account, genesisHash: '0xaa', callData: '0xbb', extensions: [], txExtVersion: 0 },
         },
       },
     });
