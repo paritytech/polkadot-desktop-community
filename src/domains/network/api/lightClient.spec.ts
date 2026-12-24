@@ -1,4 +1,3 @@
-import { type BundledStack } from '@parity/truapi-host';
 import { type ChainLifecycle } from '@parity/truapi-provider';
 import { type JsonRpcRequest } from '@polkadot-api/json-rpc-provider';
 import * as v from 'valibot';
@@ -14,7 +13,7 @@ import {
   createLightClientStarter,
   startDatabaseSaveLoop,
 } from './lightClient';
-import { type LightClientWorkerEvent, type LightClientWorkerRequest } from './types';
+import { type LightClientStack, type LightClientWorkerEvent, type LightClientWorkerRequest } from './types';
 
 type LightClientWorker = Parameters<typeof connectLightClientWorker>[0];
 type LightClientClient = Awaited<ReturnType<typeof connectLightClientWorker>>;
@@ -40,7 +39,7 @@ function deferred<T>(): Deferred<T> {
 const CHAIN = v.parse(genesisHash, '0x91b171bb158e2d3848fa23a9f1c25182fb8e20313b2c1eb49219da7a70ce90c3');
 const OTHER_CHAIN = v.parse(genesisHash, '0x8c27ddf678c2ae9bef0efebfc485a9309f3d735c6d3fbb8d947afc3ace0e80f4');
 
-const STACK: BundledStack = { pointer: 'polkadotapp://stack?key=0x01&url=https://stack', descriptor: new Uint8Array([7]) };
+const STACK: LightClientStack = { pointer: 'polkadotapp://stack?key=0x01&url=https://stack', descriptor: new Uint8Array([7]) };
 
 const INIT = {
   type: 'init',

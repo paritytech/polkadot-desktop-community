@@ -9,7 +9,8 @@
   set as the Firebase Remote Config `environment` custom signal to select a channel. Current values: `nightly`, `unstable`
   (console conditions "Common &lt;value&gt; - signal"). The picker (onboarding/settings) switches between these.
 - **Stack** — the signed Trinity stack descriptor a channel runs, bundled at build time in `.trinity/`; the TrUAPI core and the
-  network domain's light client both take their chains from it.
+  network domain's light client both take their chains from it. The core reads it as a config, built from the stack's link
+  in `stacks.json`, plus the descriptor, and the light client as the link plus the descriptor.
 
 ## Scope
 

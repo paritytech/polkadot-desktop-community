@@ -12,6 +12,17 @@ describe('environmentService.bundledStack', () => {
     expect(new TextDecoder().decode(stack.descriptor)).toBe(paseoNextV2Document);
   });
 
+  it('builds the config the core reads from the stack link', () => {
+    const { config } = environmentService.bundledStack('previewnet');
+
+    expect(JSON.parse(new TextDecoder().decode(config))).toEqual({
+      $v: 1,
+      name: 'previewnet',
+      link: stackLinks.previewnet,
+      reservedValues: { allowed: false },
+    });
+  });
+
   it('throws for a stack not bundled in .trinity/', () => {
     expect(() => environmentService.bundledStack('unknown')).toThrow('[environment] stack "unknown" is not bundled');
   });

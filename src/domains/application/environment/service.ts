@@ -1,5 +1,5 @@
 import { bundledStacks, environmentsConfig } from './constants';
-import { type BundledStack, type DigitalDollarAsset, type Environment, type EnvironmentId } from './types';
+import { type DigitalDollarAsset, type Environment, type EnvironmentId, type EnvironmentStack } from './types';
 
 function isEnvironmentId(value: unknown): value is EnvironmentId {
   return typeof value === 'string' && value in environmentsConfig.channels;
@@ -32,13 +32,13 @@ function isBundledStackName(name: string): name is keyof typeof bundledStacks {
   return Object.hasOwn(bundledStacks, name);
 }
 
-function bundledStack(name: string): BundledStack {
+function bundledStack(name: string): EnvironmentStack {
   if (!isBundledStackName(name)) throw new Error(`[environment] stack "${name}" is not bundled in .trinity/`);
 
   return bundledStacks[name];
 }
 
-function stackOf(id: EnvironmentId): BundledStack {
+function stackOf(id: EnvironmentId): EnvironmentStack {
   const channel = environmentsConfig.channels[id];
   if (!channel) throw new Error(`[environment] channel "${id}" missing from VITE_ENVIRONMENTS`);
 
