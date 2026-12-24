@@ -125,6 +125,17 @@ function toAccountAccessRequest(targetProductId: string): PermissionAuthorizatio
   return { tag: 'AccountAccess', value: { targetProductId: asProductId(targetProductId) } };
 }
 
+/**
+ * The full id to ask the core for, from a stored account-access target: the core stores a bare label but accepts only an
+ * id the stack serves. `null` when there is none. Without a known TLD a full id is kept as it is.
+ */
+function toServedTarget(storedTarget: string, tld: string | null): string | null {
+  if (storedTarget === 'localhost' || storedTarget.startsWith('localhost:')) return storedTarget;
+  if (!storedTarget.includes('.')) return tld === null ? null : `${storedTarget}${tld}`;
+
+  return tld === null || storedTarget.endsWith(tld) ? storedTarget : null;
+}
+
 /** The inverse of `toAuthorizationRequest`, for naming a slot the core handed back. */
 function fromAuthorizationRequest(request: PermissionAuthorizationRequest): PermissionId | null {
   switch (request.tag) {
@@ -221,6 +232,7 @@ function grantedPermissionIds(
 export const permissionsService = {
   toAuthorizationRequest,
   toAccountAccessRequest,
+  toServedTarget,
   fromAuthorizationRequest,
   toAuthorizationStatus,
   fromAuthorizationStatus,

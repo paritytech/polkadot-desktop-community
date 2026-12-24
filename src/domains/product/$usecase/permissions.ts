@@ -1,9 +1,10 @@
 import { type PermissionAuthorizationRequest, type PermissionAuthorizationStatus } from '@parity/truapi-host';
-import { type Observable, combineLatest, debounceTime, from, map, of, switchMap } from 'rxjs';
+import { type Observable, combineLatest, debounceTime, defer, from, map, of, startWith, switchMap } from 'rxjs';
 
 import { createSideEffect } from '@/shared/di';
 import { withTimeout } from '@/shared/utils';
 import { coreStorageRepository } from '../core-storage/repository';
+import { dotNsService } from '../dotns/service';
 import { parsePermissionAuthorizationRequest } from '../permissions/schemas';
 import { permissionsService } from '../permissions/service';
 import {
@@ -15,6 +16,8 @@ import {
   type PermissionsAdapter,
   type ProductPermissionEntry,
 } from '../permissions/types';
+
+import { dotNsUseCase } from './dotns';
 
 /**
  * Fired when a granted Camera/Microphone request is blocked by the OS, so the feature layer
@@ -127,9 +130,23 @@ async function setPermissionStatus({
   await adapter.setStatus(productId, request, permissionsService.toAuthorizationStatus(status));
 }
 
+/**
+ * The network's TLD, or `null` when it cannot be read in time. The TLD resource itself waits up to 30 seconds, and
+ * the settings page would list no account access for that long.
+ */
+function activeTld$(): Observable<string | null> {
+  return defer(() =>
+    withTimeout<string | null>(dotNsUseCase.getActiveTld(), READ_TIMEOUT_MS, null).catch((error: unknown) => {
+      console.warn('[permissions] TLD read failed, leaving out slots stored under product labels', { error });
+
+      return null;
+    }),
+  );
+}
+
 /** Every permission slot the core holds for a product, as typed requests. */
 function slotRequests$(productId: string): Observable<PermissionAuthorizationRequest[]> {
-  return coreStorageRepository.permissionSlots$(productId).pipe(
+  return coreStorageRepository.permissionSlots$(productId, dotNsService.labelOf(productId)).pipe(
     map(rows =>
       rows.flatMap(row => {
         const request = parsePermissionAuthorizationRequest(row);
@@ -149,7 +166,7 @@ function slotRequests$(productId: string): Observable<PermissionAuthorizationReq
 function watchProductPermissions({ productId }: { productId: string }): Observable<ProductPermissionEntry[]> {
   const requests = permissionsService.catalogueRequests();
 
-  return coreStorageRepository.permissionSlots$(productId).pipe(
+  return coreStorageRepository.permissionSlots$(productId, dotNsService.labelOf(productId)).pipe(
     debounceTime(0),
     switchMap(() => from(readStatuses(productId, requests))),
     map(statuses =>
@@ -164,8 +181,22 @@ function watchProductPermissions({ productId }: { productId: string }): Observab
   );
 }
 
+/**
+ * Every product holding a permission slot, by full id. The ids stored in full come first and do not wait for the TLD;
+ * the products known only by a label join once it is read.
+ */
 function watchProductsWithPermissions(): Observable<string[]> {
-  return coreStorageRepository.productIdsWithPermissionSlots$();
+  return combineLatest([
+    coreStorageRepository.productIdsWithPermissionSlots$(),
+    coreStorageRepository.productLabelsWithPermissionSlots$(),
+    activeTld$().pipe(startWith(null)),
+  ]).pipe(
+    map(([productIds, productLabels, tld]) => {
+      const labelledIds = tld === null ? [] : productLabels.map(label => `${label}${tld}`);
+
+      return [...new Set([...productIds, ...labelledIds])].sort();
+    }),
+  );
 }
 
 /**
@@ -210,25 +241,32 @@ function watchGrantedPatterns({ productId }: { productId: string }): Observable<
   );
 }
 
+/**
+ * The account access a product was granted or denied, one entry per target.
+ *
+ * A target the stack does not serve is left out before the read, because the core refuses a whole batch that names one.
+ */
 function watchGrantedAccountAccess({ productId }: { productId: string }): Observable<GrantedAccountAccess[]> {
-  return slotRequests$(productId).pipe(
+  return combineLatest([slotRequests$(productId), activeTld$()]).pipe(
     debounceTime(0),
-    switchMap(requests => {
-      const access = requests.filter(request => request.tag === 'AccountAccess');
-      if (access.length === 0) return of<GrantedAccountAccess[]>([]);
+    switchMap(([requests, tld]) => {
+      const servedTargets = new Set<string>();
+      for (const request of requests) {
+        if (request.tag !== 'AccountAccess') continue;
 
-      return from(readStatuses(productId, access)).pipe(
+        const target = permissionsService.toServedTarget(request.value.targetProductId, tld);
+        if (target !== null) servedTargets.add(target);
+      }
+      if (servedTargets.size === 0) return of<GrantedAccountAccess[]>([]);
+
+      const targets = [...servedTargets];
+
+      return from(readStatuses(productId, targets.map(permissionsService.toAccountAccessRequest))).pipe(
         map(statuses =>
-          access.flatMap((request, index): GrantedAccountAccess[] => {
+          targets.flatMap((targetProductId, index): GrantedAccountAccess[] => {
             const raw = statuses[index];
-            if (raw === undefined || request.tag !== 'AccountAccess') return [];
 
-            return [
-              {
-                targetProductId: request.value.targetProductId,
-                status: permissionsService.fromAuthorizationStatus(raw),
-              },
-            ];
+            return raw === undefined ? [] : [{ targetProductId, status: permissionsService.fromAuthorizationStatus(raw) }];
           }),
         ),
       );
@@ -245,9 +283,12 @@ function watchGrantedAccountAccess({ productId }: { productId: string }): Observ
  * An accepted N+1: one batched read per product, re-run whenever the slot index emits.
  * Only the permission-settings pages subscribe to it, and the index input is debounced
  * so a single write does not fan out into a burst.
+ *
+ * Reads full ids only: the core stores every permission of this rollup under them. Account access, which it stores under
+ * labels, is not part of the rollup.
  */
 function watchAggregatedPermissions(): Observable<AggregatedPermission[]> {
-  return watchProductsWithPermissions().pipe(
+  return coreStorageRepository.productIdsWithPermissionSlots$().pipe(
     debounceTime(0),
     switchMap(productIds => {
       if (productIds.length === 0) return of<AggregatedPermission[]>([]);
