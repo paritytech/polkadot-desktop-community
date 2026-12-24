@@ -16,11 +16,15 @@ export type WorkerClaim = { release(): void };
 /** The worker-backed runtime handle, narrowed to what the host actually calls. */
 export type TruapiHostRuntime = {
   createProvider(product: { productId: ProductId; executionKind?: ExecutableKind }): Promise<TrUApiProductProvider>;
+  /**
+   * The id the stack serves a name under: a `.dot` name comes back under the stack's TLD. Rejects for a name the stack
+   * does not serve.
+   */
+  parseProductId(name: string): Promise<ProductId>;
   disconnectSession(): Promise<void>;
   cancelPairing(): void;
-  // Restores the session the core persisted, resolving once it is usable. Awaited at
-  // boot: the core reports auth only on a *change*, so until this has run, silence
-  // cannot be told apart from "signed out".
+  // Restores the session the core persisted, resolving once product frames may use it. Awaited at boot, so that no
+  // product wire opens before the restore has run.
   activateStoredSession(): Promise<void>;
   getPermissionAuthorizationStatus(
     productId: ProductId,

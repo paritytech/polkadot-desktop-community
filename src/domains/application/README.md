@@ -48,8 +48,9 @@ Host-side half of the TrUAPI core's sign-in. The core owns the session; this mod
 pairing.
 
 - **Host auth product** — The pseudo-product the host opens for itself to carry sign-in, because login is product-scoped
-  traffic but the user signs in before any product is open. Its id (`HOST_AUTH_PRODUCT_ID`) must satisfy host-spec C.7, and it
-  scopes the core's account derivation, storage and permissions — so it is not a cosmetic string.
+  traffic but the user signs in before any product is open. `HOST_AUTH_PRODUCT_ID` is the host's name, and
+  the core's `parseProductId` gives the id the stack serves it under. That id scopes the core's account derivation, storage
+  and permissions — so the name is not a cosmetic string.
 - **`coreAuthGateway.requestLogin`** — `core-auth/gateway.ts`. Encodes an `Account/request_login` frame, posts it on an
   already-open provider, and resolves the core's outcome. The pairing deeplink itself arrives separately, as an `AuthState`
   emission. Reached through `sessionUseCase.requestCoreLogin`, never directly — a gateway may not sit on the domain barrel.

@@ -1,4 +1,4 @@
-import { type Bytes32 } from '@parity/truapi';
+import { type Bytes32, asProductId } from '@parity/truapi';
 import { type PermissionAuthorizationStatus, type TrUApiProductProvider } from '@parity/truapi-host';
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,8 +46,9 @@ function fakeProvider(): TrUApiProductProvider {
 }
 
 function fakeRuntime() {
-  const runtime: TruapiHostRuntime & { createProvider: Mock; activateStoredSession: Mock } = {
+  const runtime: TruapiHostRuntime & { createProvider: Mock; parseProductId: Mock; activateStoredSession: Mock } = {
     createProvider: vi.fn(() => Promise.resolve(fakeProvider())),
+    parseProductId: vi.fn(() => Promise.resolve(asProductId('polkadot-desktop.paseo'))),
     disconnectSession: vi.fn(() => Promise.resolve()),
     cancelPairing: vi.fn(),
     clearProductState: vi.fn(() => Promise.resolve()),
@@ -169,9 +170,8 @@ describe('truapiRuntimeUseCase', () => {
     expect(truapiRuntime.get().authState).toMatchObject({ tag: 'Connected' });
   });
 
-  // The core emits only on a *change*, so a signed-out boot produces no emission at
-  // all. Without this the route loaders wait on `whenAuthResolved()` forever and the
-  // app never leaves the index route.
+  // The fake runtime reports no auth state. Without the fallback, a core that reported nothing would leave the route
+  // loaders waiting on `whenAuthResolved()` for good, and the app would never leave the index route.
   it('settles auth as Disconnected when the core emits nothing on boot', async () => {
     await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(fakeRuntime()) });
 
@@ -306,6 +306,48 @@ describe('truapiRuntimeUseCase', () => {
 
       expect(performUserLogoutMock).not.toHaveBeenCalled();
     });
+  });
+
+  it("opens the host's own provider under the id the stack serves", async () => {
+    const runtime = fakeRuntime();
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.parseProductId).toHaveBeenCalledWith('polkadot-desktop.dot');
+    expect(runtime.createProvider).toHaveBeenCalledWith({ productId: 'polkadot-desktop.paseo', executionKind: 'App' });
+  });
+
+  it("asks again after the host's own provider failed to open", async () => {
+    const runtime = fakeRuntime();
+    runtime.parseProductId.mockRejectedValueOnce(new Error('boom'));
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+    await expect(truapiRuntimeUseCase.getChatIdentityKey()).rejects.toThrow('boom');
+    await truapiRuntimeUseCase.getChatIdentityKey();
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.createProvider).toHaveBeenCalledOnce();
+  });
+
+  // `dispose` rejects the old runtime's pending calls later, when a new attempt may already be under way.
+  it("keeps the host's own provider when an attempt on a disposed runtime fails late", async () => {
+    let fail!: (error: Error) => void;
+    const disposed = fakeRuntime();
+    disposed.parseProductId.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(disposed) });
+    const late = expect(truapiRuntimeUseCase.getChatIdentityKey()).rejects.toThrow('runtime disposed');
+    await vi.waitFor(() => expect(disposed.parseProductId).toHaveBeenCalled());
+
+    truapiRuntimeUseCase.dispose();
+    const runtime = fakeRuntime();
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+    await truapiRuntimeUseCase.getChatIdentityKey();
+    fail(new Error('runtime disposed'));
+    await late;
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.createProvider).toHaveBeenCalledOnce();
   });
 
   // Kept last: `watchSessionTeardown` subscribes for the process lifetime with no

@@ -94,11 +94,9 @@ async function start(
     runtimeReady?.resolve(runtime);
     runtimeReady = null;
 
-    // Restore a persisted session before anyone reads the auth state. The core's
-    // `activateStoredSession` "resolves once product frames may use it, so a host can
-    // await this at boot before routing" — which is exactly what the route loaders do
-    // through `whenAuthResolved`. Awaiting it is what makes the silence below
-    // meaningful: a paired user's `Connected` has arrived by the time we look.
+    // Restore a persisted session at boot. The core's `activateStoredSession` resolves once product frames may use it,
+    // and `whenSessionActivated` holds every product wire back until then.
+    // Awaited before the checks below, so that a restored session has reported its state by the time they read it.
     //
     // Best-effort by design. It rejects on a disposed or faulted runtime, and a boot
     // that cannot restore a session is a signed-out boot, not a broken one — falling
@@ -118,9 +116,8 @@ async function start(
       endUserSession('the stored core session ended at boot');
     }
 
-    // `authStateChanged` fires only on a *change*, so a core with nothing to restore
-    // stays silent forever and a host that waits for a first emission waits for good.
-    // Silence *after* activation therefore means signed out.
+    // The core reports `Disconnected` for a boot with nothing to restore, before activation settles. This covers a core
+    // that reported nothing, so that no route loader waits on `whenAuthResolved` for good.
     if (truapiRuntime.get().authState === null) {
       publishAuthState({ tag: 'Disconnected' });
     }
@@ -252,7 +249,9 @@ function whenAuthResolved(): Promise<AuthState> {
  * The `sawConnected` latch is load-bearing: `authState` is `null` before the core's
  * first emission and `Disconnected` for a user who has never paired, so without it
  * every cold start would wipe the profile. A second emission before the logout's
- * reload starts no concurrent teardown, because the `loggingOut` flag stops it.
+ * reload starts no concurrent teardown, because the `loggingOut` flag stops it. A write
+ * made from a subscriber is queued, so this holds only while no earlier subscriber queues
+ * a write to this state ahead of the flag's in the same emission.
  */
 function watchSessionTeardown(): void {
   let sawConnected = truapiRuntime.get().authState?.tag === 'Connected';
@@ -270,11 +269,28 @@ function watchSessionTeardown(): void {
   });
 }
 
-/** The host's own provider, created once and reused for every auth interaction. */
-function getHostAuthProvider(): Promise<TrUApiProductProvider> {
-  hostAuthProvider ??= createProvider({ productId: HOST_AUTH_PRODUCT_ID, executionKind: 'App' });
+async function openHostAuthProvider(): Promise<TrUApiProductProvider> {
+  const runtime = await whenSessionActivated();
+  const productId = await runtime.parseProductId(HOST_AUTH_PRODUCT_ID);
 
-  return hostAuthProvider;
+  return runtime.createProvider({ productId, executionKind: 'App' });
+}
+
+/**
+ * The host's own provider, created once and reused for every auth interaction. A failed
+ * attempt is forgotten, so the next one can succeed.
+ */
+function getHostAuthProvider(): Promise<TrUApiProductProvider> {
+  if (hostAuthProvider) return hostAuthProvider;
+
+  const attempt: Promise<TrUApiProductProvider> = openHostAuthProvider().catch((error: unknown) => {
+    // `dispose` may have dropped this attempt, and another one taken its place.
+    if (hostAuthProvider === attempt) hostAuthProvider = null;
+    throw error;
+  });
+  hostAuthProvider = attempt;
+
+  return attempt;
 }
 
 /**

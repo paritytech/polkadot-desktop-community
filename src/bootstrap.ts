@@ -168,7 +168,8 @@ const runBootstrap = async (): Promise<BootstrapOutcome> => {
     // The watch lives as long as the renderer.
     deviceSyncUseCase.watchSession();
 
-    // Single local-teardown path, now on the core's auth state.
+    // Logs out a session that ends while the app runs. `truapiRuntimeUseCase.start` runs the same logout for one that
+    // ended while the app was closed.
     truapiRuntimeUseCase.watchSessionTeardown();
   }
 

@@ -89,6 +89,7 @@ function fakeRuntime() {
   // stub that lies about its shape stops catching a contract change.
   const runtime: TruapiHostRuntime = {
     createProvider: vi.fn(),
+    parseProductId: vi.fn((name: string) => Promise.resolve(asProductId(name))),
     disconnectSession: vi.fn(() => Promise.resolve()),
     cancelPairing: vi.fn(),
     clearProductState: vi.fn(() => Promise.resolve()),

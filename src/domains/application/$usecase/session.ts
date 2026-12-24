@@ -16,28 +16,17 @@ const reloadRenderer = () => {
 };
 
 /**
- * Tear down all V2 user-identity state and flip `userIdentity$` to `null`.
+ * Tear down the application-owned state of the signed-in user.
  *
- * Reached through `performUserLogout`, which the host-papp session-teardown
- * watcher (`watchHostPappSessionTeardown`) runs whenever the SDK session
- * disappears — the Log Out button, a network switch, or a peer-initiated
- * `Disconnected` all remove the session and converge here.
+ * Reached through `performUserLogout`, which the `truapi-runtime` aggregate calls when the core session ends: from
+ * `watchSessionTeardown` while the app runs (the Log Out button, a network switch, a peer-initiated `Disconnected`),
+ * and from `start` for a session that ended while the app was closed.
  *
- * Order matters: wipe the per-user repos BEFORE flipping `userIdentity$`. The
- * chat manager and device-sync orchestrator react to `userIdentity$` going null
- * and tear themselves down — if they observe the
- * transition while stale rows still exist on disk, their final reactive pass
- * may rearm against the old user's data and bleed into the next pairing.
+ * The previous user's contacts, device-sync rows and chat history are cleared here, so that they don't carry over into
+ * the next pairing.
  *
- * `onPairingSuccess` on the NEXT login also clears `contactRepository`
- * and `deviceSyncRepository`, but it doesn't run on logout, so we must do it
- * here to keep the previous user's roster + chat history from carrying over.
- *
- * Only *application*-owned state is torn down here. The SDK-owned user identity
- * — the session, its secrets, the allowance slot keys — is host-papp's to drop,
- * and it already has: this runs because the session left `adapter.sessions`,
- * which host-papp only does after purging everything that session persisted.
- * The device keys are the core session's and go with it.
+ * Only *application*-owned state is torn down here. The session and its keys, the device keys among them, are the core's,
+ * and the core has already ended the session when this runs.
  */
 /**
  * Fires during V2 logout, after the application-owned repos are cleared. Domains that persist
