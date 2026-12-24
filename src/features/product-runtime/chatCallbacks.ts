@@ -156,6 +156,8 @@ function subscribeRooms(productId: string): AsyncIterable<RoomsItem> {
           map(state => state.authState),
           distinctUntilChanged(),
           map(truapiRuntimeUseCase.toUserId),
+          // The core reports the same session again, for example once a username arrives.
+          distinctUntilChanged(),
           switchMap(userId => (userId ? productRoomUseCase.watchProductRooms({ productId, userId }) : of([]))),
         )
         .subscribe({

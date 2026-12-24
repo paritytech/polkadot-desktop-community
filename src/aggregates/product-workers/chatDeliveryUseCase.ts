@@ -60,6 +60,9 @@ function start(productId: string, provider: TrUApiProductProvider): VoidFunction
       map(state => state.authState),
       distinctUntilChanged(),
       map(truapiRuntimeUseCase.toUserId),
+      // The core reports the same session again, for example once a username arrives. Resubscribing then would lose a
+      // message sent in between.
+      distinctUntilChanged(),
       switchMap(userId => (userId ? productRoomUseCase.watchOutgoingMessages({ productId, userId }) : of(null))),
     )
     .subscribe(message => {

@@ -213,6 +213,20 @@ describe('createChatCallbacks', () => {
     await iterator.return?.(undefined);
   });
 
+  it('keeps the room subscription when the core reports the same user again', async () => {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the callbacks read only these fields of the double
+    watchProductRoomsMock.mockReturnValue(new BehaviorSubject([{ roomId: 'a1' }]) as never);
+    connect();
+
+    const iterator = createChatCallbacks().chat.subscribeChatRooms(product)[Symbol.asyncIterator]();
+    await iterator.next();
+    connect();
+
+    expect(watchProductRoomsMock).toHaveBeenCalledTimes(1);
+
+    await iterator.return?.(undefined);
+  });
+
   // The generator this replaced could not unsubscribe here: `return()` would queue
   // behind the idle `await` and only land on the next emission, which may never come.
   it('unsubscribes as soon as the core disposes the stream', async () => {
