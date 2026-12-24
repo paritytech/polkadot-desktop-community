@@ -248,6 +248,36 @@ describe('truapiRuntimeUseCase', () => {
       expect(truapiRuntime.get().loggingOut).toBe(true);
     });
 
+    // The core restores the session on its own once it exists, so a read made after that can find the slot already empty.
+    it('runs the full logout when the core drops the session as soon as it is created', async () => {
+      let slot: Uint8Array | undefined = STORED;
+      readSlotMock.mockImplementation(() => Promise.resolve(slot));
+
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, {
+        create: () => {
+          slot = undefined;
+
+          return Promise.resolve(fakeRuntime());
+        },
+      });
+
+      expect(performUserLogoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('wipes nothing for a connected user whose slot reads empty', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED);
+      const runtime = fakeRuntime();
+      runtime.activateStoredSession.mockImplementation(() => {
+        truapiRuntimeUseCase.publishAuthState({ tag: 'Connected', value: { publicKey: `0x${'00'.repeat(32)}` } });
+
+        return Promise.resolve();
+      });
+
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
     it('wipes nothing for a user who never paired', async () => {
       await bootWithoutSession();
 
