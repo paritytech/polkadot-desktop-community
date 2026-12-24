@@ -284,12 +284,12 @@ Given('the test product {string} is opened', async ({ testProductPage }, label: 
 ```
 
 - **`e2e/helpers/dotns.ts` is the only place a suffix is spelled.** It maps each `E2eEnvironmentId` to its TLD
-  (`nightly` → `.paseo`, `unstable` → the fallback) and exports `productName(label, tld)` plus `DEFAULT_ENVIRONMENT_ID`
+  (`nightly` → `.paseo`, `unstable` → `.testnet`) and exports `productName(label, tld)` plus `DEFAULT_ENVIRONMENT_ID`
   for the projects that never pick one.
 - **`E2E_DOTNS_TLD` overrides the map for a run** (`E2E_DOTNS_TLD=.paseo npm run test:e2e:product-sdk`) — for when a
   deployment changes its TLD before the map catches up. It is validated against the same shape the app accepts off-chain
   (`^\.[a-z0-9][a-z0-9-]{0,62}$`), so a typo fails at load rather than as a pile of unresolvable products. It does **not**
-  move `FALLBACK_TLD`, which mirrors the app's own constant and is what the no-auth projects derive with.
+  move `FALLBACK_TLD`, which mirrors the app's own constant.
 - **Signed-in projects** (`authenticated`, `product-sdk`, `chat`) use `AUTH_TLD` from `fixtures/authenticated.ts` — the
   suffix of the environment they sign in on.
 - **No-auth projects** (`browser`, `link-navigation`) still run on an environment: they _skip_ the onboarding picker rather

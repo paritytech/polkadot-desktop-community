@@ -31,9 +31,8 @@ const ENV_TO_DOTNS_TLD: Record<E2eEnvironmentId, string> = {
   // `DotnsProtocolRegistry.tld()` on Paseo Next V2 (registry
   // 0xf34054fd76BbF85f216cf9908226D5f0A72E50CA) answers ".paseo".
   nightly: '.paseo',
-  // PreviewNet predates the per-network TLD and answers with empty data, so the
-  // app falls back.
-  unstable: FALLBACK_TLD,
+  // `DotnsProtocolRegistry.tld()` on PreviewNet answers ".testnet".
+  unstable: '.testnet',
 };
 
 // The app validates the on-chain value with the same shape (`networkTldSchema`),
