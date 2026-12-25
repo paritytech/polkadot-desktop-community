@@ -48,6 +48,8 @@ text-record-by-text-record and assembles them into the canonical `Product`.
 
 - **Base name** — Full dotNS name of the product: label plus the **network TLD**, e.g. `hackm3.dot` on mainnet and
   `hackm3.paseo` on Paseo. Holds the root manifest.
+- **Product label** — The one label just above the **network TLD**: `x` for both `x.paseo` and `widget.x.paseo`. It is the
+  base name without its TLD, so every executable of a product shares it.
 - **Root manifest** — JSON in the `manifest` text record on the base name; carries product-wide metadata (`displayName`,
   `description`, `icon` with Bulletin CID). Schema: `RootManifest` in `product/manifest/schemas.ts`.
 - **Executable manifest** — JSON in the `executable` text record on a well-known subname (`app.<base>`, `widget.<base>`,
@@ -244,16 +246,19 @@ it can ask which slots exist. Every _status_ is read back from the core.
   access this URL / submit to this chain", deduplicated per `(productId, origin, executionKind)`
   so concurrent requests share one prompt.
 - **Account access** — Permission for one product to reach another product's account
-  context, keyed by `targetProductId`. This is the core's name for what the host used to
-  call an _alias permission_; that term has left the vocabulary.
+  context, keyed by `targetProductId`. The core keeps it under the **product label** of
+  each of the two, so an answer covers every executable of both products; the host
+  lists a target as its label plus the **network TLD**. This is the core's name for what
+  the host used to call an _alias permission_; that term has left the vocabulary.
 - **Interacted product** — A product that is committed **or** holds at least one
   permission slot in the core, regardless of status. A slot exists exactly when a
   decision does, so there is no "empty row" case. Identity is compared on the normalized
-  base name (`isSameBaseName`) since a slot is keyed by the raw webview identifier the
-  core was handed. Exposed by `useInteractedProducts` as a discriminated union
-  (`InteractedProduct`): `committed` entries carry the resolved `Product`;
-  `permissionOnly` entries carry just the raw id, resolved for display via
-  `useDisplayedProduct`.
+  base name (`isSameBaseName`) since most slots are keyed by the raw webview identifier
+  the core was handed. Account access is kept under product labels instead, so a product
+  known only by such a slot is listed as its label plus the **network TLD**. Exposed by
+  `useInteractedProducts` as a discriminated union (`InteractedProduct`): `committed` entries carry
+  the resolved `Product`; `permissionOnly` entries carry just that id, resolved for
+  display via `useDisplayedProduct`.
 
 ### Per-product capabilities
 

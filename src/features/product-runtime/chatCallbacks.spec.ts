@@ -15,6 +15,7 @@ import { createChatCallbacks } from './chatCallbacks';
 // function over the product chat table, so it runs for real on the fake IndexedDB
 // imported above and the row is read back where it landed.
 const createProductRoomMock = vi.spyOn(productRoomUseCase, 'createProductRoom');
+const hasProductRoomMock = vi.spyOn(productRoomUseCase, 'hasProductRoom');
 const setFooterMock = vi.spyOn(productRoomUseCase, 'setProductRoomFooter');
 const watchProductRoomsMock = vi.spyOn(productRoomUseCase, 'watchProductRooms');
 
@@ -23,8 +24,8 @@ const product = { productId: asProductId('demo.dot'), executionKind: 'Worker' as
 const REQUEST = {
   roomIdSource: 'room-source',
   name: 'R',
-  icon: '',
-  config: { productSource: false, reactionDetails: false, reportSeen: false },
+  icon: undefined,
+  config: { productSource: false, reactionDetails: false },
 };
 
 function connect() {
@@ -184,6 +185,63 @@ describe('createChatCallbacks', () => {
     });
   });
 
+  it.each([
+    { productSource: true, reactionDetails: false },
+    { productSource: false, reactionDetails: true },
+  ])('refuses a room config it cannot keep before it creates anything: %o', async config => {
+    connect();
+
+    await expect(createChatCallbacks().chat.createChatRoom(product, 'r1', { ...REQUEST, config })).rejects.toEqual({
+      tag: 'UnsupportedConfig',
+    });
+    expect(createProductRoomMock).not.toHaveBeenCalled();
+  });
+
+  it('answers a room the product created as hosted, with the default config', async () => {
+    connect();
+    hasProductRoomMock.mockResolvedValue(true);
+
+    await expect(createChatCallbacks().chat.chatRoom(product, 'r1')).resolves.toEqual({
+      tag: 'Hosted',
+      value: { config: { productSource: false, reactionDetails: false } },
+    });
+    expect(hasProductRoomMock).toHaveBeenCalledWith({ productId: 'demo.dot', roomId: 'r1', userId: USER });
+  });
+
+  it('answers a room the product never created as unknown', async () => {
+    connect();
+    hasProductRoomMock.mockResolvedValue(false);
+
+    await expect(createChatCallbacks().chat.chatRoom(product, 'r1')).resolves.toEqual({ tag: 'Unknown' });
+  });
+
+  // `Unknown` would tell the product that its room is gone.
+  it('rejects chatRoom when the rooms cannot be read', async () => {
+    connect();
+    hasProductRoomMock.mockRejectedValue(new Error('dexie is down'));
+
+    await expect(createChatCallbacks().chat.chatRoom(product, 'r1')).rejects.toThrow('dexie is down');
+  });
+
+  it('rejects chatRoom when nobody is signed in', async () => {
+    truapiRuntimeUseCase.publishAuthState({ tag: 'Disconnected' });
+
+    await expect(createChatCallbacks().chat.chatRoom(product, 'r1')).rejects.toThrow('No connected session');
+  });
+
+  it('answers the room changes it does not serve as unsupported', async () => {
+    const { chat } = createChatCallbacks();
+
+    const metadata = { name: 'R', icon: { tag: 'Keep' as const } };
+    const preview = { unseenReactions: 0, pinned: false };
+    const update = { tag: 'ReactionPlaced' as const, value: { messageId: 'm1', participantId: 'p1', emoji: '👍' } };
+
+    await expect(chat.setChatRoomMetadata(product, { roomId: 'r1', metadata })).resolves.toBe('Unsupported');
+    await expect(chat.setChatRoomPreview(product, { roomId: 'r1', preview })).resolves.toBe('Unsupported');
+    await expect(chat.deleteChatRoom(product, { roomId: 'r1' })).resolves.toBe('Unsupported');
+    await expect(chat.updateChatFeed(product, { roomId: 'r1', update }, true)).resolves.toEqual({ tag: 'Unsupported' });
+  });
+
   // The design's central requirement: the subscription follows the identity rather than
   // capturing it at open. Auth is published for real — stubbing the auth seam would make
   // this case unobservable.
@@ -209,6 +267,20 @@ describe('createChatCallbacks', () => {
 
     const second = await iterator.next();
     expect(second.value.isOk() && second.value.value).toEqual({ rooms: [{ roomId: 'b1', participatingAs: 'RoomHost' }] });
+
+    await iterator.return?.(undefined);
+  });
+
+  it('keeps the room subscription when the core reports the same user again', async () => {
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the callbacks read only these fields of the double
+    watchProductRoomsMock.mockReturnValue(new BehaviorSubject([{ roomId: 'a1' }]) as never);
+    connect();
+
+    const iterator = createChatCallbacks().chat.subscribeChatRooms(product)[Symbol.asyncIterator]();
+    await iterator.next();
+    connect();
+
+    expect(watchProductRoomsMock).toHaveBeenCalledTimes(1);
 
     await iterator.return?.(undefined);
   });

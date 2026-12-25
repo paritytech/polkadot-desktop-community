@@ -1,4 +1,3 @@
-import { type BundledStack } from '@parity/truapi-host';
 import { type ChainLifecycle } from '@parity/truapi-provider';
 import { type JsonRpcProvider } from '@polkadot-api/json-rpc-provider';
 
@@ -11,6 +10,7 @@ import { connectionService } from '../connection/service';
 import {
   type ConnectionStatus,
   type LightClientLifecycleListener,
+  type LightClientStack,
   type LightClientWorkerEvent,
   type LightClientWorkerRequest,
 } from './types';
@@ -56,7 +56,7 @@ type LightClientClient = {
 };
 
 type LightClientStarter = {
-  setStack(stack: BundledStack): void;
+  setStack(stack: LightClientStack): void;
   getClient(): Promise<LightClientClient>;
   hasSupport(chainId: GenesisHash): boolean;
 };
@@ -223,7 +223,7 @@ export function createLightClientStarter(
   loadWorker: () => Promise<LightClientWorker> = loadLightClientWorker,
   onLifecycle: LightClientLifecycleListener = lifecycleReplay.report,
 ): LightClientStarter {
-  let stack: BundledStack | null = null;
+  let stack: LightClientStack | null = null;
   let starting: Promise<LightClientClient> | null = null;
 
   // Genesis hashes the stack's descriptor lists a light spec for, lowercased. Empty
@@ -282,7 +282,7 @@ export async function ensureLightClient(): Promise<void> {
  * Boot path. Records the stack the light client runs, then builds it — skipped on
  * `rpc`, where availability is never consulted until a mode switch asks for it.
  */
-export async function initLightClient(bundledStack: BundledStack): Promise<void> {
+export async function initLightClient(bundledStack: LightClientStack): Promise<void> {
   starter.setStack(bundledStack);
 
   if (!connectionService.mayUseLightClient(connectionRepository.getSettings())) return;

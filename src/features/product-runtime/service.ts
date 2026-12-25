@@ -25,6 +25,7 @@ import {
 } from '@parity/truapi-host';
 import { fromHex, toHex } from 'polkadot-api/utils';
 
+import { type Environment } from '@/domains/application';
 import { type MessageContent, type RoomFooter } from '@/domains/chat';
 
 /**
@@ -98,6 +99,11 @@ function toModalProps(review: UserConfirmationReview): ReviewModalProps | null {
     // TODO(truapi): add a drain review modal when one is designed; until then a product
     // cannot move items out of a purse it does not own.
     case 'NftPurseDrain':
+      return null;
+
+    // Neither is raised on a pairing host: the paired phone confirms a vote, and the web core builds no content review.
+    case 'Honour':
+    case 'Content':
       return null;
   }
 }
@@ -298,7 +304,13 @@ function describeDerivationIndex(index: DerivationIndex): string {
   return index.tag === 'Index' ? `#${index.value.toString()}` : index.value;
 }
 
+// Not the whole stack: the core refuses one with any other field, which types do not show.
+function toCoreStack({ config, descriptor }: Environment['stack']): Pick<Environment['stack'], 'config' | 'descriptor'> {
+  return { config, descriptor };
+}
+
 export const productRuntimeService = {
+  toCoreStack,
   toModalProps,
   payloadCallSource,
   formatProductAccount,

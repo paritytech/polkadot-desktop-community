@@ -15,15 +15,14 @@ import { productWorkerRegistry } from './state/registry';
  */
 export function useWorkerDemand(productId: string): void {
   useEffect(() => {
-    // Both await `whenRuntimeReady`, which rejects when the core never boots. Dropping
-    // the promise would raise one unhandled rejection per mounted holder on top of the
-    // boot failure that already surfaced. There is no worker to run in that state, so
+    const claim = truapiRuntimeUseCase.claimWorker(productId);
+
+    // The claim waits for the core, which rejects when it never boots. There is no worker to run in that state, so
     // reporting it and moving on is the whole remedy.
-    const report = (error: unknown) => console.error('[product-workers] worker demand not registered', { productId, error });
+    claim.catch((error: unknown) => console.error('[product-workers] worker demand not registered', { productId, error }));
 
-    void truapiRuntimeUseCase.acquireWorker(productId).catch(report);
-
-    return () => void truapiRuntimeUseCase.releaseWorker(productId).catch(report);
+    // Through the promise, so a claim that arrives after the unmount is released too. Its failure is reported above.
+    return () => void claim.then(held => held.release()).catch(() => undefined);
   }, [productId]);
 }
 

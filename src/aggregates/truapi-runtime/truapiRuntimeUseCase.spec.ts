@@ -1,21 +1,31 @@
-import { type Bytes32 } from '@parity/truapi';
+import { type Bytes32, asProductId } from '@parity/truapi';
 import { type PermissionAuthorizationStatus, type TrUApiProductProvider } from '@parity/truapi-host';
-import { type Mock, afterEach, describe, expect, it, vi } from 'vitest';
+import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createStubHostCallbacks } from '@/shared/truapi';
 import { sessionUseCase } from '@/domains/application';
+import { coreStorageUseCase } from '@/domains/product';
 
 import { truapiRuntime } from './state/runtime';
 import { truapiRuntimeUseCase } from './truapiRuntimeUseCase';
 import { type TruapiHostConfig, type TruapiHostRuntime } from './types';
 
-// `watchSessionTeardown` runs the full logout, which ends in a renderer reload. That one
+// A session that ends, at boot or later, runs the full logout, which ends in a renderer reload. That one
 // method is spied in place so the transition can be observed without reloading the runner.
 const performUserLogoutMock = vi.spyOn(sessionUseCase, 'performUserLogout').mockResolvedValue();
 
+// The slot read goes to IndexedDB, which this environment does not have.
+const readSlotMock = vi.spyOn(coreStorageUseCase, 'readSlot');
+const STORED = new Uint8Array([1]);
+
+beforeEach(() => {
+  performUserLogoutMock.mockClear();
+  readSlotMock.mockReset().mockResolvedValue(undefined);
+});
+
 const hostConfig: TruapiHostConfig = {
   host: { name: 'Polkadot Desktop', platform: 'Desktop' },
-  stack: { pointer: 'polkadotapp://stack?key=0x01&url=https%3A%2F%2Fexample.test', descriptor: new Uint8Array() },
+  stack: { config: new Uint8Array(), descriptor: new Uint8Array() },
   pairing: { deeplinkScheme: 'polkadot' },
 };
 
@@ -36,8 +46,9 @@ function fakeProvider(): TrUApiProductProvider {
 }
 
 function fakeRuntime() {
-  const runtime: TruapiHostRuntime & { createProvider: Mock; activateStoredSession: Mock } = {
+  const runtime: TruapiHostRuntime & { createProvider: Mock; parseProductId: Mock; activateStoredSession: Mock } = {
     createProvider: vi.fn(() => Promise.resolve(fakeProvider())),
+    parseProductId: vi.fn(() => Promise.resolve(asProductId('polkadot-desktop.paseo'))),
     disconnectSession: vi.fn(() => Promise.resolve()),
     cancelPairing: vi.fn(),
     clearProductState: vi.fn(() => Promise.resolve()),
@@ -46,8 +57,7 @@ function fakeRuntime() {
     getPermissionAuthorizationStatuses: vi.fn((): Promise<PermissionAuthorizationStatus[]> => Promise.resolve([])),
     setPermissionAuthorizationStatus: vi.fn(() => Promise.resolve()),
     getProductSubtreePublicKey: vi.fn((): Promise<Uint8Array | undefined> => Promise.resolve(undefined)),
-    acquireWorker: vi.fn(),
-    releaseWorker: vi.fn(),
+    claimWorker: vi.fn(() => ({ release: vi.fn() })),
     subscribeWorkerDemand: vi.fn(() => () => {}),
     dispose: vi.fn(),
   };
@@ -160,9 +170,8 @@ describe('truapiRuntimeUseCase', () => {
     expect(truapiRuntime.get().authState).toMatchObject({ tag: 'Connected' });
   });
 
-  // The core emits only on a *change*, so a signed-out boot produces no emission at
-  // all. Without this the route loaders wait on `whenAuthResolved()` forever and the
-  // app never leaves the index route.
+  // The fake runtime reports no auth state. Without the fallback, a core that reported nothing would leave the route
+  // loaders waiting on `whenAuthResolved()` for good, and the app would never leave the index route.
   it('settles auth as Disconnected when the core emits nothing on boot', async () => {
     await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(fakeRuntime()) });
 
@@ -215,6 +224,130 @@ describe('truapiRuntimeUseCase', () => {
     truapiRuntimeUseCase.publishAuthState({ tag: 'Disconnected' });
 
     await expect(truapiRuntimeUseCase.whenAuthResolved()).resolves.toMatchObject({ tag: 'Disconnected' });
+  });
+
+  describe('a stored session the core drops at boot', () => {
+    async function bootWithoutSession() {
+      const runtime = fakeRuntime();
+      // The core reports `Disconnected` before the activation settles.
+      runtime.activateStoredSession.mockImplementation(() => {
+        truapiRuntimeUseCase.publishAuthState({ tag: 'Disconnected' });
+
+        return Promise.reject(new Error('stored auth session expired'));
+      });
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+    }
+
+    it('runs the full logout when the session was stored and is gone', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED);
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).toHaveBeenCalledTimes(1);
+      expect(truapiRuntime.get().loggingOut).toBe(true);
+    });
+
+    // The core restores the session on its own once it exists, so a read made after that can find the slot already empty.
+    it('runs the full logout when the core drops the session as soon as it is created', async () => {
+      let slot: Uint8Array | undefined = STORED;
+      readSlotMock.mockImplementation(() => Promise.resolve(slot));
+
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, {
+        create: () => {
+          slot = undefined;
+
+          return Promise.resolve(fakeRuntime());
+        },
+      });
+
+      expect(performUserLogoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('wipes nothing for a connected user whose slot reads empty', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED);
+      const runtime = fakeRuntime();
+      runtime.activateStoredSession.mockImplementation(() => {
+        truapiRuntimeUseCase.publishAuthState({ tag: 'Connected', value: { publicKey: `0x${'00'.repeat(32)}` } });
+
+        return Promise.resolve();
+      });
+
+      await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing for a user who never paired', async () => {
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing while the session is still stored', async () => {
+      readSlotMock.mockResolvedValue(STORED);
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing when the second read fails', async () => {
+      readSlotMock.mockResolvedValueOnce(STORED).mockRejectedValueOnce(new Error('storage is down'));
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+
+    it('wipes nothing when the first read fails', async () => {
+      readSlotMock.mockRejectedValueOnce(new Error('storage is down'));
+
+      await bootWithoutSession();
+
+      expect(performUserLogoutMock).not.toHaveBeenCalled();
+    });
+  });
+
+  it("opens the host's own provider under the id the stack serves", async () => {
+    const runtime = fakeRuntime();
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.parseProductId).toHaveBeenCalledWith('polkadot-desktop.dot');
+    expect(runtime.createProvider).toHaveBeenCalledWith({ productId: 'polkadot-desktop.paseo', executionKind: 'App' });
+  });
+
+  it("asks again after the host's own provider failed to open", async () => {
+    const runtime = fakeRuntime();
+    runtime.parseProductId.mockRejectedValueOnce(new Error('boom'));
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+
+    await expect(truapiRuntimeUseCase.getChatIdentityKey()).rejects.toThrow('boom');
+    await truapiRuntimeUseCase.getChatIdentityKey();
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.createProvider).toHaveBeenCalledOnce();
+  });
+
+  // `dispose` rejects the old runtime's pending calls later, when a new attempt may already be under way.
+  it("keeps the host's own provider when an attempt on a disposed runtime fails late", async () => {
+    let fail!: (error: Error) => void;
+    const disposed = fakeRuntime();
+    disposed.parseProductId.mockImplementation(() => new Promise((_, reject) => (fail = reject)));
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(disposed) });
+    const late = expect(truapiRuntimeUseCase.getChatIdentityKey()).rejects.toThrow('runtime disposed');
+    await vi.waitFor(() => expect(disposed.parseProductId).toHaveBeenCalled());
+
+    truapiRuntimeUseCase.dispose();
+    const runtime = fakeRuntime();
+    await truapiRuntimeUseCase.start(callbacks(), hostConfig, { create: () => Promise.resolve(runtime) });
+    await truapiRuntimeUseCase.getChatIdentityKey();
+    fail(new Error('runtime disposed'));
+    await late;
+    await truapiRuntimeUseCase.getChatIdentityKey();
+
+    expect(runtime.createProvider).toHaveBeenCalledOnce();
   });
 
   // Kept last: `watchSessionTeardown` subscribes for the process lifetime with no

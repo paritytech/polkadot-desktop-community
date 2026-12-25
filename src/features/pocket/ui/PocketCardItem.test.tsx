@@ -92,10 +92,9 @@ function setUp() {
 
 beforeEach(() => {
   vi.stubGlobal('IntersectionObserver', OnScreenObserver);
-  // Spied in place rather than mocked: `acquireWorker` awaits a runtime that no test
+  // Spied in place rather than mocked: `claimWorker` awaits a runtime that no test
   // here boots, so without a double every call would hang on `whenRuntimeReady`.
-  vi.spyOn(truapiRuntimeUseCase, 'acquireWorker').mockResolvedValue(undefined);
-  vi.spyOn(truapiRuntimeUseCase, 'releaseWorker').mockResolvedValue(undefined);
+  vi.spyOn(truapiRuntimeUseCase, 'claimWorker').mockResolvedValue({ release: vi.fn() });
   vi.spyOn(toast, 'error');
   productsResource.instead(() => of([product]));
   keptFaces = new Map();

@@ -21,8 +21,10 @@ export type TypedClient = {
 
 export type LightClientLifecycleListener = (genesisHash: GenesisHash, lifecycle: ChainLifecycle | null) => void;
 
+export type LightClientStack = { pointer: string; descriptor: Uint8Array };
+
 export type LightClientWorkerRequest =
-  | { type: 'init'; pointer: string; descriptor: Uint8Array; logLevel: string }
+  | ({ type: 'init'; logLevel: string } & LightClientStack)
   | { type: 'connect'; id: number; genesisHash: GenesisHash }
   | { type: 'send'; id: number; raw: string }
   | { type: 'close'; id: number }

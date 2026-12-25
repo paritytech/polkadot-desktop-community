@@ -269,6 +269,23 @@ describe('createProductChatSession footer', () => {
   });
 });
 
+describe('hasProductRoom', () => {
+  afterEach(async () => {
+    await chatDatabase.rooms.clear();
+  });
+
+  it('finds a room only under its own product, id and user', async () => {
+    const params = { productId: 'alpha.dot', roomId: 'room-a', userId };
+    const sessionId = productChatService.getSessionId(params.productId, params.roomId, userId);
+    await chatDatabase.rooms.add({ ...params, sessionId, createdAt: 1 });
+
+    await expect(productRoomUseCase.hasProductRoom(params)).resolves.toBe(true);
+    await expect(productRoomUseCase.hasProductRoom({ ...params, productId: 'beta.dot' })).resolves.toBe(false);
+    await expect(productRoomUseCase.hasProductRoom({ ...params, roomId: 'room-b' })).resolves.toBe(false);
+    await expect(productRoomUseCase.hasProductRoom({ ...params, userId: parse(accountId, '0xother') })).resolves.toBe(false);
+  });
+});
+
 describe('setProductRoomFooter', () => {
   const stored = {
     ...room,

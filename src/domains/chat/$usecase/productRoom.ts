@@ -29,13 +29,13 @@ import { type ProductChatRoom } from '../product/types';
 import { chatMessageService } from '../session/service';
 import { type ChatMessage, type ChatSession, type MessageContent, type RoomFooter, type UserPeer } from '../session/types';
 
-type CreateRoomParams = {
+type RoomParams = {
   roomId: string;
   userId: AccountId;
   productId: string;
 };
 
-async function createProductRoom(params: CreateRoomParams): Promise<{ room: ProductChatRoom; status: 'New' | 'Exists' } | null> {
+async function createProductRoom(params: RoomParams): Promise<{ room: ProductChatRoom; status: 'New' | 'Exists' } | null> {
   const { roomId, userId, productId } = params;
 
   // Commit the product BEFORE creating the room — every chat reference must
@@ -56,6 +56,12 @@ async function createProductRoom(params: CreateRoomParams): Promise<{ room: Prod
   };
   await chatDatabase.rooms.add(room);
   return { room, status: 'New' };
+}
+
+async function hasProductRoom({ productId, roomId, userId }: RoomParams): Promise<boolean> {
+  const room = await findProductRoomBySessionId(productChatService.getSessionId(productId, roomId, userId));
+
+  return room !== undefined;
 }
 
 // The worker's room list must survive a restart, so it is read from storage
@@ -219,6 +225,7 @@ async function setProductRoomFooter(params: SetFooterParams): Promise<'Applied' 
 export const productRoomUseCase = {
   setProductRoomFooter,
   createProductRoom,
+  hasProductRoom,
   watchOutgoingMessages,
   createProductChatSession,
   watchProductRooms,

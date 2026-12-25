@@ -82,7 +82,7 @@ async function readPreview(product: Product, path: string): Promise<RendererNode
   }
 }
 
-// The RFC ships a preview as JSON. `@parity/truapi-host` 0.33 exports no face reader to web hosts (the core's
+// The RFC ships a preview as JSON. `@parity/truapi-host` 0.34 exports no face reader to web hosts (the core's
 // `parse_renderer_node_json` reaches native hosts only), so the codec's encode/decode round trip is the validator:
 // it rejects unknown tags and malformed structure. It also coerces primitives (`scale-ts` hands a number where a string
 // belongs to `TextEncoder`), so a valid face comes back normalised rather than verbatim. TODO(pocket): call the core's reader when truapi-host exports it.

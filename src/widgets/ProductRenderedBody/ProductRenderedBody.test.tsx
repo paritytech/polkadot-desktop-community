@@ -10,10 +10,10 @@ import { type RendererTreeNode } from '@/widgets/RendererTree';
 import { ProductRenderedBody } from './ProductRenderedBody';
 import { OnScreenObserver, createProvider, registerInstance } from './mocks/productWorker';
 
-// Spied in place rather than mocked: `acquireWorker` awaits a runtime that no test
+// Spied in place rather than mocked: `claimWorker` awaits a runtime that no test
 // here boots, so without a double every call would hang on `whenRuntimeReady`.
-const acquire = vi.spyOn(truapiRuntimeUseCase, 'acquireWorker').mockResolvedValue(undefined);
-const release = vi.spyOn(truapiRuntimeUseCase, 'releaseWorker').mockResolvedValue(undefined);
+const release = vi.fn();
+const claim = vi.spyOn(truapiRuntimeUseCase, 'claimWorker').mockResolvedValue({ release });
 
 const context: RenderContext = { tag: 'ChatMessage', value: { roomId: 'room-1', messageId: 'm-1', messageType: 'poll' } };
 const payload = new Uint8Array([1, 2]);
@@ -46,15 +46,15 @@ afterEach(() => {
 });
 
 describe('ProductRenderedBody', () => {
-  it('holds the worker while mounted', () => {
+  it('holds the worker while mounted', async () => {
     const { unmount } = render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} />);
 
-    expect(acquire).toHaveBeenCalledWith('demo.dot');
+    expect(claim).toHaveBeenCalledWith('demo.dot');
     expect(release).not.toHaveBeenCalled();
 
     unmount();
 
-    expect(release).toHaveBeenCalledExactlyOnceWith('demo.dot');
+    await waitFor(() => expect(release).toHaveBeenCalledOnce());
   });
 
   it('asks the product to draw the body and shows its tree', () => {
@@ -142,7 +142,7 @@ describe('ProductRenderedBody', () => {
   it('draws nothing without a worker', () => {
     const { container } = render(<ProductRenderedBody productId="demo.dot" context={context} payload={payload} />);
 
-    expect(acquire).toHaveBeenCalledWith('demo.dot');
+    expect(claim).toHaveBeenCalledWith('demo.dot');
     expect(container.textContent).toBe('');
   });
 

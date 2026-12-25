@@ -10,17 +10,20 @@ import { permissionsUseCase } from './permissions';
 
 // Use-case-local composition type (multi-module: product + permissions + alias-permissions).
 // A discriminated union per interacted product: committed entries carry the
-// resolved `Product`; permission-only entries carry just the stored raw id
-// (display resolution is the consumer's concern — see `useDisplayedProduct`).
+// resolved `Product`; permission-only entries carry just an id: the stored raw one,
+// or the stored label plus the network's TLD for a product known only by a slot under
+// its label (display resolution is the consumer's concern — see `useDisplayedProduct`).
 export type InteractedProduct = { kind: 'committed'; product: Product } | { kind: 'permissionOnly'; productId: string };
 
 // Ids of interacted products that are NOT committed — every product the core holds
 // a permission slot for — deduped and sorted for a deterministic order.
 //
-// A slot is keyed by whatever product id the core was handed, which is the raw
+// Most slots are keyed by the product id the core was handed, which is the raw
 // webview identifier, while a committed `baseName` is always `baseNameOf()`-
 // normalized. Membership is compared on the normalized form, but the *raw id* is
-// emitted: detail-page lookups key on it.
+// emitted: detail-page lookups key on it. The core keeps account access under product
+// labels instead, and a product known only by such a slot arrives here as its label
+// plus the network's TLD.
 //
 // The "row with no standing decision" case that used to need filtering is gone with
 // the local store: the core clears a slot when a decision is reset, so a slot's

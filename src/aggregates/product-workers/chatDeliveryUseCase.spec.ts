@@ -105,6 +105,19 @@ describe('chatDeliveryUseCase.start', () => {
     stop();
   });
 
+  it('keeps the delivery loop when the core reports the same user again', () => {
+    watchOutgoingMessagesMock.mockReturnValue(new Subject<OutgoingProductMessage>());
+    connect();
+
+    const { provider } = makeProvider();
+    const stop = chatDeliveryUseCase.start(PRODUCT, provider);
+    connect();
+
+    expect(watchOutgoingMessagesMock).toHaveBeenCalledTimes(1);
+
+    stop();
+  });
+
   it('stops delivering once the worker is torn down', () => {
     const messages = new Subject<OutgoingProductMessage>();
     watchOutgoingMessagesMock.mockReturnValue(messages);

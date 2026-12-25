@@ -56,7 +56,7 @@ async function start(productId: string, generation: number): Promise<void> {
   if (!product?.executables.worker) {
     // The core may want a worker the host cannot supply — an uninstalled product, or
     // one whose manifest declares none. Not an error: nothing to run, so nothing runs.
-    // The slot is released so a later acquire retries rather than being swallowed by
+    // The slot is released so a later claim retries rather than being swallowed by
     // the "already running" guard forever.
     console.debug('[product-workers] demand for a product with no worker executable', { productId });
     stopIfCurrent(productId, generation);
@@ -73,7 +73,7 @@ async function start(productId: string, generation: number): Promise<void> {
 
   if (!content) {
     // Typically a transient fetch failure, so releasing the slot is what makes the
-    // next acquire able to try again.
+    // next claim able to try again.
     console.warn('[product-workers] worker archive unavailable', { productId });
     stopIfCurrent(productId, generation);
 
@@ -161,10 +161,9 @@ function stop(productId: string): void {
 /**
  * Run the product workers the core says are wanted, and stop the ones it does not.
  *
- * The core is the ledger: a mounted surface takes a reference through `acquireWorker`,
- * and so does an open render stream, so this is the only place that knows the full
- * demand. The host obeys it rather than deciding from what happens to be mounted —
- * which is what lets a product draw a chat message while none of its UI is on screen.
+ * The core is the ledger: it counts the claims that mounted surfaces take through `claimWorker`, an open render counts
+ * for none, and this listener receives the result. The host obeys it rather than deciding from what happens to be
+ * mounted, which is what lets a product draw a chat message while none of its UI is on screen.
  *
  * Returns a teardown that drops the listener and every running worker.
  */

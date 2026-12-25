@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FALLBACK_TLD, networkTld, productName } from './dotns';
+import { networkTld, productName } from './dotns';
 
 describe('productName', () => {
   it('completes a label and leaves a completed name alone', () => {
@@ -12,7 +12,7 @@ describe('productName', () => {
 describe('networkTld', () => {
   it('answers each environment its own suffix', () => {
     expect(networkTld('nightly')).toBe('.paseo');
-    expect(networkTld('unstable')).toBe(FALLBACK_TLD);
+    expect(networkTld('unstable')).toBe('.testnet');
   });
 });
 

@@ -37,25 +37,43 @@ async function clearSlot(encodedKey: Uint8Array): Promise<void> {
   await database.coreStorage.delete(slotKey(encodedKey));
 }
 
-/** The decoded request of every permission slot held for `productId`. */
-function permissionSlots$(productId: string): Observable<unknown[]> {
-  return streamTable(database.coreStorage, table => table.where({ slotTag: PERMISSION_SLOT_TAG, productId }).toArray()).pipe(
-    map(rows => rows.flatMap(row => (row.request === undefined ? [] : [row.request]))),
+/**
+ * The decoded request of every permission slot held for a product: those of its id, and those the core shares between
+ * the product's executables under its bare label.
+ */
+function permissionSlots$(productId: string, productLabel: string): Observable<unknown[]> {
+  return streamTable(database.coreStorage, table =>
+    table
+      .where({ slotTag: PERMISSION_SLOT_TAG, productId })
+      .or('productLabel')
+      .equals(productLabel)
+      .filter(row => row.slotTag === PERMISSION_SLOT_TAG)
+      .toArray(),
+  ).pipe(map(rows => rows.flatMap(row => (row.request === undefined ? [] : [row.request]))));
+}
+
+function permissionSlotOwners$(field: 'productId' | 'productLabel'): Observable<string[]> {
+  return streamTable(database.coreStorage, table => table.where('slotTag').equals(PERMISSION_SLOT_TAG).toArray()).pipe(
+    map(rows => {
+      const owners = new Set<string>();
+      for (const row of rows) {
+        const owner = row[field];
+        if (owner) owners.add(owner);
+      }
+
+      return [...owners].sort();
+    }),
   );
 }
 
 /** Every product id holding at least one permission slot, sorted. */
 function productIdsWithPermissionSlots$(): Observable<string[]> {
-  return streamTable(database.coreStorage, table => table.where('slotTag').equals(PERMISSION_SLOT_TAG).toArray()).pipe(
-    map(rows => {
-      const ids = new Set<string>();
-      for (const row of rows) {
-        if (row.productId) ids.add(row.productId);
-      }
+  return permissionSlotOwners$('productId');
+}
 
-      return [...ids].sort();
-    }),
-  );
+/** Every bare product label holding at least one permission slot, sorted. */
+function productLabelsWithPermissionSlots$(): Observable<string[]> {
+  return permissionSlotOwners$('productLabel');
 }
 
 /**
@@ -118,6 +136,7 @@ export const coreStorageRepository = {
   clearSlot,
   permissionSlots$,
   productIdsWithPermissionSlots$,
+  productLabelsWithPermissionSlots$,
   descriptorCandidates,
   updateDescriptor,
   clearProductSlots,

@@ -47,10 +47,6 @@ export function createStubHostCallbacks(): RequiredHostCallbacks {
       confirmUserAction: notImplemented('confirmUserAction'),
       confirmPermission: notImplemented('confirmPermission'),
     },
-    productOperations: {
-      beginOperation: notImplemented('beginOperation'),
-      endOperation: notImplemented('endOperation'),
-    },
     theme: { subscribeTheme: emptyStream },
     preimage: { lookupPreimage: emptyStream },
     locale: { subscribeLocale: emptyStream },

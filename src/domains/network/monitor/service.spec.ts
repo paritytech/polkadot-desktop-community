@@ -16,6 +16,11 @@ const PEOPLE = buildChain('People', `0x${'04'.repeat(32)}`);
 const EXTRA_CHAIN = buildChain('Extra', `0x${'ab'.repeat(32)}`);
 const EXTRA = EXTRA_CHAIN.genesisHash;
 
+// Only `blockAnnounces` is the count the app shows, so the others differ from it.
+function peersOf(blockAnnounces: number): ChainLifecycle['peers'] {
+  return { blockAnnounces, transactions: 90, grandpa: 91, statement: 92 };
+}
+
 const KNOWN: KnownChain[] = [
   { role: 'relay', chain: RELAY },
   { role: 'assetHub', chain: ASSET_HUB },
@@ -291,8 +296,8 @@ describe('The network monitor tracks blocks', () => {
 describe('The network monitor tracks peers', () => {
   it('As a user watching the panel, I get peer samples and see each chain report the peers it actually holds', () => {
     // When
-    phase(RELAY.genesisHash, 'ready', { peers: 7 });
-    phase(ASSET_HUB.genesisHash, 'ready', { peers: 3 });
+    phase(RELAY.genesisHash, 'ready', { peers: peersOf(7) });
+    phase(ASSET_HUB.genesisHash, 'ready', { peers: peersOf(3) });
     const byRole = new Map(readStatus().map(chain => [chain.role, chain.peers]));
 
     // Then
@@ -309,10 +314,10 @@ describe('The network monitor repaints the panel only on a change', () => {
     {
       reports: 'peer counts',
       send() {
-        phase(RELAY.genesisHash, 'ready', { peers: 4 });
+        phase(RELAY.genesisHash, 'ready', { peers: peersOf(4) });
       },
       sendChanged() {
-        phase(RELAY.genesisHash, 'ready', { peers: 5 });
+        phase(RELAY.genesisHash, 'ready', { peers: peersOf(5) });
       },
     },
     {
@@ -600,7 +605,7 @@ describe('The network monitor judges how each chain is used', () => {
   it('As a user whose chain left the light client, I see its phase, share and peers cleared and no stall alarm', () => {
     // Given a chain in use the light client calls stalled after part of a warp
     use(RELAY.genesisHash);
-    phase(RELAY.genesisHash, 'syncing', { phase: { kind: 'syncing', at: 50, target: 100 }, peers: 3 });
+    phase(RELAY.genesisHash, 'syncing', { phase: { kind: 'syncing', at: 50, target: 100 }, peers: peersOf(3) });
     phase(RELAY.genesisHash, 'stalled');
 
     // When
@@ -614,7 +619,7 @@ describe('The network monitor judges how each chain is used', () => {
     // When
     model = networkMonitorService.recordLightClientLifecycle(model, RELAY.genesisHash, {
       phase: { kind: 'syncing', at: 50, target: 100 },
-      peers: 3,
+      peers: peersOf(3),
       health: { kind: 'ok' },
     });
 
@@ -629,7 +634,7 @@ describe('The network monitor judges how each chain is used', () => {
     // When
     model = networkMonitorService.recordLightClientLifecycle(model, RELAY.genesisHash, {
       phase: { kind: 'ready' },
-      peers: 0,
+      peers: peersOf(0),
       health: { kind: 'stalled', reason: 'noPeers' },
     });
 
@@ -690,7 +695,7 @@ function block(genesis: string, blockNumber: number): void {
 function phase(genesis: string, reported: ChainPhase, overrides: Partial<ChainLifecycle> = {}): void {
   const lifecycle: ChainLifecycle = {
     phase: buildLifecyclePhase(reported),
-    peers: 0,
+    peers: peersOf(0),
     health: reported === 'stalled' ? { kind: 'stalled', reason: 'noProgress' } : { kind: 'ok' },
     ...overrides,
   };

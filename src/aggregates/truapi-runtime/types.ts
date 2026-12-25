@@ -10,14 +10,21 @@ import {
   type WorkerDemandChange,
 } from '@parity/truapi-host';
 
+/** One reference on a product's worker. Releasing it again is a no-op. */
+export type WorkerClaim = { release(): void };
+
 /** The worker-backed runtime handle, narrowed to what the host actually calls. */
 export type TruapiHostRuntime = {
   createProvider(product: { productId: ProductId; executionKind?: ExecutableKind }): Promise<TrUApiProductProvider>;
+  /**
+   * The id the stack serves a name under: a `.dot` name comes back under the stack's TLD. Rejects for a name the stack
+   * does not serve.
+   */
+  parseProductId(name: string): Promise<ProductId>;
   disconnectSession(): Promise<void>;
   cancelPairing(): void;
-  // Restores the session the core persisted, resolving once it is usable. Awaited at
-  // boot: the core reports auth only on a *change*, so until this has run, silence
-  // cannot be told apart from "signed out".
+  // Restores the session the core persisted, resolving once product frames may use it. Awaited at boot, so that no
+  // product wire opens before the restore has run.
   activateStoredSession(): Promise<void>;
   getPermissionAuthorizationStatus(
     productId: ProductId,
@@ -40,20 +47,17 @@ export type TruapiHostRuntime = {
   // `productStorage.clearProduct`, the values it stored. Other products are kept.
   clearProductState(productId: ProductId): Promise<void>;
   /**
-   * Take one reference on a product's worker. The core counts; the resulting level
-   * reaches `subscribeWorkerDemand` listeners. Every call pairs with one release.
+   * Hold one reference on a product's worker until the claim is released. The core counts; the resulting level reaches
+   * `subscribeWorkerDemand` listeners. An open render holds none, so a surface that draws keeps its own claim.
    */
-  acquireWorker(productId: ProductId): void;
-  /** Release one reference. Releasing with none held is a no-op. */
-  releaseWorker(productId: ProductId): void;
+  claimWorker(productId: ProductId): WorkerClaim;
   /**
    * Which product workers the host should be running. The listener first receives
    * `wanted: true` for every product wanted right now, then each change, and
    * `wanted: false` for every remaining product when the runtime is disposed.
    *
-   * The core is the ledger — an open render holds a reference of its own — so this is
-   * the only honest answer to "should this worker be running", and the host obeys it
-   * rather than deciding from what happens to be mounted.
+   * The core is the ledger, so this is the only honest answer to "should this worker be
+   * running", and the host obeys it rather than deciding from what happens to be mounted.
    */
   subscribeWorkerDemand(listener: (change: WorkerDemandChange) => void): () => void;
   dispose(): void;

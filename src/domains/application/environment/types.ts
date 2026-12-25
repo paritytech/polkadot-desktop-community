@@ -1,5 +1,4 @@
 import { type HexString } from '@novasamatech/scale';
-import { type BundledStack } from '@parity/truapi-host';
 
 import { type Chain } from '@/domains/network';
 
@@ -9,6 +8,14 @@ import { type DigitalDollarAsset } from './schemas';
 // build-time config, not a code-level union — the code carries no channel names.
 export type EnvironmentId = string;
 
+// The signed stack a channel runs, for both of its users: the TrUAPI core takes `config` and `descriptor`, the network
+// domain's light client `pointer` and `descriptor`.
+export type EnvironmentStack = {
+  pointer: string;
+  config: Uint8Array;
+  descriptor: Uint8Array;
+};
+
 // The active environment: code-side config (from `VITE_ENVIRONMENTS`) merged with
 // dynamic config (chains/ipfs/dotNS/identity) assembled from Remote Config.
 export type Environment = {
@@ -16,8 +23,8 @@ export type Environment = {
   // Display name from the channel catalog.
   name: string;
 
-  // The signed Trinity stack this channel runs; the TrUAPI core and the network domain's light client take their chains from it.
-  stack: BundledStack;
+  // The signed Trinity stack this channel runs; its users take their chains from it.
+  stack: EnvironmentStack;
 
   peopleChain: Chain;
   bulletinChain: Chain;
@@ -44,4 +51,4 @@ export type Environment = {
   digitalDollarAsset: DigitalDollarAsset;
 };
 
-export type { BundledStack, DigitalDollarAsset };
+export type { DigitalDollarAsset };

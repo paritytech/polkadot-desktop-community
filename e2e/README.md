@@ -153,7 +153,7 @@ completes it with `productName(label, tld)` from `e2e/helpers/dotns.ts`.
 The same applies to the served `link-tests` fixture: its cross-product `polkadot://` href is written as
 `polkadot://cross-product-target{{TLD}}/home` and `startStaticServer` substitutes the suffix when it serves `index.html`.
 
-That helper owns the whole mapping: `nightly` → `.paseo`, `unstable` → the app's fallback. The no-auth projects
+That helper owns the whole mapping: `nightly` → `.paseo`, `unstable` → `.testnet`. The no-auth projects
 (`browser`, `link-navigation`) _skip_ the onboarding picker rather than opting out of an environment, so its default stays
 selected and the app resolves that network's TLD there too — they seed through `DEFAULT_ENVIRONMENT_ID`. When a deployment's TLD changes, this map is the only
 edit; `E2E_DOTNS_TLD=.paseo` overrides it for a single run (validated against the same shape the app accepts off-chain, and

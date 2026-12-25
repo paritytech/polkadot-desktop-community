@@ -4,20 +4,26 @@ import stackLinks from '~trinity/stacks.json';
 import * as v from 'valibot';
 
 import { type ChannelConfig, type EnvironmentsConfig, channelConfigSchema, rawEnvironmentsConfigSchema } from './schemas';
-import { type BundledStack } from './types';
+import { type EnvironmentStack } from './types';
 
 // localStorage namespace for the network-settings persistence (shared with the
 // `network-settings` aggregate). Not environment-specific.
 export const SETTINGS_STORAGE_KEY = 'pb:settings';
 
+// The core refuses a config with a field its format does not define. `reservedValues` is the policy upstream ships for
+// both stacks (`stacks/*.build.json` in trinity-user-agents).
+function bundleStack(name: string, link: string, document: string): EnvironmentStack {
+  const encoder = new TextEncoder();
+  const config = { $v: 1, name, link, reservedValues: { allowed: false } };
+
+  return { pointer: link, config: encoder.encode(JSON.stringify(config)), descriptor: encoder.encode(document) };
+}
+
 // The signed stacks `trinity-stack` keeps in `.trinity/`. Keyed by `stacks.json`, so a stack added there without its
 // copy imported here fails the typecheck.
-export const bundledStacks: Record<keyof typeof stackLinks, BundledStack> = {
-  'paseo-next-v2': {
-    pointer: stackLinks['paseo-next-v2'],
-    descriptor: new TextEncoder().encode(paseoNextV2Document),
-  },
-  previewnet: { pointer: stackLinks.previewnet, descriptor: new TextEncoder().encode(previewnetDocument) },
+export const bundledStacks: Record<keyof typeof stackLinks, EnvironmentStack> = {
+  'paseo-next-v2': bundleStack('paseo-next-v2', stackLinks['paseo-next-v2'], paseoNextV2Document),
+  previewnet: bundleStack('previewnet', stackLinks.previewnet, previewnetDocument),
 };
 
 // Build-time channel catalog from `VITE_ENVIRONMENTS`. Read eagerly (not injected)

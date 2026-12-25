@@ -43,12 +43,16 @@ const NATURAL_LINE_HEIGHT: Record<FontFamily, number> = { sans: 1.21, accent: 1.
 type TypeScaleEntry = { family: FontFamily; size: number; lineHeight: number; weight: number; tracking: number };
 
 // The type each product style draws in on the iOS host, in pt (host-rust-core `RendererNode+WidgetNode.swift`,
-// `TrUAPIHostTypographyStyle.labelStyle`). The headline and the title take the design system's typescale
+// `TrUAPIHostTypographyStyle.labelStyle`). The six headline and title styles take the design system's typescale
 // (polkadot-app-design-system-ios `TypographyTypescale.swift`); the body styles take the host's own label styles
 // (`ScaleWidget+WidgetNode.swift` `ScaleTypographyStyle.toLabelStyle`, then `PolkadotUI` `LabelStyle+extension.swift`),
 // whose line heights differ from the typescale's.
 export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
   HeadlineLarge: { family: 'accent', size: 32, lineHeight: 40, weight: 700, tracking: -0.5 }, // .headlineLarge
+  HeadlineMedium: { family: 'accent', size: 28, lineHeight: 36, weight: 700, tracking: 0 }, // .headlineMedium
+  HeadlineSmall: { family: 'accent', size: 24, lineHeight: 32, weight: 700, tracking: 0 }, // .headlineSmall
+  TitleExtraLarge: { family: 'accent', size: 20, lineHeight: 28, weight: 700, tracking: 0 }, // .titleExtraLarge
+  TitleLarge: { family: 'accent', size: 18, lineHeight: 24, weight: 700, tracking: 0 }, // .titleLarge
   TitleMediumRegular: { family: 'accent', size: 16, lineHeight: 24, weight: 600, tracking: 0 }, // .titleMedium
   BodyLargeRegular: { family: 'sans', size: 16, lineHeight: 20, weight: 400, tracking: 0 }, // body16Regular
   BodyMediumRegular: { family: 'sans', size: 14, lineHeight: 20, weight: 400, tracking: 0 }, // body14Regular
@@ -57,7 +61,7 @@ export const TYPOGRAPHY_SCALE: Record<TypographyStyle, TypeScaleEntry> = {
 
 // The iOS host does not set a label style's line height: `Text.textStyle` keeps the font's own line height and offsets
 // the baseline by a quarter of the difference (PolkadotUI `Text+Extension.swift`), so a line is that much taller, or for
-// a style whose line height is below the font's own (`HeadlineLarge`) that much shorter. The shorter case is the same
+// a style whose line height is below the font's own (such as `HeadlineLarge`) that much shorter. The shorter case is the same
 // arithmetic, not checked on a phone.
 function lineHeightOf({ family, size, lineHeight }: TypeScaleEntry): number {
   const natural = NATURAL_LINE_HEIGHT[family] * size;
@@ -108,6 +112,10 @@ export const TYPOGRAPHY_STYLE: Record<TypographyStyle, CSSProperties> = {
   BodyLargeRegular: typographyStyle(TYPOGRAPHY_SCALE.BodyLargeRegular),
   BodyMediumRegular: typographyStyle(TYPOGRAPHY_SCALE.BodyMediumRegular),
   BodySmallRegular: typographyStyle(TYPOGRAPHY_SCALE.BodySmallRegular),
+  HeadlineMedium: typographyStyle(TYPOGRAPHY_SCALE.HeadlineMedium),
+  HeadlineSmall: typographyStyle(TYPOGRAPHY_SCALE.HeadlineSmall),
+  TitleExtraLarge: typographyStyle(TYPOGRAPHY_SCALE.TitleExtraLarge),
+  TitleLarge: typographyStyle(TYPOGRAPHY_SCALE.TitleLarge),
 };
 
 export const ARRANGEMENT_TO_JUSTIFY: Record<Arrangement, string> = {

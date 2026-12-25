@@ -128,6 +128,21 @@ describe('core mapping', () => {
   });
 });
 
+describe('toServedTarget', () => {
+  it.each([
+    ['a', '.paseo', 'a.paseo'],
+    ['a.paseo', '.paseo', 'a.paseo'],
+    ['localhost:4000', '.paseo', 'localhost:4000'],
+    ['localhosting', '.paseo', 'localhosting.paseo'],
+    ['a.dot', '.paseo', null],
+    ['a.paseo', '.dot', null],
+    ['a', null, null],
+    ['a.paseo', null, 'a.paseo'],
+  ])('names the stored target %s under %s as %s', (stored, tld, expected) => {
+    expect(permissionsService.toServedTarget(stored, tld)).toBe(expected);
+  });
+});
+
 describe('grantedPermissionIds', () => {
   const { grantedPermissionIds } = permissionsService;
 
