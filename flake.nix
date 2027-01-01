@@ -31,7 +31,7 @@
 
             inherit nodejs;
 
-            npmDepsHash = "sha256-3VCfuG5b98HKMTUUE2oy4Pe2iJVi2mmkobkQQmX+jeA=";
+            npmDepsHash = "sha256-GHKcMpf7S7C9Ctg+SdeJaAL+itQuitWwY6iudqrB9so=";
 
             npmDepsFetcherVersion = 2;
             makeCacheWritable = true;
